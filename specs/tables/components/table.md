@@ -1,0 +1,777 @@
+# Table
+
+Status: In review · Tier 1.0 · Phase 1–4 · v0: `Table`, reworked
+
+## Purpose
+
+Shows rows of data in columns, with a header that stays in view, sorting,
+paging, a detail area per row, and inline editing. Its columns are
+declared as [`Column`](./column.md) children.
+
+This document covers the component: its markup, layout, expansion,
+selection, accessibility and styling. Two things it does are specified
+in their own documents and only summarized here:
+
+| Topic                                              | Document                          |
+| -------------------------------------------------- | --------------------------------- |
+| Rows, keys, who sorts and pages, sorting, paging, loading, empty | [Data model](../data.md) |
+| Create, edit and delete                             | [Row editing](../editing.md)      |
+
+The table has no filter and knows nothing about queries. A filter bar, a
+search and a query that travels to an API are
+[`@privaty/ui-query`](../../query-ui/README.md), which drives a table
+through the sort and page props below.
+
+Use something else when:
+
+| Need                                                   | Use                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| A few label and value pairs about one thing             | A description list in a core [`Tile`](../../core/components/tile.md) |
+| A list of items to pick from                            | Core's `Listbox` or `Select`                                        |
+| A hierarchy                                             | Core's `Tree`                                                       |
+| A spreadsheet                                           | Not supported ([scope](../README.md#scope))                         |
+
+## Anatomy
+
+| Part            | `data-ui`             | Element      | Notes                                                                                   |
+| --------------- | --------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| Root            | `table`               | `<div>`      | Takes `class`. Fills its container's height.                                            |
+| Overlay         | `loading-overlay`     | `<div>`      | Core's [`LoadingOverlay`](../../core/components/loading-overlay.md) around the scrolling region. |
+| Scroll          | `table.scroll`        | `<div>`      | The scrolling region: core's [`ScrollArea`](../../core/components/scroll-area.md), both axes. |
+| Table           | `table.table`         | `<table>`    | The target element.                                                                     |
+| Head            | `table.head`          | `<thead>`    | Stays at the top of the scrolling region.                                               |
+| Group row       | `table.group-row`     | `<tr>`       | When any column has a `group`.                                                          |
+| Group header    | `table.group-header`  | `<th>`       | `scope="colgroup"`, spanning its columns.                                               |
+| Header row      | `table.header-row`    | `<tr>`       |                                                                                         |
+| Header          | `table.header`        | `<th>`       | `scope="col"`. One per column.                                                          |
+| Sort button     | `table.sort`          | `<button>`   | Inside the header of a sortable column. Holds the label.                                |
+| Sort icon       | `table.sort-icon`     | icon         |                                                                                         |
+| Marker          | `field.marker`        | `<span>`     | In the header of a required column, with visually hidden "required" text beside it ([editing](../editing.md#labels-and-required-columns)). |
+| Select header   | `table.select-header` | `<th>`       | Tier 1.x. Holds the select-all checkbox.                                                |
+| Toggle header   | `table.toggle-header` | `<th>`       | When `detail` is given. A visually hidden name.                                         |
+| Actions header  | `table.actions-header` | `<th>`      | When the table has an actions column. Holds the Add action.                             |
+| Body            | `table.body`          | `<tbody>`    |                                                                                         |
+| Row             | `table.row`           | `<tr>`       | A display row, the create row or an edit row.                                           |
+| Cell            | `table.cell`          | `<td>`       | `<th scope="row">` in a [row header](./column.md#props) column.                         |
+| Select cell     | `table.select-cell`   | `<td>`       | Tier 1.x. Holds the row's checkbox.                                                     |
+| Toggle cell     | `table.toggle-cell`   | `<td>`       |                                                                                         |
+| Toggle          | `table.toggle`        | `<button>`   | Opens and closes the row's detail.                                                      |
+| Actions         | `table.actions`       | `<td>`       | Row actions; in an editor row, the form and its actions.                                |
+| Detail row      | `table.detail-row`    | `<tr>`       | Directly after its row, while open.                                                     |
+| Detail          | `table.detail`        | `<td>`       | Spans every column. Holds the `detail` snippet.                                         |
+| Message row     | `table.message-row`   | `<tr>`       | Under an editor row, while its form has a form-level message.                           |
+| Empty           | `table.empty`         | `<td>`       | Spans every column. Holds core's [`EmptyState`](../../core/components/empty-state.md) or the `empty` snippet. |
+| Foot            | `table.foot`          | `<tfoot>`    | When any column has a `summary`. Stays at the bottom of the scrolling region.           |
+| Summary cell    | `table.summary`       | `<td>`       |                                                                                         |
+| Pagination      | `table.pagination`    | `<div>`      | When `paginated`. The bar under the scrolling region, outside it. Holds the row summary and core's [`Pagination`](../../core/components/pagination.md). |
+| Row summary     | `table.row-summary`   | `<p>`        | In the pagination bar, when the total is known ([paging](../data.md#paging)).           |
+
+Column order in the markup is the order on screen, pinned columns
+included, so reading order and visual order agree.
+
+## API
+
+### Types
+
+```ts
+type TableProcessing = "internal" | "external";
+type TableSelectionMode = "none" | "single" | "multiple"; // tier 1.x
+```
+
+`TableRows`, `TableRowsSource`, `TableRowOf`, `TableSortTerm`, `TableSortDirection`
+and `TablePageChangeReason` are in the [data model](../data.md#types);
+`TableEditing` and the editing types in
+[row editing](../editing.md#types).
+
+The component is generic over `Row`, inferred from `rows`.
+
+### Props
+
+Rest props go to the `<table>`. The props type extends
+`HTMLTableAttributes`. The table has no `label` prop: name it with
+`aria-label`, or with `aria-labelledby` pointing at a visible heading
+([Accessibility](#accessibility)).
+
+**Data** — specified in the [data model](../data.md#props-on-table).
+
+| Prop              | Type                    | Default            | Notes                                                    |
+| ----------------- | ----------------------- | ------------------ | -------------------------------------------------------- |
+| `rows`            | `TableRows<Row>`        | required           | An array or a rows source.                               |
+| `rowKey`          | `(row: Row) => Key`     | `(row) => row.id`  | Identity of a row.                                       |
+| `loading`         | `boolean`               | `false`            | Rows are being reloaded.                                 |
+| `processing`      | `TableProcessing`       | `"internal"`       | Whether the table sorts and pages, or shows the rows as given. |
+| `sort`            | `readonly TableSortTerm[]` | `[]`            | Bindable. The order.                                     |
+| `paginated`       | `boolean`               | `false`            | One page at a time, with a pagination control.           |
+| `page`            | `number`                | `1`                | Bindable. The current page, counted from 1.              |
+| `pageSize`        | `number`                | `25`               | Bindable. Rows per page.                                 |
+| `pageSizeOptions` | `readonly number[]`     | —                  | Offers a page-size choice.                               |
+| `total`           | `number`                | —                  | Rows in all, before paging. Needed under external processing. |
+| `filtered`        | `boolean`               | `false`            | The rows are a filtered subset; changes the empty title. |
+
+**State**
+
+| Prop         | Type              | Default  | Notes                                                                            |
+| ------------ | ----------------- | -------- | -------------------------------------------------------------------------------- |
+| `expanded`   | `Key[]`           | `[]`     | Bindable. Keys of the rows whose detail is open.                                 |
+| `editing`    | `TableEditing`    | `null`   | Bindable. The open editor ([editing](../editing.md)).                            |
+| `selectionMode` | `TableSelectionMode` | `"none"` | Tier 1.x. See [Row selection](#row-selection).                             |
+| `selected`   | `Key[]`           | `[]`     | Tier 1.x. Bindable. Keys of the selected rows.                                   |
+| `selectable` | `(row: Row) => boolean` | —  | Tier 1.x. Rows for which it returns `false` cannot be selected.                  |
+| `controller` | `TableController` | —        | Holds the table's state instead of the props. A state prop that is passed as well wins for that prop ([controller](../controller.md#state)). |
+
+**Editing** — specified in [row editing](../editing.md#props-on-table).
+
+| Prop                   | Type                                             | Default           | Notes                                    |
+| ---------------------- | ------------------------------------------------ | ----------------- | ---------------------------------------- |
+| `editorSchema`         | a Standard Schema                                | —                 | Checks an editor's values in the browser before `oncreate` or `onupdate`. Optional. |
+| `editorForm`           | `(row: Row \| undefined) => FormController`      | —                 | The alternative to the handlers: supplies each session's form. |
+| `creatable`            | `boolean`                                        | by what is given  | Rows can be created.                     |
+| `editable`             | `boolean`                                        | by what is given  | Rows can be edited.                      |
+| `editorLabelPlacement` | core's `LabelPlacement`                          | `"floating"`      | How editor controls show their label.    |
+| `saveEnabledWhen`      | the forms package's `SubmitButtonEnabledWhen`    | as `SubmitButton` | The gate of the save action, together with `form.ready`. |
+| `confirmDelete`        | `boolean \| TableDeleteConfirmation \| ((row: Row) => TableDeleteConfirmation)` | `true` | Ask before deleting; optionally require a typed phrase. |
+
+**Appearance and layout**
+
+| Prop            | Type                        | Default      | Notes                                                                                     |
+| --------------- | --------------------------- | ------------ | ----------------------------------------------------------------------------------------- |
+| `density`       | `Density`                   | from context | See [Density](#density).                                                                  |
+| `initialColumn` | `string`                    | —            | Field of the column to scroll to at first mount. See [Horizontal position](#horizontal-position). |
+| `actionsWidth`  | `string`                    | —            | CSS length for the actions column. Without it the column fits its content.                |
+| `class`         | `ClassValue`                | —            | Root.                                                                                     |
+| `classes`       | parts: every part in Anatomy except `overlay` and `marker` | — | In camelCase: `groupHeader`, `sortIcon`, `detailRow`, `rowSummary`. |
+| `ref`           | `HTMLTableElement \| null`  | `null`       | Bindable. The `<table>`.                                                                  |
+
+### Snippets
+
+| Snippet    | Arguments                    | Notes                                                                                           |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| `children` | —                            | Required. The [`Column`](./column.md)s. Nothing else belongs here.                              |
+| `detail`   | `({ row, key })`             | Its presence makes rows expandable. Rendered under an expanded row.                             |
+| `actions`  | `({ row, key, defaults })`   | Replaces the content of a display row's actions cell. `defaults` is a snippet that renders the built-in Edit and Delete actions; render it among your own, or leave it out. |
+| `empty`    | `({ filtered })`             | Replaces the default empty state. `filtered` is the table's prop of that name.                  |
+| `formContent` | `({ form, row, mode })`   | Rendered inside an editor session's form element ([row editing](../editing.md#snippets-on-table)). |
+
+```svelte
+<!-- inline -->
+<Table rows={suppliers}>
+  <Column field="name" label="Name" />
+
+  {#snippet detail({ row })}
+    <SupplierContacts supplier={row} />
+  {/snippet}
+</Table>
+
+<!-- as an attribute -->
+{#snippet contacts({ row })}
+  <SupplierContacts supplier={row} />
+{/snippet}
+
+<Table rows={suppliers} detail={contacts}>
+  <Column field="name" label="Name" />
+</Table>
+```
+
+### Callbacks
+
+| Callback             | Arguments                                         | Notes                                                    |
+| -------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| `onsortchange`       | `(sort, { field, direction })`                    | A header was pressed ([data model](../data.md#callbacks-on-table)). |
+| `onpagechange`       | `(page, { reason })`                              | The table wrote `page`.                                  |
+| `onpagesizechange`   | `(pageSize, {})`                                  | A page size was chosen.                                  |
+| `onexpandedchange`   | `(keys, { key, expanded })`                       | A row's detail was opened or closed.                     |
+| `onselectedchange`   | `(keys, { reason })`                              | Tier 1.x. `reason`: `"row"`, `"range"`, `"all"`.         |
+| `oneditingchange`    | `(editing, { reason })`                           | [Row editing](../editing.md#callbacks-on-table).         |
+
+**Handlers** — plain functions the page writes; each may return a promise
+([row editing](../editing.md#handlers-on-table)).
+
+| Handler    | Arguments                    | Notes                                    |
+| ---------- | ---------------------------- | ---------------------------------------- |
+| `oncreate` | `(values)`                   | Saves a new row. Makes rows creatable.   |
+| `onupdate` | `(values, { row, key })`     | Saves an edited row. Makes rows editable. |
+| `ondelete` | `(row)`                      | Deletes a row. Makes rows deletable.     |
+
+### Exported methods
+
+None. State is bindable; the one imperative action, scrolling to a column,
+is on the [controller](../controller.md#scrolling-to-a-column).
+
+## Behavior
+
+### Layout
+
+- **Height.** The root fills the height of its container and the rows
+  scroll inside it, so the header, the summary and the pagination stay in
+  view. Give the container a height. This also holds when the root is a
+  flex child: it shrinks to the space it is given without the consumer
+  setting `min-height`. In a container with no height of its own, the
+  table is as tall as its rows and the page scrolls.
+- **Fewer rows than fit.** Rows keep their natural height. The space
+  below them is plain surface in the row background; the summary row, if
+  any, rests at the bottom edge.
+- **Width.** The table is at least as wide as its container. When the
+  columns need more, the region scrolls sideways.
+- **Column widths.** A column with a `width` has exactly that width. A
+  column without one is as wide as its widest content.
+- **Text does not wrap** in header and body cells. A cell whose column
+  has a `width` clips its text with core's
+  [`Truncate`](../../core/components/truncate.md), which offers the full
+  text only when it is actually clipped, and makes a clipped cell a tab
+  stop so the full text can be read with the keyboard
+  ([`Column`](./column.md#the-value-and-the-cell) can switch that off).
+  The detail area and the empty state wrap normally.
+- **The header** (group row and header row) stays at the top of the
+  scrolling region. **The summary row** stays at the bottom.
+- **Pinned columns** stay at their edge while the rest scrolls sideways
+  ([`Column`](./column.md#pinning)). The detail toggle column is always
+  pinned to the start, and the actions column to the end except in a
+  narrow container ([Small screens](#small-screens)). A line marks the
+  boundary between pinned and scrolling columns.
+- **The frame.** The root draws the outer border, and the scrollbars sit
+  inside it.
+- Things that span the table (the detail area, the empty state, a form
+  message) stay within the visible width and do not ride along with the
+  horizontal scroll.
+
+### Density
+
+`density` sets core's `data-ui-density` attribute on the root, and that is
+all it does ([density](../../core/foundations/density.md)). Row height,
+cell padding and text size follow from the scope through tokens, and so
+does every control rendered inside the table: editor inputs, row actions,
+the pagination. Without the prop the table is in whatever density
+surrounds it.
+
+### Sorting, paging, loading, empty
+
+As the [data model](../data.md) specifies: sortable headers cycle
+ascending, descending, off; `paginated` adds the pagination control; the
+scrolling region is under a loading overlay while rows load; an empty
+table shows an empty state.
+
+### Expandable rows
+
+Giving a `detail` snippet makes every row expandable.
+
+- A toggle column is added before the first column. Each row's toggle
+  opens and closes that row's detail; several rows can be open at once.
+- The open rows are `expanded`, a list of keys, bindable. A press writes
+  the list and calls `onexpandedchange`.
+- The detail renders in its own row directly under its row, in one cell
+  spanning the table. Any content goes there, another table included.
+- The detail area is as wide as the visible part of the table and stays
+  put under horizontal scroll. Content wider than that scrolls inside the
+  detail area.
+- A detail is rendered only while open. Closing it discards its state.
+- Expansion is independent of editing: the row being edited can be
+  expanded and collapsed.
+- The toggle's icon is `chevronRight`, turned downward while open, with a
+  short transition from motion tokens; none with reduced motion.
+- Keys in `expanded` that match no row shown are kept and have no effect.
+
+### Row actions
+
+The table has an actions column, at the end, when rows are creatable,
+editable or deletable ([row editing](../editing.md#what-turns-editing-on)),
+or the `actions` snippet is given.
+
+- Its header holds the Add action when rows are creatable; otherwise
+  the visible text `labels.table.actions`.
+- Display rows show Edit and Delete as the props allow, or the `actions`
+  snippet. Each built-in action is a core
+  [`IconButton`](../../core/components/icon-button.md), so it has a name
+  and a tooltip.
+- What the actions do is in [row editing](../editing.md).
+- For more than a few custom actions, put a core
+  [`Menu`](../../core/components/menu.md) in the `actions` snippet.
+
+### Summary row
+
+When any column has a `summary` snippet, the table has a footer row. Each
+column's summary cell renders its snippet; columns without one get an
+empty cell ([`Column`](./column.md#snippets)).
+
+### Horizontal position
+
+- `initialColumn` names a column to bring to the start of the scrolling
+  part when the table first mounts, so a calendar of many months can open
+  on the current one. It glides there (instantly with reduced motion).
+- It is applied once. If the user scrolls before it has finished, it is
+  abandoned and the user's position stands.
+- Later jumps are
+  [`controller.scrollToColumn`](../controller.md#scrolling-to-a-column).
+- The scroll position is kept across reloads, sorting, paging and
+  editing, because none of them remounts the table.
+
+### Row selection
+
+Tier 1.x. Specified now so the names are settled.
+
+- `selectionMode="multiple"` adds a checkbox column before everything else,
+  pinned to the start. `selected` is the list of selected keys, bindable.
+- A row's checkbox toggles that row. `Shift` with a press selects every
+  row between the last toggled row and this one.
+- **The header checkbox** refers to the rows shown that can be selected:
+
+  | Rows shown that are selected | Header checkbox | Pressing it                  |
+  | ---------------------------- | --------------- | ---------------------------- |
+  | None                         | Unchecked       | Selects all of them.         |
+  | Some                         | Mixed           | Selects all of them.         |
+  | All                          | Checked         | Clears all of them.          |
+
+  It never changes keys of rows that are not shown (other pages), which
+  stay in `selected`.
+- `selectionMode="single"` has no header checkbox; selecting a row clears
+  the previous one.
+- `selectable` disables the checkbox of rows it rejects; the header
+  checkbox ignores them.
+- Selected rows have `data-selected` and the selected-row background.
+- The number selected is announced through core's announcer:
+  `labels.table.selectedCount(count)`.
+- What is done with the selection (a toolbar of bulk actions) is the
+  page's.
+
+### Small screens
+
+A table stays a table at every width. It does not turn into cards.
+
+- The region scrolls sideways, by touch as any scrolling area does.
+- **Pins give way when there is no room.** The rule is about the table's
+  own container, not the viewport: it applies when the container is
+  narrower than core's compact width, through the container-query
+  variants of the
+  [compact breakpoint](../../core/foundations/tokens.md#breakpoint)
+  (`@max-ui-compact:`). It is plain CSS, so it holds at first paint.
+
+  | In a compact container       | No editor open                                  | An editor open (`data-editing` on the root)        |
+  | ---------------------------- | ----------------------------------------------- | -------------------------------------------------- |
+  | The toggle column            | Pinned                                          | Pinned                                             |
+  | Data columns pinned to start | Only the first stays pinned                     | None stays pinned                                  |
+  | Data columns pinned to end   | Not pinned                                      | Not pinned                                         |
+  | The actions column           | Not pinned: it scrolls with the rest, at the end | Pinned in the editor row only; other rows as before |
+
+  At 320 px a pinned toggle, a pinned data column and three pinned actions
+  would leave almost nothing to scroll. Releasing the actions column of
+  display rows gives the data the width; keeping the editor row's actions
+  pinned keeps Save and Cancel in reach, and releasing the data pins while
+  editing leaves room for the editors to pass.
+- Row actions, toggles and sortable headers have a hit area of at least
+  44 by 44 px on coarse pointers; the hit area may exceed the visible
+  control.
+- Clipped text has no tooltip on touch; `Truncate` makes it reachable as
+  its spec says.
+- The pagination control switches to its compact form by its own rule.
+- Popups opened from inside the table (an editor's select, a row menu)
+  become sheets as [core specifies](../../core/engines/presentation.md).
+
+### Server rendering
+
+- Columns register while the table's children render, before the table's
+  own markup, on the server too. The first server render therefore has
+  every column, in order.
+- Rows, an open editor and expanded details render on the server from the
+  props. A rows source that has not loaded renders the loading state.
+- Nothing in the first render depends on measuring. Pinned columns use
+  their declared widths until the client has measured the real ones.
+
+## Keyboard
+
+The table is not a composite widget. Every interactive element in it is
+its own tab stop, in reading order.
+
+| Where                         | Key                     | Action                                                              |
+| ----------------------------- | ----------------------- | ------------------------------------------------------------------- |
+| Anywhere                      | `Tab`, `Shift+Tab`      | Next or previous tab stop: sortable headers, the Add action, then per row the checkbox, the toggle, any controls in cells, any cell whose text is clipped, the row actions; then the pagination. |
+| A clipped cell                | —                       | Focusing it shows its full text, as [`Truncate`](../../core/components/truncate.md) specifies. It is a tab stop only while it is clipped. |
+| A sortable header             | `Enter`, `Space`        | Cycles that column's order.                                         |
+| A detail toggle               | `Enter`, `Space`        | Opens or closes the row's detail.                                   |
+| A row checkbox (1.x)          | `Space`                 | Toggles the row. With `Shift`: the range.                           |
+| A row action                  | `Enter`, `Space`        | Activates it.                                                       |
+| A typed-entry editor          | `Enter`                 | Saves the editor row ([editing](../editing.md#the-editor-row)).     |
+| The scrolling region, focused | Arrow keys, `Page Up`, `Page Down`, `Home`, `End` | Scroll, as the browser does. The region is a tab stop only when it overflows and holds nothing focusable, as [`ScrollArea`](../../core/components/scroll-area.md) specifies. |
+
+When focus moves to an element behind the sticky header or a pinned
+column, the region scrolls so that the element is fully visible beside
+them.
+
+## Accessibility
+
+- **A native table**, not a grid. `<table>`, `<thead>`, `<tbody>`,
+  `<tfoot>`, `<th>` and `<td>` carry their own roles; none is overridden.
+  Screen readers offer their table navigation, and announce a cell with
+  its headers.
+- **Header associations.** Column headers are `<th scope="col">`. Group
+  headers are `<th scope="colgroup">` spanning their columns. The cells
+  of a column marked [`rowHeader`](./column.md#props) are
+  `<th scope="row">`, so a row is announced by what it is.
+- **Name.** `aria-labelledby` on the table names it from a visible
+  heading; `aria-label` names it when there is none. Both reach the
+  `<table>` as rest props. Development warning when the table has
+  neither.
+- **Sorting.** The header of a sorted column has `aria-sort="ascending"`
+  or `"descending"`. Other headers have no `aria-sort`. The sort control
+  is a `<button>` whose name is the column's label; the icon is
+  decorative. A change is announced through core's announcer
+  ([announcements](../data.md#announcements)).
+- **Detail toggle.** A `<button>` with `aria-expanded` and, while open,
+  `aria-controls` pointing at the detail row. Its name is
+  `labels.table.details` and does not change with the state. The toggle
+  column's header has that name too, visually hidden.
+- **Row actions.** Icon buttons with names (`labels.table.edit`,
+  `labels.table.delete`). When a column is the row header, each action is
+  described by that row's header cell (`aria-describedby`), so "Edit" is
+  heard with the row it belongs to. The actions column's header text is
+  `labels.table.actions`, visually hidden when the Add action is there.
+- **Selection** (1.x). Each checkbox is named `labels.table.selectRow`,
+  described by the row header; the header checkbox is named
+  `labels.table.selectAll` and uses the mixed state. The state is carried
+  by the checkboxes, not by `aria-selected`, which does not apply to rows
+  of a table.
+- **Paged tables.** When the total is known, the table has
+  `aria-rowcount` and each row `aria-rowindex`, so a row's position in
+  the whole set is announced, not only its position on the page.
+- **Loading.** The overlay makes the rows inert and announces
+  `labels.table.loading`, as
+  [`LoadingOverlay`](../../core/components/loading-overlay.md) specifies.
+- **Result counts** are announced when a reload ends, through core's
+  announcer
+  ([announcements](../data.md#announcements)). The table has no live
+  region of its own.
+- **Clipped cells.** A cell whose text is clipped is a tab stop while it
+  is clipped, so a keyboard user can read the full text; a column can opt
+  out with `clippedFocusable={false}` when the same text is available
+  elsewhere in the row. In a table of many narrow columns that adds tab
+  stops, which is the price of the text being reachable at all.
+- **Required columns.** The header of a required column carries visually
+  hidden "required" text; the marker glyph is decorative
+  ([editing](../editing.md#labels-and-required-columns)).
+- **Editors.** Each editor control is named by its column's label;
+  required and invalid states and messages are the field's own
+  ([editing](../editing.md#labels-and-required-columns)).
+- **Focus** is never left on an element that was removed: closing an
+  editor, deleting a row and closing a detail each say where focus goes
+  ([editing](../editing.md#saving)). Closing a detail that contains focus
+  moves focus to its toggle.
+- **Color is not the only signal**: the sort direction is an icon, the
+  editor row has its actions, a selected row has its checkbox.
+- **Forced colors**: the frame, the row lines and the pinned boundary
+  stay visible.
+
+**When it would become a grid.** A grid (`role="grid"`, one tab stop,
+arrow keys moving between cells) is a different widget: it takes over the
+arrow keys from screen-reader table navigation and requires a mode for
+using the controls inside a cell. It is right for spreadsheet-like data
+entry and wrong for a table that is mostly read, which is what this
+component is for. It is not part of 1.0 or 1.x. If it is added later, it
+is an explicit mode following the WAI-ARIA grid pattern in full, never a
+side effect of another prop.
+
+## Forms
+
+Not a form control: no `name`, no value, nothing submitted by the table
+itself. Editor rows contain a form per session, specified in
+[row editing](../editing.md#the-form-element). A table may be placed
+inside a form; its editors must then not be used, since forms do not
+nest. Development warning: a table whose rows are creatable or editable,
+rendered inside a `<form>`.
+
+## Styling hooks
+
+**Attributes on the root**: `data-ui="table"`, `data-ui-density` when
+`density` is set, `data-loading` while rows load, `data-editing` while an
+editor is open.
+
+**Attributes on parts**:
+
+| Part            | Attributes                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| Header          | `aria-sort`; `data-sortable`; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary |
+| Row             | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                      |
+| Cell            | `data-align`; `data-pin`; `data-pin-edge`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
+| Toggle          | `aria-expanded`                                                                              |
+
+**Recipe** (`recipes.table`):
+
+| Key                 | Styles                                                                    |
+| ------------------- | ------------------------------------------------------------------------- |
+| `base`              | The root: frame, radius, surface, the column layout of region and pagination |
+| `parts.scroll`      | The scrolling region                                                      |
+| `parts.table`       | The table element: separate borders, text size                            |
+| `parts.head`, `parts.body`, `parts.foot` | The three row groups: the sticky header and footer, the body |
+| `parts.groupRow`, `parts.headerRow` | The two header rows                                         |
+| `parts.groupHeader`, `parts.header` | Header cells: surface, weight, padding, the sticky position   |
+| `parts.selectHeader`, `parts.toggleHeader`, `parts.actionsHeader` | The headers of the checkbox (1.x), toggle and actions columns |
+| `parts.sort`, `parts.sortIcon` | The sort control and its states                                  |
+| `parts.row`         | Row surface, hover, the editor, expanded and selected states              |
+| `parts.cell`        | Padding, the row line, alignment, the pinned surface and boundary line    |
+| `parts.toggleCell`, `parts.toggle` | The detail toggle                                          |
+| `parts.selectCell`  | The checkbox column (1.x)                                                 |
+| `parts.actions`     | The actions cell and the gap between actions                              |
+| `parts.detailRow`, `parts.detail` | The detail area                                             |
+| `parts.messageRow`  | The form message row                                                      |
+| `parts.empty`       | The empty cell                                                            |
+| `parts.summary`     | Summary cells                                                             |
+| `parts.pagination`, `parts.rowSummary` | The pagination bar and the row summary in it           |
+
+**Component tokens**: `--ui-table-radius`, `--ui-table-border-color`,
+`--ui-table-header-surface`, `--ui-table-row-surface`,
+`--ui-table-row-hover-surface`, `--ui-table-editor-surface`,
+`--ui-table-selected-surface`, `--ui-table-cell-padding-x`,
+`--ui-table-cell-padding-y`, `--ui-table-row-min-height`. The last three
+take their values from the shared space tokens, which is how density
+reaches them.
+
+Pinned cells need an opaque surface to cover what scrolls under them, so
+row surfaces are never transparent.
+
+## Configuration
+
+- `defaults.Table` — default props.
+- **Labels** (`labels.table`):
+
+  | Key             | Default                                                    |
+  | --------------- | ---------------------------------------------------------- |
+  | `empty`         | `"No rows"`                                                |
+  | `emptyFiltered` | `"No rows match the filter"`                               |
+  | `loading`       | `"Loading rows"`                                           |
+  | `actions`       | `"Actions"`                                                |
+  | `details`       | `"Details"`                                                |
+  | `add`           | `"Add row"`                                                |
+  | `edit`          | `"Edit"`                                                   |
+  | `save`          | `"Save"`                                                   |
+  | `reset`         | `"Reset"`                                                  |
+  | `cancel`        | `"Cancel"`                                                 |
+  | `delete`        | `"Delete"`                                                 |
+  | `deleteTitle`   | `"Delete this row?"`                                       |
+  | `deleteDescription` | `"This cannot be undone."`                             |
+  | `sorted`        | `(label, direction) => "Sorted by " + label + ", " + (direction === "asc" ? "ascending" : "descending")` |
+  | `unsorted`      | `"Sorting removed"`                                        |
+  | `rowCount`      | `(count) => count === 1 ? "1 row" : count + " rows"`       |
+  | `rowSummary`    | `(from, to, total) => from + "–" + to + " of " + total`    |
+  | `selectRow`, `selectAll`, `selectedCount` | Tier 1.x.                        |
+
+- **Icons**: from core's set, `chevronRight`, `plus`, `check`, `close`.
+  Added by this package: `sortAscending` and `sortDescending` (arrows up
+  and down), `edit` (a pencil), `delete` (a bin), `reset` (a
+  counter-clockwise arrow).
+
+## Usage sketches
+
+```svelte
+<!-- A read-only table of rows held in the browser -->
+<Table rows={suppliers} aria-label="Suppliers">
+  <Column field="name" label="Name" sortable rowHeader />
+  <Column field="city" label="City" sortable />
+  <Column field="orders" label="Orders" align="end" sortable />
+</Table>
+```
+
+```svelte
+<!-- Editable: plain functions that call the API -->
+<Table
+  rows={products}
+  oncreate={async (values) => {
+    await api.createProduct(values);
+    await reload();
+  }}
+  onupdate={async (values, { row }) => {
+    await api.updateProduct(row.id, values);
+    await reload();
+  }}
+  ondelete={async (row) => {
+    await api.deleteProduct(row.id);
+    await reload();
+  }}
+  aria-labelledby="products-heading"
+>
+  <Column field="name" label="Name" required rowHeader>
+    {#snippet editor({ wire })}
+      <TextInput {...wire.field()} />
+    {/snippet}
+  </Column>
+
+  <Column field="price" label="Price" align="end" format={formatPrice} required>
+    {#snippet editor({ wire })}
+      <NumberInput {...wire.number()} min={0} />
+    {/snippet}
+  </Column>
+</Table>
+```
+
+```svelte
+<!-- Editable in a SvelteKit app: the page supplies a remote form per session -->
+<script lang="ts">
+  import { remoteForm } from "@privaty/ui-forms/sveltekit";
+</script>
+
+<Table
+  rows={products}
+  editorForm={(row) => (row ? remoteForm(updateProduct.for(row.id)) : remoteForm(createProduct))}
+  aria-label="Products"
+>
+  …
+</Table>
+```
+
+```svelte
+<!-- Sorted and paged by the API: the page holds the state -->
+<script lang="ts">
+  let sort = $state<readonly TableSortTerm[]>([]);
+  let page = $state(1);
+  let pageSize = $state(25);
+</script>
+
+<Table
+  rows={result.rows}
+  total={result.total}
+  processing="external"
+  paginated
+  bind:sort
+  bind:page
+  bind:pageSize
+  {loading}
+  density="compact"
+  aria-label="Products"
+>
+  <Column field="name" label="Name" sortable />
+  <Column field="supplier" label="Supplier" sortField="supplierName" accessor={(p: Product) => p.supplier.name} sortable />
+</Table>
+```
+
+```svelte
+<!-- Filtered, sorted and paged through a query state: one spread -->
+<FilterBar queryState={list} />
+
+<Table rows={result.rows} {...list.table({ total: result.total, loading })} aria-label="Products">
+  <Column field="name" label="Name" sortable />
+  <Column field="price" label="Price" align="end" sortable />
+</Table>
+```
+
+`list` is a query state from
+[`@privaty/ui-query`](../../query-ui/state.md). The table does not import
+it; the spread is ordinary props.
+
+## Decisions
+
+- **Rest props go to the `<table>`**, which is where `aria-labelledby`
+  and the like belong; `class` goes to the root that frames it.
+- **Neutral state, no query.** Order and page are the bindable props
+  `sort`, `page` and `pageSize`; filtering is not the table's concern at
+  all (decided 2026-12-01;
+  [D28](../../README.md#decisions-so-far)). The reasoning is in the
+  [data model](../data.md#decisions).
+- **Saving is plain functions, or a form the page supplies.** See
+  [row editing](../editing.md#decisions).
+- **A table, not a grid.** See [Accessibility](#accessibility). v0 was
+  also a plain table; this records why it stays one.
+- **Horizontal scrolling on small screens.** A stacked card per row needs
+  a second rendering of every column, loses comparison across rows, and
+  cannot host the editor row. Releasing pins when space is short keeps
+  the scrolling table usable on a phone.
+- **`density` only sets the attribute.** v0's table provided a density
+  context of its own for the controls inside it. The attribute scope does
+  that for everything, with no script.
+- **`classes` replaces eight class props.**
+- **`data-column`, not `data-field`, on a column's cells.** Core puts
+  `data-field` on the root of every form field. An editor cell contains
+  one, so the same attribute on the cell would make `[data-field]` match
+  both the cell and the field inside it.
+- **`detail`, not `expanded`, for the snippet**, because `expanded` is
+  the bindable list of open rows in the shared vocabulary.
+- **`expanded` is bindable.** v0 kept the open rows privately, so a page
+  could not open a row or remember which were open.
+- **No `label` prop.** In the shared vocabulary `label` is the visible
+  name of a control. A table is named like core's surfaces: by a visible
+  heading through `aria-labelledby`, or by `aria-label`.
+- **`selectionMode`,** the shared name for how a collection selects
+  ([conventions §3](../../conventions.md#value-and-state)), as on core's
+  `Tree`.
+- **No live region of its own.** Sort, row-count and selection messages
+  go through core's announcer.
+- **In a compact container the actions column is released, except in the
+  editor row.** See [Small screens](#small-screens). The rule is decided
+  by container queries, so it needs no script and no measuring.
+- **Clipped cells are tab stops.** Core's `Truncate` makes clipped text
+  reachable by keyboard; hiding it from keyboard users to save tab stops
+  would be the wrong default, so the opt-out is per column.
+- **Row headers are opt-in per column.** The table cannot guess which
+  column identifies a row.
+- **Core's `Truncate` instead of a `title` on every cell.** v0 gave every
+  cell a native tooltip with its text, clipped or not. Native tooltips
+  are unreachable by keyboard and touch and repeat what is already
+  visible.
+- **No custom scrollbars.** v0 styled its own where classic scrollbars
+  render. That is the theme's and `ScrollArea`'s job now. The scrolling
+  region is core's `ScrollArea`, which is in core 1.0.
+- **Selection is specified but later.** v0 has none; reserving the names
+  now avoids a second naming pass.
+- Carried over from v0: rows keep their natural height in a tall
+  container (stretching rows to fill was tried and looked wrong); pinned
+  offsets come from measured widths, with declared widths only until
+  measuring is possible; spanning content sticks to the visible width.
+
+## Acceptance checklist
+
+- [ ] Renders a native table with `scope` on every header cell; group
+      headers span their columns; a `rowHeader` column renders row
+      header cells.
+- [ ] `aria-label` or `aria-labelledby` names the table; a table with
+      neither warns in development.
+- [ ] The root fills a container with a height, also as a flex child, and
+      scrolls inside; without a height it grows with its rows.
+- [ ] Header and summary stay in view while scrolling down; pinned
+      columns, the toggle column and the actions column stay in view
+      while scrolling sideways, with the boundary line.
+- [ ] Rows do not stretch when they do not fill the height; the summary
+      row rests at the bottom edge.
+- [ ] A cell in a column with a `width` clips and offers its full text
+      only when clipped.
+- [ ] `density` sets `data-ui-density` on the root; rows and controls
+      inside follow; without it the surrounding density applies.
+- [ ] `detail` adds the toggle column; `expanded` binds two ways;
+      `onexpandedchange` fires for presses only; several rows can be
+      open; the detail stays within the visible width.
+- [ ] The actions column appears when rows are creatable, editable or
+      deletable, or for `actions`; the `actions` snippet can place
+      `defaults`.
+- [ ] `initialColumn` is applied once and yields to user scrolling;
+      scroll position survives reloads, sorting, paging and editing.
+- [ ] In a container narrower than the compact width, pins follow the
+      table under [Small screens](#small-screens), with and without an
+      open editor, at first paint and with scripting disabled.
+- [ ] Every interactive element is reachable with `Tab` in reading order,
+      and is scrolled clear of sticky parts when focused.
+- [ ] A clipped cell is a tab stop while clipped and shows its full text
+      on focus; a cell that fits is not; `clippedFocusable={false}` on its
+      column removes the stop.
+- [ ] The table renders no live region; its messages are heard through
+      core's announcer.
+- [ ] The row summary appears in the pagination bar when the total is
+      known.
+- [ ] `aria-sort`, `aria-expanded`, `aria-controls`, `aria-describedby`
+      on row actions, and `aria-rowcount` with `aria-rowindex` on paged
+      tables are present as specified.
+- [ ] Closing a detail that holds focus moves focus to its toggle.
+- [ ] Every string comes from `labels.table`; every icon from config.
+- [ ] `class`, `classes`, rest props and `ref` land where specified.
+- [ ] Server-renders every column, the rows, an open editor and open
+      details; hydrates without warnings; no layout depends on script for
+      first paint.
+- [ ] The checklists of the [data model](../data.md) and
+      [row editing](../editing.md) pass against this component.
+- [ ] Spreading the table props of a
+      [query state](../../query-ui/state.md#driving-a-table) drives order,
+      page, total and loading with no other wiring, and this package
+      imports nothing from that one or from `@privaty/query`.
+- [ ] Tier 1.x: selection behaves as specified, including the mixed
+      header checkbox and rows on other pages.
+
+## Open questions
+
+| #    | Question                                                                                                        | Leaning                                                                                                             |
+| ---- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| TA20 | Is the fixed rule for a narrow container (one pinned data column, the actions column released) right, or should pins be released by measured share of the width? | The fixed rule. Core's container-query variants of the compact breakpoint decide it in CSS at first paint; a measured rule cannot. |
+| TA21 | Should rows be clickable as a whole (`onrowclick`, a row link)?                                                  | Not in 1.0; v0 has none. A link in the row header cell is the accessible way to make a row lead somewhere.          |
+| TA22 | Should the detail of a row stay mounted while closed, to keep its state?                                         | No. Closed details are not rendered; a detail that must keep state holds it outside.                                |

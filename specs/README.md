@@ -1,0 +1,213 @@
+# Privaty UI v1 — specifications
+
+The v1 rewrite is spec-first. These documents say what gets built, what every
+component is called and how it behaves, before any library code exists. They
+are also the tracker: one place to see what to build next and how far along
+we are.
+
+Branch `v1-rewrite` · started 2026-12-01 · no library code is written for a
+component until its spec is approved.
+
+## Where we are
+
+| #   | Step                                                                                                      | State                                  |
+| --- | --------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                                  | Done                                   |
+| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs                    | Approved 2026-12-01                    |
+| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue)            | Written and reviewed; awaiting approval |
+| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                                      | Rewritten 2026-12-01 to the API-first model (D26); awaiting approval |
+| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                                   | Restructured 2026-12-01 without query (D28); awaiting approval |
+| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                                | Written and reviewed; awaiting approval |
+| 7   | `@privaty/query` spec ([query/](query/README.md))                                                         | Written and reviewed; stays here until building starts (D29) |
+| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                                | Written 2026-12-01 (D28); awaiting approval |
+| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                             | Done 2026-12-01; the rewritten forms, tables and query UI specs reviewed again the same day |
+| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled                    | Done 2026-12-01 (D19–D29)              |
+| 11  | Detailed review and approval of the specs                                                                 | **Next**                               |
+| 12  | Build begins, following the [build phases](core/README.md#build-phases)                                   | Not started                            |
+
+## Documents
+
+| Document                                 | What it holds                                                                     | Status                          |
+| ---------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| [conventions.md](conventions.md)         | The rules every component in every library follows                                | Approved, amended since         |
+| [core/README.md](core/README.md)         | Core scope, the full component catalogue, tiers, build order, renames from v0      | Approved, amended since         |
+| [core/foundations/](core/foundations/)   | Theming, tokens, recipes, config, theme switching, density, utilities (7 files)   | In review                       |
+| [core/engines/](core/engines/)           | The shared machinery several components depend on (11 files)                      | In review                       |
+| [core/components/](core/components/)     | One spec per component (71 files: the 55 of tier 1.0, the 15 of tier 1.x, and the outlines of the 13 later ones in one file) | In review; three were approved at the checkpoint and amended since |
+| [forms/](forms/README.md)                | `@privaty/ui-forms`: form state, validation, wiring controls to a form; the API-first way to submit and the SvelteKit one (13 files) | In review |
+| [tables/](tables/README.md)              | `@privaty/ui-tables`: tables, sorting, paging, row editing (6 files)              | In review                       |
+| [layouts/](layouts/README.md)            | `@privaty/ui-layouts`: frame, navigation, page scaffolds (14 files)               | In review                       |
+| [query-ui/](query-ui/README.md)          | `@privaty/ui-query`: the filter bar, search and the query state of a list (3 files) | In review                     |
+| [query/](query/README.md)                | `@privaty/query`: the engine. Definition API, wire format, converters (5 files). Not UI; becomes its own project when building starts | In review |
+| [open-questions.md](open-questions.md)   | Index of every open question in every spec, each with its leaning                 | Generated                       |
+
+Status values: `Not started` → `Draft` → `In review` → `Approved` → `Built`.
+`Outline` marks the later-tier components in
+[core/components/later.md](core/components/later.md). The per-component
+status lives in each package's catalogue table.
+
+## Decisions so far
+
+Settled on 2026-12-01. Changing one of these means revisiting the
+specs that depend on it.
+
+| #   | Decision                                                                                                                                                                                                                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Stack stays**: Svelte 5 and Tailwind v4. Everything else — naming, APIs, theming architecture, visual details — is open for redesign.                                                                                            |
+| D2  | **Props first.** One component per control, configured by props and bindings. Snippets customize rendering. Named child components only where the consumer inherently authors the structure (tabs, menus, accordions).           |
+| D3  | **Snippets are the escape hatch, and work both ways.** Every snippet prop can be written inline inside the component or passed as an attribute. Common customization is covered by plain props and option data, not snippets.    |
+| D4  | **Custom popups everywhere, fully responsive.** No browser-drawn pickers, select popups or validation bubbles on any device. On small screens popups adapt (bottom sheets) instead of falling back to native controls.            |
+| D5  | **Tiling is a look, not a window manager.** Keep the padding and the separation of surfaces. No popout windows, minimize, docking or rearranging. This area is deliberately low priority.                                         |
+| D6  | **Theming gets much more customizable for end projects.** The architecture is open; the direction is that a project can restyle the library without forking it.                                                                   |
+| D7  | **Core first.** Core is specced as a complete, standalone library before any other package is considered. Order afterwards: forms, tables, layouts, query.                                                                        |
+| D8  | **Spec before code**, with a review checkpoint after the conventions, the catalogue and three example specs.                                                                                                                      |
+| D9  | **The renames from v0 are accepted** (was Q1): `Input`→`TextInput`, `Modal`→`Dialog`, the inline `DatePicker`→`Calendar`, `FieldFrame`→`Field`, and the rest of the [renames table](core/README.md#renames-from-v0).              |
+| D10 | **The 1.0 cut stands** (was Q2): the 49 components marked 1.0 in the [catalogue](core/README.md#catalogue).                                                                                                                       |
+| D11 | **Floating labels stay** (was Q3). Every control with a box supports them. A control whose box always shows something (date and time controls) keeps the label in its floated position permanently. Controls without a box fall back to their normal placement. The marker travels with the label, which also gives dense layouts such as table cells a visible required indicator. See [conventions §8](conventions.md#label-placement). |
+| D12 | **Resizable split panes stay as a late, low-priority item** (was Q4).                                                                                                                                                             |
+| D13 | **Change callbacks are `on<prop>change`**, one per bindable prop, lowercase like DOM handlers (was Q5).                                                                                                                           |
+| D14 | **"Nothing selected" is `null`** for non-text controls and `""` for text controls (was Q6).                                                                                                                                       |
+| D15 | **`Button` defaults to `variant="secondary"` and `type="button"`** (was Q7).                                                                                                                                                      |
+| D16 | **A `Button` whose click handler returns a promise is loading until it settles** (was Q8).                                                                                                                                        |
+| D17 | **Theming is CSS-variable tokens plus overridable recipes**, delivered through one CSS import (was Q9).                                                                                                                           |
+| D18 | **WebKit joins the test matrix** next to Chromium and Firefox (was Q10).                                                                                                                                                          |
+| D19 | **Six components are promoted to tier 1.0** (was Q11): `SkipLink`, `ScrollArea`, `ToggleButton`, `LoadingOverlay`, `Truncate`, `TagsInput`. Tables and layouts are built on them, and nothing should ship half ready for its dependents. Core 1.0 is now 55 components. This amends D10. |
+| D20 | **Table editing rows use floating labels by default, and the column header keeps its required marker as well** (was Q12). On a big table the headers are far from the row being edited, so each field names itself. `hidden` stays available for a compact row. |
+| D21 | **A floating label sits inside the box**, which makes the box taller (was Q13). It suits the current styling.                                                                                                                       |
+| D22 | **A card is `Tile variant="inset"`**, not a component of its own (was Q14).                                                                                                                                                       |
+| D23 | **The tables renames are accepted, and deleting a row asks for confirmation by default** (was Q17). For more critical actions `ConfirmDialog` has an opt-in "type to confirm" (`confirmPhrase`), which a table can ask for per row. |
+| D24 | **`CopyButton` moves to tier 1.x; `StatusDot` becomes a `Badge` variant and `ProgressCircle` a `Progress` variant** (was Q18).                                                                                                    |
+| D25 | **Danish labels ship as an optional import** next to the English defaults, after the 1.0 label keys have settled (was Q19).                                                                                                       |
+| D26 | **The API is the authority on validation, and forms are built for that** (was Q15). Most projects will have a separate API that the browser calls directly; validating again on a SvelteKit server would be waste. A form is made with `createForm`: a submit function, an optional schema for instant checks in the browser, and a mapper from the API's error response to fields. **SvelteKit stays first-class**: `remoteForm`, in its own entry point, builds the same controller on SvelteKit remote forms, so a pure SvelteKit app loses nothing. A future cross-language validator framework plugs into the schema and the mapper and nothing else. |
+| D27 | **Forms are not required to work without JavaScript.** Pages still render on the server; a form submits once the script has loaded. A SvelteKit remote form may happen to work without it, but nothing promises it. |
+| D28 | **Tables know nothing about query** (was Q16). A table exposes neutral sort and page state. A new package, `@privaty/ui-query`, built on the query engine and core, holds the filter bar, search and the query state of a list, and supplies a table with its props. Many tables need no filters, and the two should not be tangled. |
+| D29 | **The query engine is not UI and becomes its own project**, with a Go implementation expected next to the TypeScript one. Its spec stays in this repository until building starts. |
+
+## Open decisions
+
+None. Q1–Q19 are all settled (D9–D29).
+
+Every remaining open question has a leaning that gets built unless it is
+changed; they are indexed in [open-questions.md](open-questions.md).
+
+Names that are placeholders and open to change: the package name
+`@privaty/ui-query`, and the names introduced for the forms and tables
+APIs (`createForm`, `remoteForm`, the table's `processing` setting and its
+`oncreate` / `onupdate` / `ondelete` handlers).
+
+## Changes to what was approved
+
+The checkpoint documents were approved on 2026-12-01. Writing the remaining
+specs and the review changed them in these ways. None reverses a decision
+above; each is a correction or an addition, and each can be overturned.
+
+**Conventions**
+
+- Label placement gained `end` and `floating`, with a table of how each kind
+  of control resolves them (D11). Checkboxes and switches keep their label
+  beside them whatever the form's default is.
+- New shared names: `Key`, `HeadingLevel`, `HourCycle`, `TimeGranularity`;
+  the props `headingLevel`, `side`, `multiple`, `selectionMode`; `value` as
+  the identity of an item in a set.
+- State: a fourth way to hold it, "pass and listen" (a plain `value` plus
+  `onvaluechange`), which is what a forms layer needs; no bindable prop has
+  a declared fallback; a typed control commits only when the value changed.
+- `loading` means two different things, and each spec says which: the
+  control is busy, or the data it shows is on its way.
+- Every form control exports `focus()`.
+- Styling hooks: `data-size` is present whenever the size is known;
+  components may add documented `data-…` attributes of their own; a
+  component that wraps one other component carries its own name.
+- Accessibility baseline: every announcement goes through one announcer;
+  reflow at 320 CSS px; focus never fully covered; a recorded exception for
+  autofill on custom controls in 1.0.
+- `Escape` closes a visible tooltip and also reaches the layer underneath.
+
+**Core catalogue**
+
+- An eleventh engine, the [announcer](core/engines/announcer.md), added by
+  the accessibility review.
+- `Card` is a `Tile` variant (D22).
+- The compact breakpoint moved from config into the theme stylesheet, so
+  page shells are right on a phone before any script runs.
+
+**The three example specs**
+
+- `Button`: resolves `variant` and `size` from a `ButtonGroup`; stays
+  focusable when disabled inside a `Toolbar`; announces a loading state.
+- `Popover`: its sheet chrome (handle, close button, backdrop) is the
+  `Sheet`'s, not parts of its own; it is not hidden while it holds focus.
+- `Select`: in the sheet presentation focus moves into the sheet; a footer
+  is reachable with `Tab`; `Tab` in the searchable mode only chooses a row
+  the user moved to; the searchable trigger is named so its value is read.
+
+## The adversarial review
+
+Six independent reviewers, none of which had seen the reasoning behind the
+specs, each with one lens:
+
+| Review                                              | Findings | What it mostly found                                                                                  |
+| --------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| Conventions conformance, core components a–l        | 26       | Part lists out of step between Anatomy, `classes` and recipe; shared names reused without a reason     |
+| Conventions conformance, core components m–z        | 35       | The same, plus two specs written "by reference" that lacked their own key tables                       |
+| Cross-document consistency, core                    | 38       | Engines and components disagreeing; the approved examples predating the shared recipes                |
+| Accessibility and keyboard, core                    | 44       | Sheet presentation broke the keyboard model of choosers; no real mechanism behind "announced"; toasts over modals |
+| Technical feasibility, core (tested in three browsers) | 24    | Seven statements of fact that were wrong about the platform, Svelte or Tailwind                        |
+| Forms, tables, layouts and query                    | 49 + 5 nits | Contracts between the libraries that did not meet; dependencies on later-tier core components       |
+| Second pass: the rewritten forms, tables and query UI specs (after D26–D29) | 36 + 5 nits | Seams between the three packages; the forms backend boundary not carrying everything the controller needs |
+
+Every finding was checked against the text, then fixed, fixed differently,
+or rejected with a reason. The whole set then passed three mechanical
+checks: every relative link and anchor resolves, every component spec has
+the fourteen sections in order, and no superseded name is left behind.
+
+What the review did not cover:
+
+- **The fixes were not themselves reviewed a second time**, except that
+  the forms, tables and query UI specs were reviewed again after they were
+  rewritten. The core fixes were applied by the same process that wrote
+  the specs. A second pass over the amended core documents would be worth
+  doing before the build starts.
+- **Nothing was run.** The feasibility review tested platform claims in
+  isolation; no component exists. Each spec's "to verify when building"
+  list is real work, and the riskiest item is keeping toasts and
+  announcements usable over a modal dialog
+  ([layers](core/engines/layers.md#the-top-layer)), which needs a spike
+  before the overlay phase.
+- **No screen reader or real phone was used.** The accessibility review was
+  a reading of the specs against the patterns and success criteria.
+- **Visual design is not specified.** Token names and roles are; their
+  values are decided when the theme file is built.
+
+## How a component spec is laid out
+
+Every component spec has the same sections in the same order, so two specs
+can be compared side by side. A section that does not apply is kept and
+marked "None".
+
+Two files in `core/components/` are deliberately not component specs and do
+not follow the template: `later.md` (outlines of the later-tier components)
+and `card.md` (the record of deciding that a card is a `Tile` variant).
+
+1. **Header** — status, tier, build phase, what it replaces in v0.
+2. **Purpose** — what it is for, and what to use instead when it is the wrong
+   choice.
+3. **Anatomy** — the parts, their `data-ui` names and elements.
+4. **API** — props, snippets, callbacks, exported methods, where rest props
+   land. Only what differs from or adds to the shared contracts in
+   [conventions.md](conventions.md) is spelled out; the contracts are
+   referenced by name.
+5. **Behavior** — states and interactions, including pointer, touch and
+   small-screen behavior.
+6. **Keyboard** — the full key table.
+7. **Accessibility** — roles, names, announcements, focus.
+8. **Forms** — submission, reset and validation (form controls only).
+9. **Styling hooks** — variants, sizes, tokens, attributes, recipe keys.
+10. **Configuration** — labels, icons and default props read from config.
+11. **Usage sketches** — a few short examples of the API shape. Illustrative
+    only; not implementation.
+12. **Decisions** — choices made in this spec and why, including lessons
+    carried over from v0.
+13. **Acceptance checklist** — what must be true, and tested, before the
+    component counts as built.
+14. **Open questions** — anything that still needs a decision.

@@ -1,0 +1,269 @@
+# Submitting through SvelteKit: `remoteForm`
+
+Status: In review · Tier 1.0 · Phase 1 · v0: the only way; built into the
+`Form` component
+
+## Purpose
+
+The second way to make a form: a [controller](controller.md) on top of a
+SvelteKit remote `form` function. It is for pure SvelteKit applications,
+where the server that renders the page is also the one that stores the
+data.
+
+A form made this way gives up nothing compared with one made with
+[`createForm`](submission.md), and keeps everything remote forms offer:
+field issues raised by the server's schema or by the handler, a preflight
+schema for instant checks, queries refreshed in the same round-trip, and
+redirects.
+
+It lives in its own entry point, `@privaty/ui-forms/sveltekit`, so that
+the main entry imports nothing from SvelteKit. The differences from the
+function backend are in
+[one table](backend.md#how-the-two-backends-differ).
+
+## API
+
+### `remoteForm`
+
+```ts
+// @privaty/ui-forms/sveltekit
+function remoteForm<Input, Output>(
+  form: RemoteForm<Input, Output>,
+  options?: {
+    /** Standard Schema for instant checks in the browser (the preflight). */
+    schema?: StandardSchemaV1<Input, unknown>;
+    /** Starting values by field path. A field without one starts empty. */
+    initialValues?: Partial<Input>;
+    /** The id of the form's element. Default: derived from the remote form. */
+    id?: string;
+  },
+): FormController<Input, Output>;
+```
+
+- `form` is a SvelteKit remote form, or one of its keyed instances
+  (`form.for(key)`), which is how several copies of one form coexist: one
+  per table row.
+- The controller's value type is the remote form's input type, so field
+  paths in the [wiring](wiring.md) are checked against it.
+- Everything else about the returned controller is in
+  [controller](controller.md).
+
+## Behavior
+
+### What is sent
+
+- The browser collects the form data from the named controls that are
+  inside the `<form>` or associated with it through the `form` attribute
+  ([wiring](wiring.md#controls-outside-the-forms-element)), and the
+  framework sends it. The controller's own copy of the values is not what
+  is sent.
+- Values therefore travel as strings, in the formats core documents for
+  each control ([conventions §13](../conventions.md#13-language-and-formats),
+  [field engine](../core/engines/field.md#form-participation)): a number
+  as a plain decimal string, a date as an ISO string, a checked box as its
+  value, a list as one entry per item.
+- A field whose control is not in the document is not sent. A value the
+  user never sees is put there with
+  [`HiddenInput`](components/hidden-input.md).
+- The name each control carries is the framework's own name for that
+  field and kind. It comes from the backend through the wiring; a
+  hand-written `name` would get it wrong.
+
+### Validation
+
+- With a `schema`, the preflighted instance of the remote form is used for
+  everything, so checks run in the browser on every edit with no request.
+- Without one, each edit is validated by a request to the server,
+  debounced.
+- The server always judges a submission, by the remote function's own
+  schema and then by its handler, which can raise issues for a field or
+  for the form with `invalid(…)`.
+- The [validation model](validation.md) decides when any of this is asked
+  for and shown; it is the same model as for the function backend, driven
+  by different [flags](backend.md#what-the-four-flags-decide).
+
+### Server issues
+
+- They are the remote form's issues. Their paths are turned into dotted
+  strings.
+- They cannot be refreshed by the browser's own checks, so while any are
+  present the controller asks the server again as the user edits
+  ([validation](validation.md#server-issues)). A rule the server's schema
+  judges then updates live.
+- Issues the handler raised itself cannot be re-judged by a validation
+  request, because that runs the schema and not the handler. A passing
+  request clears them, and the next submit judges them again.
+
+### After a success
+
+- The result of the remote function is handed to `onsuccess`.
+- The form resets, unless `resetOnSuccess` is off.
+- Refreshing data is SvelteKit's: queries the handler refreshes come back
+  in the same response, and a redirect from the handler is followed. The
+  package does not interfere with either and adds nothing to them.
+
+### How it maps onto `FormBackend`
+
+The remote-form API is experimental. Every row is re-verified against the
+installed SvelteKit when this is built, and never taken from memory.
+
+| `FormBackend`                  | SvelteKit remote form                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| With a `schema`                | The preflighted instance is used for everything.                                                          |
+| `clientValidation`             | `true` when a `schema` was given.                                                                         |
+| `serverValidation`             | `true`.                                                                                                   |
+| `keepsServerIssues`            | `true`.                                                                                                   |
+| `submitsNatively`              | `true`.                                                                                                   |
+| `formAttributes`               | The attributes from enhancing the form; the enhance callback calls `onsubmit`.                            |
+| `fieldName(path, kind)`        | The `name` the matching field reports for that kind of input. An index segment addresses the matching entry of the framework's list field, and the name is the framework's own spelling for it. A list kind names its element type (`"number-list"`), so the entries of a list of numbers get the framework's name for a number and come back as numbers. |
+| The default form `id`          | Derived from the remote form's own identity and, for a keyed instance, its key, so it matches across server and browser and differs between instances. |
+| `setValue`                     | Sets the matching field, so the framework's own field state stays in step with controls that fire no DOM events (hidden inputs). |
+| `validate("client")`           | Validation of all fields, preflight schema only.                                                          |
+| `validate("full")`             | Validation of all fields, preflight schema and then the server.                                           |
+| `issues()`                     | All issues of the form, with dotted paths.                                                                |
+| `clientValid`                  | The framework does not say which of its issues came from the server, so the backend cannot read this off the issue set. It checks the same `schema` against the form's current input itself, each time it validates, and reports whether that found nothing. `true` without a schema. |
+| `dismissServerIssues`          | Nothing. The server is asked again instead.                                                               |
+| `submit(values)`               | The enhanced submit: `success` with the form's result, or `rejected`. `values` is ignored.                |
+| `submitting`                   | Pending submissions greater than zero.                                                                    |
+| `readInput()`                  | The framework's current value of every wired field, read back by kind.                                    |
+| `reset()`                      | The framework's own reset handling, which clears the whole issue set.                                     |
+
+Facts about the framework that shaped this design, established against
+its source during v0 and to be re-verified:
+
+- Validation and submission read the live form data, not tracked field
+  state. That is why the document is what is sent, and why core's hidden
+  inputs make custom controls work with no special handling.
+- Issues carry an internal marker for "came from the server" that is not
+  readable from outside. Preflight-only validation keeps server issues
+  unless a preflight issue lands on the same field; full validation
+  replaces the whole set.
+- With a preflight schema, the framework checks it before the enhance
+  callback runs and silently drops a submit that fails it. The `Form`
+  component therefore listens to the native submit event itself, so a
+  blocked attempt still opens the error gates
+  ([validation](validation.md#submit-attempt)).
+- That gate blocks on preflight issues only. Lingering server issues pass
+  through to the submit, which is what re-judges them.
+- A server validation request runs the server's schema, not the handler.
+- A remote `command` that fails validation answers with a bare error and
+  no issues. Only remote `form` functions bring field issues back, which
+  is why this backend exists next to `createForm`.
+
+### Before the form is live
+
+- A remote form is [ready](controller.md#ready) from the first paint: the
+  browser can submit it without script, so its submit button is not held
+  back and its fields are not locked. (A form made with `createForm` locks
+  both until it is live;
+  [submission](submission.md#before-the-form-is-live).)
+- Text typed before the script has loaded is in the document, and the
+  document is what is sent, so it is not lost.
+- The controller's own copy (for `dirty` and for instant checks) catches
+  up when the form goes live: the controller asks the backend for the
+  document's current values
+  ([`readInput`](backend.md#formbackend)) and adopts every one that
+  differs from the initial value, as an edit
+  ([validation](validation.md#at-mount)).
+
+### Without JavaScript
+
+Not a goal, and not tested ([README](README.md#scope)). SvelteKit gives a
+remote form a real action, so a native submit before or without script may
+well work, and issues the server then renders back are picked up as
+server issues when the form goes live. The package makes no promise about
+any of it: core's custom controls and popups need script, and no part of
+this spec is written to keep a script-less path working.
+
+### Server rendering
+
+- `remoteForm` runs during server rendering. The first render carries each
+  field's name and initial value, and any issues the remote form already
+  holds.
+- Nothing is validated on the server by the controller.
+
+## To verify when building
+
+- Every row of the mapping table, and every fact in the list under it,
+  against the installed SvelteKit, with a test per row.
+- How the framework spells the name of a list entry and of a nested field,
+  and that issue paths for them come back as the same dotted path
+  (see FO7).
+- That a keyed instance has its own issue set, pending state and default
+  form id.
+- That single-flight refreshes and redirects behave as in a form the
+  package does not manage.
+- That running the `schema` against the framework's current input gives
+  the same verdict as the framework's own preflight, so `clientValid` and
+  the framework's gate never disagree.
+- That hydration keeps text typed into a server-rendered input, and that
+  the backend can read it from the framework's fields on mount.
+- That a list of numbers is named and read back as numbers by the
+  framework's field for the `"number-list"` kind.
+
+## Decisions
+
+Dated entries were settled on 2026-12-01 and are recorded in
+the [tracker](../README.md#decisions-so-far) as D26 and D27.
+
+- **SvelteKit stays first-class** (D26, 2026-12-01). The API-first model is the
+  default, but a pure SvelteKit application must not get a worse
+  experience for being one. This backend gives it field issues from the
+  server, preflight, refreshes and redirects, with the same controller,
+  wiring and components as every other form.
+- **Built on remote `form` functions, not commands.** Commands do not
+  return field issues. A command can still be used with
+  [`createForm`](submission.md#with-sveltekit) where that does not matter.
+- **The document stays the source of what is sent.** It is how the
+  framework works, it keeps native form semantics, and core's controls
+  already put the right strings there. Sending the controller's typed
+  values instead would mean bypassing the framework's own handling.
+- **A separate entry point.** The main entry stays free of framework
+  imports.
+- **The package adds nothing to data refreshing.** SvelteKit's own
+  mechanisms are complete; wrapping them would only create a second way.
+- **No promise about script-less use** (D27, 2026-12-01).
+- **`clientValid` is computed, not read.** The framework keeps server and
+  preflight issues in one set with a marker that is not public. Running
+  the schema a second time is cheap and is the only honest way to know
+  whether the browser's rules pass.
+
+## Acceptance checklist
+
+- [ ] Nothing outside this entry point imports from SvelteKit.
+- [ ] Every row of the mapping is verified against the installed version,
+      with a test per row.
+- [ ] A form of core controls of every kind (text, number, checkbox,
+      select, date, multi-select) submits the values the user sees, as the
+      strings core documents.
+- [ ] The name on a control's native or hidden input is what the server
+      receives the value under.
+- [ ] A field issue from the server's schema, and one raised with
+      `invalid(…)` in the handler, each appear at their field; a form
+      issue appears in `FormError`.
+- [ ] With a `schema`, edits are checked without a request; without one,
+      with a debounced request.
+- [ ] While server issues are present, edits ask the server again; a
+      clean answer returns to browser-only checks.
+- [ ] A keyed instance (`form.for(key)`) gives an independent controller
+      with its own form `id`, identical on server and browser.
+- [ ] A path with an index segment gets the name the server reads the list
+      entry from, and an issue for that entry appears at its control.
+- [ ] A control associated with the form through the `form` attribute is
+      part of what is validated and submitted.
+- [ ] Queries refreshed by the handler update the page, and a redirect is
+      followed, exactly as without this package.
+- [ ] `clientValid` (and so `form.valid`) is false exactly when the
+      preflight schema fails, and stays true while only server issues are
+      present.
+- [ ] Text typed before the form is live is sent with a submit, and is in
+      `form.values` once the form is live.
+- [ ] A `MultiSelect` of numeric ids wired with `form.list` sends and
+      reads back numbers.
+- [ ] This backend passes the shared [backend](backend.md) contract tests.
+
+## Open questions
+
+| #    | Question                                                                                                   | Leaning                                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| FO7  | How are list values named in the form data (`tags`, `tags[]`, `tags[0]`)?                                  | Whatever the framework's field reports for a list; core renders one hidden input per value under that one name. Verify against the installed version. |

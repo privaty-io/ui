@@ -1,0 +1,212 @@
+# Theme recipes
+
+Status: In review · Tier 1.0 · Phase 0 · v0: `coreTheme`, reworked
+
+A recipe is the complete skin of one component: every class it puts on
+every part, for every variant, tone and size. Recipes are data. Components
+read them; projects can change them ([theming](theming.md), lever 3).
+
+## Shape
+
+Every recipe has the same shape. A component uses the keys that apply to it
+and its spec lists them under Styling hooks.
+
+```ts
+interface Recipe {
+  /** Classes the root always has. */
+  base?: ClassValue;
+  /** One entry per value of an axis. */
+  sizes?: Record<string, ClassValue>;
+  variants?: Record<string, ClassValue>;
+  tones?: Record<string, ClassValue | Record<string, ClassValue>>;
+  orientations?: Record<string, ClassValue>;
+  presentations?: Record<string, ClassValue>;
+  /** One entry per named part other than the root. */
+  parts?: Record<string, ClassValue>;
+}
+```
+
+- **Axes.** `sizes`, `variants`, `tones`, `orientations` and
+  `presentations` are keyed by the values of the prop of the same name
+  (singular). A spec may name another axis for a prop of its own (`sides`
+  for a drawer's `side`, `placements` for label placement); it follows the
+  same pattern: plural of the prop name, keyed by its values.
+- **Tone within variant.** Where a tone's styles depend on the variant, the
+  tone entry is itself keyed by variant: `tones.critical.primary`. Where it
+  does not (a badge), the entry is a class list. `variants.<name>` always
+  holds the styles for the default tone.
+- **Parts.** Keys are the part names from the spec's Anatomy table, in
+  camelCase. A part's entry is one class list. Differences between sizes or
+  states inside a part are expressed in that class list through tokens and
+  state selectors, not through nested keys.
+- **States are not keys.** Hover, focus, disabled, invalid, open and the
+  rest are written as selectors inside the class lists, against the hooks
+  in [conventions §7](../../conventions.md#7-styling-hooks): ARIA and native
+  state first, `data-…` attributes otherwise.
+
+## How classes are resolved
+
+For the root, in this order, later entries winning conflicts:
+
+1. `base`
+2. the entry for the current value of each axis (`sizes`, `variants`,
+   `tones`, …)
+3. the project's override for the same keys, from config
+4. the instance's `class`
+
+For a part: `parts.<part>`, then the project's override, then the
+instance's `classes.<part>`.
+
+Conflicts are resolved by class merging ([`cn`](utilities.md#cn)): a later
+`px-4` replaces an earlier `px-3` instead of both being emitted.
+
+When `size` is not set, no `sizes` entry is applied and the root's `base`
+classes read the current-size tokens ([tokens](tokens.md#the-current-size)).
+`sizes.<size>` entries point those tokens at the given size, so parts never
+need to know the size.
+
+## Shared recipes
+
+Some skins are used by several components. They are recipes of their own,
+so a project restyles them once. The "Used by" column names the main users;
+each component's spec is the authority on which shared recipes it draws
+on.
+
+| Recipe     | What it styles                                                                                  | Used by                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `control`  | The box of a box control: border, background, radius, padding, focus ring, sizes, invalid, disabled and read-only appearance | Every text input, `Textarea`, the triggers of `Select`, `MultiSelect`, `Combobox`, the date and time controls |
+| `field`    | Label, marker, description, error, and the layout of each label placement                       | Every form control and `Field`. `Fieldset` has a recipe of its own: its legend is a group heading, not a field label. |
+| `popup`    | The raised, anchored surface: background, border, radius, shadow, entry and exit                | `Popover`, `Menu`, and the popup of every chooser and picker |
+| `sheet`    | The bottom-sheet surface, its handle, heading and close button                                  | `Sheet`, and every popup in its sheet presentation          |
+| `backdrop` | The veil behind modal surfaces                                                                  | `Dialog`, `Drawer`, `Sheet`                                 |
+| `item`     | A row in a list: layout, icon, label, description, trailing area, active, selected and disabled appearance | Options of `Select`, `MultiSelect`, `Combobox`, `Listbox`; items of `Menu` and `ContextMenu` |
+| `pressable`| Hover, pressed and focus-ring behavior shared by things that are pressed                        | `Button`, `IconButton`, `Link`, `ToggleButton`, tabs, segments |
+
+A component that uses a shared recipe applies it first and its own recipe
+after, so the component's own entries win. A component spec says which
+shared recipes it draws on.
+
+Their keys:
+
+| Recipe      | Keys                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
+| `control`   | `base` (the box and its states); `sizes.sm` / `md` / `lg`; `parts.leading`, `parts.trailing`, `parts.button` (the built-in buttons inside a box: clear, reveal, steppers, picker button) |
+| `field`     | `base`; `placements.top` / `start` / `end` / `floating` / `hidden`; `parts.label`, `parts.marker`, `parts.control`, `parts.error`, `parts.description` |
+| `popup`     | `base`                                                                                                 |
+| `sheet`     | `base`; `parts.handle`, `parts.header`, `parts.title`, `parts.description`, `parts.close`, `parts.body`, `parts.footer` |
+| `backdrop`  | `base`                                                                                                 |
+| `item`      | `base` (the row and its active, selected and disabled states); `sizes.sm` / `md` / `lg`; `parts.indicator`, `parts.icon`, `parts.label`, `parts.description`, `parts.trailing` |
+| `pressable` | `base`                                                                                                 |
+
+`field.parts.control` is the wrapper slot in the field's layout; the look
+of a box is the separate `control` recipe.
+
+## Changing recipes from a project
+
+Through `recipes` in [config](config.md), keyed by the component's
+camelCase name (`button`, `textInput`, `datePicker`) or a shared recipe's
+name.
+
+- **Override**: give classes for an existing key. They are merged after the
+  library's, so they win where they conflict and add where they do not.
+- **Replace**: wrap the value in `replace(…)` to drop the library's classes
+  for that key instead of merging with them.
+- **Extend**: add a new key to an axis. The new name becomes a valid value
+  of the prop.
+
+```ts
+setUiConfig({
+  recipes: {
+    control: { base: "rounded-none" },                 // every box control
+    button: {
+      variants: { brand: "bg-fuchsia-600 text-white hover:bg-fuchsia-500" },
+      parts: { label: "tracking-wide" },
+    },
+    badge: { base: replace("inline-flex px-2 text-ui-xs") },
+  },
+});
+```
+
+Rules:
+
+- Project classes are written in project source, so the project's Tailwind
+  build generates them. Nothing is generated at runtime.
+- Recipes follow config scoping: a `setUiConfig` call in a layout affects
+  that layout's subtree.
+- A recipe can restyle a part. It cannot remove a part, add one, or change
+  behavior ([theming](theming.md#what-is-not-themeable)).
+- Parts keep their `data-ui` hooks whatever the recipe says.
+
+### Typing an extension
+
+The values of an extendable axis are the keys of an interface that a
+project can add to:
+
+```ts
+declare module "@privaty/ui" {
+  interface ButtonVariants {
+    brand: true;
+  }
+}
+```
+
+After that `variant="brand"` type-checks. Each spec names its extendable
+interfaces (`ButtonVariants`, `ButtonTones`, `BadgeVariants`). Without the
+declaration the variant still works at runtime; only the type is missing.
+A value with no recipe entry renders with the `base` classes alone and
+warns in development.
+
+## Where recipes live
+
+In the library's theme files, one per package, as today: restyling the
+library itself is an edit to those files and nothing else. Recipes are
+static class strings so Tailwind can find them by scanning the package
+([theming](theming.md#delivery)).
+
+## To verify when building
+
+- That Tailwind's source scanning picks up class strings in the published
+  recipe files through the directive in `theme.css`.
+- That class merging handles every `ui-` utility group (shared with
+  [tokens](tokens.md#to-verify-when-building)).
+- Whether module augmentation is the least-friction way to type an
+  extension, or whether a typed config helper can do it without a
+  declaration.
+
+## Decisions
+
+- **One shape for every recipe.** v0's `coreTheme` mixed flat strings,
+  nested objects and per-density maps, so nothing generic could be said
+  about overriding it.
+- **States live in class lists, not keys.** A `hover` or `invalid` key
+  would need script to apply; selectors against ARIA and `data-…` state
+  need none and work in server-rendered markup.
+- **Shared recipes are first-class.** "Restyle all inputs" should be one
+  entry, not one per control. Carried over from v0, where
+  `controlBase`/`controlSurface` already played this role.
+- **Merge by default, `replace` on request.** Most overrides adjust one or
+  two properties; throwing the rest away should be deliberate.
+- **Extension is typed by declaration merging.** It is the one mechanism
+  that reaches a component's prop types from outside the package.
+
+## Acceptance checklist
+
+- [ ] Every component's skin comes from its recipe; no class strings in
+      component files except layout that is mechanics (positioning of
+      overlays, measurement wrappers).
+- [ ] Every recipe conforms to the shape above; every part in a spec's
+      Anatomy has a `parts` entry or is documented as unstyled.
+- [ ] An override merges after library classes; `replace` drops them.
+- [ ] A project-added variant renders and, with the declaration,
+      type-checks.
+- [ ] Overriding a shared recipe changes every component listed as using
+      it.
+- [ ] Recipes set in a nested `setUiConfig` apply to that subtree only.
+- [ ] `class` and `classes` on an instance still win over a project
+      override.
+
+## Open questions
+
+| #   | Question                                                                                         | Leaning                                                                  |
+| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| R1  | Should a recipe entry be allowed to be a function of the component's props, for cases selectors cannot express? | No. It makes recipes code instead of data. Add a `data-…` hook to the component instead. |
