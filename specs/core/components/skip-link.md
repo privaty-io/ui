@@ -1,6 +1,6 @@
 # SkipLink
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -106,6 +106,11 @@ None.
 focused position and the look. It draws on the shared `pressable` recipe
 and the primary button colors.
 
+The recipe holds the library's one stacking rule: the focused link is
+`position: fixed` with the largest `z-index` there is. Overlays open in the
+top layer, above every `z-index`, so the library needs no scale of them,
+and the link only has to clear what a page stacks itself.
+
 **Component tokens**: `--ui-skip-link-offset` (distance from the viewport
 corner; defaults to `--ui-gutter`).
 
@@ -147,22 +152,33 @@ corner; defaults to `--ui-gutter`).
 - **No `variant`, `tone` or `size`.** There is one right way for it to
   look.
 
+Corrections made while building (D30):
+
+- **One stacking rule in the recipe** settles SL1. The top layer was the
+  other candidate; it would have made the link a popover for the sake of the
+  moment it has focus.
+- **The link listens on its own element**, not through event delegation, so
+  the jump has been made before a router listening further up decides what
+  to do with the click.
+- **A target made focusable for the jump is put back.** The `tabindex` it
+  was given is removed when focus leaves it.
+
 ## Acceptance checklist
 
-- [ ] First `Tab` on a page shows it; it is not visible and takes no space
+- [x] First `Tab` on a page shows it; it is not visible and takes no space
       otherwise.
-- [ ] Visible above a sticky header, with the focus ring.
-- [ ] `Enter` moves focus to the target; the next `Tab` goes to the first
+- [x] Visible above a sticky header, with the focus ring.
+- [x] `Enter` moves focus to the target; the next `Tab` goes to the first
       focusable element after the target's start.
-- [ ] A non-focusable target receives focus without becoming a tab stop.
-- [ ] The URL and history do not change.
-- [ ] Works as a plain fragment link before hydration.
-- [ ] A missing target warns in development and does nothing.
-- [ ] Default text comes from config; `children` and `href` override.
-- [ ] Reachable as the first link with a screen reader on touch.
+- [x] A non-focusable target receives focus without becoming a tab stop.
+- [x] The URL and history do not change.
+- [x] Works as a plain fragment link before hydration.
+- [x] A missing target warns in development and does nothing.
+- [x] Default text comes from config; `children` and `href` override.
+- [ ] Reachable as the first link with a screen reader on touch. (Not yet
+      tried with a screen reader on a touch device.)
 
 ## Open questions
 
-| #   | Question                                                                | Leaning                                                                                                                                  |
-| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| SL1 | How is "above everything on the page" achieved without a z-index scale? | Decide at build: the top layer while focused, or a single documented stacking rule in the recipe. The requirement is the visible result. |
+None. SL1, how the link gets above everything on the page, was settled
+when building: see [Decisions](#decisions).

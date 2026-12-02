@@ -122,34 +122,34 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 | Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)     |
 | Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Approved](engines/collection.md)   |
 | Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Approved](engines/calendar.md)     |
-| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 2     | [Approved](engines/announcer.md)    |
+| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md)    |
 
 ### Surfaces and structure
 
 | Name          | What it is                                                                       | In v0                       | Tier        | Phase | Spec                                     |
 | ------------- | -------------------------------------------------------------------------------- | --------------------------- | ----------- | ----- | ---------------------------------------- |
-| `Canvas`      | The page background that shows through the gutters between tiles                 | `TileCanvas`                | 1.0         | 1     | [Approved](components/canvas.md)         |
-| `Tile`        | A surface: one pane of a page                                                    | Exists                      | 1.0         | 1     | [Approved](components/tile.md)           |
-| `TileHeader`  | A tile's title row, with room for actions                                        | `TileTitle`                 | 1.0         | 1     | [Approved](components/tile-header.md)    |
-| `Divider`     | A separator line, optionally labelled                                            | Exists                      | 1.0         | 1     | [Approved](components/divider.md)        |
+| `Canvas`      | The page background that shows through the gutters between tiles                 | `TileCanvas`                | 1.0         | 1     | [Built](components/canvas.md)            |
+| `Tile`        | A surface: one pane of a page                                                    | Exists                      | 1.0         | 1     | [Built](components/tile.md)              |
+| `TileHeader`  | A tile's title row, with room for actions                                        | `TileTitle`                 | 1.0         | 1     | [Built](components/tile-header.md)       |
+| `Divider`     | A separator line, optionally labelled                                            | Exists                      | 1.0         | 1     | [Built](components/divider.md)           |
 | `Collapsible` | One section that opens and closes                                                | New                         | 1.0         | 4     | [Approved](components/collapsible.md)    |
 | `Tabs`        | Switch between panels                                                            | New                         | 1.0         | 4     | [Approved](components/tabs.md)           |
 | `Accordion`   | A set of collapsibles                                                            | New                         | 1.x         | 6     | [Approved](components/accordion.md)      |
-| `Card`        | A grouping surface inside content. Not a component: it is `Tile variant="inset"` | New                         | 1.x         | 6     | [Approved](components/card.md)           |
+| `Card`        | A grouping surface inside content. Not a component: it is `Tile variant="inset"` | New                         | 1.x         | 1     | [Built](components/card.md)              |
 | `Toolbar`     | A row of controls with arrow-key navigation                                      | New                         | 1.x         | 6     | [Approved](components/toolbar.md)        |
-| `ScrollArea`  | A scroll container with themed scrollbars                                        | New; tables style their own | 1.0         | 1     | [Approved](components/scroll-area.md)    |
+| `ScrollArea`  | A scroll container with themed scrollbars                                        | New; tables style their own | 1.0         | 1     | [Built](components/scroll-area.md)       |
 | `SplitPane`   | Two panes with a draggable divider                                               | `TileSplit`                 | Later (D12) | 6     | [Outline](components/later.md#splitpane) |
 
 ### Actions
 
 | Name             | What it is                                                      | In v0                        | Tier  | Phase | Spec                                          |
 | ---------------- | --------------------------------------------------------------- | ---------------------------- | ----- | ----- | --------------------------------------------- |
-| `Button`         | Triggers an action                                              | Exists                       | 1.0   | 1     | [Approved](components/button.md)              |
-| `IconButton`     | A button showing only an icon, with a required label            | New (v0: `Button` + classes) | 1.0   | 1     | [Approved](components/icon-button.md)         |
-| `Link`           | Navigates; shares the button's look                             | Exists                       | 1.0   | 1     | [Approved](components/link.md)                |
+| `Button`         | Triggers an action                                              | Exists                       | 1.0   | 1     | [Built](components/button.md)                 |
+| `IconButton`     | A button showing only an icon, with a required label            | New (v0: `Button` + classes) | 1.0   | 1     | [Built](components/icon-button.md)            |
+| `Link`           | Navigates; shares the button's look                             | Exists                       | 1.0   | 1     | [Built](components/link.md)                   |
 | `Menu`           | A dropdown of actions: items, checkable items, groups, submenus | New                          | 1.0   | 4     | [Approved](components/menu.md)                |
 | `ButtonGroup`    | Buttons joined into one unit                                    | New                          | 1.x   | 6     | [Approved](components/button-group.md)        |
-| `ToggleButton`   | A button that stays pressed                                     | New                          | 1.0   | 1     | [Approved](components/toggle-button.md)       |
+| `ToggleButton`   | A button that stays pressed                                     | New                          | 1.0   | 1     | [Built](components/toggle-button.md)          |
 | `ContextMenu`    | A menu on right-click or long-press                             | New                          | 1.x   | 6     | [Approved](components/context-menu.md)        |
 | `SplitButton`    | A button with an attached menu of alternatives                  | New                          | Later | 6     | [Outline](components/later.md#splitbutton)    |
 | `CopyButton`     | Copies a value and confirms it                                  | New                          | 1.x   | 6     | [Approved](components/copy-button.md)         |
@@ -219,12 +219,12 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 
 | Name             | What it is                                                                        | In v0                      | Tier | Phase | Spec                                      |
 | ---------------- | --------------------------------------------------------------------------------- | -------------------------- | ---- | ----- | ----------------------------------------- |
-| `Spinner`        | Something is in progress                                                          | Exists                     | 1.0  | 1     | [Approved](components/spinner.md)         |
-| `Skeleton`       | A placeholder shaped like the content that is loading                             | Exists                     | 1.0  | 1     | [Approved](components/skeleton.md)        |
-| `Badge`          | A small status label                                                              | Exists                     | 1.0  | 1     | [Approved](components/badge.md)           |
-| `Alert`          | An inline message with a tone, title and optional actions                         | New                        | 1.0  | 1     | [Approved](components/alert.md)           |
-| `EmptyState`     | What to show when there is nothing to show                                        | New; tables have their own | 1.0  | 1     | [Approved](components/empty-state.md)     |
-| `Progress`       | A progress bar, measured or indeterminate                                         | New                        | 1.0  | 1     | [Approved](components/progress.md)        |
+| `Spinner`        | Something is in progress                                                          | Exists                     | 1.0  | 1     | [Built](components/spinner.md)            |
+| `Skeleton`       | A placeholder shaped like the content that is loading                             | Exists                     | 1.0  | 1     | [Built](components/skeleton.md)           |
+| `Badge`          | A small status label                                                              | Exists                     | 1.0  | 1     | [Built](components/badge.md)              |
+| `Alert`          | An inline message with a tone, title and optional actions                         | New                        | 1.0  | 1     | [Built](components/alert.md)              |
+| `EmptyState`     | What to show when there is nothing to show                                        | New; tables have their own | 1.0  | 1     | [Built](components/empty-state.md)        |
+| `Progress`       | A progress bar, measured or indeterminate                                         | New                        | 1.0  | 1     | [Built](components/progress.md)           |
 | `LoadingOverlay` | A veil over a region while it reloads                                             | The tables' loading veil   | 1.0  | 3     | [Approved](components/loading-overlay.md) |
 | `ProgressCircle` | A circular progress indicator. Not a component: it is `Progress variant="circle"` | New                        | —    | —     | [`Progress`](components/progress.md)      |
 | `StatusDot`      | A colored dot with a label. Not a component: it is `Badge variant="dot"`          | New                        | —    | —     | [`Badge`](components/badge.md)            |
@@ -233,8 +233,8 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 
 | Name              | What it is                                       | In v0                 | Tier  | Phase | Spec                                       |
 | ----------------- | ------------------------------------------------ | --------------------- | ----- | ----- | ------------------------------------------ |
-| `Kbd`             | A keyboard key                                   | Exists                | 1.0   | 1     | [Approved](components/kbd.md)              |
-| `Tag`             | A small labelled token, optionally removable     | New                   | 1.0   | 1     | [Approved](components/tag.md)              |
+| `Kbd`             | A keyboard key                                   | Exists                | 1.0   | 1     | [Built](components/kbd.md)                 |
+| `Tag`             | A small labelled token, optionally removable     | New                   | 1.0   | 1     | [Built](components/tag.md)                 |
 | `Avatar`          | A person or entity, as image or initials         | New                   | 1.x   | 6     | [Approved](components/avatar.md)           |
 | `DescriptionList` | Label and value pairs                            | New                   | 1.x   | 6     | [Approved](components/description-list.md) |
 | `Tree`            | A hierarchy that expands and selects             | New                   | 1.x   | 6     | [Approved](components/tree.md)             |
@@ -250,7 +250,7 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 | ------------- | ---------------------------------------- | ----- | ----- | ----- | -------------------------------------- |
 | `Pagination`  | Move between pages of results            | New   | 1.0   | 6     | [Approved](components/pagination.md)   |
 | `Breadcrumbs` | Where the current page sits              | New   | 1.x   | 6     | [Approved](components/breadcrumbs.md)  |
-| `SkipLink`    | Jump past navigation to the main content | New   | 1.0   | 1     | [Approved](components/skip-link.md)    |
+| `SkipLink`    | Jump past navigation to the main content | New   | 1.0   | 1     | [Built](components/skip-link.md)       |
 | `Stepper`     | Progress through a multi-step flow       | New   | Later | 6     | [Outline](components/later.md#stepper) |
 
 ## Build phases
@@ -258,15 +258,15 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 The order follows dependencies: each phase only needs what earlier phases
 built.
 
-| Phase | Builds                          | Contents                                                                                                                                                                                             | Unlocks                                  |
-| ----- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 0     | Foundations                     | Tokens and `theme.css`, recipes, config, theme switching, density, `cn`, `Icon`, `VisuallyHidden`                                                                                                    | Everything                               |
-| 1     | Static components               | `Button`, `IconButton`, `Link`, `Canvas`, `Tile`, `TileHeader`, `Divider`, `Badge`, `Tag`, `Kbd`, `Spinner`, `Skeleton`, `Progress`, `Alert`, `EmptyState`, `ScrollArea`, `SkipLink`, `ToggleButton` | Pages can be laid out and look right     |
-| 2     | Field engine and typed controls | Field, Formatting and Announcer engines; `Field`, `Fieldset`, `TextInput`, `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`            | Simple forms                             |
-| 3     | Overlay engines and overlays    | Positioning, Layers, Focus scope, Presence, Presentation, Gestures; `Popover`, `Tooltip`, `Dialog`, `ConfirmDialog`, `Drawer`, `Sheet`, `LoadingOverlay`, `Truncate`                                 | Every popup, on every screen size        |
-| 4     | Collection engine and choosers  | Collection engine; `Select`, `MultiSelect`, `Combobox`, `TagsInput`, `Menu`, `SegmentedControl`, `Tabs`, `Collapsible`                                                                               | Complete forms and toolbars              |
-| 5     | Date and time                   | Calendar engine; `Calendar`, `DateInput`, `DatePicker`, `DateRangePicker`, `MonthPicker`, `WeekPicker`, `TimeInput`, `TimePicker`                                                                    | Date handling without native inputs      |
-| 6     | The rest                        | `Toast`, `Pagination`, then tier 1.x, then later items on demand                                                                                                                                     | 1.0 once `Toast` and `Pagination` are in |
+| Phase | Builds                          | Contents                                                                                                                                                                                                                                  | Unlocks                                  |
+| ----- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 0     | Foundations                     | Tokens and `theme.css`, recipes, config, theme switching, density, `cn`, `Icon`, `VisuallyHidden`                                                                                                                                         | Everything                               |
+| 1     | Static components               | The Announcer engine; `ThemeToggle`; `Button`, `IconButton`, `Link`, `Canvas`, `Tile`, `TileHeader`, `Divider`, `Badge`, `Tag`, `Kbd`, `Spinner`, `Skeleton`, `Progress`, `Alert`, `EmptyState`, `ScrollArea`, `SkipLink`, `ToggleButton` | Pages can be laid out and look right     |
+| 2     | Field engine and typed controls | Field and Formatting engines; `Field`, `Fieldset`, `TextInput`, `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`                                                            | Simple forms                             |
+| 3     | Overlay engines and overlays    | Positioning, Layers, Focus scope, Presence, Presentation, Gestures; `Popover`, `Tooltip`, `Dialog`, `ConfirmDialog`, `Drawer`, `Sheet`, `LoadingOverlay`, `Truncate`                                                                      | Every popup, on every screen size        |
+| 4     | Collection engine and choosers  | Collection engine; `Select`, `MultiSelect`, `Combobox`, `TagsInput`, `Menu`, `SegmentedControl`, `Tabs`, `Collapsible`                                                                                                                    | Complete forms and toolbars              |
+| 5     | Date and time                   | Calendar engine; `Calendar`, `DateInput`, `DatePicker`, `DateRangePicker`, `MonthPicker`, `WeekPicker`, `TimeInput`, `TimePicker`                                                                                                         | Date handling without native inputs      |
+| 6     | The rest                        | `Toast`, `Pagination`, then tier 1.x, then later items on demand                                                                                                                                                                          | 1.0 once `Toast` and `Pagination` are in |
 
 The three example specs were chosen to exercise one phase each: `Button`
 (phase 1), `Popover` (phase 3) and `Select` (phase 4, and through it the
@@ -279,8 +279,14 @@ A few things cross phases:
   `ToggleButton`.
 - `Alert` is built in phase 1; its dismissal animates from phase 3, when
   the presence engine exists. Until then it disappears at once.
-- `Progress` is built in phase 1 with plain percent text; its localized
-  value text arrives with the formatting engine in phase 2.
+- `Progress` is built in phase 1 and formats its percentage with
+  `Intl.NumberFormat` directly; it does not wait for the formatting engine
+  of phase 2.
+- The announcer engine is built in phase 1, because `Button`, `Spinner`
+  and `Alert` announce. Announcing field errors is phase 2.
+- `Tile variant="inset"`, the card, is built with `Tile` in phase 1.
+- `ThemeToggle` is an `IconButton`, so it is built in phase 1 and not with
+  the rest of theme switching in phase 0.
 - `Calendar`'s month and year choosers are `Select`s, so phase 5 depends
   on phase 4, as the order already has it.
 - The choosers of phase 4 mark the matching part of an option's label. The

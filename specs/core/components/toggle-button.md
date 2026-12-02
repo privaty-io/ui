@@ -1,6 +1,6 @@
 # ToggleButton
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -203,25 +203,36 @@ recipe. This recipe adds:
 - **`loading` is a prop only.** Whether a promise returned from
   `onpressedchange` should drive it is left to follow `Switch` (TGB1).
 
+Corrections made while building (D30):
+
+- **A `label` next to text is ignored, with a warning in development.**
+  `label` is the name of the icon-only form; the spec named the warning for
+  a missing one only.
+
 ## Acceptance checklist
 
-- [ ] Renders a `<button type="button">` with `aria-pressed`.
-- [ ] Click, `Enter` and `Space` toggle; `bind:pressed` works both ways; a
+- [x] Renders a `<button type="button">` with `aria-pressed`.
+- [x] Click, `Enter` and `Space` toggle; `bind:pressed` works both ways; a
       function binding can refuse a change.
-- [ ] `onpressedchange` fires for user changes only.
-- [ ] Pressed and unpressed differ by more than color in every variant and
-      tone, in light, dark and forced-colors mode.
-- [ ] The width is the same in both states.
+- [x] `onpressedchange` fires for user changes only.
+- [x] Pressed and unpressed differ by more than color in every variant and
+      tone, in light, dark and forced-colors mode. (Forced colors paints a
+      pressed button in the system's highlight colors: read from computed
+      styles with the mode emulated in Chromium.)
+- [x] The width is the same in both states.
 - [ ] Icon-only form: square, `aria-label` from `label`, tooltip as
-      `IconButton`; a missing `label` warns in development.
-- [ ] `disabled` and `loading` behave as on `Button` and keep showing the
+      `IconButton`; a missing `label` warns in development. (Square, named
+      by `label`, and the warning. The tooltip is phase 3.)
+- [x] `disabled` and `loading` behave as on `Button` and keep showing the
       state.
 - [ ] Inside a `ButtonGroup`: joins, and takes the group's `variant` and
+      `size`. (Phase 6, with `ButtonGroup`.)
+- [x] Same height as a `Button` at each size; follows density without
       `size`.
-- [ ] Same height as a `Button` at each size; follows density without
-      `size`.
-- [ ] Rest props, native handlers and attachments reach the `<button>`.
-- [ ] 44 px hit area on coarse pointers.
+- [x] Rest props, native handlers and attachments reach the `<button>`.
+- [ ] 44 px hit area on coarse pointers. (The 24 px minimum is measured. The
+      44 px one is in the recipe behind `pointer-coarse:`; the test browsers
+      have no coarse pointer to measure it with.)
 
 ## Open questions
 

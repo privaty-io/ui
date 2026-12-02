@@ -1,6 +1,6 @@
 # Kbd
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Kbd`, kept
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Kbd`, kept
 
 ## Purpose
 
@@ -103,7 +103,7 @@ Global tokens used: `--ui-font-mono`, `--ui-radius-control`,
 
 ## Configuration
 
-- `defaults.Kbd` — nothing to default today; present for uniformity.
+- No `defaults` entry: a key cap has no prop to default.
 - Labels: none. Icons: none.
 
 ## Usage sketches
@@ -134,15 +134,25 @@ Global tokens used: `--ui-font-mono`, `--ui-radius-control`,
   the markup would differ after hydration.
 - **No `size` prop.** It scales with the text it annotates.
 
+Corrections made while building (D30):
+
+- **No `defaults.Kbd`**, for the reason given for
+  [`Canvas`](./canvas.md#decisions).
+
 ## Acceptance checklist
 
-- [ ] Renders a `<kbd>` styled as a key cap.
-- [ ] Sits inline without changing the surrounding line height.
+- [x] Renders a `<kbd>` styled as a key cap.
+- [x] Sits inline without changing the surrounding line height.
 - [ ] Legible on a tile, in a menu, and in a tooltip, in light and dark.
-- [ ] With `label`, a screen reader reads the label and not the glyph;
+      (Its border and fill are mixed from the text color, so it follows the
+      surface it is on. Checked on a tile in light and dark; menus and
+      tooltips do not exist yet.)
+- [x] With `label`, a screen reader reads the label and not the glyph;
       without it, the content is read as is.
-- [ ] Rest props reach the `<kbd>`; `ref` is the `<kbd>`.
-- [ ] Border visible in forced-colors mode.
+- [x] Rest props reach the `<kbd>`; `ref` is the `<kbd>`.
+- [x] Border visible in forced-colors mode. (Read from computed styles with
+      forced colors emulated in Chromium; not yet seen in the contrast
+      themes of Windows.)
 
 ## Open questions
 

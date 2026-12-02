@@ -91,9 +91,19 @@ button.
 
 - All icons are rendered and CSS shows the one matching
   `data-theme-preference`, so the server and the client render the same
-  markup whatever the preference is. Carried over from v0.
+  markup whatever the preference is. Carried over from v0. The recipe has
+  a selector for each built-in preference. For a project's own theme the
+  toggle marks the current icon with `data-current` after hydration,
+  reading the attribute on the root element; a project that wants it right
+  in the server's markup adds its selector to `recipes.themeToggle`.
 - The current preference is announced: the button's accessible description
-  names it (`labels.themeToggle.system`, `.light`, `.dark`).
+  names it (`labels.themeToggle.system`, `.light`, `.dark`). The
+  description is inside the button, one label per preference with the
+  same CSS showing the current one, so it too is the same markup on the
+  server.
+- `tooltip` is accepted as on `IconButton` and does nothing until phase 3.
+- An `onclick` passed to the toggle runs first, and `preventDefault()` in
+  it keeps the toggle from stepping.
 - For anything other than a cycle (a menu of themes, a settings page), set
   `theme.preference` directly.
 
@@ -120,9 +130,14 @@ button.
   instant. Carried over from v0.
 - **Unknown names.** A stored preference that is not in `themes` is treated
   as `system`.
-- **Switching again before a switch has finished** is fine: the first
-  crossfade is skipped and both changes land. The crossfade never takes
-  clicks; the rule for that is in `theme.css`.
+- **Switching again before a switch has finished** is fine, and never
+  starts a second crossfade over the first. A switch made before the
+  browser has taken its snapshot of the old page waits for it and lands
+  with the first, in the order the switches were made. A switch made while
+  the page is crossfading lands at once, in the incoming picture. Switches
+  that wait together come from callers that know nothing of each other, so
+  one that throws does not keep the others from landing. The crossfade
+  never takes clicks; the rule for that is in `theme.css`.
 - **The stored value is URL-encoded**, so a theme name may hold any
   character.
 
@@ -162,8 +177,21 @@ Corrections made while building (D30):
 - **`theme.resolved` on the server and writes on the server** are stated.
 - **A skipped crossfade is not an error.** v0 let the browser report one
   for every switch that overtook another.
+- **One crossfade at a time.** The first version started a new crossfade
+  for every switch, which makes the browser drop the one that is running.
+  With `ThemeToggle` that is two presses within a quarter of a second, or
+  a key held down. Headless Chromium froze on it in about one run of the
+  test suite in sixteen, with no assertion failing. A switch now joins the
+  crossfade that is running.
 - **`Secure` is set only over HTTPS**, as the Behavior section already
   said; v0 always set it.
+- **`ThemeToggle`'s description is inside the button**, rendered for every
+  preference like the icons, so the server's markup does not depend on the
+  preference.
+- **`data-current` covers a project's own themes**, whose names the recipe
+  cannot know. It follows the attribute on the root element, which is what
+  the CSS for the built-in preferences reads too.
+- **The page's `onclick` runs before the step** and can prevent it.
 
 ## Acceptance checklist
 
@@ -173,13 +201,15 @@ Corrections made while building (D30):
 - [x] `system` follows a live change of the operating system preference.
 - [x] A switch changes every element in the same frame; no element fades
       on its own.
+- [x] Switches that follow each other land in order, and never start a
+      crossfade over a running one.
 - [x] A project theme added to `themes` can be selected, stored and
       restored.
 - [x] `data-theme` on a region themes its subtree and popups opened from
       it.
 - [ ] `headScript={false}` plus a hand-placed nonce script works under a
       strict content security policy.
-- [ ] The toggle is operable by keyboard and announces the current
+- [x] The toggle is operable by keyboard and announces the current
       preference.
 
 ## Open questions

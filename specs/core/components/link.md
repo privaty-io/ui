@@ -1,6 +1,6 @@
 # Link
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Link`, extended
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Link`, extended
 
 ## Purpose
 
@@ -76,9 +76,11 @@ None. Focus it through `ref`.
   `hreflang`, `referrerpolicy`.
 - **External** (`external`): the link gets `target="_blank"` and
   `rel="noopener noreferrer"`, shows the `externalLink` icon after the
-  text, and carries a visually hidden hint ("opens in a new tab") so the
-  change of context is announced. A `target` or `rel` passed explicitly
-  wins over these.
+  text, and carries a visually hidden hint (", opens in a new tab": a
+  comma, then `labels.link.external`) so the change of context is
+  announced as a phrase of its own. An icon-only external link has the
+  hint and no second icon. A `target` or `rel` passed explicitly wins over
+  these.
 - **Disabled.** An anchor has no native disabled state. A disabled `Link`
   renders without `href`, so it cannot be followed, focused or reached
   with `Tab`, and keeps `role="link"` with `aria-disabled="true"` so
@@ -129,7 +131,8 @@ None.
 ## Styling hooks
 
 **Attributes on the root**: `data-ui="link"`, `data-variant`, `data-tone`,
-`data-size` (when `size` is set), `data-external` (when `external`).
+`data-size` (when `size` is set), `data-external` (when `external`),
+`data-icon-only` (when it has an icon and no text).
 Disabled and current are styled from `aria-disabled` and `aria-current`.
 
 **Recipe.** A link is skinned by
@@ -202,25 +205,33 @@ gates hover, and the disabled appearance covers `aria-disabled="true"`
 - Carried over from v0: hover styles are gated with `:not(:disabled)`,
   never `:enabled`, which would switch them off on anchors.
 
+Corrections made while building (D30):
+
+- **`data-icon-only`** marks a link with an icon and no text, which the
+  recipe makes square. The attribute list did not have it.
+- **The comma of the external hint is the library's; the words are
+  config's.** Without it the name ran together as "Documentation opens in a
+  new tab".
+
 ## Acceptance checklist
 
-- [ ] Renders an `<a href>`; rest props, native handlers and attachments
+- [x] Renders an `<a href>`; rest props, native handlers and attachments
       reach it; `ref` is the anchor.
-- [ ] All 4 variants × 2 tones × 3 sizes look identical to the matching
+- [x] All 4 variants × 2 tones × 3 sizes look identical to the matching
       `Button`, in light and dark; hover and pressed states work on the
       anchor.
-- [ ] Modified clicks and the browser's link context menu work.
-- [ ] `external`: `target`, `rel`, the icon and the announced hint are
+- [x] Modified clicks and the browser's link context menu work.
+- [x] `external`: `target`, `rel`, the icon and the announced hint are
       present; an explicit `target` or `rel` wins.
-- [ ] `disabled`: no `href`, not focusable, `role="link"` with
+- [x] `disabled`: no `href`, not focusable, `role="link"` with
       `aria-disabled="true"`, dimmed like a disabled button.
-- [ ] `aria-current="page"` is exposed and styled.
-- [ ] A `text` link wraps inside a paragraph; the other variants do not
+- [x] `aria-current="page"` is exposed and styled.
+- [x] A `text` link wraps inside a paragraph; the other variants do not
       wrap.
-- [ ] An icon-only link renders square and is named by `aria-label`.
-- [ ] `Enter` follows; `Space` does not.
-- [ ] A `recipes.link` override changes links and leaves buttons alone.
-- [ ] Development warnings for a missing name and an empty `href`.
+- [x] An icon-only link renders square and is named by `aria-label`.
+- [x] `Enter` follows; `Space` does not.
+- [x] A `recipes.link` override changes links and leaves buttons alone.
+- [x] Development warnings for a missing name and an empty `href`.
 
 ## Open questions
 

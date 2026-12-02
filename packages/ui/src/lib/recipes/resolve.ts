@@ -74,13 +74,30 @@ function collect(collected: Collected[], id: string, value: unknown): void {
 
 const warned = new Set<string>();
 
-function warnAboutMissingEntries(request: Request, found: ReadonlySet<string>): void {
+function sourceOf(candidate: unknown): Source {
+  return isRecord(candidate) ? candidate : undefined;
+}
+
+function hasEntry(source: Source, prop: string, value: string): boolean {
+  const axis = source?.[`${prop}s`];
+  return isRecord(axis) && value in axis;
+}
+
+// A value counts as known when any recipe of the chain, or any override of one, has a key for
+// it, whatever that key holds: `tones.neutral` may be empty because the variants carry it.
+function warnAboutMissingEntries(request: Request): void {
   const own = request.chain.at(-1);
   if (!own || request.part !== undefined) return;
   for (const [prop, value] of Object.entries(request.axes ?? {})) {
+    if (value === undefined) continue;
     const id = `${own.name}.${prop}s.${value}`;
-    const declared = `${prop}s` in own;
-    if (value !== undefined && declared && !found.has(id) && !warned.has(id)) {
+    const declared = request.chain.some((recipe) => `${prop}s` in recipe);
+    const known = request.chain.some(
+      (recipe) =>
+        hasEntry(sourceOf(recipe), prop, value) ||
+        request.layers.some((layer) => hasEntry(sourceOf(layer[recipe.name]), prop, value)),
+    );
+    if (declared && !known && !warned.has(id)) {
       warned.add(id);
       console.warn(
         `[@privaty/ui] The "${own.name}" recipe has no "${prop}s.${value}" entry. ` +
@@ -111,7 +128,7 @@ export function resolveRecipe(request: Request): string {
     }
   }
 
-  if (DEV) warnAboutMissingEntries(request, new Set(collected.map((entry) => entry.id)));
+  if (DEV) warnAboutMissingEntries(request);
 
   return request.merge(
     collected.map((entry) => entry.classes),

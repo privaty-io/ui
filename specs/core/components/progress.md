@@ -1,6 +1,6 @@
 # Progress
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -47,7 +47,8 @@ Extendable: `ProgressVariants`, `ProgressTones`.
 
 ### Props
 
-Rest props go to the track. The props type extends
+Rest props go to the track, before the role and the value attributes, so
+nothing spread onto it can replace those. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
 | Prop             | Type                                                  | Default        | Notes                                                                                                  |
@@ -85,9 +86,9 @@ None.
 - **Indeterminate.** A segment moves along the track continuously. No
   value text is shown.
 - **Value text.** By default the fraction as a percentage in the
-  configured locale, with no decimals ("40 %"), through the
-  [formatting engine](../engines/formatting.md). `formatValue` replaces
-  it ("4 of 10 files", "1.2 GB of 5 GB").
+  configured locale, with no decimals ("40%", or "40 %" where the locale
+  writes it so), from `Intl.NumberFormat`. `formatValue` replaces it
+  ("4 of 10 files", "1.2 GB of 5 GB").
 - **Changes animate.** The indicator moves to a new value with a short
   transition from motion tokens, so jumps read as progress. With reduced
   motion it moves at once, and the indeterminate segment is replaced by a
@@ -159,10 +160,9 @@ None. It displays a value and submits nothing.
 ## Styling hooks
 
 **Attributes**: `data-ui` on every part. On the root: `data-variant`,
-`data-tone`,
-`data-size` (when `size` is set), `data-complete` (when `value` has
-reached `max`). Indeterminate is styled from the track not having
-`aria-valuenow`.
+`data-tone`, `data-size` (always: the size does not follow density, so it
+is always known), `data-complete` (when `value` has reached `max`).
+Indeterminate is styled from the track not having `aria-valuenow`.
 
 **Recipe** (`recipes.progress`):
 
@@ -191,8 +191,8 @@ library and not meant to be overridden.
 ## Configuration
 
 - `defaults.Progress` — default props.
-- Labels: none. The default value text is produced by the formatting
-  engine from `locale`.
+- Labels: none. The default value text is produced by `Intl.NumberFormat`
+  from `locale`.
 - Icons: none.
 
 ## Usage sketches
@@ -259,32 +259,48 @@ library and not meant to be overridden.
 - **The ring does not fill its container.** A bar's natural size is the
   width it is given; a ring's is a diameter, which `size` sets.
 
+Corrections made while building (D30):
+
+- **The percentage comes from `Intl.NumberFormat` directly.** The formatting
+  engine is phase 2 and this is one call; the text is localized from phase 1
+  on.
+- **`data-size` is always present.** A progress bar's size does not follow
+  density, so it is always known, and the shared rule is that the attribute
+  is there whenever it is.
+- **The role and the value attributes win over rest props.** A `role` spread
+  onto the track would have left a bar that says nothing.
+- **The ring's value text at `md` is 10 px.** The smallest text size does
+  not fit inside a 36 px ring with a 4 px line.
+
 ## Acceptance checklist
 
-- [ ] Determinate: fill matches `value / max`; values are clamped;
+- [x] Determinate: fill matches `value / max`; values are clamped;
       `aria-valuenow`, `aria-valuemax` and `aria-valuetext` are right.
-- [ ] Indeterminate (`null`, `undefined`, not finite): moving segment, no
+- [x] Indeterminate (`null`, `undefined`, not finite): moving segment, no
       `aria-valuenow`, no value text.
-- [ ] `showValue` shows a locale percentage; `formatValue` replaces it on
+- [x] `showValue` shows a locale percentage; `formatValue` replaces it on
       screen and in `aria-valuetext`.
-- [ ] The label names the progressbar, visible or hidden; a missing name
+- [x] The label names the progressbar, visible or hidden; a missing name
       warns in development.
-- [ ] Value changes animate; with reduced motion they do not, and the
-      indeterminate form is a pulse.
-- [ ] All 6 tones and 3 sizes render from the recipe, in light and dark;
+- [x] Value changes animate; with reduced motion they do not, and the
+      indeterminate form is a pulse. (Reduced motion emulated in Chromium:
+      no transition, and a pulse for the indeterminate form.)
+- [x] All 6 tones and 3 sizes render from the recipe, in light and dark;
       indicator and track meet 3:1.
-- [ ] `data-complete` appears at `max`.
-- [ ] `variant="circle"`: the arc covers `value / max` of the ring,
-      clockwise from the top; indeterminate is a rotating partial arc, and
-      a pulse with reduced motion; the role, value attributes and name are
-      the same as for the bar.
-- [ ] `variant="circle"`: `sm`, `md` and `lg` have the documented
+- [x] `data-complete` appears at `max`.
+- [x] `variant="circle"`: the arc covers `value / max` of the ring,
+      clockwise from the top; indeterminate is a rotating partial arc, and a
+      pulse with reduced motion; the role, value attributes and name are the
+      same as for the bar. (Reduced motion as above.)
+- [x] `variant="circle"`: `sm`, `md` and `lg` have the documented
       diameters; the value text is in the middle at `md` and `lg` and only
       exposed to assistive technology at `sm`; the ring keeps its size in
       a wider container.
-- [ ] Track and indicator are visible in forced-colors mode.
-- [ ] Not focusable; no announcements on value change.
-- [ ] Rest props and attachments reach the track; `class` lands on the
+- [x] Track and indicator are visible in forced-colors mode. (Read from
+      computed styles with forced colors emulated in Chromium: the track
+      keeps its border and the indicator is the system's highlight color.)
+- [x] Not focusable; no announcements on value change.
+- [x] Rest props and attachments reach the track; `class` lands on the
       root; `ref` is the track.
 
 ## Open questions

@@ -1,6 +1,6 @@
 # Button
 
-Status: Approved · Tier 1.0 ·
+Status: Built (2026-12-02) · Tier 1.0 ·
 Phase 1 · v0: `Button`, reworked
 
 ## Purpose
@@ -89,7 +89,10 @@ critical button for the confirm step of a deletion, a ghost critical button
 for a delete action in a row.
 
 The `text` variant is inline: it takes its height from the text around it
-and does not follow `size`.
+and does not follow `size`. Chromium and WebKit lay a `<button>` out as one
+box whatever `display` says, so a long label wraps inside the button and
+does not continue on the line of the text before it. Keep the label of a
+text button short.
 
 ## Behavior
 
@@ -100,7 +103,9 @@ and does not follow `size`.
   on it and say what it is.
 - **Loading**: when `loading` is true the button
   - stays focusable and keeps its place in the tab order,
-  - ignores activation (pointer and keyboard), including submitting a form,
+  - ignores activation (pointer and keyboard), including submitting a form;
+    the ignored click stops at the button, so listeners on the elements
+    around it do not see it either, as with a native disabled button,
   - shows the spinner in place of the leading icon, or centered over the
     label when there is no icon,
   - keeps its exact width; the label stays in the accessibility tree as the
@@ -226,28 +231,45 @@ control-size tokens.
 - Carried over from v0: interaction styles are written so they also apply
   to anchors, because `Link` shares the recipe.
 
+Corrections made while building (D30):
+
+- **An ignored click stops at the button.** A loading or pending button does
+  with a click what a disabled one does: nothing, for anyone. The first
+  version only said that the button's own handler does not run.
+- **A text button is one box in Chromium and WebKit.** Those engines never
+  lay a `<button>` out as plain inline text. It still takes its height from
+  the text around it, which is what the variant is for.
+
 ## Acceptance checklist
 
-- [ ] Renders a `<button type="button">` by default; `type` can be set.
-- [ ] All 4 variants × 2 tones × 3 sizes render from the recipe, in light
+- [x] Renders a `<button type="button">` by default; `type` can be set.
+- [x] All 4 variants × 2 tones × 3 sizes render from the recipe, in light
       and dark.
 - [ ] A `sm`, `md` and `lg` button is exactly as tall as a `TextInput` of
-      the same size.
-- [ ] `disabled`: not focusable, handler not called.
-- [ ] `loading`: focusable, handler not called by pointer or keyboard, form
+      the same size. (The height is the control height of the size, in both
+      densities. The comparison with `TextInput` waits for phase 2.)
+- [x] `disabled`: not focusable, handler not called.
+- [x] `loading`: focusable, handler not called by pointer or keyboard, form
       not submitted, `aria-busy` and `aria-disabled` set, width unchanged;
       the loading label is announced once the spinner delay has passed and
       not for a shorter action.
-- [ ] A handler returning a promise: second activation ignored; spinner
+- [x] A handler returning a promise: second activation ignored; spinner
       only after the delay; state cleared on resolve and on reject; the
       rejection still reaches the page.
-- [ ] Icons and spinner are hidden from assistive technology.
-- [ ] Rest props, native handlers and attachments reach the `<button>`;
+- [x] Icons and spinner are hidden from assistive technology.
+- [x] Rest props, native handlers and attachments reach the `<button>`;
       `ref` is the `<button>`.
-- [ ] `class` overrides recipe classes; `classes` reach their parts.
-- [ ] Hit area is at least 44 px on a coarse pointer at every size.
-- [ ] Visible boundary in forced-colors mode for every variant.
-- [ ] A project-added variant renders and type-checks.
+- [x] `class` overrides recipe classes; `classes` reach their parts.
+- [ ] Hit area is at least 44 px on a coarse pointer at every size. (The 24
+      px minimum is measured. The 44 px one is in the recipe behind
+      `pointer-coarse:`; the test browsers have no coarse pointer to measure
+      it with.)
+- [x] Visible boundary in forced-colors mode for every variant. (Read from
+      computed styles with forced colors emulated in Chromium; not yet seen
+      in the contrast themes of Windows.)
+- [ ] A project-added variant renders and type-checks. (Renders, and an
+      unknown value warns in development. The declaration is not exercised
+      by a test: it would widen the type for the whole package's check.)
 
 ## Open questions
 

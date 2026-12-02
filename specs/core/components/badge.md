@@ -1,6 +1,6 @@
 # Badge
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Badge`, extended
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Badge`, extended
 
 ## Purpose
 
@@ -205,24 +205,34 @@ and it works with every variant.
   button; mixing the two made v0's "chip" ambiguous.
 - **Rest props are forwarded.** v0's `Badge` dropped them.
 
+Corrections made while building (D30):
+
+- **The dot is drawn as a border**, so forced colors, which drops a
+  background, still shows it.
+
 ## Acceptance checklist
 
-- [ ] All 6 tones × 4 variants × 3 sizes render from the recipe, in light
+- [x] All 6 tones × 4 variants × 3 sizes render from the recipe, in light
       and dark.
-- [ ] `variant="dot"`: a dot in the tone before default-colored text, no
+- [x] `variant="dot"`: a dot in the tone before default-colored text, no
       background or border; the dot is hidden from assistive technology,
-      meets 3:1 against the surface and is visible in forced-colors mode;
-      an `icon` is not rendered.
-- [ ] Text contrast is at least 4.5:1 in every combination; the outline
+      meets 3:1 against the surface and is visible in forced-colors mode; an
+      `icon` is not rendered. (Forced colors read from computed styles with
+      the mode emulated in Chromium.)
+- [x] Text contrast is at least 4.5:1 in every combination; the outline
       border at least 3:1.
-- [ ] The text does not wrap; the badge grows with it.
-- [ ] The icon is hidden from assistive technology and sized by `size`.
-- [ ] No hover, focus or pointer styles.
-- [ ] A project tone added through `recipes.badge.tones` works with all
-      four variants and type-checks after augmenting `BadgeTones`.
-- [ ] `--ui-badge-radius` set to the pill radius gives a pill.
-- [ ] Visible border in forced-colors mode for every variant.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [x] The text does not wrap; the badge grows with it.
+- [x] The icon is hidden from assistive technology and sized by `size`.
+- [x] No hover, focus or pointer styles.
+- [ ] A project tone added through `recipes.badge.tones` works with all four
+      variants and type-checks after augmenting `BadgeTones`. (Renders in
+      all four variants. The `BadgeTones` declaration is not exercised by a
+      test.)
+- [x] `--ui-badge-radius` set to the pill radius gives a pill.
+- [x] Visible border in forced-colors mode for every variant. (Read from
+      computed styles with forced colors emulated in Chromium; not yet seen
+      in the contrast themes of Windows.)
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

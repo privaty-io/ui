@@ -1,6 +1,6 @@
 # Divider
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Divider`, reworked
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Divider`, reworked
 
 ## Purpose
 
@@ -94,7 +94,8 @@ None.
 
 ## Styling hooks
 
-**Attributes on the root**: `data-ui="divider"`, `data-orientation`.
+**Attributes on the root**: `data-ui="divider"`, `data-orientation`,
+`data-labelled` (when it has text).
 
 **Recipe** (`recipes.divider`):
 
@@ -149,18 +150,24 @@ Global tokens used: `--ui-line-width`, `--ui-subtle` (label text),
 - **Uses the strong line.** Carried over from v0's rule that inner lines
   sit one step past the hover wash.
 
+Corrections made while building (D30):
+
+- **`data-labelled`** marks a divider with text, which the recipe lays out
+  as two segments around a label. The attribute list did not have it.
+
 ## Acceptance checklist
 
-- [ ] Horizontal: a full-width hairline with `role="separator"`.
-- [ ] Vertical: stretches in a flex row; has `aria-orientation="vertical"`.
-- [ ] With text: centered label, a segment on each side, and the
+- [x] Horizontal: a full-width hairline with `role="separator"`.
+- [x] Vertical: stretches in a flex row; has `aria-orientation="vertical"`.
+- [x] With text: centered label, a segment on each side, and the
       separator's accessible name is the text.
-- [ ] Vertical with text warns in development and renders the line only.
-- [ ] `aria-hidden="true"` removes it from the accessibility tree.
-- [ ] No margin of its own.
-- [ ] Visible on a hovered row, in light and dark, and in forced-colors
-      mode.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [x] Vertical with text warns in development and renders the line only.
+- [x] `aria-hidden="true"` removes it from the accessibility tree.
+- [x] No margin of its own.
+- [x] Visible on a hovered row, in light and dark, and in forced-colors
+      mode. (Forced colors: the line is a border, which the mode keeps. Read
+      from computed styles with the mode emulated in Chromium.)
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

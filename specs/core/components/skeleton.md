@@ -1,6 +1,6 @@
 # Skeleton
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Skeleton`, extended
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Skeleton`, extended
 
 ## Purpose
 
@@ -79,7 +79,9 @@ None.
 - **Block and circle** have no content-derived size. They take their
   defaults or whatever `class` gives them.
 - **Motion.** A slow pulse in opacity. With reduced motion it is static.
-- **Color.** `--ui-sunken`: recessed, quieter than content.
+- **Color.** `--ui-neutral-soft`: quieter than content, and visible on
+  every surface, the sunken one included. In forced-colors mode it is the
+  system's gray text color, because that mode does not paint a fill.
 - **Not a wrapper.** It does not take the real content as children or
   switch itself off; the consumer renders one or the other.
 - **Server rendering.** Renders as written; it is the natural thing to
@@ -116,7 +118,7 @@ None.
 
 **Component tokens**: none.
 
-Global tokens used: `--ui-sunken`, `--ui-radius-control`,
+Global tokens used: `--ui-neutral-soft`, `--ui-radius-control`,
 `--ui-radius-pill` (circle), `--ui-control-height`.
 
 ## Configuration
@@ -162,20 +164,30 @@ Global tokens used: `--ui-sunken`, `--ui-radius-control`,
   know it.
 - **Rest props are forwarded.** v0's `Skeleton` dropped them.
 
+Corrections made while building (D30):
+
+- **`--ui-neutral-soft`, not `--ui-sunken`.** A sunken skeleton cannot be
+  seen inside an inset tile, which is sunken itself, and is one faint step
+  away from a tile's surface.
+- **Drawn in forced-colors mode**, in the system's `GrayText`. Found when
+  the mode was checked: a fill alone is not painted there, and the
+  placeholder was gone.
+
 ## Acceptance checklist
 
-- [ ] `block`, `text` and `circle` render from the recipe, in light and
+- [x] `block`, `text` and `circle` render from the recipe, in light and
       dark.
-- [ ] `text` with `lines={3}` occupies exactly the height of three lines
+- [x] `text` with `lines={3}` occupies exactly the height of three lines
       of the surrounding text; the last bar is shorter.
-- [ ] `block` with no classes is visible (full width, control height);
+- [x] `block` with no classes is visible (full width, control height);
       `class` resizes it.
-- [ ] `circle` stays round at any size utility.
-- [ ] Always `aria-hidden="true"`; nothing focusable.
-- [ ] Pulses; static with reduced motion.
-- [ ] `class` lands on the root and `classes.line` on each bar.
-- [ ] Server-renders and hydrates without warnings.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [x] `circle` stays round at any size utility.
+- [x] Always `aria-hidden="true"`; nothing focusable.
+- [x] Pulses; static with reduced motion. (Static with reduced motion
+      emulated in Chromium.)
+- [x] `class` lands on the root and `classes.line` on each bar.
+- [x] Server-renders and hydrates without warnings.
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

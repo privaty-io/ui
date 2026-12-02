@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { render } from "vitest-browser-svelte";
+import { cleanup, render } from "vitest-browser-svelte";
 import "../testing/tailwind.css";
 import ThemeProvider from "./theme-provider.svelte";
 import { readThemeCookie, theme, withThemeDefaults, writeThemeCookie } from "./theme.svelte.js";
@@ -12,6 +12,9 @@ function clearCookie(name: string): void {
 }
 
 afterEach(() => {
+  // Unmounted first: a provider that is still in the page would send the reset below through
+  // a theme switch of its own.
+  cleanup();
   theme.configure(withThemeDefaults());
   theme.preference = "system";
   clearCookie("theme-preference");

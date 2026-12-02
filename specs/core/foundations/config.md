@@ -269,6 +269,13 @@ Corrections made while building (D30):
   say that a value copied out during initialization is a snapshot.
 - **The default icons for `warning` and `critical`** are lucide's triangle
   and circle with an exclamation point, and `spinner` is its loader circle.
+- **A component with nothing to default has no `defaults` entry**, so
+  `defaults.Canvas` is a type error and not a silent no-op. `Canvas` and
+  `Kbd` are the two so far.
+- **How a component reads its defaults is fixed**: through `useDefaults`,
+  where the prop is resolved, so a default follows a change of config. An
+  entry for a prop that cannot be defaulted is ignored, with a warning in
+  development.
 
 ## Acceptance checklist
 
@@ -278,7 +285,7 @@ Corrections made while building (D30):
 - [x] A function config updates rendered components when the state it
       reads changes, including `locale`.
 - [x] Config never leaks between two server requests.
-- [ ] `defaults` applies to omitted props only; an explicit prop wins;
+- [x] `defaults` applies to omitted props only; an explicit prop wins;
       non-defaultable entries warn in development.
 - [x] Replacing an icon by name changes it in every component that uses
       that name.

@@ -1,6 +1,6 @@
 # EmptyState
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new (the tables package had
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new (the tables package had
 its own filler row)
 
 ## Purpose
@@ -123,11 +123,11 @@ the size does not come from density).
 
 **Recipe** (`recipes.emptyState`):
 
-| Key                                                                                | Styles                               |
-| ---------------------------------------------------------------------------------- | ------------------------------------ |
-| `base`                                                                             | The centered column                  |
-| `sizes.sm` / `md` / `lg`                                                           | Padding, gaps, icon size, title size |
-| `parts.icon`, `parts.title`, `parts.description`, `parts.content`, `parts.actions` | The parts                            |
+| Key                                                                                | Styles                   |
+| ---------------------------------------------------------------------------------- | ------------------------ |
+| `base`                                                                             | The centered column      |
+| `sizes.sm` / `md` / `lg`                                                           | Padding, gaps, text size |
+| `parts.icon`, `parts.title`, `parts.description`, `parts.content`, `parts.actions` | The parts                |
 
 **Component tokens**: `--ui-empty-state-max-width` (the reading width of
 the text column).
@@ -192,20 +192,26 @@ Global tokens used: `--ui-text`, `--ui-muted`, `--ui-subtle` (icon).
 - **No illustration slot in 1.0.** An `icon` covers the default look; a
   larger picture can go in `children`.
 
+Corrections made while building (D30):
+
+- **The icon's size and the large title are set on their own parts**, which
+  read `data-size` from the root. Set on the root, the icon size was
+  inherited by the icons of the buttons in `actions`.
+
 ## Acceptance checklist
 
-- [ ] Title only renders a centered heading at level 3; `headingLevel`
+- [x] Title only renders a centered heading at level 3; `headingLevel`
       changes the element.
-- [ ] Icon, description, children and actions each appear only when
+- [x] Icon, description, children and actions each appear only when
       given, in the documented order.
-- [ ] `sm`, `md` and `lg` render from the recipe, in light and dark.
-- [ ] The description wraps at the maximum width inside a wide container.
-- [ ] Actions wrap on a narrow container.
-- [ ] No role and no announcement of its own; rest props reach the
+- [x] `sm`, `md` and `lg` render from the recipe, in light and dark.
+- [x] The description wraps at the maximum width inside a wide container.
+- [x] Actions wrap on a narrow container.
+- [x] No role and no announcement of its own; rest props reach the
       root.
-- [ ] `title`, `description` and `actions` work as strings or snippets,
+- [x] `title`, `description` and `actions` work as strings or snippets,
       inline and as attributes.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

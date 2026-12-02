@@ -1,7 +1,7 @@
 # Card
 
 Status: Decision confirmed 2026-12-01 (D22) · Tier 1.x ·
-Phase 6 · v0: new · **Outcome: not a separate component**. This is a
+Built with `Tile` in phase 1 · v0: new · **Outcome: not a separate component**. This is a
 decision record, not a component spec, so it does not follow the
 14-section template.
 

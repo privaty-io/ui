@@ -183,13 +183,19 @@ library itself is an edit to those files and nothing else. Recipes are
 static class strings so Tailwind can find them by scanning the package
 ([theming](theming.md#delivery)).
 
-In core that file is `theme/recipes.ts`. Each recipe is a named export of
-its own, made with `defineRecipe("<name>", { … })`, where the name is the
-key a project overrides it by. A component imports its recipe and asks for
-its classes through `useRecipe`, which adds the project's overrides from
-config and the instance's classes. Because a recipe is imported by the
-component that uses it, an application bundles only the recipes of the
-components it uses.
+In core the recipes are in `theme/recipes/`, one file per family of
+components, and `theme/recipes.ts` exports them all. Each recipe is a
+named export of its own, made with `defineRecipe("<name>", { … })`, where
+the name is the key a project overrides it by. A component imports its
+recipe and asks for its classes through `useRecipe`, which adds the
+project's overrides from config and the instance's classes. Because a
+recipe is imported by the component that uses it, an application bundles
+only the recipes of the components it uses.
+
+Every class in those files is written out in full, with no interpolation:
+Tailwind finds classes by reading the files as text. A test builds the
+stylesheet from them and fails on a class that Tailwind turns into no
+rule.
 
 ## To verify when building
 
@@ -228,19 +234,36 @@ Corrections made while building (D30):
 - **Where recipes live says how a component reaches its recipe**, and that
   config does not hold the library's recipes
   ([config](config.md#recipes)).
+- **The recipes are split by family** into `theme/recipes/`, with
+  `theme/recipes.ts` as the one place to import them from. One file for
+  every component would have run to thousands of lines.
+- **A component token can be assigned by an axis.** The rule was that a
+  token is read with its default as the fallback. Where a tone or a variant
+  decides the token ([`Badge`](../components/badge.md#styling-hooks),
+  `Alert`, `Progress`), the axis entry declares it on the root, and an
+  instance overrides it with `style` or `class`.
+- **A recipe may hold only what it adds.** `iconButton`, `link` and
+  `toggleButton` have no sizes or colors of their own; the button recipe
+  comes before them in the component's chain.
+- **Every class is checked against Tailwind** by a test, which is what keeps
+  a class assembled at run time out of a recipe.
 
 ## Acceptance checklist
 
-- [ ] Every component's skin comes from its recipe; no class strings in
+- [x] Every component's skin comes from its recipe; no class strings in
       component files except layout that is mechanics (positioning of
-      overlays, measurement wrappers).
+      overlays, measurement wrappers). (True of every component built so
+      far. The one class string in a component file sets the progress ring's
+      drawing upright.)
 - [ ] Every recipe conforms to the shape above; every part in a spec's
       Anatomy has a `parts` entry or is documented as unstyled.
 - [x] An override merges after library classes; `replace` drops them.
 - [ ] A project-added variant renders and, with the declaration,
-      type-checks.
-- [ ] Overriding a shared recipe changes every component listed as using
-      it.
+      type-checks. (Renders, on `Button`, `IconButton` and `Badge`. The
+      declaration is not exercised by a test.)
+- [x] Overriding a shared recipe changes every component listed as using it.
+      (Shown in the resolver's tests, and on `IconButton`, which takes a
+      variant the project added to the button recipe.)
 - [x] Recipes set in a nested `setUiConfig` apply to that subtree only.
 - [x] `class` and `classes` on an instance still win over a project
       override.

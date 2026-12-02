@@ -64,14 +64,29 @@ and is added to the rows of the packages below it.
 - State that lives in a module is shared by every request on a server. Config
   is in component context for that reason. The theme preference is module
   state and is only ever written in the browser.
+- A component that uses its own element holds it in state of its own, and
+  sets `ref` beside it in a function `bind:this`. A `ref` the consumer did
+  not bind is reset whenever props spread onto the component change.
+- In a component's markup, what a consumer may replace (`data-ui`, a default
+  `target`) is written before `{...rest}`, and the component's own role and
+  state attributes after it.
 
 ## Styling
 
-- A component's classes come from its recipe in `theme/recipes.ts`, through
-  `useRecipe`, which adds the project's overrides and the instance's `class`.
-  A component file holds no class strings of its own except layout that is
-  mechanics.
-
+- A component's classes come from its recipe, through `useRecipe`, which
+  adds the project's overrides and the instance's `class`. A component file
+  holds no class strings of its own except layout that is mechanics.
+- Recipes are in `theme/recipes/`, one file per family, exported together
+  from `theme/recipes.ts`. A class is written out in full, never assembled:
+  Tailwind finds classes by reading those files as text, and
+  `theme/recipes.test.ts` fails on one it turns into no rule.
+- A component token is read with its default as the fallback. Where a tone
+  or a variant decides the token, the axis entry declares it on the root.
+- Hover and pressed styles are gated with `not-disabled:not-aria-disabled:`,
+  never `enabled:`, because a recipe can land on an anchor.
+- Forced colors keeps borders and does not paint fills. A box that marks a
+  boundary has a border, transparent where the look has none, and a fill
+  that has to be seen names a system color under `forced-colors:`.
 - Everything a project can restyle is a `--ui-*` token in
   `packages/ui/src/lib/theme.css`. Components read tokens through the
   `*-ui-*` utilities, never through literal values.
@@ -97,6 +112,27 @@ and is added to the rows of the packages below it.
   exist for a test are `*.fixture.svelte`. Tests, fixtures and `testing/` are
   kept out of the published package by `files` in `package.json`.
 - A test that renders on the server is a Node test, named `*.ssr.test.ts`.
+- `testing/stage.fixture.ts` renders any component inside config and density
+  of the test's choosing, and has the helpers for parts, announcements and
+  computed lengths. A file that reads `announced()` waits for
+  `announcerReady()` in a `beforeAll`.
+- The lint limits hold for tests: 50 lines to a function, which every
+  `describe` callback is, and 300 to a file. Split by behavior.
+- A browser test cannot switch on forced colors, reduced motion or a coarse
+  pointer. It asserts that the class is there; the rendering is checked by
+  emulating the setting with Playwright against the playground and reading
+  computed styles. A headless screenshot does not paint forced colors.
+- Playwright's headless Firefox hides every scrollbar. Compare with a probe
+  element instead of expecting a value.
+- The whole suite runs in about ten seconds. A test that waits does so on a
+  condition (`expect.poll`), and shortens a delay through its token.
+- A test that sets module state back in `afterEach` (the theme) unmounts
+  first, with `cleanup()`. A component that is still in the page reacts to
+  the reset.
+- A browser page that dies mid-run ("page crashed", "connection was closed")
+  is a finding, not noise. Vitest names the file; `console.log` in the test
+  shows up in the browser's own output under `DEBUG=pw:browser*`, which
+  still works when the page has stopped answering.
 - The dev server has to be restarted after dependencies change. It answers
   every page with an error until then.
 

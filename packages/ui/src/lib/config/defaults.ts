@@ -34,13 +34,31 @@ export const defaultUiConfig: UiConfig = {
     marker: "required",
   },
   labels: {
+    alert: {
+      close: "Dismiss",
+    },
+    button: {
+      loading: "Loading",
+    },
     field: {
       required: "*",
       optional: "(optional)",
       requiredText: "required",
     },
+    link: {
+      external: "opens in a new tab",
+    },
     sheet: {
       close: "Close",
+    },
+    skipLink: {
+      label: "Skip to main content",
+    },
+    spinner: {
+      label: "Loading",
+    },
+    tag: {
+      remove: "Remove",
     },
     themeToggle: {
       label: "Switch theme",

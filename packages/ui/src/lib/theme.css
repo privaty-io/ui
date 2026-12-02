@@ -398,6 +398,32 @@
 }
 
 /*
+ * The library's animations. Recipes name them in arbitrary `animate-[…]` classes, which is why
+ * they are declared here and not as theme animations: a recipe sets its own duration and easing.
+ * They animate the independent transform properties, so they add to a transform already there.
+ */
+@keyframes ui-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes ui-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ui-progress-slide {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 250%;
+  }
+}
+
+/*
  * The one breakpoint: below it a viewport, or a container, is compact. A project changes it with
  * its own @theme { --breakpoint-ui-compact: … } below the import, which moves the max-ui-compact:
  * and ui-compact: variants, their container forms (@max-ui-compact:, @ui-compact:) and the value

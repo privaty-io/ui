@@ -1,6 +1,6 @@
 # Canvas
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `TileCanvas`, renamed
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `TileCanvas`, renamed
 
 ## Purpose
 
@@ -104,7 +104,7 @@ Global tokens used: `--ui-canvas`, `--ui-gutter`.
 
 ## Configuration
 
-- `defaults.Canvas` — nothing to default today; present for uniformity.
+- No `defaults` entry: a canvas has no prop to default.
 - Labels: none. Icons: none.
 
 ## Usage sketches
@@ -140,18 +140,24 @@ Global tokens used: `--ui-canvas`, `--ui-gutter`.
 - **No element choice.** It stays a `<div>`; a landmark is one wrapper or
   one `role` away.
 
+Corrections made while building (D30):
+
+- **No `defaults.Canvas`.** An entry with nothing in it was listed for
+  uniformity. `UiDefaults` has an entry only for a component with a prop to
+  default, so `defaults.Canvas` is a type error and not a silent no-op.
+
 ## Acceptance checklist
 
-- [ ] Renders a `<div>` with the canvas background, `--ui-gutter` gap and
+- [x] Renders a `<div>` with the canvas background, `--ui-gutter` gap and
       padding.
-- [ ] With no classes, children stack with gutters.
-- [ ] Grid and flex utilities on `class` take over the arrangement.
-- [ ] Inside a bounded flex or grid cell, an overflowing tile scrolls and
+- [x] With no classes, children stack with gutters.
+- [x] Grid and flex utilities on `class` take over the arrangement.
+- [x] Inside a bounded flex or grid cell, an overflowing tile scrolls and
       the canvas does not grow.
-- [ ] Overriding `--ui-gutter` on an ancestor changes both gap and frame;
+- [x] Overriding `--ui-gutter` on an ancestor changes both gap and frame;
       `--ui-canvas-padding` changes the frame alone.
-- [ ] Light and dark; the canvas and tiles differ by one shade in both.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [x] Light and dark; the canvas and tiles differ by one shade in both.
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

@@ -33,6 +33,22 @@ describe("cn", () => {
     expect(cn(ours, theirs)).toBe(theirs);
     expect(cn(theirs, ours)).toBe(ours);
   });
+});
+
+describe("cn and the line width", () => {
+  it.each(["x", "y", "s", "e", "bs", "be", "t", "r", "b", "l"])(
+    "knows the line width on one side: border-%s-ui",
+    (side) => {
+      expect(cn(`border-${side}-ui`, "border-ui-line")).toBe(`border-${side}-ui border-ui-line`);
+      expect(cn(`border-${side}-ui`, `border-${side}-2`)).toBe(`border-${side}-2`);
+      expect(cn(`border-${side}-2`, `border-${side}-ui`)).toBe(`border-${side}-ui`);
+    },
+  );
+
+  it("knows the line width between children", () => {
+    expect(cn("divide-y-ui", "divide-ui-line")).toBe("divide-y-ui divide-ui-line");
+    expect(cn("divide-y-ui", "divide-y-2")).toBe("divide-y-2");
+  });
 
   it("keeps a ui- font size next to a ui- text color", () => {
     expect(cn("text-ui-sm", "text-ui-muted")).toBe("text-ui-sm text-ui-muted");

@@ -1,6 +1,16 @@
 <script lang="ts">
-  import { type Density, theme, ThemeProvider } from "@privaty/ui";
+  import {
+    Canvas,
+    type Density,
+    Link,
+    SkipLink,
+    ThemeProvider,
+    ThemeToggle,
+    Tile,
+  } from "@privaty/ui";
   import type { Snippet } from "svelte";
+  import { page } from "$app/state";
+  import { pages } from "#lib/pages.js";
   import "../app.css";
 
   const { children }: { children: Snippet } = $props();
@@ -9,29 +19,16 @@
 </script>
 
 <ThemeProvider />
+<SkipLink />
 
-<div class="flex min-h-dvh flex-col gap-ui-gutter p-ui-gutter" data-ui-density={density}>
-  <header
-    class="flex flex-wrap items-center gap-4 rounded-ui-surface border-ui border-ui-line bg-ui-surface px-3 py-2"
-  >
+<Canvas
+  class="min-h-dvh grid-cols-[12rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] max-md:grid-cols-1 max-md:grid-rows-none"
+  data-ui-density={density}
+>
+  <Tile class="col-span-full flex flex-wrap items-center gap-4 px-3" aria-label="Playground">
     <a href="/" class="font-ui-strong">Privaty UI</a>
-    <nav class="flex gap-3 text-ui-sm text-ui-muted">
-      <a href="/tokens" class="hover:text-ui-text">Tokens</a>
-      <a href="/foundations" class="hover:text-ui-text">Foundations</a>
-    </nav>
-    <div class="ml-auto flex flex-wrap items-center gap-4 text-ui-sm">
-      <!-- A stand-in until ThemeToggle exists. It sets the same state the toggle will. -->
-      <label class="flex items-center gap-2">
-        <span class="text-ui-muted">Theme</span>
-        <select
-          bind:value={theme.preference}
-          class="h-ui-control-sm rounded-ui-control border-ui border-ui-line-control bg-ui-sunken px-2 capitalize"
-        >
-          {#each theme.preferences as preference (preference)}
-            <option value={preference}>{preference}</option>
-          {/each}
-        </select>
-      </label>
+    <div class="ml-auto flex flex-wrap items-center gap-3 text-ui-sm">
+      <!-- A stand-in until Select exists. -->
       <label class="flex items-center gap-2">
         <span class="text-ui-muted">Density</span>
         <select
@@ -42,10 +39,32 @@
           <option value="compact">Compact</option>
         </select>
       </label>
+      <ThemeToggle />
     </div>
-  </header>
+  </Tile>
 
-  <main class="flex flex-1 flex-col gap-ui-gutter">
+  <Tile aria-label="Pages" class="self-start max-md:self-auto">
+    <nav class="flex flex-col gap-3 max-md:flex-row max-md:flex-wrap">
+      {#each pages as { group, items } (group)}
+        <div class="flex flex-col">
+          <span class="px-2 pb-1 text-ui-xs text-ui-subtle">{group}</span>
+          {#each items as [href, name] (href)}
+            <Link
+              {href}
+              variant="ghost"
+              size="sm"
+              class="justify-start"
+              aria-current={page.url.pathname === href ? "page" : undefined}
+            >
+              {name}
+            </Link>
+          {/each}
+        </div>
+      {/each}
+    </nav>
+  </Tile>
+
+  <main id="main" class="grid min-w-0 content-start gap-ui-gutter">
     {@render children()}
   </main>
-</div>
+</Canvas>

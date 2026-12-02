@@ -1,6 +1,6 @@
 # Alert
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -105,8 +105,9 @@ None.
 - **Dismissing.** With `dismissible`, the close button sets `open` to
   `false`. The alert leaves with a short fade and collapse
   ([presence engine](../engines/presence.md)) and is then removed from
-  the DOM. As with any bindable state, a function binding on `open` can
-  refuse the close.
+  the DOM. Until that engine exists (phase 3) it is removed at once. As
+  with any bindable state, a function binding on `open` can refuse the
+  close.
 - **Focus on dismissal.** If the close button had focus, focus moves to
   the next focusable element after the alert, or, if there is none, the
   previous one. It is never left on a removed element.
@@ -237,9 +238,11 @@ contrast.
   other: bind it, control it or let the component hold it. There is no
   `onclose`/`ondismiss`; `onopenchange` is the one callback
   ([conventions §4](../../conventions.md#change-callbacks)).
-- **`open` defaults to `true`.** Unlike an overlay, an alert that is
-  rendered is meant to be seen. The prop has a default, so bind a defined
-  boolean.
+- **An alert is open unless `open` is `false`.** Unlike an overlay, an
+  alert that is rendered is meant to be seen. The prop has no declared
+  fallback, like every bindable prop, so a bound value that is still
+  `undefined` reads as open and stays `undefined` until something is
+  written to it.
 - **No filled variant.** It would compete with the primary button.
 - **Title is not a heading** (see Accessibility).
 - **`politeness` is a new prop**, named after the announcer's option. An
@@ -252,32 +255,47 @@ contrast.
 - **All six tones, default `info`.** `neutral` is for notes that carry no
   status at all.
 
+Corrections made while building (D30):
+
+- **`open` has no declared fallback.** The spec gave it a default of `true`
+  and asked for a defined boolean to be bound, which the shared rule for
+  bindable props rules out. Anything but `false` is open.
+- **Removed at once until phase 3.** The exit transition needs the presence
+  engine.
+- **The announcement is the title and the body as two sentences.** A full
+  stop is put after a title that does not end in punctuation, so "Saved" and
+  "All changes are stored." are not read as one run.
+
 ## Acceptance checklist
 
-- [ ] All 6 tones × 2 variants render from the recipe, in light and dark,
+- [x] All 6 tones × 2 variants render from the recipe, in light and dark,
       with the default icon for the four status tones and none for
       `neutral` and `accent`.
-- [ ] `icon` replaces the default; `icon={null}` removes it.
-- [ ] Title only, body only, and both lay out correctly; an alert with
+- [x] `icon` replaces the default; `icon={null}` removes it.
+- [x] Title only, body only, and both lay out correctly; an alert with
       neither warns in development.
-- [ ] An alert inserted after load is announced through the announcer,
+- [x] An alert inserted after load is announced through the announcer,
       assertively for `critical` and politely otherwise; one present from
       the start is not; `politeness` overrides both; the root has no
       live-region role.
-- [ ] `dismissible`: close button named from config; pressing it sets
-      `open` to `false`, fires `onopenchange` with `close-button`, and
-      removes the alert after its exit transition.
-- [ ] A function binding on `open` can refuse the dismissal.
-- [ ] Focus moves to the next focusable element when the focused close
+- [ ] `dismissible`: close button named from config; pressing it sets `open`
+      to `false`, fires `onopenchange` with `close-button`, and removes the
+      alert after its exit transition. (All of it but the exit transition,
+      which is phase 3: the alert is removed at once.)
+- [x] A function binding on `open` can refuse the dismissal.
+- [x] Focus moves to the next focusable element when the focused close
       button's alert is removed.
-- [ ] `open={false}` renders nothing; setting it back to `true` shows the
+- [x] `open={false}` renders nothing; setting it back to `true` shows the
       alert again.
-- [ ] No movement with reduced motion.
-- [ ] `actions` render under the body, inline and as an attribute.
-- [ ] Text contrast and border contrast meet the minimums; visible border
-      in forced-colors mode.
-- [ ] Server-renders open without an entry animation on hydration.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [ ] No movement with reduced motion. (Nothing moves yet. To check again
+      with the exit transition in phase 3.)
+- [x] `actions` render under the body, inline and as an attribute.
+- [x] Text contrast and border contrast meet the minimums; visible border in
+      forced-colors mode. (Contrast from the token tests in both themes; the
+      forced-colors border read from computed styles with the mode emulated
+      in Chromium.)
+- [x] Server-renders open without an entry animation on hydration.
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

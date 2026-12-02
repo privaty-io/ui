@@ -1,6 +1,6 @@
 # TileHeader
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `TileTitle`, renamed and
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `TileTitle`, renamed and
 extended
 
 ## Purpose
@@ -184,22 +184,27 @@ Global tokens used: `--ui-text`, `--ui-muted` (description),
 - **No `children`.** The three named places cover the row. Anything else
   goes in the tile's content.
 
+Corrections made while building (D30):
+
+- **A header written by hand names its tile in the browser**, not in the
+  server's markup ([tile](./tile.md#decisions)).
+
 ## Acceptance checklist
 
-- [ ] Renders the title as a heading of the given level, `<h2>` by
+- [x] Renders the title as a heading of the given level, `<h2>` by
       default.
-- [ ] Inside a `Tile`, the tile becomes a region named by the title;
+- [x] Inside a `Tile`, the tile becomes a region named by the title;
       outside a tile nothing breaks.
-- [ ] `description` renders under the title in the muted color.
-- [ ] `actions` sit at the end, vertically centered, and never shrink; a
+- [x] `description` renders under the title in the muted color.
+- [x] `actions` sit at the end, vertically centered, and never shrink; a
       long title truncates with an ellipsis.
-- [ ] Headers with and without actions have the same height.
-- [ ] In a flush tile the header is inset by the tile padding and
+- [x] Headers with and without actions have the same height.
+- [x] In a flush tile the header is inset by the tile padding and
       separated by a hairline.
-- [ ] `title`, `description` and `actions` work as strings or snippets,
+- [x] `title`, `description` and `actions` work as strings or snippets,
       inline and as attributes.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
-- [ ] A second `TileHeader` in one tile warns in development.
+- [x] Rest props and attachments reach the root; `ref` is the root.
+- [x] A second `TileHeader` in one tile warns in development.
 
 ## Open questions
 

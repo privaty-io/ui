@@ -116,6 +116,9 @@ Corrections made while building (D30):
   plain function cannot do.
 - **`VisuallyHidden` reads as a separate word.** Found in the browsers'
   accessibility trees; the spec did not say it.
+- **`cn` knows the line width on every border utility**, per side and per
+  axis. With `border-ui` known on `border` alone, `border-b-ui` was read as
+  a color and dropped by the next border color.
 
 ## Acceptance checklist
 

@@ -1,6 +1,6 @@
 # ScrollArea
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new (tables style their own
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new (tables style their own
 scrollbars)
 
 ## Purpose
@@ -188,21 +188,27 @@ scrollbar in a project matches.
 
 ## Acceptance checklist
 
-- [ ] Scrolls on the chosen axis only; both axes with `"both"`.
-- [ ] Scrollbars are themed in light and dark in Chromium, Firefox and
+- [x] Scrolls on the chosen axis only; both axes with `"both"`.
+- [x] Scrollbars are themed in light and dark in Chromium, Firefox and
       WebKit, and are the system's overlay scrollbars where those apply.
-- [ ] Content does not shift when overflow starts or stops.
-- [ ] `shadows`: a mark on each edge with content beyond it, none at the
+      (The computed `scrollbar-color` and `scrollbar-width` are asserted.
+      Playwright's headless Firefox hides every scrollbar, so there the
+      width is compared with what the browser allows.)
+- [x] Content does not shift when overflow starts or stops.
+- [x] `shadows`: a mark on each edge with content beyond it, none at the
       ends, no mark when nothing overflows; marks never intercept presses.
-- [ ] Overflowing with no focusable content: it is a tab stop and scrolls
+- [x] Overflowing with no focusable content: it is a tab stop and scrolls
       with the keyboard. With focusable content: it is not a tab stop.
-- [ ] A focusable scroll area without a name warns in development; with a
+- [x] A focusable scroll area without a name warns in development; with a
       name it is exposed as a named group.
-- [ ] The focus ring is fully visible.
-- [ ] Sticky children stick; find-in-page and focus scrolling work.
-- [ ] `ref` is the scrolling element; native scroll handlers reach it.
-- [ ] Server-renders and hydrates without warnings or a visible jump.
-- [ ] Usable in forced-colors mode.
+- [x] The focus ring is fully visible.
+- [x] Sticky children stick; find-in-page and focus scrolling work.
+- [x] `ref` is the scrolling element; native scroll handlers reach it.
+- [x] Server-renders and hydrates without warnings or a visible jump.
+- [ ] Usable in forced-colors mode. (The scrollbars take the system's colors
+      and the focus ring is an outline. The fade of `shadows` is a mask,
+      which the mode leaves alone. Not yet seen in the contrast themes of
+      Windows.)
 
 ## Open questions
 

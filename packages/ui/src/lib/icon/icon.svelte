@@ -26,11 +26,11 @@
 
 {#if Source}
   <Source
+    data-ui="icon"
     aria-hidden={label === undefined ? "true" : undefined}
     role={label === undefined ? undefined : "img"}
     aria-label={label}
     {...rest}
-    data-ui="icon"
     data-size={size}
     class={recipe.root({ size }, className)}
   />

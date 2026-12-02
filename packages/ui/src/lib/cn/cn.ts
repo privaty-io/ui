@@ -47,7 +47,21 @@ const libraryClassGroups: UiClassGroups = {
   },
   classGroups: {
     duration: [{ duration: prefixed(uiDurations) }],
+    // The line width, on every utility that takes a border width. Left out of one, `border-b-ui`
+    // would be read as a color there and dropped for the next border color.
     "border-w": [{ border: ["ui"] }],
+    "border-w-x": [{ "border-x": ["ui"] }],
+    "border-w-y": [{ "border-y": ["ui"] }],
+    "border-w-s": [{ "border-s": ["ui"] }],
+    "border-w-e": [{ "border-e": ["ui"] }],
+    "border-w-bs": [{ "border-bs": ["ui"] }],
+    "border-w-be": [{ "border-be": ["ui"] }],
+    "border-w-t": [{ "border-t": ["ui"] }],
+    "border-w-r": [{ "border-r": ["ui"] }],
+    "border-w-b": [{ "border-b": ["ui"] }],
+    "border-w-l": [{ "border-l": ["ui"] }],
+    "divide-x": [{ "divide-x": ["ui"] }],
+    "divide-y": [{ "divide-y": ["ui"] }],
   },
 };
 

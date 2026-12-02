@@ -1,7 +1,8 @@
 # Announcer engine
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new · added after the
-accessibility review of the specs
+Status: Approved · Tier 1.0 · Phase 1 (the regions and `announce`) and 2
+(field errors) · v0: new · added after the accessibility review of the
+specs
 
 Makes "announced politely" true. Wherever a spec says a component announces
 something (an error that appears, a result count, a loading state, a
@@ -26,10 +27,20 @@ dozen places.
 - They are created in the browser when the first library component
   mounts, so they exist long before any message. They are not part of
   server-rendered markup.
-- To announce, the engine puts text into the matching region. Setting the
-  same text twice in a row announces it twice.
-- A message is cleared from its region a few seconds after it is set, so a
-  screen-reader user browsing the page later does not find stale text.
+- To announce, the engine adds the message to the matching region as an
+  element of its own, at once. Only what is added is read
+  (`aria-atomic="false"`, `aria-relevant="additions"`), so the same text
+  sent twice is announced twice.
+- A message sent while the regions are newer than 150 ms is held until
+  they are that old: a region is only reliable once it has been in the
+  page for a moment.
+- A message is taken out of its region seven seconds after it was added,
+  so a screen-reader user browsing the page later does not find stale
+  text.
+- The engine knows when the page's first render is over. A component that
+  announces itself when it appears (an [`Alert`](../components/alert.md))
+  stays quiet before that: what is there when the page loads is read where
+  it stands.
 - While a modal layer is open, the regions stay audible: they are subject
   to the same rule as notices in [layers](layers.md#the-top-layer), since
   content outside a modal is hidden from assistive technology.
@@ -89,20 +100,38 @@ function announce(message: string, options?: { politeness?: "polite" | "assertiv
   and creating it on the client keeps the page markup free of library
   furniture.
 
+Corrections made while building (D30):
+
+- **Built in phase 1, ahead of the field engine.** `Button`, `Spinner` and
+  `Alert` announce, and they are phase 1 components. Announcing field errors
+  stays in phase 2.
+- **A message is in the page at once.** The first version of the engine
+  added every message on a timer, which let a message arrive after what sent
+  it was gone. Only a message sent to regions that are still new waits.
+- **Each message is an element of its own**, taken out after seven seconds.
+  Replacing the text of the region could not announce the same text twice.
+- **When the first render is over is the engine's to know**, for the
+  components that announce their own arrival.
+
 ## Acceptance checklist
 
-- [ ] The two regions exist before any message is sent and are never
+- [x] The two regions exist before any message is sent and are never
       removed.
 - [ ] Every "announced" statement in the component specs is implemented
-      through this engine; no component renders its own live region.
-- [ ] A field error is announced with its label when it appears and when
-      its text changes, and not again while unchanged.
-- [ ] Polite messages do not interrupt; assertive ones do.
-- [ ] Announcements are heard while a `Dialog`, `Drawer` or `Sheet` is
-      open.
-- [ ] Stale text is cleared.
-- [ ] `announce` is a no-op on the server.
-- [ ] Verified with the screen readers listed above.
+      through this engine; no component renders its own live region. (True
+      of `Button`, `Spinner` and `Alert`, the phase 1 components that
+      announce.)
+- [ ] A field error is announced with its label when it appears and when its
+      text changes, and not again while unchanged. (Phase 2, with the field
+      engine.)
+- [ ] Polite messages do not interrupt; assertive ones do. (The regions
+      carry the `status` and `alert` roles. Not yet heard with a screen
+      reader.)
+- [ ] Announcements are heard while a `Dialog`, `Drawer` or `Sheet` is open.
+      (Phase 3.)
+- [x] Stale text is cleared.
+- [x] `announce` is a no-op on the server.
+- [ ] Verified with the screen readers listed above. (Not yet.)
 
 ## Open questions
 

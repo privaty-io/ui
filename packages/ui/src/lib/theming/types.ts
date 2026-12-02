@@ -1,3 +1,6 @@
+import type { IconButtonProps } from "../icon-button/types.js";
+import type { IconSource } from "../types.js";
+
 /** A theme's name, or `"system"` to follow the operating system. */
 export type ThemePreference = "system" | (string & Record<never, never>);
 
@@ -19,4 +22,14 @@ export interface ThemeProviderProps extends ThemeOptions {
    * policy and place `themeInitScript()` by hand with a nonce.
    */
   headScript?: boolean;
+}
+
+export interface ThemeToggleProps extends Omit<IconButtonProps, "icon" | "label"> {
+  /** The accessible name. Default `labels.themeToggle.label`. */
+  label?: string;
+  /**
+   * An icon per preference, by the preference's name. Needed for a project's own themes; an entry
+   * for `system`, `light` or `dark` replaces the one from config.
+   */
+  icons?: Record<string, IconSource>;
 }

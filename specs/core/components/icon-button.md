@@ -1,6 +1,6 @@
 # IconButton
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new (v0 used `Button` with
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new (v0 used `Button` with
 padding classes and a hand-written screen-reader label)
 
 ## Purpose
@@ -90,7 +90,9 @@ activation, disabled, loading, pending from a promise, and resolving
 - **Tooltip.** With `tooltip` on, the label appears as a
   [`Tooltip`](./tooltip.md) on hover and on keyboard focus, with that
   component's delays, placement defaults and dismissal. It does not appear
-  on touch, and not while the button is disabled.
+  on touch, and not while the button is disabled. The tooltip arrives in
+  phase 3, with `Tooltip`; until then `tooltip` is accepted and the label
+  is the accessible name only.
 - **Loading.** The spinner takes the icon's place; the button does not
   change size. The tooltip still works.
 - **Touch.** The hit area is at least 44 by 44 px on coarse pointers and at
@@ -143,11 +145,14 @@ and tone come from [`recipes.button`](./button.md#styling-hooks) and the
 shared `pressable` recipe, so an icon button and a button of the same
 variant are skinned identically. This recipe adds only what differs:
 
-| Key                           | Styles                              |
-| ----------------------------- | ----------------------------------- |
-| `base`                        | The square shape; no inline padding |
-| `sizes.sm` / `md` / `lg`      | Width, height and icon size         |
-| `parts.icon`, `parts.spinner` | The parts                           |
+| Key    | Styles                              |
+| ------ | ----------------------------------- |
+| `base` | The square shape; no inline padding |
+
+The sizes and the `icon` and `spinner` parts are the button recipe's: the
+height of a size is the control height, and the square shape makes the
+width follow. An override of `recipes.iconButton` may still add entries
+for them, and they apply after the button's.
 
 **Component tokens**: none of its own. It reads `--ui-button-radius`.
 
@@ -205,26 +210,40 @@ variant are skinned identically. This recipe adds only what differs:
   `label` can then be enforced by the type, and `Button` keeps `children`
   required.
 
+Corrections made while building (D30):
+
+- **No sizes or parts of its own in the recipe.** The table listed them;
+  they are the button recipe's, and the square shape is all this recipe
+  adds.
+- **`tooltip` is accepted before `Tooltip` exists**, so code written now
+  does not change in phase 3.
+
 ## Acceptance checklist
 
-- [ ] Renders a square `<button type="button">` with `aria-label` equal to
+- [x] Renders a square `<button type="button">` with `aria-label` equal to
       `label`.
 - [ ] `sm`, `md` and `lg` are exactly as tall as a `Button` and a
-      `TextInput` of the same size; without `size`, it follows density.
-- [ ] All 3 variants × 2 tones render from the button recipe, in light and
+      `TextInput` of the same size; without `size`, it follows density. (As
+      tall as a `Button` at every size and in both densities. `TextInput`
+      waits for phase 2.)
+- [x] All 3 variants × 2 tones render from the button recipe, in light and
       dark; a project-added button variant works here.
 - [ ] The tooltip shows on hover and keyboard focus, not on touch, not when
       disabled, not while an overlay it triggers is open; `tooltip={false}`
-      removes it.
-- [ ] A screen reader reads the name once.
-- [ ] `disabled`, `loading` and a promise-returning `onclick` behave as on
+      removes it. (Phase 3, with `Tooltip`.)
+- [x] A screen reader reads the name once.
+- [x] `disabled`, `loading` and a promise-returning `onclick` behave as on
       `Button`; the size does not change while loading.
-- [ ] Rest props, native handlers and attachments reach the `<button>`;
+- [x] Rest props, native handlers and attachments reach the `<button>`;
       trigger `props` spread onto it work.
-- [ ] Hit area is at least 44 px on a coarse pointer and 24 px otherwise,
-      at every size.
-- [ ] Visible boundary in forced-colors mode for every variant.
-- [ ] An empty `label` warns in development.
+- [ ] Hit area is at least 44 px on a coarse pointer and 24 px otherwise, at
+      every size. (The 24 px minimum is measured. The 44 px one is in the
+      recipe behind `pointer-coarse:`; the test browsers have no coarse
+      pointer to measure it with.)
+- [x] Visible boundary in forced-colors mode for every variant. (Read from
+      computed styles with forced colors emulated in Chromium; not yet seen
+      in the contrast themes of Windows.)
+- [x] An empty `label` warns in development.
 
 ## Open questions
 

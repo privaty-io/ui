@@ -1,4 +1,5 @@
 import type { ClassValue } from "svelte/elements";
+import { prepareAnnouncer } from "../announcer/announcer.js";
 import { classMergerFor } from "../cn/cn.js";
 import { getUiConfig } from "../config/context.svelte.js";
 import { recipeLayersOf } from "../config/merge.js";
@@ -24,6 +25,9 @@ interface RecipeClassNames<Part extends string> {
 export function useRecipe<const Chain extends readonly RecipeDefinition[]>(
   ...chain: Chain
 ): RecipeClassNames<PartsOf<Chain[number]>> {
+  // Every component of the library comes through here, which makes this the first moment the
+  // live regions can be put in the page: long before anything has to be announced.
+  prepareAnnouncer();
   const config = getUiConfig();
   const resolve = (
     axes: RecipeAxes | undefined,

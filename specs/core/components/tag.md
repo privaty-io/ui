@@ -1,6 +1,6 @@
 # Tag
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -217,22 +217,34 @@ inside a box control of the same size with even space above and below.
 - **Named through `aria-labelledby`.** The label is a snippet, so the
   name cannot be assembled as a string.
 
+Corrections made while building (D30):
+
+- **The text is never under the smallest text size.** A tag's text is a step
+  below its control's, and at `sm` in the compact density that step fell
+  below `--ui-font-size-xs`.
+
 ## Acceptance checklist
 
-- [ ] Renders a `<span>` with the label; no button without `onremove`.
-- [ ] With `onremove`: a remove button named "Remove" plus the label;
+- [x] Renders a `<span>` with the label; no button without `onremove`.
+- [x] With `onremove`: a remove button named "Remove" plus the label;
       click, `Enter`, `Space`, `Backspace` and `Delete` call `onremove`.
-- [ ] `disabled`: dimmed; the remove button is not focusable and does not
+- [x] `disabled`: dimmed; the remove button is not focusable and does not
       call `onremove`.
-- [ ] A `sm`, `md` and `lg` tag fits inside a `MultiSelect` of the same
-      size without changing its height; without `size` it follows density.
-- [ ] Long text truncates with an ellipsis at the maximum width.
-- [ ] Tags wrap as a row.
-- [ ] Remove button hit area meets the minimums on fine and coarse
-      pointers.
-- [ ] `--ui-tag-background` recolors one tag.
-- [ ] Light and dark; visible border in forced-colors mode.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [ ] A `sm`, `md` and `lg` tag fits inside a `MultiSelect` of the same size
+      without changing its height; without `size` it follows density. (Fits
+      a box of the control height at every size, and follows density.
+      `MultiSelect` is phase 4.)
+- [x] Long text truncates with an ellipsis at the maximum width.
+- [x] Tags wrap as a row.
+- [ ] Remove button hit area meets the minimums on fine and coarse pointers.
+      (The 24 px minimum is measured. The 44 px one is in the recipe behind
+      `pointer-coarse:`; the test browsers have no coarse pointer to measure
+      it with.)
+- [x] `--ui-tag-background` recolors one tag.
+- [x] Light and dark; visible border in forced-colors mode. (Read from
+      computed styles with forced colors emulated in Chromium; not yet seen
+      in the contrast themes of Windows.)
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 

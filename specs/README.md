@@ -10,20 +10,20 @@ component until its spec is approved.
 
 ## Where we are
 
-| #   | Step                                                                                           | State                                                               |
-| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                       | Done                                                                |
-| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs         | Approved 2026-12-01                                                 |
-| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue) | Written and reviewed                                                |
-| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                           | Written, rewritten to the API-first model (D26), reviewed           |
-| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                        | Written, restructured without query (D28), reviewed                 |
-| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                     | Written and reviewed                                                |
-| 7   | `@privaty/query` spec ([query/](query/README.md))                                              | Written and reviewed; stays here until its own project starts (D29) |
-| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                     | Written and reviewed (D28)                                          |
-| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                     |
-| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                           |
-| 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                               |
-| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: phase 0 built, [phase 1 next](#build-progress)     |
+| #   | Step                                                                                           | State                                                                  |
+| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                       | Done                                                                   |
+| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs         | Approved 2026-12-01                                                    |
+| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue) | Written and reviewed                                                   |
+| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                           | Written, rewritten to the API-first model (D26), reviewed              |
+| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                        | Written, restructured without query (D28), reviewed                    |
+| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                     | Written and reviewed                                                   |
+| 7   | `@privaty/query` spec ([query/](query/README.md))                                              | Written and reviewed; stays here until its own project starts (D29)    |
+| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                     | Written and reviewed (D28)                                             |
+| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                        |
+| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                              |
+| 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                                  |
+| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: phases 0 and 1 built, [phase 2 next](#build-progress) |
 
 ## Documents
 
@@ -186,22 +186,42 @@ What the review did not cover:
 One row per increment, newest last. The per-component state (`Approved` →
 `Built`) lives in each package's catalogue.
 
-| Phase | Increment                                                                                                                                                              | State            |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| 0     | Workspace: tooling, package skeletons, playground, test setup                                                                                                          | Built 2026-12-02 |
-| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                                                                           | Built 2026-12-02 |
-| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types                                                           | Built 2026-12-02 |
-| 1     | `ThemeToggle` (needs `IconButton`); default props from config, with the first component that has any; label, icon and recipe entries for each component as it is built | Not started      |
+| Phase | Increment                                                                                                     | State            |
+| ----- | ------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 0     | Workspace: tooling, package skeletons, playground, test setup                                                 | Built 2026-12-02 |
+| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                  | Built 2026-12-02 |
+| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types  | Built 2026-12-02 |
+| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on | Built 2026-12-02 |
+| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                            | Built 2026-12-02 |
+| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                      | Built 2026-12-02 |
+| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`          | Built 2026-12-02 |
+| 2     | Field and formatting engines; `Field`, `Fieldset` and the typed controls                                      | Not started      |
 
 What building settled, and where a spec was corrected for it, is in each
-foundation spec's Decisions, and for the theme file in
+spec's Decisions, and for the theme file in
 [tokens](core/foundations/tokens.md#verified-when-building). The working
 rules for the repository are in `AGENTS.md` at its root.
+
+A built component can still have unticked items in its acceptance
+checklist. Each says why next to it: most wait for a later phase (tooltips,
+`ButtonGroup`, the exit transition of `Alert`), and the rest need a screen
+reader, a coarse pointer or the contrast themes of Windows, which the test
+browsers do not have.
 
 Not decided yet: how a sibling package reaches the recipe mechanism
 (`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`
 today. That is settled when the forms package is started, as an entry point
 of its own or as part of the main one.
+
+Not explained yet: about once in a hundred runs of the test suite,
+Playwright's Firefox loses its page a second or two into the run ("The
+firefox page crashed while running tests") and the rest of that browser's
+files do not run. No assertion fails, and the next run passes. It has
+happened three times in some 280 runs, each time just after the first four
+test files had finished, and running the theme toggle's tests six times in
+one run did not make it more frequent. Firefox's own log has not been
+captured for one yet; a run with `DEBUG=pw:browser*` that fails is the next
+step.
 
 ## How a component spec is laid out
 

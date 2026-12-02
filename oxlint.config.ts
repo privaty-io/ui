@@ -53,8 +53,8 @@ export default defineConfig({
   overrides: [
     {
       // A test that passes what the types forbid, to see how the code takes it, needs an
-      // assertion to do so.
-      files: ["**/*.test.ts"],
+      // assertion to do so. So does a fixture that stands in for a generic component.
+      files: ["**/*.test.ts", "**/*.fixture.ts"],
       rules: { "typescript/no-unsafe-type-assertion": "off" },
     },
     ...Object.entries(family).map(([name, above]) => ({

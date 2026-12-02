@@ -1,6 +1,6 @@
 # Tile
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Tile`, reworked
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Tile`, reworked
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Use something else when:
 | Need                                  | Use                                                 |
 | ------------------------------------- | --------------------------------------------------- |
 | The background tiles sit on           | `Canvas`.                                           |
-| A grouping inside a tile's content    | `Tile variant="inset"` (1.x), or a `Divider`.       |
+| A grouping inside a tile's content    | `Tile variant="inset"`, or a `Divider`.             |
 | A section the user can open and close | [`Collapsible`](./collapsible.md).                  |
 | A surface above the page              | [`Dialog`](./dialog.md), [`Popover`](./popover.md). |
 
@@ -104,12 +104,15 @@ None.
 - **Small screens.** No behavior of its own.
 - **Named by its header.** A `TileHeader` inside a tile, whether rendered
   from `title` or written by hand, names the tile (see Accessibility).
+  With `title` the name is in the server's markup. A header written by
+  hand tells its tile about itself once it is in the page, so that tile
+  is named from hydration on.
 
 ### The inset variant
 
 `variant="inset"` is what other libraries call a card: a box that groups
-content inside a tile. It arrives with tier 1.x and replaces the separate
-`Card` component the catalogue had planned ([card.md](./card.md)).
+content inside a tile. It replaces the separate `Card` component the
+catalogue had planned ([card.md](./card.md)), and is built with the tile.
 
 - Told apart from the tile around it by tone, not by a second hairline:
   the sunken surface, no border, the control radius and a tighter padding.
@@ -239,29 +242,40 @@ and passed as `actions={orderActions}`.
 - **No window management** (D5): no collapse, close, maximize, drag or
   resize props, now or as hidden options.
 
+Corrections made while building (D30):
+
+- **The inset variant is built in phase 1.** It is one entry in the tile's
+  recipe; holding it back to tier 1.x would have meant a second pass over
+  the same component.
+- **A header written by hand names its tile from hydration on.** On the
+  server a tile cannot know that one of its children will be a header.
+  `title` has no such gap.
+
 ## Acceptance checklist
 
-- [ ] Renders a `<section>` with surface, hairline border, radius and
+- [x] Renders a `<section>` with surface, hairline border, radius and
       padding from tokens, in light and dark.
-- [ ] `title` renders a `TileHeader` first and the tile is a region named
+- [x] `title` renders a `TileHeader` first and the tile is a region named
       by it; a hand-written `TileHeader` names the tile the same way.
-- [ ] Without a header or `aria-label`, the tile is not a landmark.
-- [ ] `flush`: no padding; the header keeps its inset and gets a hairline
+- [x] Without a header or `aria-label`, the tile is not a landmark.
+- [x] `flush`: no padding; the header keeps its inset and gets a hairline
       below; content is clipped to the rounded corners.
-- [ ] Focus inside the tile warms the border; moving focus to another tile
+- [x] Focus inside the tile warms the border; moving focus to another tile
       moves the cue.
-- [ ] Hover warms the border only when the tile contains something
+- [x] Hover warms the border only when the tile contains something
       focusable.
-- [ ] Neither cue moves or restyles the content.
-- [ ] Padding follows density.
-- [ ] Layout utilities on `class` arrange the children directly.
-- [ ] Rest props and attachments reach the `<section>`; `ref` is the
+- [x] Neither cue moves or restyles the content.
+- [x] Padding follows density.
+- [x] Layout utilities on `class` arrange the children directly.
+- [x] Rest props and attachments reach the `<section>`; `ref` is the
       `<section>`.
-- [ ] Border visible in forced-colors mode.
-- [ ] `variant="inset"` renders from `variants.inset`, in light and dark,
+- [x] Border visible in forced-colors mode. (Read from computed styles with
+      forced colors emulated in Chromium; not yet seen in the contrast
+      themes of Windows.)
+- [x] `variant="inset"` renders from `variants.inset`, in light and dark,
       and is distinguishable from the surface tile around it without
       relying on a border.
-- [ ] An inset tile with a title is a named group, not a landmark; its
+- [x] An inset tile with a title is a named group, not a landmark; its
       heading defaults to level 3; it shows no hover or focus-within cue.
 
 ## Open questions

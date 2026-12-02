@@ -1,6 +1,6 @@
 # Spinner
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `Spinner`, reworked
+Status: Built (2026-12-02) · Tier 1.0 · Phase 1 · v0: `Spinner`, reworked
 
 ## Purpose
 
@@ -152,17 +152,18 @@ is set).
 
 ## Acceptance checklist
 
-- [ ] Renders a rotating icon and the label as visually hidden text; the
+- [x] Renders a rotating icon and the label as visually hidden text; the
       label is announced once through the announcer when the spinner
       appears; the root has no live-region role.
-- [ ] `label` overrides the default; the default comes from config.
-- [ ] `aria-hidden="true"`: no label in the DOM and no announcement.
-- [ ] `sm`, `md`, `lg` sizes; without `size` it follows density.
-- [ ] Takes the current text color.
-- [ ] Reduced motion: no rotation; a slow opacity pulse.
-- [ ] Replacing the `spinner` icon in config changes it here and in
+- [x] `label` overrides the default; the default comes from config.
+- [x] `aria-hidden="true"`: no label in the DOM and no announcement.
+- [x] `sm`, `md`, `lg` sizes; without `size` it follows density.
+- [x] Takes the current text color.
+- [x] Reduced motion: no rotation; a slow opacity pulse. (The pulse is seen
+      with reduced motion emulated in Chromium.)
+- [x] Replacing the `spinner` icon in config changes it here and in
       `Button`.
-- [ ] Rest props and attachments reach the root; `ref` is the root.
+- [x] Rest props and attachments reach the root; `ref` is the root.
 
 ## Open questions
 
