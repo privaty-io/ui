@@ -1,6 +1,6 @@
 # Form
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `Form`, reworked
+Status: Approved · Tier 1.0 · Phase 3 · v0: `Form`, reworked
 
 ## Purpose
 
@@ -19,17 +19,17 @@ It is the same component whether the controller came from
 
 Use something else when:
 
-| Need                                                  | Use                                                       |
-| ----------------------------------------------------- | --------------------------------------------------------- |
-| A group of fields inside a form, with a heading        | Core's [`Fieldset`](../../core/components/fieldset.md)    |
-| Controls that save one by one, with no submit          | No form. Bind the controls and save from their callbacks. |
-| One confirmation question                              | Core's [`ConfirmDialog`](../../core/components/confirm-dialog.md) |
+| Need                                            | Use                                                               |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| A group of fields inside a form, with a heading | Core's [`Fieldset`](../../core/components/fieldset.md)            |
+| Controls that save one by one, with no submit   | No form. Bind the controls and save from their callbacks.         |
+| One confirmation question                       | Core's [`ConfirmDialog`](../../core/components/confirm-dialog.md) |
 
 ## Anatomy
 
-| Part | `data-ui` | Element  | Notes                                   |
-| ---- | --------- | -------- | --------------------------------------- |
-| Root | `form`    | `<form>` | The target element. Holds `children`.   |
+| Part | `data-ui` | Element  | Notes                                 |
+| ---- | --------- | -------- | ------------------------------------- |
+| Root | `form`    | `<form>` | The target element. Holds `children`. |
 
 ## API
 
@@ -50,16 +50,16 @@ are set by the component from the backend and cannot be passed. `id` is
 the controller's and cannot be passed either; give the controller an `id`
 option instead ([controller](../controller.md#creating-a-controller)).
 
-| Prop                 | Type                                         | Default      | Notes                                                                                                   |
-| -------------------- | -------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `form`               | `FormController`                             | required     | From `createForm(…)` or `remoteForm(…)`. Fixed for the component's lifetime.                            |
-| `marker`             | `FormMarker`                                 | —            | The marker policy for the fields inside. Not set: the policy around the form applies. See [Markers](#markers). |
-| `validationDebounce` | `number`                                     | `400`        | Milliseconds to wait before a validation that needs the server while the user edits. Only a remote form has such validation. |
-| `resetOnSuccess`     | `boolean`                                    | `true`       | Return to the initial values after a successful submission.                                             |
-| `focusOnError`       | `boolean`                                    | `true`       | After a blocked or rejected submit, focus the first field with a message.                               |
-| `children`           | `Snippet`                                    | required     | The controls and buttons.                                                                               |
-| `class`              | `ClassValue`                                 | —            | Root.                                                                                                   |
-| `ref`                | `HTMLFormElement \| null`                    | `null`       | Bindable.                                                                                               |
+| Prop                 | Type                      | Default  | Notes                                                                                                                        |
+| -------------------- | ------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `form`               | `FormController`          | required | From `createForm(…)` or `remoteForm(…)`. Fixed for the component's lifetime.                                                 |
+| `marker`             | `FormMarker`              | —        | The marker policy for the fields inside. Not set: the policy around the form applies. See [Markers](#markers).               |
+| `validationDebounce` | `number`                  | `400`    | Milliseconds to wait before a validation that needs the server while the user edits. Only a remote form has such validation. |
+| `resetOnSuccess`     | `boolean`                 | `true`   | Return to the initial values after a successful submission.                                                                  |
+| `focusOnError`       | `boolean`                 | `true`   | After a blocked or rejected submit, focus the first field with a message.                                                    |
+| `children`           | `Snippet`                 | required | The controls and buttons.                                                                                                    |
+| `class`              | `ClassValue`              | —        | Root.                                                                                                                        |
+| `ref`                | `HTMLFormElement \| null` | `null`   | Bindable.                                                                                                                    |
 
 ### Snippets
 
@@ -67,10 +67,10 @@ Only `children`.
 
 ### Callbacks
 
-| Callback    | Arguments                    | Notes                                                                                           |
-| ----------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| `onsuccess` | `(result)`                   | After a successful submission, and before the reset when `resetOnSuccess` is on, so the values that were sent can still be read and are kept if the callback throws. `result` is what `submit` resolved to, or the remote function's result. May return a promise; the form counts as submitting until it settles, and the reset waits for it. |
-| `onfailure` | `(error)`                    | When the submission failed for a reason that is not about the data: the request, an answer that could not be read, or an error thrown by `onsuccess`. May return a promise. |
+| Callback    | Arguments  | Notes                                                                                                                                                                                                                                                                                                                                          |
+| ----------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onsuccess` | `(result)` | After a successful submission, and before the reset when `resetOnSuccess` is on, so the values that were sent can still be read and are kept if the callback throws. `result` is what `submit` resolved to, or the remote function's result. May return a promise; the form counts as submitting until it settles, and the reset waits for it. |
+| `onfailure` | `(error)`  | When the submission failed for a reason that is not about the data: the request, an answer that could not be read, or an error thrown by `onsuccess`. May return a promise.                                                                                                                                                                    |
 
 A rejected submission (the server found the data invalid) calls neither.
 It is not a failure; its issues are shown at the fields.
@@ -115,7 +115,7 @@ indicator, a custom submit control) can.
   component rendered.
 - A controller is rendered by one `Form` at a time
   ([controller](../controller.md#one-form-one-controller)).
-- Once the component has mounted in the browser the form is *live* and
+- Once the component has mounted in the browser the form is _live_ and
   `form.ready` is true ([controller](../controller.md#ready)).
 
 ### Submitting
@@ -196,11 +196,11 @@ with the policy and nothing else, so it renders no group and leaves
 `disabled`, `readonly`, `size` and `labelPlacement` to whatever surrounds
 it. A `Fieldset` inside the form can still set its own.
 
-| Value        | Result                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------- |
-| not set      | The policy around the form applies: an outer `Fieldset`, else config `field.marker`.               |
-| `"required"`, `"optional"`, `"none"` | That policy.                                                               |
-| `"auto"`     | The v0 rule, "mark the minority": if at least half of the form's fields are required, optional fields are marked; otherwise required fields are. |
+| Value                                | Result                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| not set                              | The policy around the form applies: an outer `Fieldset`, else config `field.marker`.                                                             |
+| `"required"`, `"optional"`, `"none"` | That policy.                                                                                                                                     |
+| `"auto"`                             | The v0 rule, "mark the minority": if at least half of the form's fields are required, optional fields are marked; otherwise required fields are. |
 
 `auto` counts the fields in the form and how many of them are required
 once they are in the document, and again when fields are added or
@@ -224,9 +224,9 @@ browser; what a press does before that is the backend's
 
 ## Keyboard
 
-| Where                         | Key      | Action                                                                                 |
-| ----------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| A typed-entry control inside, or associated with the form | `Enter`  | Commits the value and starts a submit attempt ([field engine](../../core/engines/field.md#form-participation)). As in any native form, nothing happens when the form's submit button is disabled; core's field engine applies the same rule to controls that submit from script, so the gate of a [`SubmitButton`](./submit-button.md#the-gate) cannot be bypassed from a date input. |
+| Where                                                     | Key     | Action                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A typed-entry control inside, or associated with the form | `Enter` | Commits the value and starts a submit attempt ([field engine](../../core/engines/field.md#form-participation)). As in any native form, nothing happens when the form's submit button is disabled; core's field engine applies the same rule to controls that submit from script, so the gate of a [`SubmitButton`](./submit-button.md#the-gate) cannot be bypassed from a date input. |
 
 Everything else is the controls' own.
 
@@ -266,9 +266,9 @@ once `form.ready` is true.
 
 **Recipe** (`recipes.form`):
 
-| Key    | Styles                                    |
-| ------ | ----------------------------------------- |
-| `base` | The vertical stack and its gap            |
+| Key    | Styles                         |
+| ------ | ------------------------------ |
+| `base` | The vertical stack and its gap |
 
 **Component tokens**: `--ui-form-gap` (space between the form's children).
 It is read with a fallback and never declared, as core requires of
@@ -427,6 +427,6 @@ stylesheet, `@privaty/ui-forms/theme.css`
 
 ## Open questions
 
-| #     | Question                                                                                           | Leaning                                                                                   |
-| ----- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| FO14  | Should there be an `onrejected` callback, for projects that log or react to server-side rejections? | Not in 1.0. The issues are in `form` state; add the callback when someone needs the moment. |
+| #    | Question                                                                                            | Leaning                                                                                     |
+| ---- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| FO14 | Should there be an `onrejected` callback, for projects that log or react to server-side rejections? | Not in 1.0. The issues are in `form` state; add the callback when someone needs the moment. |

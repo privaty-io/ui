@@ -1,6 +1,6 @@
 # Toast
 
-Status: In review · Tier 1.0 · Phase 6 · v0: new
+Status: Approved · Tier 1.0 · Phase 6 · v0: new
 
 ## Purpose
 
@@ -17,12 +17,12 @@ Two pieces:
 
 Use something else when:
 
-| Need                                                       | Use                    |
-| ---------------------------------------------------------- | ---------------------- |
-| A message that belongs to a place on the page and stays    | `Alert`                |
-| An error on a specific field                               | The field's `error`    |
-| Something the user must answer before continuing           | `Dialog`, `ConfirmDialog` |
-| Progress of a long task the user is watching               | `Progress`             |
+| Need                                                    | Use                       |
+| ------------------------------------------------------- | ------------------------- |
+| A message that belongs to a place on the page and stays | `Alert`                   |
+| An error on a specific field                            | The field's `error`       |
+| Something the user must answer before continuing        | `Dialog`, `ConfirmDialog` |
+| Progress of a long task the user is watching            | `Progress`                |
 
 A toast disappears and can be missed. Nothing essential may exist only in
 a toast, and an action offered in a toast must also be reachable some
@@ -30,17 +30,17 @@ other way.
 
 ## Anatomy
 
-| Part        | `data-ui`           | Element      | Notes                                                        |
-| ----------- | ------------------- | ------------ | ------------------------------------------------------------ |
-| Region      | `toaster`           | `<section>`  | `Toaster`'s root and target element. Lives in the top layer. |
-| List        | `toaster.list`      | `<ol>`       | The visible toasts, newest nearest the screen edge.          |
-| Toast       | `toast`             | `<li>`       | One per toast. A plain list item: no live-region role.       |
-| Icon        | `toast.icon`        | wrapper      | The tone's icon, or a spinner while loading.                 |
-| Content     | `toast.content`     | `<div>`      | Holds title and description.                                 |
-| Title       | `toast.title`       | `<div>`      |                                                              |
-| Description | `toast.description` | `<div>`      | Only when given.                                             |
-| Action      | `toast.action`      | `<button>`   | Only when the toast has an action. A `Button`.               |
-| Close       | `toast.close`       | `<button>`   | Unless `dismissible` is off.                                 |
+| Part        | `data-ui`           | Element     | Notes                                                        |
+| ----------- | ------------------- | ----------- | ------------------------------------------------------------ |
+| Region      | `toaster`           | `<section>` | `Toaster`'s root and target element. Lives in the top layer. |
+| List        | `toaster.list`      | `<ol>`      | The visible toasts, newest nearest the screen edge.          |
+| Toast       | `toast`             | `<li>`      | One per toast. A plain list item: no live-region role.       |
+| Icon        | `toast.icon`        | wrapper     | The tone's icon, or a spinner while loading.                 |
+| Content     | `toast.content`     | `<div>`     | Holds title and description.                                 |
+| Title       | `toast.title`       | `<div>`     |                                                              |
+| Description | `toast.description` | `<div>`     | Only when given.                                             |
+| Action      | `toast.action`      | `<button>`  | Only when the toast has an action. A `Button`.               |
+| Close       | `toast.close`       | `<button>`  | Unless `dismissible` is off.                                 |
 
 ## API
 
@@ -49,16 +49,9 @@ other way.
 ```ts
 type ToastTone = "neutral" | "info" | "positive" | "warning" | "critical";
 
-type ToasterPlacement =
-  | "top" | "top-start" | "top-end"
-  | "bottom" | "bottom-start" | "bottom-end";
+type ToasterPlacement = "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end";
 
-type ToastDismissReason =
-  | "timeout"
-  | "close-button"
-  | "swipe"
-  | "escape"
-  | "action";
+type ToastDismissReason = "timeout" | "close-button" | "swipe" | "escape" | "action";
 
 interface ToastAction {
   label: string;
@@ -71,12 +64,12 @@ interface ToastOptions {
   id?: string;
   title?: string;
   description?: string;
-  tone?: ToastTone;                // default "neutral"
+  tone?: ToastTone; // default "neutral"
   /** A different icon, or `false` for none. Default: the tone's icon. */
   icon?: IconSource | false;
   /** Milliseconds on screen. `Infinity` keeps it until dismissed. */
   duration?: number;
-  dismissible?: boolean;           // default true
+  dismissible?: boolean; // default true
   action?: ToastAction;
   /** Shows a spinner in place of the icon. */
   loading?: boolean;
@@ -95,13 +88,13 @@ interface ToastPromiseMessages<T> {
 
 ### The `toast` function
 
-| Call                                  | Returns       | What it does                                                                           |
-| ------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
-| `toast(title, options?)`              | `string`      | Shows a toast and returns its id. The string is shorthand for `options.title`.         |
-| `toast(options)`                      | `string`      | The same, with everything in the options. `title` is required.                         |
-| `toast.update(id, options)`           | `void`        | Changes a toast that is on screen or queued. Unknown ids are ignored.                  |
-| `toast.dismiss(id?)`                  | `void`        | Removes one toast, or all of them when called without an id.                           |
-| `toast.promise(promise, messages)`    | `Promise<T>`  | Shows a loading toast and turns it into the success or failure toast when the promise settles. Returns the promise unchanged. `promise` may also be a function that returns one. |
+| Call                               | Returns      | What it does                                                                                                                                                                     |
+| ---------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toast(title, options?)`           | `string`     | Shows a toast and returns its id. The string is shorthand for `options.title`.                                                                                                   |
+| `toast(options)`                   | `string`     | The same, with everything in the options. `title` is required.                                                                                                                   |
+| `toast.update(id, options)`        | `void`       | Changes a toast that is on screen or queued. Unknown ids are ignored.                                                                                                            |
+| `toast.dismiss(id?)`               | `void`       | Removes one toast, or all of them when called without an id.                                                                                                                     |
+| `toast.promise(promise, messages)` | `Promise<T>` | Shows a loading toast and turns it into the success or failure toast when the promise settles. Returns the promise unchanged. `promise` may also be a function that returns one. |
 
 ### `Toaster` props
 
@@ -109,20 +102,20 @@ Rest props go to the region. It is named from config
 (`labels.toast.region`); pass `aria-label` to name it differently. There is
 no `label` prop: `label` is the name of a control, and this is a landmark.
 
-| Prop         | Type                  | Default                | Notes                                                                                   |
-| ------------ | --------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
-| `placement`  | `ToasterPlacement`    | `"bottom-end"`         | The corner or edge of the viewport toasts appear at.                                    |
-| `maxVisible` | `number`              | `3`                    | How many toasts are shown at once. The rest wait their turn.                            |
-| `duration`   | `number`              | `5000`                 | Milliseconds a toast stays when it does not set its own. See [Lifetime](#lifetime).     |
-| `hotkey`     | `string \| null`      | `"F8"`                 | The key that moves focus into the region. `null` for none.                              |
-| `class`      | `ClassValue`          | —                      | Region.                                                                                 |
-| `classes`    | parts: `list`         | —                      | Toasts are styled through `recipes.toast` and a toast's own `class`.                    |
-| `ref`        | `HTMLElement \| null` | `null`                 | Bindable. The region.                                                                   |
+| Prop         | Type                  | Default        | Notes                                                                               |
+| ------------ | --------------------- | -------------- | ----------------------------------------------------------------------------------- |
+| `placement`  | `ToasterPlacement`    | `"bottom-end"` | The corner or edge of the viewport toasts appear at.                                |
+| `maxVisible` | `number`              | `3`            | How many toasts are shown at once. The rest wait their turn.                        |
+| `duration`   | `number`              | `5000`         | Milliseconds a toast stays when it does not set its own. See [Lifetime](#lifetime). |
+| `hotkey`     | `string \| null`      | `"F8"`         | The key that moves focus into the region. `null` for none.                          |
+| `class`      | `ClassValue`          | —              | Region.                                                                             |
+| `classes`    | parts: `list`         | —              | Toasts are styled through `recipes.toast` and a toast's own `class`.                |
+| `ref`        | `HTMLElement \| null` | `null`         | Bindable. The region.                                                               |
 
 ### Snippets
 
-| Snippet   | Argument             | Notes                                                                                           |
-| --------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| Snippet   | Argument             | Notes                                                                                                                                                                                        |
+| --------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `content` | `{ toast, dismiss }` | Optional, on `Toaster`. Replaces what is inside a toast's content part. `toast` is the toast's options plus its `id`; `dismiss()` removes it. The shell, icon, action and close button stay. |
 
 A toast is created from script, so its `title` and `description` are
@@ -167,12 +160,12 @@ and the two mechanisms it can be met with.
 
 ### Lifetime
 
-| Toast                                          | Default duration          |
-| ---------------------------------------------- | ------------------------- |
-| Plain                                          | The toaster's `duration` (5 seconds) |
-| With an `action`                               | Stays until dismissed     |
-| `tone="critical"`                              | Stays until dismissed     |
-| `loading`                                      | Stays until updated       |
+| Toast             | Default duration                     |
+| ----------------- | ------------------------------------ |
+| Plain             | The toaster's `duration` (5 seconds) |
+| With an `action`  | Stays until dismissed                |
+| `tone="critical"` | Stays until dismissed                |
+| `loading`         | Stays until updated                  |
 
 - A toast's own `duration` overrides the table.
 - A toast with an action does not time out by default, because the user,
@@ -187,13 +180,13 @@ and the two mechanisms it can be met with.
 
 ### Dismissing
 
-| Cause                                         | Reason         |
-| --------------------------------------------- | -------------- |
-| The lifetime ran out                          | `timeout`      |
-| The close button                              | `close-button` |
-| A swipe toward the region's edge              | `swipe`        |
-| `Escape` while focus is in the toast          | `escape`       |
-| The action completed                          | `action`       |
+| Cause                                | Reason         |
+| ------------------------------------ | -------------- |
+| The lifetime ran out                 | `timeout`      |
+| The close button                     | `close-button` |
+| A swipe toward the region's edge     | `swipe`        |
+| `Escape` while focus is in the toast | `escape`       |
+| The action completed                 | `action`       |
 
 - `dismissible: false` removes the close button, the swipe and `Escape`.
   Such a toast needs a `duration`, an action or a later `toast.dismiss`.
@@ -252,12 +245,12 @@ toasts appear and disappear in place.
 
 ## Keyboard
 
-| Where            | Key                 | Action                                                                        |
-| ---------------- | ------------------- | ----------------------------------------------------------------------------- |
-| Anywhere         | the `hotkey` (`F8`) | Moves focus to the newest toast. Pressed again, returns focus to where it was. Works while a modal is open. |
-| Toast            | `Tab`, `Shift+Tab`  | Moves through the toast's action and close button, then to the next toast. Past the last toast (or before the first), focus returns to where it was before it entered the region: back into the open modal when there is one, otherwise to that element in the page. |
-| Toast            | `Escape`            | Dismisses the focused toast, if dismissible.                                  |
-| Action, close    | `Enter`, `Space`    | Activates it.                                                                 |
+| Where         | Key                 | Action                                                                                                                                                                                                                                                               |
+| ------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anywhere      | the `hotkey` (`F8`) | Moves focus to the newest toast. Pressed again, returns focus to where it was. Works while a modal is open.                                                                                                                                                          |
+| Toast         | `Tab`, `Shift+Tab`  | Moves through the toast's action and close button, then to the next toast. Past the last toast (or before the first), focus returns to where it was before it entered the region: back into the open modal when there is one, otherwise to that element in the page. |
+| Toast         | `Escape`            | Dismisses the focused toast, if dismissible.                                                                                                                                                                                                                         |
+| Action, close | `Enter`, `Space`    | Activates it.                                                                                                                                                                                                                                                        |
 
 Focus never moves into the region by itself. A toast appearing does not
 take focus. The hotkey is discoverable: it is part of the region's
@@ -301,19 +294,19 @@ and `data-dragging` while swiped.
 
 **Recipe** (`recipes.toaster`):
 
-| Key                         | Styles                                                    |
-| --------------------------- | --------------------------------------------------------- |
-| `base`                      | The fixed region, its distance from the viewport edges    |
-| `placements.<placement>`    | Which corner or edge, and the order toasts stack in       |
-| `parts.list`                | The gap between toasts                                    |
+| Key                      | Styles                                                 |
+| ------------------------ | ------------------------------------------------------ |
+| `base`                   | The fixed region, its distance from the viewport edges |
+| `placements.<placement>` | Which corner or edge, and the order toasts stack in    |
+| `parts.list`             | The gap between toasts                                 |
 
 **Recipe** (`recipes.toast`):
 
-| Key                         | Styles                                                    |
-| --------------------------- | --------------------------------------------------------- |
-| `base`                      | The raised surface (`--ui-raised`), border, `--ui-radius-popup`, `--ui-shadow-popup`, width, entry and exit |
-| `tones.<tone>`              | The tone's border and icon color                          |
-| `parts.icon`, `parts.content`, `parts.title`, `parts.description`, `parts.action`, `parts.close` | The parts |
+| Key                                                                                              | Styles                                                                                                      |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `base`                                                                                           | The raised surface (`--ui-raised`), border, `--ui-radius-popup`, `--ui-shadow-popup`, width, entry and exit |
+| `tones.<tone>`                                                                                   | The tone's border and icon color                                                                            |
+| `parts.icon`, `parts.content`, `parts.title`, `parts.description`, `parts.action`, `parts.close` | The parts                                                                                                   |
 
 `ToastTone` is extendable through `recipes.toast.tones` and the
 `ToastTones` interface.
@@ -468,9 +461,9 @@ toast("Back online", { id: "connection", tone: "positive" });
 
 ## Open questions
 
-| #   | Question                                                                                              | Leaning                                                                                      |
-| --- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| TO1 | Tone shorthands such as `toast.critical("…")`?                                                        | No. `tone` in the options is enough and keeps one way to do it.                              |
+| #   | Question                                                                                               | Leaning                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| TO1 | Tone shorthands such as `toast.critical("…")`?                                                         | No. `tone` in the options is enough and keeps one way to do it.                              |
 | TO2 | Should toasts beyond `maxVisible` show as a collapsed stack that expands on hover, instead of queuing? | Queue in 1.0. A stack is a visual refinement that can be added through the same API.         |
-| TO3 | Is `F8` the right default hotkey?                                                                     | Yes, pending a check for conflicts on macOS keyboards and with screen readers when building. |
-| TO4 | Should a toast raised on the server (a form action's result) be carried to the client?                | Not in core. That is a pattern for the forms package or the application, built on `toast()`. |
+| TO3 | Is `F8` the right default hotkey?                                                                      | Yes, pending a check for conflicts on macOS keyboards and with screen readers when building. |
+| TO4 | Should a toast raised on the server (a form action's result) be carried to the client?                 | Not in core. That is a pattern for the forms package or the application, built on `toast()`. |

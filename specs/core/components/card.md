@@ -44,30 +44,30 @@ form.
 </Tile>
 ```
 
-| Need                                             | Use                                                        |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| A box grouping content inside a tile             | `Tile variant="inset"`                                     |
-| A pane of the page                               | `Tile` (the default variant)                               |
-| Separation without a box                         | [`Divider`](./divider.md), or spacing                      |
-| A box with a tone and a message                  | [`Alert`](./alert.md)                                      |
-| A whole box that navigates somewhere             | An inset tile whose title is a [`Link`](./link.md); see CRD2 |
+| Need                                 | Use                                                          |
+| ------------------------------------ | ------------------------------------------------------------ |
+| A box grouping content inside a tile | `Tile variant="inset"`                                       |
+| A pane of the page                   | `Tile` (the default variant)                                 |
+| Separation without a box             | [`Divider`](./divider.md), or spacing                        |
+| A box with a tone and a message      | [`Alert`](./alert.md)                                        |
+| A whole box that navigates somewhere | An inset tile whose title is a [`Link`](./link.md); see CRD2 |
 
 ## What `Tile` needs
 
 These additions belong in [tile.md](./tile.md), which already notes that
 its recipe has room for a `variants` axis.
 
-| Addition                         | Detail                                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `variant` prop                   | `TileVariant = "surface" \| "inset"`, default `"surface"`. Extendable through a `TileVariants` interface ([recipes](../foundations/recipes.md#typing-an-extension)). |
-| Recipe keys                      | `variants.surface` (today's look) and `variants.inset`.                                                  |
-| Attribute                        | `data-variant` on the root.                                                                              |
-| The inset look                   | Background `--ui-sunken`, no border, radius `--ui-radius-control`, a tighter padding. Told apart from the tile around it by tone, not by a second hairline. |
-| Semantics                        | An inset tile is a `role="group"` named by its title, not a `<section>` region: twenty boxes must not be twenty landmarks. Without a title or `aria-label` it is a plain container. |
-| `headingLevel` default           | `3` for `inset` (it sits inside a tile whose title is level 2). `2` stays the default for `surface`.     |
-| State cues                       | None on an inset tile. The hover and focus-within border cues mark the pane the user is in; repeating them on every box inside it would make the cue meaningless. |
-| `flush`                          | Works as on a surface tile.                                                                              |
-| Component token                  | `--ui-tile-inset-padding` (defaults to a step below `--ui-tile-padding`).                                |
+| Addition               | Detail                                                                                                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant` prop         | `TileVariant = "surface" \| "inset"`, default `"surface"`. Extendable through a `TileVariants` interface ([recipes](../foundations/recipes.md#typing-an-extension)).                |
+| Recipe keys            | `variants.surface` (today's look) and `variants.inset`.                                                                                                                             |
+| Attribute              | `data-variant` on the root.                                                                                                                                                         |
+| The inset look         | Background `--ui-sunken`, no border, radius `--ui-radius-control`, a tighter padding. Told apart from the tile around it by tone, not by a second hairline.                         |
+| Semantics              | An inset tile is a `role="group"` named by its title, not a `<section>` region: twenty boxes must not be twenty landmarks. Without a title or `aria-label` it is a plain container. |
+| `headingLevel` default | `3` for `inset` (it sits inside a tile whose title is level 2). `2` stays the default for `surface`.                                                                                |
+| State cues             | None on an inset tile. The hover and focus-within border cues mark the pane the user is in; repeating them on every box inside it would make the cue meaningless.                   |
+| `flush`                | Works as on a surface tile.                                                                                                                                                         |
+| Component token        | `--ui-tile-inset-padding` (defaults to a step below `--ui-tile-padding`).                                                                                                           |
 
 The catalogue keeps its `Card` row, pointing here and saying it is a `Tile`
 variant, so the name can still be found. That row is this decision record
@@ -113,6 +113,6 @@ Added to `Tile`'s checklist:
 
 ## Open questions
 
-| #    | Question                                                                                       | Leaning                                                                                                   |
-| ---- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| CRD2 | Does core need a pressable card?                                                               | Not as a component. Make the title a `Link` and let its hit area cover the box with a utility class; that keeps one link with one name per box. Revisit if several projects build the same thing. |
+| #    | Question                         | Leaning                                                                                                                                                                                           |
+| ---- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CRD2 | Does core need a pressable card? | Not as a component. Make the title a `Link` and let its hit area cover the box with a utility class; that keeps one link with one name per box. Revisit if several projects build the same thing. |

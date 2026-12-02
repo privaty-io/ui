@@ -1,6 +1,6 @@
 # Truncate
 
-Status: In review · Tier 1.0 · Phase 3 · v0: done inline by the tables
+Status: Approved · Tier 1.0 · Phase 3 · v0: done inline by the tables
 
 ## Purpose
 
@@ -11,12 +11,12 @@ actually clipped.
 
 Use something else when:
 
-| Need                                              | Use                                              |
-| ------------------------------------------------- | ------------------------------------------------ |
-| Clipping with no way to read the rest             | The `truncate` or `line-clamp` utility on `class` |
-| A long text with a "Show more" control            | [`Collapsible`](./collapsible.md)                |
-| A hint that is not the element's own text         | [`Tooltip`](./tooltip.md)                        |
-| Text that must always be fully visible            | Let it wrap                                      |
+| Need                                      | Use                                               |
+| ----------------------------------------- | ------------------------------------------------- |
+| Clipping with no way to read the rest     | The `truncate` or `line-clamp` utility on `class` |
+| A long text with a "Show more" control    | [`Collapsible`](./collapsible.md)                 |
+| A hint that is not the element's own text | [`Tooltip`](./tooltip.md)                         |
+| Text that must always be fully visible    | Let it wrap                                       |
 
 ## Anatomy
 
@@ -38,15 +38,15 @@ None.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLSpanElement>`.
 
-| Prop        | Type                      | Default       | Notes                                                                                     |
-| ----------- | ------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
-| `children`  | `Snippet`                 | required      | The text. Inline markup is allowed (a [`Highlight`](./highlight.md), emphasis).           |
-| `lines`     | `number`                  | `1`           | How many lines are shown before clipping.                                                 |
-| `tooltip`   | `boolean`                 | `true`        | Offer the full text in a tooltip while clipped.                                           |
+| Prop        | Type                      | Default       | Notes                                                                                        |
+| ----------- | ------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `children`  | `Snippet`                 | required      | The text. Inline markup is allowed (a [`Highlight`](./highlight.md), emphasis).              |
+| `lines`     | `number`                  | `1`           | How many lines are shown before clipping.                                                    |
+| `tooltip`   | `boolean`                 | `true`        | Offer the full text in a tooltip while clipped.                                              |
 | `focusable` | `boolean`                 | `true`        | Be a tab stop while clipped, when nothing around it is focusable. See [Keyboard](#keyboard). |
-| `placement` | `Placement`               | `"top-start"` | Of the tooltip.                                                                           |
-| `class`     | `ClassValue`              | —             | Root. Width limits go here.                                                               |
-| `ref`       | `HTMLSpanElement \| null` | `null`        | Bindable.                                                                                 |
+| `placement` | `Placement`               | `"top-start"` | Of the tooltip.                                                                              |
+| `class`     | `ClassValue`              | —             | Root. Width limits go here.                                                                  |
+| `ref`       | `HTMLSpanElement \| null` | `null`        | Bindable.                                                                                    |
 
 No `classes`: there are no parts besides the root.
 
@@ -91,10 +91,10 @@ None.
 
 ## Keyboard
 
-| Key                 | Action                                                              |
-| ------------------- | ------------------------------------------------------------------- |
-| `Tab`, `Shift+Tab`  | While clipped and `focusable`, the text is a tab stop; focusing it shows the tooltip. |
-| `Escape`            | Hides the tooltip.                                                  |
+| Key                | Action                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `Tab`, `Shift+Tab` | While clipped and `focusable`, the text is a tab stop; focusing it shows the tooltip. |
+| `Escape`           | Hides the tooltip.                                                                    |
 
 - The text is a tab stop only while it is clipped, only with `focusable`,
   and only when it has no focusable ancestor to borrow.
@@ -201,7 +201,7 @@ tooltip is styled by `recipes.tooltip`.
 
 ## Open questions
 
-| #    | Question                                                                                    | Leaning                                                                              |
-| ---- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| TRN1 | Should `focusable` default to `true` (proposed) or `false`?                                 | `true`. The accessible default is the right one; tables opt out where rows are focusable. |
-| TRN2 | Is truncation in the middle needed (file names, long ids: `invoice-2026…final.pdf`)?        | Not in 1.0. Add a `position` prop if a screen needs it.                              |
+| #    | Question                                                                             | Leaning                                                                                   |
+| ---- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| TRN1 | Should `focusable` default to `true` (proposed) or `false`?                          | `true`. The accessible default is the right one; tables opt out where rows are focusable. |
+| TRN2 | Is truncation in the middle needed (file names, long ids: `invoice-2026…final.pdf`)? | Not in 1.0. Add a `position` prop if a screen needs it.                                   |

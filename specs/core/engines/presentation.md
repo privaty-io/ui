@@ -1,6 +1,6 @@
 # Presentation engine
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new
+Status: Approved · Tier 1.0 · Phase 3 · v0: new
 
 Decides how an anchored popup shows itself: as a popover next to its
 anchor, or as a modal bottom sheet. It is what makes "custom popups
@@ -12,10 +12,10 @@ Public from this engine: `getUiViewport`. The rest is internal.
 
 ## Compact viewport and coarse pointer
 
-| Term           | Definition                                                                        |
-| -------------- | --------------------------------------------------------------------------------- |
-| Compact        | Viewport width below the compact breakpoint (default `40rem`).                    |
-| Coarse pointer | The device's primary pointer is coarse (a finger).                                |
+| Term           | Definition                                                     |
+| -------------- | -------------------------------------------------------------- |
+| Compact        | Viewport width below the compact breakpoint (default `40rem`). |
+| Coarse pointer | The device's primary pointer is coarse (a finger).             |
 
 The compact breakpoint has one source: the theme breakpoint
 `--breakpoint-ui-compact`, declared in `theme.css`
@@ -74,29 +74,29 @@ Applies to every anchored popup: `Popover`, `Menu`, and the popups of
 
 Exceptions:
 
-| Component     | Rule                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `Tooltip`     | Never a sheet. It does not appear on touch at all.                                   |
-| `ContextMenu` | A popover at the pointer on fine pointers; a sheet on long-press on coarse ones.     |
-| `Combobox`    | A sheet moves the text input into the sheet, so the suggestions stay above the on-screen keyboard. |
+| Component     | Rule                                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Tooltip`     | Never a sheet. It does not appear on touch at all.                                                                         |
+| `ContextMenu` | A popover at the pointer on fine pointers; a sheet on long-press on coarse ones.                                           |
+| `Combobox`    | A sheet moves the text input into the sheet, so the suggestions stay above the on-screen keyboard.                         |
 | Submenus      | In a sheet-presented menu, a submenu replaces the sheet's content, with a back control, instead of opening a second sheet. |
 
 ## What changes in the sheet presentation
 
 The component's content stays the same. Around it:
 
-| Aspect        | Popover                              | Sheet                                                                 |
-| ------------- | ------------------------------------ | --------------------------------------------------------------------- |
-| Layer kind    | Popup                                | Modal ([layers](layers.md))                                           |
-| Position      | Anchored ([positioning](positioning.md)) | Bottom edge, full width, up to `--ui-sheet-max-height`             |
-| Heading       | Only if the component has a `title`  | The `title`, or the field's `label`                                   |
-| Close control | None                                 | A close button, always                                                |
-| Dismissal     | Escape, outside press, focus out     | Escape, backdrop press, close button, swipe down                      |
-| Focus         | Per component; choosers keep it on their trigger | Inside the sheet, trapped; no keyboard raised unless typing is the point ([focus scope](focus-scope.md)) |
-| Rows          | `--ui-item-height`                   | At least `--ui-hit-target` tall                                       |
-| Scrolling     | The popup scrolls                    | The body scrolls under a fixed heading; search fields and footers stay fixed |
-| Safe areas    | —                                    | Padded for the home indicator and notches                             |
-| On-screen keyboard | Popup repositions                | The sheet stays above it and keeps the focused field visible          |
+| Aspect             | Popover                                          | Sheet                                                                                                    |
+| ------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Layer kind         | Popup                                            | Modal ([layers](layers.md))                                                                              |
+| Position           | Anchored ([positioning](positioning.md))         | Bottom edge, full width, up to `--ui-sheet-max-height`                                                   |
+| Heading            | Only if the component has a `title`              | The `title`, or the field's `label`                                                                      |
+| Close control      | None                                             | A close button, always                                                                                   |
+| Dismissal          | Escape, outside press, focus out                 | Escape, backdrop press, close button, swipe down                                                         |
+| Focus              | Per component; choosers keep it on their trigger | Inside the sheet, trapped; no keyboard raised unless typing is the point ([focus scope](focus-scope.md)) |
+| Rows               | `--ui-item-height`                               | At least `--ui-hit-target` tall                                                                          |
+| Scrolling          | The popup scrolls                                | The body scrolls under a fixed heading; search fields and footers stay fixed                             |
+| Safe areas         | —                                                | Padded for the home indicator and notches                                                                |
+| On-screen keyboard | Popup repositions                                | The sheet stays above it and keeps the focused field visible                                             |
 
 The sheet surface is the [`Sheet`](../components/sheet.md) component's, so
 every sheet in a project looks and behaves the same, whether it was written
@@ -155,6 +155,6 @@ How the parts are named and structured in the sheet presentation:
 
 ## Open questions
 
-| #   | Question                                                                                       | Leaning                                                                        |
-| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| PR1 | Should short viewports (a phone in landscape) count as compact even when they are wide?        | No in 1.0: width only. Revisit with real devices in the playground.            |
+| #   | Question                                                                                | Leaning                                                             |
+| --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| PR1 | Should short viewports (a phone in landscape) count as compact even when they are wide? | No in 1.0: width only. Revisit with real devices in the playground. |

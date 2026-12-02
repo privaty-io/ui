@@ -1,6 +1,6 @@
 # SegmentedControl
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new
+Status: Approved · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -10,13 +10,13 @@ It is a form control: it holds a value and can submit with a form.
 
 Use something else when:
 
-| Need                                                        | Use                      |
-| ----------------------------------------------------------- | ------------------------ |
-| More than about five options, or long labels                | `Select`                 |
-| Options that need descriptions or stack vertically          | `RadioGroup`             |
-| Switching between panels of content                         | `Tabs`                   |
-| Several options on at once                                  | `CheckboxGroup`, or `ToggleButton`s in a `ButtonGroup` |
-| On or off                                                   | `Switch`                 |
+| Need                                               | Use                                                    |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| More than about five options, or long labels       | `Select`                                               |
+| Options that need descriptions or stack vertically | `RadioGroup`                                           |
+| Switching between panels of content                | `Tabs`                                                 |
+| Several options on at once                         | `CheckboxGroup`, or `ToggleButton`s in a `ButtonGroup` |
+| On or off                                          | `Switch`                                               |
 
 ## Anatomy
 
@@ -25,15 +25,15 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part          | `data-ui`                         | Element          | Notes                                                           |
-| ------------- | --------------------------------- | ---------------- | --------------------------------------------------------------- |
-| Root          | `segmented-control`               | `<div>`          | The group element and the target element. Takes `class`.        |
-| Control       | `segmented-control.control`       | `<div>`          | The bar that holds the segments.                                |
-| Indicator     | `segmented-control.indicator`     | `<span>`         | The highlight behind the selected segment. Decorative.          |
-| Segment       | `segmented-control.segment`       | `<button>`       | One per option.                                                 |
-| Segment icon  | `segmented-control.segment-icon`  | wrapper          | The option's `icon`.                                            |
-| Segment label | `segmented-control.segment-label` | `<span>`         | The option's `label`. Visually hidden with `iconOnly`.          |
-| Form input    | —                                 | `<input hidden>` | Only when `name` is given.                                      |
+| Part          | `data-ui`                         | Element          | Notes                                                    |
+| ------------- | --------------------------------- | ---------------- | -------------------------------------------------------- |
+| Root          | `segmented-control`               | `<div>`          | The group element and the target element. Takes `class`. |
+| Control       | `segmented-control.control`       | `<div>`          | The bar that holds the segments.                         |
+| Indicator     | `segmented-control.indicator`     | `<span>`         | The highlight behind the selected segment. Decorative.   |
+| Segment       | `segmented-control.segment`       | `<button>`       | One per option.                                          |
+| Segment icon  | `segmented-control.segment-icon`  | wrapper          | The option's `icon`.                                     |
+| Segment label | `segmented-control.segment-label` | `<span>`         | The option's `label`. Visually hidden with `iconOnly`.   |
+| Form input    | —                                 | `<input hidden>` | Only when `name` is given.                               |
 
 ## API
 
@@ -56,18 +56,18 @@ no `placeholder`, `icon`, `leading` or `trailing`, and
 
 **Its own:**
 
-| Prop           | Type                  | Default       | Notes                                                                                       |
-| -------------- | --------------------- | ------------- | ------------------------------------------------------------------------------------------- |
-| `options`      | `readonly (V \| O)[]` | required      | Option contract, without groups.                                                            |
-| `value`        | `V \| null`           | `null`        | Bindable. `null` is "nothing selected".                                                     |
-| `defaultValue` | `V \| null`           | initial value | Reset target.                                                                               |
+| Prop           | Type                  | Default       | Notes                                                                                                              |
+| -------------- | --------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `options`      | `readonly (V \| O)[]` | required      | Option contract, without groups.                                                                                   |
+| `value`        | `V \| null`           | `null`        | Bindable. `null` is "nothing selected".                                                                            |
+| `defaultValue` | `V \| null`           | initial value | Reset target.                                                                                                      |
 | `iconOnly`     | `boolean`             | `false`       | Shows each option's icon without its label. The label stays the segment's accessible name and becomes its tooltip. |
 
 ### Snippets
 
-| Snippet  | Argument                         | Replaces                                                        |
-| -------- | -------------------------------- | --------------------------------------------------------------- |
-| `option` | `{ option, selected, disabled }` | The content of one segment. The segment and its role stay.      |
+| Snippet  | Argument                         | Replaces                                                   |
+| -------- | -------------------------------- | ---------------------------------------------------------- |
+| `option` | `{ option, selected, disabled }` | The content of one segment. The segment and its role stay. |
 
 Optional; works inline or as an attribute. An option's `icon` and `label`
 are rendered by default. An option's `description` is not shown; it is
@@ -75,16 +75,16 @@ used as the segment's accessible description.
 
 ### Callbacks
 
-| Callback        | Arguments             | Notes                                                              |
-| --------------- | --------------------- | ------------------------------------------------------------------ |
-| `onvaluechange` | `(value, { option })` | User-caused changes only.                                          |
-| `onvaluecommit` | `(value, { option })` | Fires together with the change; there is no in-between state.      |
+| Callback        | Arguments             | Notes                                                         |
+| --------------- | --------------------- | ------------------------------------------------------------- |
+| `onvaluechange` | `(value, { option })` | User-caused changes only.                                     |
+| `onvaluecommit` | `(value, { option })` | Fires together with the change; there is no in-between state. |
 
 ### Exported methods
 
-| Method    | Notes                                                             |
-| --------- | ----------------------------------------------------------------- |
-| `focus()` | Focuses the selected segment, else the first enabled one.         |
+| Method    | Notes                                                     |
+| --------- | --------------------------------------------------------- |
+| `focus()` | Focuses the selected segment, else the first enabled one. |
 
 ## Behavior
 
@@ -133,13 +133,13 @@ Follows the ARIA "radio group" pattern. One tab stop for the whole
 control; arrow keys wrap
 ([collection engine](../engines/collection.md#navigation)).
 
-| Key                         | Action                                                                           |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `Tab`, `Shift+Tab`          | Into the control: focus the selected segment, else the first enabled one. Out of it: leave. |
-| `ArrowRight`, `ArrowDown`   | Focus and select the next enabled segment. Wraps.                                |
-| `ArrowLeft`, `ArrowUp`      | Focus and select the previous enabled segment. Wraps.                            |
-| `Home`, `End`               | Focus and select the first or last enabled segment.                              |
-| `Space`                     | Selects the focused segment, when nothing is selected yet.                       |
+| Key                       | Action                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `Tab`, `Shift+Tab`        | Into the control: focus the selected segment, else the first enabled one. Out of it: leave. |
+| `ArrowRight`, `ArrowDown` | Focus and select the next enabled segment. Wraps.                                           |
+| `ArrowLeft`, `ArrowUp`    | Focus and select the previous enabled segment. Wraps.                                       |
+| `Home`, `End`             | Focus and select the first or last enabled segment.                                         |
+| `Space`                   | Selects the focused segment, when nothing is selected yet.                                  |
 
 While `readonly`, the arrow keys, `Home` and `End` move focus between the
 segments without selecting, as in a read-only
@@ -292,7 +292,7 @@ indicator).
 
 ## Open questions
 
-| #   | Question                                                                    | Leaning                                                                 |
-| --- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| SC1 | Should a vertical orientation exist?                                        | Not in 1.0. `RadioGroup` covers vertical one-of-several.                |
-| SC2 | Should the bar have variants (for example a quieter outline-only style)?    | No. One look; a project that wants another overrides the recipe.        |
+| #   | Question                                                                 | Leaning                                                          |
+| --- | ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| SC1 | Should a vertical orientation exist?                                     | Not in 1.0. `RadioGroup` covers vertical one-of-several.         |
+| SC2 | Should the bar have variants (for example a quieter outline-only style)? | No. One look; a project that wants another overrides the recipe. |

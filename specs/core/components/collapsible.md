@@ -1,6 +1,6 @@
 # Collapsible
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new
+Status: Approved · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -10,22 +10,22 @@ the page flow and pushes what follows down.
 
 Use something else when:
 
-| Need                                                  | Use           |
-| ----------------------------------------------------- | ------------- |
-| Several sections where opening one may close another  | `Accordion`   |
-| Content that floats above the page                    | `Popover`     |
-| Switching between alternative panels                  | `Tabs`        |
-| A hierarchy that expands                              | `Tree`        |
+| Need                                                 | Use         |
+| ---------------------------------------------------- | ----------- |
+| Several sections where opening one may close another | `Accordion` |
+| Content that floats above the page                   | `Popover`   |
+| Switching between alternative panels                 | `Tabs`      |
+| A hierarchy that expands                             | `Tree`      |
 
 ## Anatomy
 
-| Part    | `data-ui`             | Element    | Notes                                                             |
-| ------- | --------------------- | ---------- | ----------------------------------------------------------------- |
-| Root    | `collapsible`         | `<div>`    | The target element.                                               |
+| Part    | `data-ui`             | Element    | Notes                                                                 |
+| ------- | --------------------- | ---------- | --------------------------------------------------------------------- |
+| Root    | `collapsible`         | `<div>`    | The target element.                                                   |
 | Trigger | `collapsible.trigger` | `<button>` | The built-in trigger. Not rendered when a `trigger` snippet is given. |
-| Chevron | `collapsible.chevron` | icon       | Inside the built-in trigger. Turns when open. Decorative.         |
-| Title   | `collapsible.title`   | `<span>`   | Inside the built-in trigger. The `title`.                         |
-| Content | `collapsible.content` | `<div>`    | The part that opens and closes. Holds `children`.                 |
+| Chevron | `collapsible.chevron` | icon       | Inside the built-in trigger. Turns when open. Decorative.             |
+| Title   | `collapsible.title`   | `<span>`   | Inside the built-in trigger. The `title`.                             |
+| Content | `collapsible.content` | `<div>`    | The part that opens and closes. Holds `children`.                     |
 
 ## API
 
@@ -37,21 +37,21 @@ None.
 
 Rest props go to the root.
 
-| Prop          | Type                     | Default | Notes                                                                                   |
-| ------------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
-| `open`        | `boolean`                | `false` | Bindable.                                                                               |
-| `title`       | `string \| Snippet`      | —       | The text of the built-in trigger. Required unless a `trigger` snippet is given. Redefines the HTML `title` attribute. |
-| `disabled`    | `boolean`                | `false` | The trigger cannot be focused or activated. The section stays as it is.                 |
-| `keepMounted` | `boolean`                | `false` | Keep the content in the DOM while closed.                                               |
-| `class`       | `ClassValue`             | —       | Root.                                                                                   |
-| `classes`     | parts: `trigger`, `chevron`, `title`, `content` | — |                                                                      |
-| `ref`         | `HTMLDivElement \| null` | `null`  | Bindable. The root.                                                                     |
+| Prop          | Type                                            | Default | Notes                                                                                                                 |
+| ------------- | ----------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`                                       | `false` | Bindable.                                                                                                             |
+| `title`       | `string \| Snippet`                             | —       | The text of the built-in trigger. Required unless a `trigger` snippet is given. Redefines the HTML `title` attribute. |
+| `disabled`    | `boolean`                                       | `false` | The trigger cannot be focused or activated. The section stays as it is.                                               |
+| `keepMounted` | `boolean`                                       | `false` | Keep the content in the DOM while closed.                                                                             |
+| `class`       | `ClassValue`                                    | —       | Root.                                                                                                                 |
+| `classes`     | parts: `trigger`, `chevron`, `title`, `content` | —       |                                                                                                                       |
+| `ref`         | `HTMLDivElement \| null`                        | `null`  | Bindable. The root.                                                                                                   |
 
 ### Snippets
 
-| Snippet    | Argument          | Notes                                                                                                         |
-| ---------- | ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `children` | —                 | Required. The collapsible content.                                                                            |
+| Snippet    | Argument          | Notes                                                                                                                                                 |
+| ---------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children` | —                 | Required. The collapsible content.                                                                                                                    |
 | `trigger`  | `{ props, open }` | Optional. Replaces the built-in trigger. The [trigger contract](../../conventions.md#the-trigger-snippet): spread `props` onto one focusable element. |
 
 ### Callbacks
@@ -92,10 +92,10 @@ None. Open and close through `open`.
 
 ## Keyboard
 
-| Key                | Action                                                   |
-| ------------------ | -------------------------------------------------------- |
-| `Enter`, `Space`   | On the trigger: toggles the section.                     |
-| `Tab`, `Shift+Tab` | Moves through the trigger and, when open, the content.   |
+| Key                | Action                                                 |
+| ------------------ | ------------------------------------------------------ |
+| `Enter`, `Space`   | On the trigger: toggles the section.                   |
+| `Tab`, `Shift+Tab` | Moves through the trigger and, when open, the content. |
 
 Opening does not move focus. Closing while focus is inside the content
 moves focus to the trigger.
@@ -224,7 +224,7 @@ transition ([tokens](../foundations/tokens.md#set-by-the-library-read-by-styles)
 
 ## Open questions
 
-| #   | Question                                                                                                      | Leaning                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| CL1 | Should closed, kept-mounted content be findable by the browser's find-in-page and open itself when found?     | Yes where the platform supports it, as an enhancement verified at build time. Not required for 1.0. |
-| CL2 | Should the chevron's position (start or end of the row) be a prop?                                            | No. It is skin: the recipe decides.                                                          |
+| #   | Question                                                                                                  | Leaning                                                                                             |
+| --- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| CL1 | Should closed, kept-mounted content be findable by the browser's find-in-page and open itself when found? | Yes where the platform supports it, as an enhancement verified at build time. Not required for 1.0. |
+| CL2 | Should the chevron's position (start or end of the row) be a prop?                                        | No. It is skin: the recipe decides.                                                                 |

@@ -1,6 +1,6 @@
 # `@privaty/query`
 
-Status: In review
+Status: Approved
 
 Filtering, sorting and paging as plain data. A project describes which
 fields of a list can be filtered and how; the user interface builds a query
@@ -49,21 +49,21 @@ stated here.
 
 ## Documents
 
-| Document                               | What it holds                                                                             | Status    |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- | --------- |
-| [definition.md](definition.md)         | The TypeScript side: defining fields and a query, capability sets, limits, the types of a query value, `validateQuery` | In review |
-| [wire-format.md](wire-format.md)       | The JSON format, version 1, in language-neutral terms: the operator table, grammar, values, limits, semantics, validation rules and issue codes. Stands alone | In review |
-| [converters.md](converters.md)         | The converter contract, the drizzle converter and the array converter                     | In review |
-| [ui-integration.md](ui-integration.md) | What a user interface reads from a definition and the helpers for building query values   | In review |
+| Document                               | What it holds                                                                                                                                                 | Status   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| [definition.md](definition.md)         | The TypeScript side: defining fields and a query, capability sets, limits, the types of a query value, `validateQuery`                                        | Approved |
+| [wire-format.md](wire-format.md)       | The JSON format, version 1, in language-neutral terms: the operator table, grammar, values, limits, semantics, validation rules and issue codes. Stands alone | Approved |
+| [converters.md](converters.md)         | The converter contract, the drizzle converter and the array converter                                                                                         | Approved |
+| [ui-integration.md](ui-integration.md) | What a user interface reads from a definition and the helpers for building query values                                                                       | Approved |
 
 ## How it fits together
 
-| Piece             | Where it runs      | What it does                                                                   |
-| ----------------- | ------------------ | ------------------------------------------------------------------------------ |
-| **Definition**    | Shared code        | Names the fields, their kinds and the operators each one grants. No database, no column names. |
-| **Wire format**   | Between the two    | A query as JSON: a filter tree, an order and a page. The only thing that crosses the network. |
-| **Validation**    | Both sides         | Checks a query against a definition. On the server it is the trust boundary.   |
-| **Converter**     | Server (or client, for the array converter) | Binds field names to columns and turns a validated query into execution. |
+| Piece           | Where it runs                               | What it does                                                                                   |
+| --------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Definition**  | Shared code                                 | Names the fields, their kinds and the operators each one grants. No database, no column names. |
+| **Wire format** | Between the two                             | A query as JSON: a filter tree, an order and a page. The only thing that crosses the network.  |
+| **Validation**  | Both sides                                  | Checks a query against a definition. On the server it is the trust boundary.                   |
+| **Converter**   | Server (or client, for the array converter) | Binds field names to columns and turns a validated query into execution.                       |
 
 The split is the point of the package: everything a browser needs is free
 of any database engine, and the only code that knows a column exists is the
@@ -80,13 +80,13 @@ converter at the edge.
 
 **Not in the package**
 
-| Concern                                             | Where it lives                                    |
-| --------------------------------------------------- | ------------------------------------------------- |
-| Filter bars, chips, a query state for a list view   | `@privaty/ui-query`                               |
-| Sortable headers, pagination                        | The UI family's tables package and core, which know nothing of this package |
-| Labels for fields and operators                     | The user interface                                |
-| The shape of a response (rows, total count)         | The application                                   |
-| Fetching, caching, debouncing                       | The application                                   |
+| Concern                                           | Where it lives                                                              |
+| ------------------------------------------------- | --------------------------------------------------------------------------- |
+| Filter bars, chips, a query state for a list view | `@privaty/ui-query`                                                         |
+| Sortable headers, pagination                      | The UI family's tables package and core, which know nothing of this package |
+| Labels for fields and operators                   | The user interface                                                          |
+| The shape of a response (rows, total count)       | The application                                                             |
+| Fetching, caching, debouncing                     | The application                                                             |
 
 **Not goals for v1**
 
@@ -101,11 +101,11 @@ converter at the edge.
 
 Three entry points.
 
-| Entry                      | Safe in the browser | Holds                                                     |
-| -------------------------- | ------------------- | --------------------------------------------------------- |
-| `@privaty/query`           | Yes                 | Definitions, operators, validation, value helpers, types  |
-| `@privaty/query/array`     | Yes                 | The in-memory converter                                   |
-| `@privaty/query/drizzle`   | No, server only     | The drizzle converter                                     |
+| Entry                    | Safe in the browser | Holds                                                    |
+| ------------------------ | ------------------- | -------------------------------------------------------- |
+| `@privaty/query`         | Yes                 | Definitions, operators, validation, value helpers, types |
+| `@privaty/query/array`   | Yes                 | The in-memory converter                                  |
+| `@privaty/query/drizzle` | No, server only     | The drizzle converter                                    |
 
 Rules, enforced by lint as in v0:
 
@@ -115,10 +115,10 @@ Rules, enforced by lint as in v0:
 
 **Dependencies**
 
-| Package       | Kind           | Used by                                     |
-| ------------- | -------------- | ------------------------------------------- |
-| `valibot`     | Peer           | Field value schemas and `definition.schema` |
-| `drizzle-orm` | Optional peer  | The `drizzle` entry only                    |
+| Package       | Kind          | Used by                                     |
+| ------------- | ------------- | ------------------------------------------- |
+| `valibot`     | Peer          | Field value schemas and `definition.schema` |
+| `drizzle-orm` | Optional peer | The `drizzle` entry only                    |
 
 ## Catalogue
 
@@ -127,107 +127,107 @@ Status: `—` not started, then `Draft`, `In review`, `Approved`, `Built`.
 
 ### Definition — `@privaty/query`
 
-| Name                                                                    | Kind      | What it is                                                         | In v0                         | Tier | Spec                                   |
-| ----------------------------------------------------------------------- | --------- | ------------------------------------------------------------------ | ----------------------------- | ---- | -------------------------------------- |
-| `field`                                                                 | function  | Declares one filterable field                                      | Exists; options reworked      | 1.0  | [In review](definition.md#fields)      |
-| `defineQuery`                                                           | function  | Builds a definition from fields and limits                         | Exists; options renamed       | 1.0  | [In review](definition.md#definitions) |
-| `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `isIn`, `notIn`, `contains`, `startsWith`, `endsWith`, `like`, `ilike`, `isNull`, `isNotNull` | constants | The fifteen operators | Exist | 1.0 | [In review](definition.md#operators) |
-| `equality`, `comparison`, `membership`, `text`, `pattern`, `nullable`, `scalar` | constants | Capability sets to spread into a field's operators          | Exist; `ordering` renamed     | 1.0  | [In review](definition.md#capability-sets) |
-| `stringOperators`, `numberOperators`, `dateOperators`, `booleanOperators` | constants | The default operators of each kind                               | `str` only                    | 1.0  | [In review](definition.md#capability-sets) |
-| `operatorNames`                                                         | constant  | Every operator name, for exhaustive label maps                     | New                           | 1.0  | [In review](definition.md#operators)   |
-| `wireFormatVersion`                                                     | constant  | `1`                                                                | New                           | 1.0  | [In review](definition.md#types)       |
-| `FieldKind`, `Operator`, `OperatorName`, `OperatorShape`                | types     |                                                                    | Exist; `OperatorName` new     | 1.0  | [In review](definition.md#types)       |
-| `KindValue`                                                             | type      | The TypeScript type of a kind's values                             | New                           | 1.0  | [In review](definition.md#kinds)       |
-| `FieldDefinition`, `FieldOptions`                                       | types     | What `field` returns and takes                                     | `FieldDef`                    | 1.0  | [In review](definition.md#fields)      |
-| `Fields`, `QueryDefinition`                                             | types     |                                                                    | `QueryDef`                    | 1.0  | [In review](definition.md#definitions) |
-| `QueryLimits`                                                           | type      | The eight limits, all optional                                     | `QueryOptions`                | 1.0  | [In review](definition.md#limits)      |
+| Name                                                                                                                                | Kind      | What it is                                         | In v0                     | Tier | Spec                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------- | ------------------------- | ---- | ----------------------------------------- |
+| `field`                                                                                                                             | function  | Declares one filterable field                      | Exists; options reworked  | 1.0  | [Approved](definition.md#fields)          |
+| `defineQuery`                                                                                                                       | function  | Builds a definition from fields and limits         | Exists; options renamed   | 1.0  | [Approved](definition.md#definitions)     |
+| `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `isIn`, `notIn`, `contains`, `startsWith`, `endsWith`, `like`, `ilike`, `isNull`, `isNotNull` | constants | The fifteen operators                              | Exist                     | 1.0  | [Approved](definition.md#operators)       |
+| `equality`, `comparison`, `membership`, `text`, `pattern`, `nullable`, `scalar`                                                     | constants | Capability sets to spread into a field's operators | Exist; `ordering` renamed | 1.0  | [Approved](definition.md#capability-sets) |
+| `stringOperators`, `numberOperators`, `dateOperators`, `booleanOperators`                                                           | constants | The default operators of each kind                 | `str` only                | 1.0  | [Approved](definition.md#capability-sets) |
+| `operatorNames`                                                                                                                     | constant  | Every operator name, for exhaustive label maps     | New                       | 1.0  | [Approved](definition.md#operators)       |
+| `wireFormatVersion`                                                                                                                 | constant  | `1`                                                | New                       | 1.0  | [Approved](definition.md#types)           |
+| `FieldKind`, `Operator`, `OperatorName`, `OperatorShape`                                                                            | types     |                                                    | Exist; `OperatorName` new | 1.0  | [Approved](definition.md#types)           |
+| `KindValue`                                                                                                                         | type      | The TypeScript type of a kind's values             | New                       | 1.0  | [Approved](definition.md#kinds)           |
+| `FieldDefinition`, `FieldOptions`                                                                                                   | types     | What `field` returns and takes                     | `FieldDef`                | 1.0  | [Approved](definition.md#fields)          |
+| `Fields`, `QueryDefinition`                                                                                                         | types     |                                                    | `QueryDef`                | 1.0  | [Approved](definition.md#definitions)     |
+| `QueryLimits`                                                                                                                       | type      | The eight limits, all optional                     | `QueryOptions`            | 1.0  | [Approved](definition.md#limits)          |
 
 ### Query values and validation — `@privaty/query`
 
-| Name                                                        | Kind     | What it is                                                              | In v0                 | Tier | Spec                                          |
-| ----------------------------------------------------------- | -------- | ----------------------------------------------------------------------- | --------------------- | ---- | --------------------------------------------- |
-| `QueryInput`, `WhereInput`, `ConditionInput`, `OrderTerm`, `SortDirection` | types | A query value typed from a definition                        | Exist; `OrderByInput` renamed | 1.0 | [In review](definition.md#query-values) |
-| `AnyQueryInput`, `AnyWhereInput`                            | types    | The same with field typing erased, for generic consumers                | Exist                 | 1.0  | [In review](ui-integration.md#types-for-generic-consumers) |
-| `ValidatedQuery`                                            | type     | A query value that has passed validation. A compile-time mark only      | New                   | 1.0  | [In review](definition.md#validating-a-query) |
-| `validateQuery`                                             | function | Validates a whole query against a definition or metadata, returning coded issues | New          | 1.0  | [In review](definition.md#validating-a-query) |
-| `validateCondition`                                         | function | Validates one field, operator and value                                 | New                   | 1.0  | [In review](ui-integration.md#validating-a-draft) |
-| `QueryValidation`, `QueryIssue`, `QueryIssueCode`           | types    | The result of validation; the codes are the [wire format's](wire-format.md#issues) | New        | 1.0  | [In review](definition.md#validating-a-query) |
+| Name                                                                       | Kind     | What it is                                                                         | In v0                         | Tier | Spec                                                      |
+| -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- | ----------------------------- | ---- | --------------------------------------------------------- |
+| `QueryInput`, `WhereInput`, `ConditionInput`, `OrderTerm`, `SortDirection` | types    | A query value typed from a definition                                              | Exist; `OrderByInput` renamed | 1.0  | [Approved](definition.md#query-values)                    |
+| `AnyQueryInput`, `AnyWhereInput`                                           | types    | The same with field typing erased, for generic consumers                           | Exist                         | 1.0  | [Approved](ui-integration.md#types-for-generic-consumers) |
+| `ValidatedQuery`                                                           | type     | A query value that has passed validation. A compile-time mark only                 | New                           | 1.0  | [Approved](definition.md#validating-a-query)              |
+| `validateQuery`                                                            | function | Validates a whole query against a definition or metadata, returning coded issues   | New                           | 1.0  | [Approved](definition.md#validating-a-query)              |
+| `validateCondition`                                                        | function | Validates one field, operator and value                                            | New                           | 1.0  | [Approved](ui-integration.md#validating-a-draft)          |
+| `QueryValidation`, `QueryIssue`, `QueryIssueCode`                          | types    | The result of validation; the codes are the [wire format's](wire-format.md#issues) | New                           | 1.0  | [Approved](definition.md#validating-a-query)              |
 
 ### For user interfaces — `@privaty/query`
 
-| Name                                  | Kind     | What it is                                                             | In v0                   | Tier | Spec                                                  |
-| ------------------------------------- | -------- | ---------------------------------------------------------------------- | ----------------------- | ---- | ----------------------------------------------------- |
-| `QueryMetadata`, `FieldMetadata`      | types    | The plain-data view of a definition that a user interface reads        | `AnyQueryDef`           | 1.0  | [In review](ui-integration.md#metadata)               |
-| `describeQuery`                       | function | A definition's metadata as JSON-safe data                              | New                     | 1.0  | [In review](ui-integration.md#metadata)               |
-| `Condition`                           | type     | One field, operator and value                                          | New (private in v0's tables) | 1.0  | [In review](ui-integration.md#conditions)             |
-| `toConditions`, `fromConditions`      | functions | Between a filter tree and a flat list of conditions                   | New                     | 1.0  | [In review](ui-integration.md#conditions)             |
-| `allOf`, `anyOf`                      | functions | Combine filter fragments                                              | New                     | 1.0  | [In review](ui-integration.md#combining-fragments)    |
-| `withWhere`, `withOrderBy`, `withPage`, `pageOf` | functions | Change one part of a query and keep the rest               | New                     | 1.0  | [In review](ui-integration.md#several-writers-one-value) |
-| `serializeQuery`, `deserializeQuery`  | functions | A query as canonical text, for URLs and cache keys. Reading validates, against a definition or metadata | New | 1.0  | [In review](ui-integration.md#urls)                   |
+| Name                                             | Kind      | What it is                                                                                              | In v0                        | Tier | Spec                                                    |
+| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- | ---- | ------------------------------------------------------- |
+| `QueryMetadata`, `FieldMetadata`                 | types     | The plain-data view of a definition that a user interface reads                                         | `AnyQueryDef`                | 1.0  | [Approved](ui-integration.md#metadata)                  |
+| `describeQuery`                                  | function  | A definition's metadata as JSON-safe data                                                               | New                          | 1.0  | [Approved](ui-integration.md#metadata)                  |
+| `Condition`                                      | type      | One field, operator and value                                                                           | New (private in v0's tables) | 1.0  | [Approved](ui-integration.md#conditions)                |
+| `toConditions`, `fromConditions`                 | functions | Between a filter tree and a flat list of conditions                                                     | New                          | 1.0  | [Approved](ui-integration.md#conditions)                |
+| `allOf`, `anyOf`                                 | functions | Combine filter fragments                                                                                | New                          | 1.0  | [Approved](ui-integration.md#combining-fragments)       |
+| `withWhere`, `withOrderBy`, `withPage`, `pageOf` | functions | Change one part of a query and keep the rest                                                            | New                          | 1.0  | [Approved](ui-integration.md#several-writers-one-value) |
+| `serializeQuery`, `deserializeQuery`             | functions | A query as canonical text, for URLs and cache keys. Reading validates, against a definition or metadata | New                          | 1.0  | [Approved](ui-integration.md#urls)                      |
 
 ### Converters
 
-| Name                                   | Entry                    | What it is                                              | In v0                         | Tier | Spec                                         |
-| -------------------------------------- | ------------------------ | ------------------------------------------------------- | ----------------------------- | ---- | -------------------------------------------- |
-| `drizzleQuery`                         | `@privaty/query/drizzle` | Binds a definition to drizzle columns                   | Exists; extended              | 1.0  | [In review](converters.md#the-drizzle-converter) |
-| `DrizzleBindings`, `DrizzleBinding`, `DrizzleQuery`, `DrizzleQueryOptions` | `@privaty/query/drizzle` | Types          | `ColumnMap`, `DrizzleQuery`   | 1.0  | [In review](converters.md#the-drizzle-converter) |
-| `arrayQuery`                           | `@privaty/query/array`   | Filters, sorts and pages an array, from a definition or metadata | New                  | 1.0  | [In review](converters.md#the-array-converter) |
-| `ArrayAccessors`, `ArrayQuery`, `ArrayQueryOptions` | `@privaty/query/array` | Types                                        | New                           | 1.0  | [In review](converters.md#the-array-converter) |
+| Name                                                                       | Entry                    | What it is                                                       | In v0                       | Tier | Spec                                            |
+| -------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------- | --------------------------- | ---- | ----------------------------------------------- |
+| `drizzleQuery`                                                             | `@privaty/query/drizzle` | Binds a definition to drizzle columns                            | Exists; extended            | 1.0  | [Approved](converters.md#the-drizzle-converter) |
+| `DrizzleBindings`, `DrizzleBinding`, `DrizzleQuery`, `DrizzleQueryOptions` | `@privaty/query/drizzle` | Types                                                            | `ColumnMap`, `DrizzleQuery` | 1.0  | [Approved](converters.md#the-drizzle-converter) |
+| `arrayQuery`                                                               | `@privaty/query/array`   | Filters, sorts and pages an array, from a definition or metadata | New                         | 1.0  | [Approved](converters.md#the-array-converter)   |
+| `ArrayAccessors`, `ArrayQuery`, `ArrayQueryOptions`                        | `@privaty/query/array`   | Types                                                            | New                         | 1.0  | [Approved](converters.md#the-array-converter)   |
 
 ### Artifacts
 
-| Name                  | What it is                                                                              | In v0 | Tier | Spec                                             |
-| --------------------- | --------------------------------------------------------------------------------------- | ----- | ---- | ------------------------------------------------ |
-| Wire-format document  | [wire-format.md](wire-format.md), published with the package                            | README section | 1.0 | In review                                |
-| Conformance fixtures  | JSON files of definitions, queries and expected outcomes, published with the package    | New   | 1.0  | [In review](wire-format.md#conformance-fixtures) |
+| Name                 | What it is                                                                           | In v0          | Tier | Spec                                            |
+| -------------------- | ------------------------------------------------------------------------------------ | -------------- | ---- | ----------------------------------------------- |
+| Wire-format document | [wire-format.md](wire-format.md), published with the package                         | README section | 1.0  | Approved                                        |
+| Conformance fixtures | JSON files of definitions, queries and expected outcomes, published with the package | New            | 1.0  | [Approved](wire-format.md#conformance-fixtures) |
 
 ## Build order
 
 Each step needs only the ones before it.
 
-| Step | Builds                                              | Unlocks                                              |
-| ---- | --------------------------------------------------- | ---------------------------------------------------- |
-| 1    | Operators, `field`, `defineQuery`, the types        | Definitions can be written and type-checked          |
-| 2    | Validation and the conformance fixtures             | The server boundary; every later test runs on the fixtures |
-| 3    | Metadata, conditions, fragment and paging helpers, serialization | `@privaty/ui-query` can build its query state and filter bar |
-| 4    | The array converter                                 | An executable reference for the semantics; filtering client-side rows |
-| 5    | The drizzle converter                               | Server execution                                     |
+| Step | Builds                                                           | Unlocks                                                               |
+| ---- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1    | Operators, `field`, `defineQuery`, the types                     | Definitions can be written and type-checked                           |
+| 2    | Validation and the conformance fixtures                          | The server boundary; every later test runs on the fixtures            |
+| 3    | Metadata, conditions, fragment and paging helpers, serialization | `@privaty/ui-query` can build its query state and filter bar          |
+| 4    | The array converter                                              | An executable reference for the semantics; filtering client-side rows |
+| 5    | The drizzle converter                                            | Server execution                                                      |
 
 ## Changes from v0
 
 v1 is a new major version, so names and shapes that were inconsistent are
 fixed now. The operators' wire names do not change.
 
-| v0                                                            | v1                                                                    | Why                                                                                                    |
-| ------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `field({ ops })`, required                                    | `operators`, optional; defaults to the kind's set                     | Spelled out. Most fields want the usual set for their kind.                                            |
-| `schema` required; any valibot schema                         | `schema` optional; the kind fixes the value's type and the schema only narrows it | v0 accepted `kind: "number"` with a string schema. The wire format needs one value type per kind. |
-| A closed set of values was found by looking inside the valibot schema | `allowedValues` on the field                                  | A user interface should not read a validator's internals.                                              |
-| `contains`, `startsWith`, `endsWith`, `like`, `ilike` had shape `value` and were checked against the field's schema | Shape `text`: the operand is a plain string | A fragment of an email address is not an email address. v0 could not search such a field. |
-| Capability set `ordering`                                     | `comparison`                                                          | "Ordering" also means sorting, which is `orderBy`.                                                     |
-| Capability set `str`                                          | `stringOperators`, with `numberOperators`, `dateOperators`, `booleanOperators` | One set per kind, named alike. The order of a set is the order a user interface shows.        |
-| Kind and operator mismatch caught by types only               | Also an error when `field` runs                                       | Plain JavaScript and casts could slip through.                                                         |
-| Field names unrestricted (except `and`, `or`, `not`)          | Must be identifiers                                                   | Leaves room for future syntax and keeps names safe in URLs and other languages.                        |
-| `defineQuery(fields, options)`, `def.options`, `QueryOptions` | `defineQuery(fields, limits)`, `definition.limits`, `QueryLimits`     | Every option is a limit.                                                                               |
-| Limits: depth, list length, `limit`                           | Adds `maxConditions`, `maxStringLength`, `maxOffset`, `maxTextLength`, `defaultLimit` | v0 capped depth but not width: a filter could hold any number of conditions.           |
-| No default page size; each handler wrote `input.limit ?? 50`  | `defaultLimit` in the definition; converters apply it                 | A forgotten fallback meant an unbounded query.                                                         |
-| `orderBy: [{ field, dir }]`                                   | `orderBy: [{ field, direction }]`                                     | Spelled out; the UI family's tables say `direction` too.                                               |
-| The same field could appear twice in `orderBy`                | Rejected                                                              | The second term can never have an effect.                                                              |
-| `OrderByInput`                                                | `OrderTerm`                                                           | It is one term of the order.                                                                           |
-| `QueryDef`, `FieldDef`                                        | `QueryDefinition`, `FieldDefinition`                                  | No abbreviations in names.                                                                             |
-| `AnyQueryDef` (`QueryDef<any>`)                               | `QueryMetadata`                                                       | Generic consumers need the data, not the generics. A plain type every definition satisfies.            |
-| Validation only through `v.parse(def.schema, input)`          | `validateQuery` with coded issues; `definition.schema` stays          | Error codes are part of a language-neutral contract; a valibot message is not.                         |
-| A field's schema could transform values                       | Validation never changes the query                                    | The validated value must still be the wire format.                                                     |
-| Converters accept any `QueryInput`                            | Converters accept `ValidatedQuery` only, and still look up fields and operators among their own entries at runtime | "Only ever feed it validated input" becomes a compile error instead of a comment; the runtime check covers what a type cannot. |
-| `drizzleQuery`: columns only; `where`, `orderBy`              | Bindings may be SQL expressions; adds `limit`, `offset`, a required tiebreak and a case-insensitivity option | Computed fields; stable pages; search that ignores case.            |
-| Literal wildcards unreliable outside Postgres                 | The converter states the escape character on every dialect            | v0 documented this as a known gap.                                                                     |
-| Granting an operator the engine lacks failed when a query used it | Fails when the converter is created                               | Found at startup, not by a user.                                                                       |
-| How null values compare: whatever the engine did              | Three-valued logic, specified                                         | Two converters must agree on which rows match.                                                         |
-| Format of a `date` value: whatever the schema allowed         | `YYYY-MM-DD`, fixed by the wire format                                | One format in every language. (See also: the UI libraries' date values use the same string.)           |
-| `like` documented as case-sensitive                           | Case in `like` is left to the engine and collation; `ilike` is the case-insensitive operator | A plain pattern match follows the column's collation, which several engines make case-insensitive by default. |
-| No in-memory converter (the playground hand-wrote one)        | `@privaty/query/array`                                                | Client-side rows, tests, and an executable reference for the semantics.                                |
-| No URL form                                                   | `serializeQuery`, `deserializeQuery`                                  | Shareable, bookmarkable filters without each project inventing an encoding.                            |
-| An empty query was `undefined` in v0's tables package         | An empty query is `{}`                                                | One empty value.                                                                                       |
+| v0                                                                                                                  | v1                                                                                                                 | Why                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `field({ ops })`, required                                                                                          | `operators`, optional; defaults to the kind's set                                                                  | Spelled out. Most fields want the usual set for their kind.                                                                    |
+| `schema` required; any valibot schema                                                                               | `schema` optional; the kind fixes the value's type and the schema only narrows it                                  | v0 accepted `kind: "number"` with a string schema. The wire format needs one value type per kind.                              |
+| A closed set of values was found by looking inside the valibot schema                                               | `allowedValues` on the field                                                                                       | A user interface should not read a validator's internals.                                                                      |
+| `contains`, `startsWith`, `endsWith`, `like`, `ilike` had shape `value` and were checked against the field's schema | Shape `text`: the operand is a plain string                                                                        | A fragment of an email address is not an email address. v0 could not search such a field.                                      |
+| Capability set `ordering`                                                                                           | `comparison`                                                                                                       | "Ordering" also means sorting, which is `orderBy`.                                                                             |
+| Capability set `str`                                                                                                | `stringOperators`, with `numberOperators`, `dateOperators`, `booleanOperators`                                     | One set per kind, named alike. The order of a set is the order a user interface shows.                                         |
+| Kind and operator mismatch caught by types only                                                                     | Also an error when `field` runs                                                                                    | Plain JavaScript and casts could slip through.                                                                                 |
+| Field names unrestricted (except `and`, `or`, `not`)                                                                | Must be identifiers                                                                                                | Leaves room for future syntax and keeps names safe in URLs and other languages.                                                |
+| `defineQuery(fields, options)`, `def.options`, `QueryOptions`                                                       | `defineQuery(fields, limits)`, `definition.limits`, `QueryLimits`                                                  | Every option is a limit.                                                                                                       |
+| Limits: depth, list length, `limit`                                                                                 | Adds `maxConditions`, `maxStringLength`, `maxOffset`, `maxTextLength`, `defaultLimit`                              | v0 capped depth but not width: a filter could hold any number of conditions.                                                   |
+| No default page size; each handler wrote `input.limit ?? 50`                                                        | `defaultLimit` in the definition; converters apply it                                                              | A forgotten fallback meant an unbounded query.                                                                                 |
+| `orderBy: [{ field, dir }]`                                                                                         | `orderBy: [{ field, direction }]`                                                                                  | Spelled out; the UI family's tables say `direction` too.                                                                       |
+| The same field could appear twice in `orderBy`                                                                      | Rejected                                                                                                           | The second term can never have an effect.                                                                                      |
+| `OrderByInput`                                                                                                      | `OrderTerm`                                                                                                        | It is one term of the order.                                                                                                   |
+| `QueryDef`, `FieldDef`                                                                                              | `QueryDefinition`, `FieldDefinition`                                                                               | No abbreviations in names.                                                                                                     |
+| `AnyQueryDef` (`QueryDef<any>`)                                                                                     | `QueryMetadata`                                                                                                    | Generic consumers need the data, not the generics. A plain type every definition satisfies.                                    |
+| Validation only through `v.parse(def.schema, input)`                                                                | `validateQuery` with coded issues; `definition.schema` stays                                                       | Error codes are part of a language-neutral contract; a valibot message is not.                                                 |
+| A field's schema could transform values                                                                             | Validation never changes the query                                                                                 | The validated value must still be the wire format.                                                                             |
+| Converters accept any `QueryInput`                                                                                  | Converters accept `ValidatedQuery` only, and still look up fields and operators among their own entries at runtime | "Only ever feed it validated input" becomes a compile error instead of a comment; the runtime check covers what a type cannot. |
+| `drizzleQuery`: columns only; `where`, `orderBy`                                                                    | Bindings may be SQL expressions; adds `limit`, `offset`, a required tiebreak and a case-insensitivity option       | Computed fields; stable pages; search that ignores case.                                                                       |
+| Literal wildcards unreliable outside Postgres                                                                       | The converter states the escape character on every dialect                                                         | v0 documented this as a known gap.                                                                                             |
+| Granting an operator the engine lacks failed when a query used it                                                   | Fails when the converter is created                                                                                | Found at startup, not by a user.                                                                                               |
+| How null values compare: whatever the engine did                                                                    | Three-valued logic, specified                                                                                      | Two converters must agree on which rows match.                                                                                 |
+| Format of a `date` value: whatever the schema allowed                                                               | `YYYY-MM-DD`, fixed by the wire format                                                                             | One format in every language. (See also: the UI libraries' date values use the same string.)                                   |
+| `like` documented as case-sensitive                                                                                 | Case in `like` is left to the engine and collation; `ilike` is the case-insensitive operator                       | A plain pattern match follows the column's collation, which several engines make case-insensitive by default.                  |
+| No in-memory converter (the playground hand-wrote one)                                                              | `@privaty/query/array`                                                                                             | Client-side rows, tests, and an executable reference for the semantics.                                                        |
+| No URL form                                                                                                         | `serializeQuery`, `deserializeQuery`                                                                               | Shareable, bookmarkable filters without each project inventing an encoding.                                                    |
+| An empty query was `undefined` in v0's tables package                                                               | An empty query is `{}`                                                                                             | One empty value.                                                                                                               |
 
 ## Decisions
 
@@ -252,7 +252,7 @@ fixed now. The operators' wire names do not change.
   the same definition file be imported by the browser and the server.
 - **valibot stays the validation dependency in 1.0.** It works, it is
   small, and the projects using this package already write valibot schemas.
-  What changes is that it is no longer the *contract*: the rules live in the
+  What changes is that it is no longer the _contract_: the rules live in the
   wire-format document, a field's schema is an optional narrowing instead of
   the definition of its type, and nothing a user interface needs requires
   looking inside a valibot object. `definition.schema` is a valibot schema
@@ -283,8 +283,8 @@ fixed now. The operators' wire names do not change.
 
 ## Open questions
 
-| #   | Question                                                                                                              | Leaning                                                                                                              |
-| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| QY1 | Drop the valibot peer and accept any synchronous Standard Schema for a field's `schema`, with the package's own validator for the grammar? | Not in 1.0. The API no longer exposes valibot to anyone who only *uses* a definition, and widening `schema` later is not a breaking change. Do it when a project that does not use valibot adopts the package. |
-| QY2 | Cursor-based paging next to `limit` and `offset`?                                                                     | Later, as a wire-format minor version. Offset paging covers the tables in the family today.                          |
-| QY3 | Should the package define a response envelope (`rows`, `total`)?                                                      | No. The user interface takes rows and a total as two plain facts from the page. The array converter's `apply` returns `rows` and `total` as a convenience, not as a contract. |
+| #   | Question                                                                                                                                   | Leaning                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QY1 | Drop the valibot peer and accept any synchronous Standard Schema for a field's `schema`, with the package's own validator for the grammar? | Not in 1.0. The API no longer exposes valibot to anyone who only _uses_ a definition, and widening `schema` later is not a breaking change. Do it when a project that does not use valibot adopts the package. |
+| QY2 | Cursor-based paging next to `limit` and `offset`?                                                                                          | Later, as a wire-format minor version. Offset paging covers the tables in the family today.                                                                                                                    |
+| QY3 | Should the package define a response envelope (`rows`, `total`)?                                                                           | No. The user interface takes rows and a total as two plain facts from the page. The array converter's `apply` returns `rows` and `total` as a convenience, not as a contract.                                  |

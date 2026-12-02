@@ -1,6 +1,6 @@
 # Table controller
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `TableController`, which held
+Status: Approved · Tier 1.0 · Phase 2 · v0: `TableController`, which held
 the editor state and a pending scroll request
 
 ## Purpose
@@ -12,11 +12,11 @@ every piece of that state is a bindable prop of
 
 Use a controller when:
 
-| Need                                                                                   | Why a controller                                              |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| State that survives the table being unmounted (a table inside a tab or a closed panel)   | The controller lives where it was created, not in the table.  |
-| A toolbar, a page header or another component that acts on the table                     | Pass one object instead of six bindings.                      |
-| Scrolling to a column from code                                                          | The one thing that is not state.                              |
+| Need                                                                                   | Why a controller                                             |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| State that survives the table being unmounted (a table inside a tab or a closed panel) | The controller lives where it was created, not in the table. |
+| A toolbar, a page header or another component that acts on the table                   | Pass one object instead of six bindings.                     |
+| Scrolling to a column from code                                                        | The one thing that is not state.                             |
 
 For a single piece of state used next to the table, bind the prop:
 `bind:expanded`, `bind:editing`, `bind:sort`.
@@ -65,10 +65,7 @@ class TableController {
   scrollToColumn(field: string, options?: { behavior?: ScrollBehavior }): void;
 }
 
-type TableEditing =
-  | null
-  | { mode: "create" }
-  | { mode: "edit"; key: Key };
+type TableEditing = null | { mode: "create" } | { mode: "edit"; key: Key };
 ```
 
 - Every property is reactive. The six state properties can be read and
@@ -104,11 +101,11 @@ type TableEditing =
 
 ### Editor actions
 
-| Method           | Effect                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| `startCreate()`  | Sets `editing` to `{ mode: "create" }`.                                                    |
-| `startEdit(key)` | Sets `editing` to `{ mode: "edit", key }`.                                                 |
-| `closeEditor()`  | Sets `editing` to `null`.                                                                  |
+| Method           | Effect                                     |
+| ---------------- | ------------------------------------------ |
+| `startCreate()`  | Sets `editing` to `{ mode: "create" }`.    |
+| `startEdit(key)` | Sets `editing` to `{ mode: "edit", key }`. |
+| `closeEditor()`  | Sets `editing` to `null`.                  |
 
 They are shorthands for assigning `editing`; what the table then does is
 specified in [editing](editing.md#opening-an-editor). In particular:
@@ -217,7 +214,7 @@ the server.
 
 ## Open questions
 
-| #    | Question                                                                                                 | Leaning                                                                                              |
-| ---- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| TA13 | Should the controller exist at all in v1, now that every piece of state is bindable?                       | Yes, small as it is. Outliving the component and `scrollToColumn` have no other home.                |
-| TA14 | Should it expose what the table currently shows (`rows`, `total`, `loading`) for toolbars and counters?    | Not in 1.0. The page already has the rows it passed in; add read-only properties when a toolbar component needs them. |
+| #    | Question                                                                                                | Leaning                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| TA13 | Should the controller exist at all in v1, now that every piece of state is bindable?                    | Yes, small as it is. Outliving the component and `scrollToColumn` have no other home.                                 |
+| TA14 | Should it expose what the table currently shows (`rows`, `total`, `loading`) for toolbars and counters? | Not in 1.0. The page already has the rows it passed in; add read-only properties when a toolbar component needs them. |

@@ -1,6 +1,6 @@
 # SubmitButton
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `Submit`, reworked
+Status: Approved · Tier 1.0 · Phase 3 · v0: `Submit`, reworked
 
 ## Purpose
 
@@ -11,16 +11,16 @@ to send.
 
 Use something else when:
 
-| Need                                             | Use                                                                                                  |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| An icon-only submit (a table row's save action)  | Core's `IconButton` with `type="submit"`, `loading={form.submitting}`, `disabled={!form.ready}` and the gate of your choice from the controller's state |
-| A second action that submits something else       | A plain `Button` with its own handler. One form has one submit.                                      |
-| Returning to the initial values                   | [`ResetButton`](./reset-button.md)                                                                   |
+| Need                                            | Use                                                                                                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An icon-only submit (a table row's save action) | Core's `IconButton` with `type="submit"`, `loading={form.submitting}`, `disabled={!form.ready}` and the gate of your choice from the controller's state |
+| A second action that submits something else     | A plain `Button` with its own handler. One form has one submit.                                                                                         |
+| Returning to the initial values                 | [`ResetButton`](./reset-button.md)                                                                                                                      |
 
 ## Anatomy
 
-| Part | `data-ui`       | Element    | Notes                                              |
-| ---- | --------------- | ---------- | -------------------------------------------------- |
+| Part | `data-ui`       | Element    | Notes                                                         |
+| ---- | --------------- | ---------- | ------------------------------------------------------------- |
 | Root | `submit-button` | `<button>` | The target element. The root of the core `Button` it renders. |
 
 It wraps exactly one core `Button`. As
@@ -46,14 +46,14 @@ Rest props go to the `Button`, so every `Button` prop works (`size`,
 Redefined or fixed names: `type` is always `"submit"` and cannot be
 passed. `form` is the controller, not the native attribute.
 
-| Prop          | Type                | Default               | Notes                                                                                             |
-| ------------- | ------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
-| `enabledWhen` | `SubmitButtonEnabledWhen` | `"dirty-and-valid"`   | The gate. See [The gate](#the-gate).                                                              |
-| `form`        | `FormController \| null` | the surrounding form | Needed only when the button is rendered outside its `Form` (a dialog footer). `null` means "no form at the moment": see [Outside the form's element](#outside-the-forms-element). |
-| `variant`     | `ButtonVariant`     | `"primary"`           | `Button`'s default is `secondary`; a submit is the main action.                                   |
-| `disabled`    | `boolean`           | `false`               | Disables it in addition to the gate.                                                              |
-| `loading`     | `boolean`           | `false`               | Shows it busy in addition to "the form is submitting".                                            |
-| `children`    | `Snippet`           | `labels.submitButton.label` | The label.                                                                                  |
+| Prop          | Type                      | Default                     | Notes                                                                                                                                                                             |
+| ------------- | ------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabledWhen` | `SubmitButtonEnabledWhen` | `"dirty-and-valid"`         | The gate. See [The gate](#the-gate).                                                                                                                                              |
+| `form`        | `FormController \| null`  | the surrounding form        | Needed only when the button is rendered outside its `Form` (a dialog footer). `null` means "no form at the moment": see [Outside the form's element](#outside-the-forms-element). |
+| `variant`     | `ButtonVariant`           | `"primary"`                 | `Button`'s default is `secondary`; a submit is the main action.                                                                                                                   |
+| `disabled`    | `boolean`                 | `false`                     | Disables it in addition to the gate.                                                                                                                                              |
+| `loading`     | `boolean`                 | `false`                     | Shows it busy in addition to "the form is submitting".                                                                                                                            |
+| `children`    | `Snippet`                 | `labels.submitButton.label` | The label.                                                                                                                                                                        |
 
 ### Snippets
 
@@ -72,11 +72,11 @@ None.
 
 ### The gate
 
-| `enabledWhen`        | Enabled when                                                    |
-| -------------------- | --------------------------------------------------------------- |
-| `"dirty-and-valid"`  | `form.dirty` and `form.valid`.                                  |
-| `"valid"`            | `form.valid`.                                                   |
-| `"always"`           | Always.                                                         |
+| `enabledWhen`       | Enabled when                   |
+| ------------------- | ------------------------------ |
+| `"dirty-and-valid"` | `form.dirty` and `form.valid`. |
+| `"valid"`           | `form.valid`.                  |
+| `"always"`          | Always.                        |
 
 - A gated button is natively disabled: not focusable, and `Enter` in a
   field does not submit, as in any form whose submit button is disabled.
@@ -251,6 +251,6 @@ that should reach submit buttons only selects the root's `data-ui`.
 
 ## Open questions
 
-| #    | Question                                                                                                              | Leaning                                                                                                             |
-| ---- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| FO2  | Default `enabledWhen`: `"dirty-and-valid"` (v0) or `"always"`?                                                        | Keep v0's for now. A disabled submit cannot say what is missing, and untouched fields show no message, so `"always"` plus focus-on-error is arguably the better default, more so for a form without a schema, whose only rules are the API's. Decide in the playground. |
+| #   | Question                                                       | Leaning                                                                                                                                                                                                                                                                 |
+| --- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FO2 | Default `enabledWhen`: `"dirty-and-valid"` (v0) or `"always"`? | Keep v0's for now. A disabled submit cannot say what is missing, and untouched fields show no message, so `"always"` plus focus-on-error is arguably the better default, more so for a form without a schema, whose only rules are the API's. Decide in the playground. |

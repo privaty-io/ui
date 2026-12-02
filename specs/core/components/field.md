@@ -1,6 +1,6 @@
 # Field
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `FieldFrame`, reworked
+Status: Approved · Tier 1.0 · Phase 2 · v0: `FieldFrame`, reworked
 
 ## Purpose
 
@@ -15,22 +15,22 @@ control wrapped in it looks and reads exactly like a `TextInput` or a
 
 Use something else when:
 
-| Need                                          | Use                                           |
-| --------------------------------------------- | --------------------------------------------- |
-| A control the library already has             | That control. It is already a field.          |
-| One label over several controls               | [`Fieldset`](./fieldset.md)                   |
-| A message that is not tied to one control     | `Alert`                                       |
+| Need                                      | Use                                  |
+| ----------------------------------------- | ------------------------------------ |
+| A control the library already has         | That control. It is already a field. |
+| One label over several controls           | [`Fieldset`](./fieldset.md)          |
+| A message that is not tied to one control | `Alert`                              |
 
 ## Anatomy
 
-| Part        | `data-ui`           | Element   | Notes                                                              |
-| ----------- | ------------------- | --------- | ------------------------------------------------------------------ |
-| Root        | `field`             | `<div>`   | The target element. Carries `data-field`. Takes `class`.           |
-| Label       | `field.label`       | `<label>` | Visually hidden for `labelPlacement="hidden"`.                     |
-| Marker      | `field.marker`      | `<span>`  | Inside the label, when the marker policy says so.                  |
-| Control     | `field.control`     | `<div>`   | Wraps `children`. With `variant="box"` it is the visible box.      |
-| Error       | `field.error`       | `<div>`, or `<ul>` for several messages | Only when there is an error.         |
-| Description | `field.description` | `<div>`   | Only when `description` is given.                                  |
+| Part        | `data-ui`           | Element                                 | Notes                                                         |
+| ----------- | ------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| Root        | `field`             | `<div>`                                 | The target element. Carries `data-field`. Takes `class`.      |
+| Label       | `field.label`       | `<label>`                               | Visually hidden for `labelPlacement="hidden"`.                |
+| Marker      | `field.marker`      | `<span>`                                | Inside the label, when the marker policy says so.             |
+| Control     | `field.control`     | `<div>`                                 | Wraps `children`. With `variant="box"` it is the visible box. |
+| Error       | `field.error`       | `<div>`, or `<ul>` for several messages | Only when there is an error.                                  |
+| Description | `field.description` | `<div>`                                 | Only when `description` is given.                             |
 
 The wrapped control is the consumer's and has no `data-ui` name.
 
@@ -80,20 +80,20 @@ value and its form participation.
 
 **Its own, or different here:**
 
-| Prop       | Type                              | Default     | Notes                                                                                                   |
-| ---------- | --------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `id`       | `string`                          | generated   | The id of the control. It reaches the control through `props`; it is not put on the root.               |
-| `variant`  | `FieldVariant`                    | `"plain"`   | `plain`: the control brings its own look. `box`: the control area is drawn as a library box.            |
-| `filled`   | `boolean`                         | `false`     | Whether the wrapped control currently holds a value. `Field` cannot see it, so it is told.              |
-| `children` | `Snippet<[FieldControlArgs]>`     | required    | Renders the control. See Snippets.                                                                      |
-| `classes`  | parts: `label`, `marker`, `control`, `description`, `error` | — |                                                                                        |
-| `ref`      | `HTMLDivElement \| null`          | `null`      | Bindable. The root.                                                                                     |
+| Prop       | Type                                                        | Default   | Notes                                                                                        |
+| ---------- | ----------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------- |
+| `id`       | `string`                                                    | generated | The id of the control. It reaches the control through `props`; it is not put on the root.    |
+| `variant`  | `FieldVariant`                                              | `"plain"` | `plain`: the control brings its own look. `box`: the control area is drawn as a library box. |
+| `filled`   | `boolean`                                                   | `false`   | Whether the wrapped control currently holds a value. `Field` cannot see it, so it is told.   |
+| `children` | `Snippet<[FieldControlArgs]>`                               | required  | Renders the control. See Snippets.                                                           |
+| `classes`  | parts: `label`, `marker`, `control`, `description`, `error` | —         |                                                                                              |
+| `ref`      | `HTMLDivElement \| null`                                    | `null`    | Bindable. The root.                                                                          |
 
 ### Snippets
 
-| Snippet    | Argument                                                        | Notes                                                    |
-| ---------- | --------------------------------------------------------------- | -------------------------------------------------------- |
-| `children` | `{ props, invalid, required, disabled, readonly, floated }`     | Required. Works inline or as an attribute.               |
+| Snippet    | Argument                                                    | Notes                                      |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------ |
+| `children` | `{ props, invalid, required, disabled, readonly, floated }` | Required. Works inline or as an attribute. |
 
 - `props` is a `FieldControlProps`. Spread all of it onto exactly one
   focusable element, or onto a component that forwards rest props to one.
@@ -112,9 +112,9 @@ None. The wrapped control reports its own changes.
 
 ### Exported methods
 
-| Method    | Notes                                        |
-| --------- | -------------------------------------------- |
-| `focus()` | Focuses the element that received `props`.   |
+| Method    | Notes                                      |
+| --------- | ------------------------------------------ |
+| `focus()` | Focuses the element that received `props`. |
 
 ## Behavior
 
@@ -142,9 +142,9 @@ covered without the consumer saying which it is.
 
 ### Variants
 
-| Variant | The control area                                                                                         |
-| ------- | -------------------------------------------------------------------------------------------------------- |
-| `plain` | No border, background or padding. For controls with their own chrome, or with none (a rating, a slider). |
+| Variant | The control area                                                                                                                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plain` | No border, background or padding. For controls with their own chrome, or with none (a rating, a slider).                                                                                                                                       |
 | `box`   | Drawn with the shared `control` recipe: border, background, radius, padding, height for the size, invalid, disabled and read-only appearance, and the focus ring while focus is inside. Pressing an empty part of the box focuses the control. |
 
 A control placed in a `box` should be chromeless: no border, background or
@@ -210,10 +210,10 @@ field attributes: `data-field`, `data-label-placement`, `data-filled`,
 **Recipe**: `Field` has no recipe of its own. It renders the two shared
 recipes every form control uses:
 
-| Recipe                | Keys                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------- |
-| `recipes.field`       | `base`; `placements.top` / `start` / `end` / `floating` / `hidden`; `parts.label`, `parts.marker`, `parts.control`, `parts.description`, `parts.error` |
-| `recipes.control`     | Applied to `field.control` when `variant="box"`.                                                  |
+| Recipe            | Keys                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `recipes.field`   | `base`; `placements.top` / `start` / `end` / `floating` / `hidden`; `parts.label`, `parts.marker`, `parts.control`, `parts.description`, `parts.error` |
+| `recipes.control` | Applied to `field.control` when `variant="box"`.                                                                                                       |
 
 **Component tokens**: `--ui-field-label-width` (the label column for
 `labelPlacement="start"`; default fits the content). The gap between the
@@ -242,13 +242,7 @@ parts is the global `--ui-field-gap`.
 
 ```svelte
 <!-- A chromeless editor in a library box, with a floating label -->
-<Field
-  label="Notes"
-  variant="box"
-  labelPlacement="floating"
-  filled={notes.length > 0}
-  required
->
+<Field label="Notes" variant="box" labelPlacement="floating" filled={notes.length > 0} required>
   {#snippet children({ props, floated })}
     <RichText {...props} bind:value={notes} placeholder={floated ? "Write something" : ""} />
   {/snippet}
@@ -314,6 +308,6 @@ parts is the global `--ui-field-gap`.
 
 ## Open questions
 
-| #   | Question                                                                                                   | Leaning                                                                                   |
-| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| #   | Question                                                                                                                                                       | Leaning                                                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | FD1 | Should `Field` offer form participation (`name` plus a string `value`, rendered as a hidden input with reset handling) for controls that have no native input? | Not in 1.0. Add it when a real custom control needs it; the engine already has the piece. |

@@ -1,6 +1,6 @@
 # Dialog
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `Modal`, renamed and reworked
+Status: Approved · Tier 1.0 · Phase 3 · v0: `Modal`, renamed and reworked
 
 ## Purpose
 
@@ -10,27 +10,27 @@ While it is open the rest of the page cannot be used.
 
 Use something else when:
 
-| Need                                                   | Use             |
-| ------------------------------------------------------ | --------------- |
-| A yes-or-no question before a consequential action     | `ConfirmDialog` |
-| A panel beside the page, for longer or secondary work  | `Drawer`        |
-| A bottom sheet                                         | `Sheet`         |
-| Something small next to its trigger, page still usable | `Popover`       |
+| Need                                                   | Use              |
+| ------------------------------------------------------ | ---------------- |
+| A yes-or-no question before a consequential action     | `ConfirmDialog`  |
+| A panel beside the page, for longer or secondary work  | `Drawer`         |
+| A bottom sheet                                         | `Sheet`          |
+| Something small next to its trigger, page still usable | `Popover`        |
 | A message that needs no response                       | `Toast`, `Alert` |
 
 ## Anatomy
 
-| Part        | `data-ui`            | Element        | Notes                                                           |
-| ----------- | -------------------- | -------------- | --------------------------------------------------------------- |
-| Trigger     | —                    | the consumer's | Rendered by the `trigger` snippet. Not wrapped.                 |
-| Surface     | `dialog`             | `<dialog>`     | The root and target element. Lives in the top layer.            |
-| Backdrop    | `dialog.backdrop`    | —              | Covers the page behind.                                         |
-| Header      | `dialog.header`      | `<div>`        | Holds title and description. Does not scroll.                   |
-| Title       | `dialog.title`       | `<h2>`         | Only when `title` is given.                                     |
-| Description | `dialog.description` | `<p>`          | Only when `description` is given.                               |
-| Body        | `dialog.body`        | `<div>`        | Holds `children`. The part that scrolls.                        |
-| Footer      | `dialog.footer`      | `<div>`        | Only when the `footer` snippet is given. Does not scroll.       |
-| Close       | `dialog.close`       | `<button>`     | Unless `closeButton` is off. Shown in the header's corner.      |
+| Part        | `data-ui`            | Element        | Notes                                                      |
+| ----------- | -------------------- | -------------- | ---------------------------------------------------------- |
+| Trigger     | —                    | the consumer's | Rendered by the `trigger` snippet. Not wrapped.            |
+| Surface     | `dialog`             | `<dialog>`     | The root and target element. Lives in the top layer.       |
+| Backdrop    | `dialog.backdrop`    | —              | Covers the page behind.                                    |
+| Header      | `dialog.header`      | `<div>`        | Holds title and description. Does not scroll.              |
+| Title       | `dialog.title`       | `<h2>`         | Only when `title` is given.                                |
+| Description | `dialog.description` | `<p>`          | Only when `description` is given.                          |
+| Body        | `dialog.body`        | `<div>`        | Holds `children`. The part that scrolls.                   |
+| Footer      | `dialog.footer`      | `<div>`        | Only when the `footer` snippet is given. Does not scroll.  |
+| Close       | `dialog.close`       | `<button>`     | Unless `closeButton` is off. Shown in the header's corner. |
 
 ## API
 
@@ -46,40 +46,40 @@ Rest props go to the surface. The props type extends
 `HTMLDialogAttributes`; `open` is redefined as the bindable below, and
 `title` as the visible heading (not the HTML tooltip attribute).
 
-| Prop                  | Type                                              | Default  | Notes                                                                                      |
-| --------------------- | ------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `open`                | `boolean`                                         | `false`  | Bindable.                                                                                  |
-| `title`               | `string \| Snippet`                               | —        | Visible heading; names the dialog. Without it, pass `aria-label` or `aria-labelledby`.     |
-| `description`         | `string \| Snippet`                               | —        | Supporting text under the title; becomes the dialog's description.                         |
-| `size`                | `Size`                                            | `"md"`   | Maximum width. Not taken from density. See [Decisions](#decisions).                        |
-| `closeButton`         | `boolean`                                         | `true`   | Shows the close button.                                                                    |
-| `closeOnEscape`       | `boolean`                                         | `true`   | Overlay contract.                                                                          |
-| `closeOnOutsidePress` | `boolean`                                         | `true`   | A press on the backdrop closes it.                                                         |
-| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)` | `"auto"` | See [Focus](#focus).                                                                       |
-| `returnFocus`         | `boolean`                                         | `true`   | [Focus scope](../engines/focus-scope.md#returning-focus).                                  |
-| `keepMounted`         | `boolean`                                         | `false`  | Overlay contract.                                                                          |
-| `class`               | `ClassValue`                                      | —        | Surface.                                                                                   |
-| `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` | — |                                                                     |
-| `ref`                 | `HTMLDialogElement \| null`                       | `null`   | Bindable. `null` while closed.                                                             |
+| Prop                  | Type                                                                           | Default  | Notes                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------- |
+| `open`                | `boolean`                                                                      | `false`  | Bindable.                                                                              |
+| `title`               | `string \| Snippet`                                                            | —        | Visible heading; names the dialog. Without it, pass `aria-label` or `aria-labelledby`. |
+| `description`         | `string \| Snippet`                                                            | —        | Supporting text under the title; becomes the dialog's description.                     |
+| `size`                | `Size`                                                                         | `"md"`   | Maximum width. Not taken from density. See [Decisions](#decisions).                    |
+| `closeButton`         | `boolean`                                                                      | `true`   | Shows the close button.                                                                |
+| `closeOnEscape`       | `boolean`                                                                      | `true`   | Overlay contract.                                                                      |
+| `closeOnOutsidePress` | `boolean`                                                                      | `true`   | A press on the backdrop closes it.                                                     |
+| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)`                              | `"auto"` | See [Focus](#focus).                                                                   |
+| `returnFocus`         | `boolean`                                                                      | `true`   | [Focus scope](../engines/focus-scope.md#returning-focus).                              |
+| `keepMounted`         | `boolean`                                                                      | `false`  | Overlay contract.                                                                      |
+| `class`               | `ClassValue`                                                                   | —        | Surface.                                                                               |
+| `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` | —        |                                                                                        |
+| `ref`                 | `HTMLDialogElement \| null`                                                    | `null`   | Bindable. `null` while closed.                                                         |
 
 A dialog is not anchored, so the positioning props, `presentation` and
 `closeOnFocusOut` do not exist here.
 
 ### Snippets
 
-| Snippet    | Argument          | Notes                                                                                                      |
-| ---------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `trigger`  | `{ props, open }` | Optional. The [trigger contract](../../conventions.md#the-trigger-snippet). Omit it and use `bind:open`.   |
-| `children` | `{ close }`       | Required. The body.                                                                                        |
-| `footer`   | `{ close }`       | Optional. The action row, fixed under the body.                                                            |
+| Snippet    | Argument          | Notes                                                                                                    |
+| ---------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `trigger`  | `{ props, open }` | Optional. The [trigger contract](../../conventions.md#the-trigger-snippet). Omit it and use `bind:open`. |
+| `children` | `{ close }`       | Required. The body.                                                                                      |
+| `footer`   | `{ close }`       | Optional. The action row, fixed under the body.                                                          |
 
 `close()` closes the dialog and is reported as `close-button`.
 
 ### Callbacks
 
-| Callback       | Arguments                                | Notes                     |
-| -------------- | ---------------------------------------- | ------------------------- |
-| `onopenchange` | `(open, { reason: DialogCloseReason })`  | User-caused changes only. |
+| Callback       | Arguments                               | Notes                     |
+| -------------- | --------------------------------------- | ------------------------- |
+| `onopenchange` | `(open, { reason: DialogCloseReason })` | User-caused changes only. |
 
 ### Exported methods
 
@@ -184,12 +184,12 @@ Nothing of a closed dialog is rendered except its trigger. A dialog whose
 
 ## Keyboard
 
-| Where   | Key                 | Action                                                              |
-| ------- | ------------------- | ------------------------------------------------------------------- |
-| Trigger | `Enter`, `Space`    | Opens the dialog.                                                   |
-| Dialog  | `Tab`, `Shift+Tab`  | Cycles through the dialog's focusable elements.                     |
-| Dialog  | `Escape`            | Closes the dialog and returns focus, unless a popup inside is open; then it closes that. |
-| Dialog  | `Enter` in a field  | Submits that field's form.                                          |
+| Where   | Key                | Action                                                                                   |
+| ------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| Trigger | `Enter`, `Space`   | Opens the dialog.                                                                        |
+| Dialog  | `Tab`, `Shift+Tab` | Cycles through the dialog's focusable elements.                                          |
+| Dialog  | `Escape`           | Closes the dialog and returns focus, unless a popup inside is open; then it closes that. |
+| Dialog  | `Enter` in a field | Submits that field's form.                                                               |
 
 ## Accessibility
 
@@ -222,12 +222,12 @@ None of its own. See [Forms inside a dialog](#forms-inside-a-dialog).
 
 **Recipe** (`recipes.dialog`):
 
-| Key                        | Styles                                                             |
-| -------------------------- | ------------------------------------------------------------------ |
-| `base`                     | The raised surface: background, border, radius, shadow, the column layout, entry and exit |
-| `sizes.sm` / `md` / `lg`   | Maximum width                                                      |
-| `parts.header`, `parts.title`, `parts.description`, `parts.body`, `parts.footer`, `parts.close` | The parts |
-| `parts.backdrop`           | Additions to the shared backdrop                                   |
+| Key                                                                                             | Styles                                                                                    |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `base`                                                                                          | The raised surface: background, border, radius, shadow, the column layout, entry and exit |
+| `sizes.sm` / `md` / `lg`                                                                        | Maximum width                                                                             |
+| `parts.header`, `parts.title`, `parts.description`, `parts.body`, `parts.footer`, `parts.close` | The parts                                                                                 |
+| `parts.backdrop`                                                                                | Additions to the shared backdrop                                                          |
 
 Draws on the shared [`backdrop`](../foundations/recipes.md#shared-recipes)
 recipe. Padding is `--ui-modal-padding`, the shadow `--ui-shadow-modal`.
@@ -271,7 +271,12 @@ edges).
 <!-- No trigger: opened from code. The setter refuses a close while dirty. -->
 <Dialog
   title="Edit supplier"
-  bind:open={() => editing, (next) => { if (next || !dirty) editing = next; }}
+  bind:open={
+    () => editing,
+    (next) => {
+      if (next || !dirty) editing = next;
+    }
+  }
   size="lg"
 >
   <SupplierForm bind:dirty />
@@ -345,7 +350,7 @@ edges).
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| DG1 | Should `Dialog` take `presentation`, so it can become a bottom sheet on a compact viewport?      | No. Keep the dialog a dialog; revisit if real screens show centered dialogs working badly on phones. |
-| DG2 | Should there be a full-screen size?                                                              | Not built in. A project adds one through `recipes.dialog.sizes`.                            |
+| #   | Question                                                                                    | Leaning                                                                                              |
+| --- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| DG1 | Should `Dialog` take `presentation`, so it can become a bottom sheet on a compact viewport? | No. Keep the dialog a dialog; revisit if real screens show centered dialogs working badly on phones. |
+| DG2 | Should there be a full-screen size?                                                         | Not built in. A project adds one through `recipes.dialog.sizes`.                                     |

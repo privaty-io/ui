@@ -1,6 +1,6 @@
 # Wiring
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `wireField`, plus one wrapper
+Status: Approved · Tier 1.0 · Phase 2 · v0: `wireField`, plus one wrapper
 component per control
 
 ## Purpose
@@ -32,13 +32,13 @@ without touching its markup.
 Five methods on the controller, one per kind of value. Each takes the
 field's path and returns props to spread.
 
-| Method                             | The field holds                 | Use it with                                                                                                  |
-| ---------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `form.field(name, options?)`       | A string                        | `TextInput`, `Textarea`, `PasswordInput`, `SearchInput`; `Select`, `Combobox`, `RadioGroup`, `SegmentedControl` and a single-selection `Listbox` with string option values; `DateInput`, `DatePicker`, `MonthPicker`, `WeekPicker`, `TimeInput`, `TimePicker`, `DateTimePicker`, and `Calendar` in its single-value modes (ISO strings) |
-| `form.number(name, options?)`      | A number                        | `NumberInput`, `Slider`; `Select`, `Combobox`, `RadioGroup`, `SegmentedControl` and a single-selection `Listbox` with numeric option values |
-| `form.checked(name, options?)`     | A boolean                       | `Checkbox`, `Switch`                                                                                         |
-| `form.list(name, options?)`        | A list of strings, or of numbers with `of: "number"` | `MultiSelect`, `CheckboxGroup`, `TagsInput`, and a `Listbox` with `multiple`             |
-| `form.range(startName, endName, options?)` | A date range, held as two fields | `DateRangePicker`, and `Calendar` in range mode                                                    |
+| Method                                     | The field holds                                      | Use it with                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `form.field(name, options?)`               | A string                                             | `TextInput`, `Textarea`, `PasswordInput`, `SearchInput`; `Select`, `Combobox`, `RadioGroup`, `SegmentedControl` and a single-selection `Listbox` with string option values; `DateInput`, `DatePicker`, `MonthPicker`, `WeekPicker`, `TimeInput`, `TimePicker`, `DateTimePicker`, and `Calendar` in its single-value modes (ISO strings) |
+| `form.number(name, options?)`              | A number                                             | `NumberInput`, `Slider`; `Select`, `Combobox`, `RadioGroup`, `SegmentedControl` and a single-selection `Listbox` with numeric option values                                                                                                                                                                                             |
+| `form.checked(name, options?)`             | A boolean                                            | `Checkbox`, `Switch`                                                                                                                                                                                                                                                                                                                    |
+| `form.list(name, options?)`                | A list of strings, or of numbers with `of: "number"` | `MultiSelect`, `CheckboxGroup`, `TagsInput`, and a `Listbox` with `multiple`                                                                                                                                                                                                                                                            |
+| `form.range(startName, endName, options?)` | A date range, held as two fields                     | `DateRangePicker`, and `Calendar` in range mode                                                                                                                                                                                                                                                                                         |
 
 That is every form control in core's catalogue except `FileInput`, whose
 value is a list of files and which waits for `form.files` (tier 1.x,
@@ -97,17 +97,17 @@ not wired by `form.list`: an object per entry is a field list
 
 The props are an opaque set: spread all of them. For reference, they are:
 
-| Prop                              | From                                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `name`                            | The backend's name for this field: the path itself for a form made with `createForm`, the framework's name for a remote form. `form.range` supplies `startName` and `endName` instead. |
-| `value`                           | The field's current value. `form.checked` supplies `checked` instead.                          |
-| `defaultValue`                    | The field's initial value, so the control's own reset target is the form's. `form.checked` supplies `defaultChecked`. |
-| `error`                           | The field's visible messages: a list, empty while its gate is closed ([validation](validation.md)). |
-| `readonly`                        | `true` while the form is submitting, and while it is not yet [ready](controller.md#ready) (a form made with `createForm`, before its `Form` has mounted in the browser); otherwise not set, so the control's default, a `Fieldset` or config applies. |
-| `form`                            | The `id` of the form's element (the controller's `id`), as the native `form` attribute. Core puts it on the control's native or hidden input. See [Controls outside the form's element](#controls-outside-the-forms-element). |
-| `onvaluechange`                   | Reports an edit to the form. `form.checked` supplies `oncheckedchange` instead.                |
-| `onvaluecommit`                   | Reports a commit to the form.                                                                  |
-| An attachment                     | Reaches the control's target element with the other rest props. Tells the form when the control is in the document, and which element it is. |
+| Prop            | From                                                                                                                                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | The backend's name for this field: the path itself for a form made with `createForm`, the framework's name for a remote form. `form.range` supplies `startName` and `endName` instead.                                                                |
+| `value`         | The field's current value. `form.checked` supplies `checked` instead.                                                                                                                                                                                 |
+| `defaultValue`  | The field's initial value, so the control's own reset target is the form's. `form.checked` supplies `defaultChecked`.                                                                                                                                 |
+| `error`         | The field's visible messages: a list, empty while its gate is closed ([validation](validation.md)).                                                                                                                                                   |
+| `readonly`      | `true` while the form is submitting, and while it is not yet [ready](controller.md#ready) (a form made with `createForm`, before its `Form` has mounted in the browser); otherwise not set, so the control's default, a `Fieldset` or config applies. |
+| `form`          | The `id` of the form's element (the controller's `id`), as the native `form` attribute. Core puts it on the control's native or hidden input. See [Controls outside the form's element](#controls-outside-the-forms-element).                         |
+| `onvaluechange` | Reports an edit to the form. `form.checked` supplies `oncheckedchange` instead.                                                                                                                                                                       |
+| `onvaluecommit` | Reports a commit to the form.                                                                                                                                                                                                                         |
+| An attachment   | Reaches the control's target element with the other rest props. Tells the form when the control is in the document, and which element it is.                                                                                                          |
 
 Nothing else. In particular the wiring does not set `label`,
 `description`, `required`, `disabled`, `invalid`, `placeholder`, `options`
@@ -126,11 +126,11 @@ path.
 
 ### What it listens to
 
-| Callback                          | The form does                                                        |
-| --------------------------------- | -------------------------------------------------------------------- |
-| `onvaluechange(value, detail)`    | Stores the value and requests validation ([edit](validation.md#edit)). |
-| `oncheckedchange(checked, detail)` | The same, for `form.checked`.                                       |
-| `onvaluecommit(value, detail)`    | Validates and then opens the field's gate ([commit](validation.md#commit)). |
+| Callback                           | The form does                                                               |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `onvaluechange(value, detail)`     | Stores the value and requests validation ([edit](validation.md#edit)).      |
+| `oncheckedchange(checked, detail)` | The same, for `form.checked`.                                               |
+| `onvaluecommit(value, detail)`     | Validates and then opens the field's gate ([commit](validation.md#commit)). |
 
 It listens to no DOM events. A control that follows the conventions
 reports every user-caused change through these callbacks, whether it has a
@@ -183,13 +183,13 @@ name and belongs to the form.
 
 Spread order decides, as with any props.
 
-| Written after the spread         | Effect                                                                                              |
-| -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `required`, `disabled`, `label`, appearance props | Normal; the wiring does not set them.                                              |
-| `readonly`                       | Replaces the wiring's. Combine it with the form's state to keep the lock: `readonly={locked \|\| form.submitting \|\| !form.ready}`. |
-| `error`                          | Replaces the wiring's. To add a message, combine: `error={[...form.errors("name"), extra]}`.        |
-| `onvaluechange`, `onvaluecommit` | Replaces the wiring's and disconnects the field. Use the options of the wiring method instead.      |
-| `name`, `value`, `defaultValue`, `form` | Breaks the connection. Never do this.                                                        |
+| Written after the spread                          | Effect                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `required`, `disabled`, `label`, appearance props | Normal; the wiring does not set them.                                                                                                |
+| `readonly`                                        | Replaces the wiring's. Combine it with the form's state to keep the lock: `readonly={locked \|\| form.submitting \|\| !form.ready}`. |
+| `error`                                           | Replaces the wiring's. To add a message, combine: `error={[...form.errors("name"), extra]}`.                                         |
+| `onvaluechange`, `onvaluecommit`                  | Replaces the wiring's and disconnects the field. Use the options of the wiring method instead.                                       |
+| `name`, `value`, `defaultValue`, `form`           | Breaks the connection. Never do this.                                                                                                |
 
 Props written before the spread are replaced by the wiring's where they
 collide. Write the spread first or last; the convention in examples is
@@ -403,7 +403,7 @@ Every item holds for a form made with `createForm` and for a remote form.
 
 ## Open questions
 
-| #     | Question                                                                                                              | Leaning                                                                                                   |
-| ----- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| FO12  | Should the wiring warn in development when a wired control's `onvaluechange` was replaced after the spread?            | Yes, if it can be detected cheaply: an edit that the form never hears of.                                 |
-| FO13  | Is `form.field` the right name for the string method, next to `form.number` and `form.checked`?                        | Yes. It is the common case and reads well; `form.text` would be wrong for dates and selects.              |
+| #    | Question                                                                                                    | Leaning                                                                                      |
+| ---- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| FO12 | Should the wiring warn in development when a wired control's `onvaluechange` was replaced after the spread? | Yes, if it can be detected cheaply: an edit that the form never hears of.                    |
+| FO13 | Is `form.field` the right name for the string method, next to `form.number` and `form.checked`?             | Yes. It is the common case and reads well; `form.text` would be wrong for dates and selects. |

@@ -1,6 +1,6 @@
 # IconButton
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new (v0 used `Button` with
+Status: Approved · Tier 1.0 · Phase 1 · v0: new (v0 used `Button` with
 padding classes and a hand-written screen-reader label)
 
 ## Purpose
@@ -12,20 +12,20 @@ shows it.
 
 Use something else when:
 
-| Need                                      | Use                                              |
-| ----------------------------------------- | ------------------------------------------------ |
-| There is room for text                    | `Button`, with an `icon` if it helps.            |
-| Going to another page or URL              | [`Link`](./link.md).                             |
-| An icon button that stays on or off       | `ToggleButton`.                                  |
-| Opening a list of actions                 | [`Menu`](./menu.md), with an `IconButton` as its trigger. |
+| Need                                | Use                                                       |
+| ----------------------------------- | --------------------------------------------------------- |
+| There is room for text              | `Button`, with an `icon` if it helps.                     |
+| Going to another page or URL        | [`Link`](./link.md).                                      |
+| An icon button that stays on or off | `ToggleButton`.                                           |
+| Opening a list of actions           | [`Menu`](./menu.md), with an `IconButton` as its trigger. |
 
 ## Anatomy
 
-| Part    | `data-ui`             | Element    | Notes                                              |
-| ------- | --------------------- | ---------- | -------------------------------------------------- |
-| Root    | `icon-button`         | `<button>` | The target element. Square.                        |
-| Icon    | `icon-button.icon`    | wrapper    | The `icon`. Decorative.                            |
-| Spinner | `icon-button.spinner` | wrapper    | Replaces the icon while loading.                   |
+| Part    | `data-ui`             | Element    | Notes                            |
+| ------- | --------------------- | ---------- | -------------------------------- |
+| Root    | `icon-button`         | `<button>` | The target element. Square.      |
+| Icon    | `icon-button.icon`    | wrapper    | The `icon`. Decorative.          |
+| Spinner | `icon-button.spinner` | wrapper    | Replaces the icon while loading. |
 
 The tooltip is a [`Tooltip`](./tooltip.md) and carries that component's
 hooks, not parts of this one.
@@ -47,20 +47,20 @@ A variant a project adds to `ButtonVariants` is available here too.
 Rest props go to the `<button>`. The props type extends
 `HTMLButtonAttributes`, minus `children`.
 
-| Prop       | Type                              | Default      | Notes                                                                                           |
-| ---------- | --------------------------------- | ------------ | ----------------------------------------------------------------------------------------------- |
-| `icon`     | `IconSource`                      | required     | The icon shown.                                                                                 |
-| `label`    | `string`                          | required     | The accessible name, and the tooltip's text. A string only; see [Decisions](#decisions).         |
-| `tooltip`  | `boolean`                         | `true`       | Shows `label` in a tooltip on hover and keyboard focus.                                         |
-| `variant`  | `IconButtonVariant`               | `"ghost"`    | As `Button`.                                                                                    |
-| `tone`     | `ButtonTone`                      | `"neutral"`  | As `Button`.                                                                                    |
-| `size`     | `Size`                            | from density | Width and height both equal the control height of that size.                                    |
-| `type`     | `"button" \| "submit" \| "reset"` | `"button"`   | As `Button`.                                                                                    |
-| `disabled` | `boolean`                         | `false`      | Native `disabled`.                                                                              |
-| `loading`  | `boolean`                         | `false`      | As `Button`: shows the spinner, ignores activation, stays focusable.                            |
-| `class`    | `ClassValue`                      | —            | Root.                                                                                           |
-| `classes`  | parts: `icon`, `spinner`          | —            |                                                                                                 |
-| `ref`      | `HTMLButtonElement \| null`       | `null`       | Bindable.                                                                                       |
+| Prop       | Type                              | Default      | Notes                                                                                    |
+| ---------- | --------------------------------- | ------------ | ---------------------------------------------------------------------------------------- |
+| `icon`     | `IconSource`                      | required     | The icon shown.                                                                          |
+| `label`    | `string`                          | required     | The accessible name, and the tooltip's text. A string only; see [Decisions](#decisions). |
+| `tooltip`  | `boolean`                         | `true`       | Shows `label` in a tooltip on hover and keyboard focus.                                  |
+| `variant`  | `IconButtonVariant`               | `"ghost"`    | As `Button`.                                                                             |
+| `tone`     | `ButtonTone`                      | `"neutral"`  | As `Button`.                                                                             |
+| `size`     | `Size`                            | from density | Width and height both equal the control height of that size.                             |
+| `type`     | `"button" \| "submit" \| "reset"` | `"button"`   | As `Button`.                                                                             |
+| `disabled` | `boolean`                         | `false`      | Native `disabled`.                                                                       |
+| `loading`  | `boolean`                         | `false`      | As `Button`: shows the spinner, ignores activation, stays focusable.                     |
+| `class`    | `ClassValue`                      | —            | Root.                                                                                    |
+| `classes`  | parts: `icon`, `spinner`          | —            |                                                                                          |
+| `ref`      | `HTMLButtonElement \| null`       | `null`       | Bindable.                                                                                |
 
 There is no `children`, `trailingIcon` or second icon.
 
@@ -102,11 +102,11 @@ activation, disabled, loading, pending from a promise, and resolving
 
 ## Keyboard
 
-| Key                | Action                                              |
-| ------------------ | --------------------------------------------------- |
-| `Enter`, `Space`   | Activates the button.                               |
-| `Tab`, `Shift+Tab` | Moves focus to and from the button.                 |
-| `Escape`           | Hides the tooltip, if it is showing.                |
+| Key                | Action                               |
+| ------------------ | ------------------------------------ |
+| `Enter`, `Space`   | Activates the button.                |
+| `Tab`, `Shift+Tab` | Moves focus to and from the button.  |
+| `Escape`           | Hides the tooltip, if it is showing. |
 
 While loading, `Enter` and `Space` do nothing.
 
@@ -143,11 +143,11 @@ and tone come from [`recipes.button`](./button.md#styling-hooks) and the
 shared `pressable` recipe, so an icon button and a button of the same
 variant are skinned identically. This recipe adds only what differs:
 
-| Key                          | Styles                                     |
-| ---------------------------- | ------------------------------------------ |
-| `base`                       | The square shape; no inline padding        |
-| `sizes.sm` / `md` / `lg`     | Width, height and icon size                |
-| `parts.icon`, `parts.spinner` | The parts                                 |
+| Key                           | Styles                              |
+| ----------------------------- | ----------------------------------- |
+| `base`                        | The square shape; no inline padding |
+| `sizes.sm` / `md` / `lg`      | Width, height and icon size         |
+| `parts.icon`, `parts.spinner` | The parts                           |
 
 **Component tokens**: none of its own. It reads `--ui-button-radius`.
 
@@ -164,12 +164,7 @@ variant are skinned identically. This recipe adds only what differs:
 ```svelte
 <IconButton icon={PencilIcon} label="Edit supplier" onclick={edit} />
 
-<IconButton
-  icon={TrashIcon}
-  label="Delete"
-  tone="critical"
-  onclick={() => remove(row)}
-/>
+<IconButton icon={TrashIcon} label="Delete" tone="critical" onclick={() => remove(row)} />
 
 <!-- As a menu trigger -->
 <Menu>
@@ -233,7 +228,7 @@ variant are skinned identically. This recipe adds only what differs:
 
 ## Open questions
 
-| #   | Question                                                                                   | Leaning                                                                                   |
-| --- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| IB1 | Should a disabled icon button still show its tooltip, so the user can learn what it is?    | No. A disabled button is not focusable, so keyboard users could never see it; keep both the same. |
-| IB2 | Should there be a `shortcut` prop that adds a key hint to the built-in tooltip?            | Not in 1.0. Turn the built-in tooltip off and write a `Tooltip` with a `Kbd`.             |
+| #   | Question                                                                                | Leaning                                                                                           |
+| --- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| IB1 | Should a disabled icon button still show its tooltip, so the user can learn what it is? | No. A disabled button is not focusable, so keyboard users could never see it; keep both the same. |
+| IB2 | Should there be a `shortcut` prop that adds a key hint to the built-in tooltip?         | Not in 1.0. Turn the built-in tooltip off and write a `Tooltip` with a `Kbd`.                     |

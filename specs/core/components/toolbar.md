@@ -1,6 +1,6 @@
 # Toolbar
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -11,29 +11,29 @@ keys moving between the controls.
 
 Three components, because the consumer authors the structure (D2):
 
-| Component          | What it is                                     |
-| ------------------ | ---------------------------------------------- |
-| `Toolbar`          | The container and the keyboard behavior.       |
-| `ToolbarGroup`     | Controls that belong together inside it.       |
-| `ToolbarSeparator` | A dividing line between groups.                |
+| Component          | What it is                               |
+| ------------------ | ---------------------------------------- |
+| `Toolbar`          | The container and the keyboard behavior. |
+| `ToolbarGroup`     | Controls that belong together inside it. |
+| `ToolbarSeparator` | A dividing line between groups.          |
 
 Use something else when:
 
-| Need                                             | Use                                   |
-| ------------------------------------------------ | ------------------------------------- |
-| Two or three buttons with nothing else           | Plain buttons. A toolbar earns its keep at three controls or more. |
-| Buttons joined into one unit                     | [`ButtonGroup`](./button-group.md) (also usable inside a toolbar) |
-| A list of actions behind one button              | [`Menu`](./menu.md)                   |
-| A tile's title with a few actions                | [`TileHeader`](./tile-header.md)      |
-| Site navigation                                  | The navigation components in `@privaty/ui-layouts` |
+| Need                                   | Use                                                                |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| Two or three buttons with nothing else | Plain buttons. A toolbar earns its keep at three controls or more. |
+| Buttons joined into one unit           | [`ButtonGroup`](./button-group.md) (also usable inside a toolbar)  |
+| A list of actions behind one button    | [`Menu`](./menu.md)                                                |
+| A tile's title with a few actions      | [`TileHeader`](./tile-header.md)                                   |
+| Site navigation                        | The navigation components in `@privaty/ui-layouts`                 |
 
 ## Anatomy
 
-| Component          | Part | `data-ui`           | Element | Notes                               |
-| ------------------ | ---- | ------------------- | ------- | ----------------------------------- |
-| `Toolbar`          | Root | `toolbar`           | `<div>` | The target element.                 |
-| `ToolbarGroup`     | Root | `toolbar-group`     | `<div>` | The target element of the group.    |
-| `ToolbarSeparator` | Root | `toolbar-separator` | `<div>` |                                     |
+| Component          | Part | `data-ui`           | Element | Notes                            |
+| ------------------ | ---- | ------------------- | ------- | -------------------------------- |
+| `Toolbar`          | Root | `toolbar`           | `<div>` | The target element.              |
+| `ToolbarGroup`     | Root | `toolbar-group`     | `<div>` | The target element of the group. |
+| `ToolbarSeparator` | Root | `toolbar-separator` | `<div>` |                                  |
 
 The controls are the consumer's: `Button`, `IconButton`, `ToggleButton`,
 `Link`, `ButtonGroup`, `SegmentedControl`, and the triggers of `Menu`,
@@ -49,12 +49,12 @@ None of its own.
 
 Rest props go to the root.
 
-| Prop          | Type                     | Default        | Notes                                                               |
-| ------------- | ------------------------ | -------------- | ------------------------------------------------------------------- |
-| `orientation` | `Orientation`            | `"horizontal"` | The axis the controls are laid out on and the arrow keys follow.    |
-| `children`    | `Snippet`                | required       | Controls, `ToolbarGroup`s and `ToolbarSeparator`s.                  |
-| `class`       | `ClassValue`             | —              | Root.                                                               |
-| `ref`         | `HTMLDivElement \| null` | `null`         | Bindable.                                                           |
+| Prop          | Type                     | Default        | Notes                                                            |
+| ------------- | ------------------------ | -------------- | ---------------------------------------------------------------- |
+| `orientation` | `Orientation`            | `"horizontal"` | The axis the controls are laid out on and the arrow keys follow. |
+| `children`    | `Snippet`                | required       | Controls, `ToolbarGroup`s and `ToolbarSeparator`s.               |
+| `class`       | `ClassValue`             | —              | Root.                                                            |
+| `ref`         | `HTMLDivElement \| null` | `null`         | Bindable.                                                        |
 
 The toolbar needs a name: pass `aria-label` or `aria-labelledby`.
 
@@ -147,13 +147,13 @@ None.
 
 Follows the ARIA "toolbar" pattern.
 
-| Key                                  | Action                                                                             |
-| ------------------------------------ | ---------------------------------------------------------------------------------- |
-| `Tab`, `Shift+Tab`                   | Into the toolbar: to its remembered item. From an item: out of the toolbar.        |
-| `ArrowRight`, `ArrowLeft`            | Horizontal toolbar: next or previous item. Wraps.                                  |
-| `ArrowDown`, `ArrowUp`               | Vertical toolbar: next or previous item. Wraps. Horizontal toolbar: left to the focused control. |
-| `Home`, `End`                        | First or last item.                                                                |
-| `Enter`, `Space`                     | Activates the focused control, as that control defines. On a segment of a `SegmentedControl`: selects it. |
+| Key                       | Action                                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `Tab`, `Shift+Tab`        | Into the toolbar: to its remembered item. From an item: out of the toolbar.                               |
+| `ArrowRight`, `ArrowLeft` | Horizontal toolbar: next or previous item. Wraps.                                                         |
+| `ArrowDown`, `ArrowUp`    | Vertical toolbar: next or previous item. Wraps. Horizontal toolbar: left to the focused control.          |
+| `Home`, `End`             | First or last item.                                                                                       |
+| `Enter`, `Space`          | Activates the focused control, as that control defines. On a segment of a `SegmentedControl`: selects it. |
 
 ## Accessibility
 
@@ -186,11 +186,11 @@ the toolbar and on separators.
 
 **Recipes**:
 
-| Recipe                     | Keys                                             |
-| -------------------------- | ------------------------------------------------ |
-| `recipes.toolbar`          | `base`; `orientations.horizontal` / `vertical`   |
-| `recipes.toolbarGroup`     | `base`                                           |
-| `recipes.toolbarSeparator` | `base`                                           |
+| Recipe                     | Keys                                           |
+| -------------------------- | ---------------------------------------------- |
+| `recipes.toolbar`          | `base`; `orientations.horizontal` / `vertical` |
+| `recipes.toolbarGroup`     | `base`                                         |
+| `recipes.toolbarSeparator` | `base`                                         |
 
 The default toolbar is unstyled apart from layout: no background and no
 border, so it sits in a tile header or above a table without adding a box.
@@ -285,7 +285,7 @@ border, so it sits in a tile header or above a table without adding a box.
 
 ## Open questions
 
-| #    | Question                                                                                         | Leaning                                                                                       |
-| ---- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| TLB1 | Should a toolbar collapse controls that do not fit into an overflow menu?                        | Later. It needs each control to describe itself as a menu item. Until then the toolbar wraps. |
-| TLB2 | Should `Toolbar` pass a `size` and `variant` to its controls, as `ButtonGroup` does?             | No. Density covers size, and a toolbar mixes kinds of controls that do not share variants.    |
+| #    | Question                                                                             | Leaning                                                                                       |
+| ---- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| TLB1 | Should a toolbar collapse controls that do not fit into an overflow menu?            | Later. It needs each control to describe itself as a menu item. Until then the toolbar wraps. |
+| TLB2 | Should `Toolbar` pass a `size` and `variant` to its controls, as `ButtonGroup` does? | No. Density covers size, and a toolbar mixes kinds of controls that do not share variants.    |

@@ -1,6 +1,6 @@
 # LoadingOverlay
 
-Status: In review · Tier 1.0 · Phase 3 · v0: the tables' loading veil,
+Status: Approved · Tier 1.0 · Phase 3 · v0: the tables' loading veil,
 moved to core
 
 ## Purpose
@@ -16,23 +16,23 @@ covers content that is already on screen (every load after that).
 
 Use something else when:
 
-| Need                                          | Use                                       |
-| --------------------------------------------- | ----------------------------------------- |
-| The first load, with nothing to show yet      | [`Skeleton`](./skeleton.md)               |
-| A small "busy" signal next to something       | [`Spinner`](./spinner.md)                 |
-| One button or control that is busy            | Its own `loading` prop                    |
-| Progress that can be measured                 | [`Progress`](./progress.md)               |
-| Blocking the whole page for a decision        | [`Dialog`](./dialog.md)                   |
+| Need                                     | Use                         |
+| ---------------------------------------- | --------------------------- |
+| The first load, with nothing to show yet | [`Skeleton`](./skeleton.md) |
+| A small "busy" signal next to something  | [`Spinner`](./spinner.md)   |
+| One button or control that is busy       | Its own `loading` prop      |
+| Progress that can be measured            | [`Progress`](./progress.md) |
+| Blocking the whole page for a decision   | [`Dialog`](./dialog.md)     |
 
 ## Anatomy
 
-| Part    | `data-ui`                 | Element  | Notes                                                             |
-| ------- | ------------------------- | -------- | ----------------------------------------------------------------- |
+| Part    | `data-ui`                 | Element  | Notes                                                                                         |
+| ------- | ------------------------- | -------- | --------------------------------------------------------------------------------------------- |
 | Root    | `loading-overlay`         | `<div>`  | The target element. Wraps the region and is what the veil covers. A `group` when it is named. |
-| Content | `loading-overlay.content` | `<div>`  | Holds `children`. Inert and `aria-busy` while loading.            |
-| Veil    | `loading-overlay.veil`    | `<div>`  | Covers the root while loading. Decorative.                        |
-| Spinner | `loading-overlay.spinner` | wrapper  | A decorative [`Spinner`](./spinner.md) in the veil.               |
-| Status  | `loading-overlay.status`  | `<span>` | Visually hidden. Holds the message while loading. Plain text, not a live region. |
+| Content | `loading-overlay.content` | `<div>`  | Holds `children`. Inert and `aria-busy` while loading.                                        |
+| Veil    | `loading-overlay.veil`    | `<div>`  | Covers the root while loading. Decorative.                                                    |
+| Spinner | `loading-overlay.spinner` | wrapper  | A decorative [`Spinner`](./spinner.md) in the veil.                                           |
+| Status  | `loading-overlay.status`  | `<span>` | Visually hidden. Holds the message while loading. Plain text, not a live region.              |
 
 ## API
 
@@ -45,16 +45,16 @@ None.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop       | Type                     | Default                       | Notes                                                        |
-| ---------- | ------------------------ | ----------------------------- | ------------------------------------------------------------ |
-| `loading`  | `boolean`                | `false`                       | The region is being reloaded.                                |
-| `label`    | `string`                 | `labels.loadingOverlay.label` | The status message that is announced; not the region's name. Say what is loading when it is known. |
-| `doneLabel` | `string`                | —                             | Announced when loading ends. Omit it when the new content speaks for itself. |
-| `size`     | `Size`                   | `"lg"`                        | The spinner's size.                                          |
-| `children` | `Snippet`                | required                      | The region.                                                  |
-| `class`    | `ClassValue`             | —                             | Root.                                                        |
-| `classes`  | parts: `content`, `veil`, `spinner`, `status` | —        |                                                              |
-| `ref`      | `HTMLDivElement \| null` | `null`                        | Bindable.                                                    |
+| Prop        | Type                                          | Default                       | Notes                                                                                              |
+| ----------- | --------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `loading`   | `boolean`                                     | `false`                       | The region is being reloaded.                                                                      |
+| `label`     | `string`                                      | `labels.loadingOverlay.label` | The status message that is announced; not the region's name. Say what is loading when it is known. |
+| `doneLabel` | `string`                                      | —                             | Announced when loading ends. Omit it when the new content speaks for itself.                       |
+| `size`      | `Size`                                        | `"lg"`                        | The spinner's size.                                                                                |
+| `children`  | `Snippet`                                     | required                      | The region.                                                                                        |
+| `class`     | `ClassValue`                                  | —                             | Root.                                                                                              |
+| `classes`   | parts: `content`, `veil`, `spinner`, `status` | —                             |                                                                                                    |
+| `ref`       | `HTMLDivElement \| null`                      | `null`                        | Bindable.                                                                                          |
 
 ### Snippets
 
@@ -243,7 +243,7 @@ while loading; default `0.5`).
 
 ## Open questions
 
-| #   | Question                                                                                      | Leaning                                                                       |
-| --- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| LO1 | Should the end of a long load be announced ("Orders loaded")?                                 | No by default. Add an optional `doneLabel` only if screen-reader testing shows the silence is confusing. |
-| LO2 | Should the veil be replaceable by a snippet (a progress bar, a cancel button)?                | Not in 1.0. A load that can be cancelled or measured is a different pattern.  |
+| #   | Question                                                                       | Leaning                                                                                                  |
+| --- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| LO1 | Should the end of a long load be announced ("Orders loaded")?                  | No by default. Add an optional `doneLabel` only if screen-reader testing shows the silence is confusing. |
+| LO2 | Should the veil be replaceable by a snippet (a progress bar, a cancel button)? | Not in 1.0. A load that can be cancelled or measured is a different pattern.                             |

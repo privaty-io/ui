@@ -1,6 +1,6 @@
 # Collection engine
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new (`toSelectOptions` exists)
+Status: Approved · Tier 1.0 · Phase 4 · v0: new (`toSelectOptions` exists)
 
 One implementation of "a list of items you move through and pick from".
 `Select`, `MultiSelect`, `Combobox`, `Listbox`, `Menu`, `ContextMenu`,
@@ -15,12 +15,12 @@ internal.
 
 Every collection is a flat, ordered list of items, optionally in groups.
 
-| Field      | Meaning                                                        |
-| ---------- | -------------------------------------------------------------- |
-| `key`      | A `Key`, unique in the collection. An option's `value`; an item component's `value`. |
+| Field      | Meaning                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `key`      | A `Key`, unique in the collection. An option's `value`; an item component's `value`.                               |
 | `text`     | Plain text used for typeahead and filtering. An option's `label`; an item component's text content or `textValue`. |
-| `disabled` | Skipped by navigation; cannot be chosen.                       |
-| `group`    | The group it belongs to, if any.                               |
+| `disabled` | Skipped by navigation; cannot be chosen.                                                                           |
+| `group`    | The group it belongs to, if any.                                                                                   |
 
 Two sources produce items:
 
@@ -67,13 +67,13 @@ function toOptions<T, V extends OptionValue>(
 
 ## Navigation
 
-One item is *active*: the one the keyboard is on. Where focus sits depends
+One item is _active_: the one the keyboard is on. Where focus sits depends
 on the pattern:
 
-| Strategy            | Focus                                      | Active item shown by                  | Used by                                                       |
-| ------------------- | ------------------------------------------ | ------------------------------------- | ------------------------------------------------------------- |
-| Active descendant   | Stays on the trigger or input              | `aria-activedescendant`, `data-active` | Popups of `Select`, `MultiSelect`, `Combobox`                 |
-| Roving tab stop     | Moves to the active item; one tab stop for the whole collection | Real focus      | `Menu`, `Listbox`, `RadioGroup`, `SegmentedControl`, `Tabs`, `Toolbar`, `Tree`, the time list of `TimePicker` |
+| Strategy          | Focus                                                           | Active item shown by                   | Used by                                                                                                       |
+| ----------------- | --------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Active descendant | Stays on the trigger or input                                   | `aria-activedescendant`, `data-active` | Popups of `Select`, `MultiSelect`, `Combobox`                                                                 |
+| Roving tab stop   | Moves to the active item; one tab stop for the whole collection | Real focus                             | `Menu`, `Listbox`, `RadioGroup`, `SegmentedControl`, `Tabs`, `Toolbar`, `Tree`, the time list of `TimePicker` |
 
 `CheckboxGroup` uses the engine for its options and selection only: every
 checkbox is its own tab stop and there is no arrow-key navigation, as with
@@ -81,20 +81,20 @@ native checkboxes.
 
 Keys, relative to the collection's orientation:
 
-| Key                              | Action                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| Next / previous arrow            | Moves to the next or previous enabled item.                             |
-| `Home`, `End`                    | First or last enabled item.                                             |
-| `PageDown`, `PageUp`             | Ten items forward or back, in scrolling lists.                          |
-| Printable characters             | Typeahead.                                                              |
+| Key                   | Action                                         |
+| --------------------- | ---------------------------------------------- |
+| Next / previous arrow | Moves to the next or previous enabled item.    |
+| `Home`, `End`         | First or last enabled item.                    |
+| `PageDown`, `PageUp`  | Ten items forward or back, in scrolling lists. |
+| Printable characters  | Typeahead.                                     |
 
 - **Orientation.** Vertical collections use `ArrowDown`/`ArrowUp`;
   horizontal ones `ArrowRight`/`ArrowLeft`. A horizontal collection ignores
   the vertical arrows unless its spec assigns them a meaning.
 - **At the ends.** Listbox-like popups stop. Menus and roving groups wrap.
 
-  | Wraps                                                        | Stops                                              |
-  | ------------------------------------------------------------ | -------------------------------------------------- |
+  | Wraps                                                                      | Stops                                                  |
+  | -------------------------------------------------------------------------- | ------------------------------------------------------ |
   | `Menu`, `ContextMenu`, `RadioGroup`, `SegmentedControl`, `Tabs`, `Toolbar` | `Select`, `MultiSelect`, `Combobox`, `Listbox`, `Tree` |
 
 - **Disabled items** are skipped by arrows, `Home`, `End` and typeahead.
@@ -119,11 +119,11 @@ Keys, relative to the collection's orientation:
 
 ## Selection
 
-| Mode       | State                          | Used by                                                      |
-| ---------- | ------------------------------ | ------------------------------------------------------------ |
-| None       | —                              | `Menu` actions, `Toolbar`, `Tree`                            |
-| Single     | one key or `null`              | `Select`, `Combobox`, `RadioGroup`, `SegmentedControl`, `Tabs`, `Listbox`, `Tree`, the time list of `TimePicker` |
-| Multiple   | a list of keys             | `MultiSelect`, `CheckboxGroup`, `Listbox`, `Tree`            |
+| Mode     | State             | Used by                                                                                                          |
+| -------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| None     | —                 | `Menu` actions, `Toolbar`, `Tree`                                                                                |
+| Single   | one key or `null` | `Select`, `Combobox`, `RadioGroup`, `SegmentedControl`, `Tabs`, `Listbox`, `Tree`, the time list of `TimePicker` |
+| Multiple | a list of keys    | `MultiSelect`, `CheckboxGroup`, `Listbox`, `Tree`                                                                |
 
 In multiple mode the list is in the order the user selected where the
 selection is shown as a sequence (`MultiSelect`'s tags) or where not every
@@ -167,13 +167,13 @@ For collections that narrow by a query (`Select` with `searchable`,
 Items in popups and lists share one row layout, the
 [`item` recipe](../foundations/recipes.md#shared-recipes):
 
-| Slot        | Holds                                                         |
-| ----------- | ------------------------------------------------------------- |
-| Indicator   | The check mark, radio dot or checkbox of a selectable item.   |
-| Icon        | The item's `icon`.                                            |
-| Label       | The item's text.                                              |
-| Description | A second, muted line.                                         |
-| Trailing    | A keyboard shortcut, a submenu chevron, a count.              |
+| Slot        | Holds                                                       |
+| ----------- | ----------------------------------------------------------- |
+| Indicator   | The check mark, radio dot or checkbox of a selectable item. |
+| Icon        | The item's `icon`.                                          |
+| Label       | The item's text.                                            |
+| Description | A second, muted line.                                       |
+| Trailing    | A keyboard shortcut, a submenu chevron, a count.            |
 
 - Minimum height is `--ui-item-height`; at least `--ui-hit-target` on
   coarse pointers.
@@ -226,6 +226,6 @@ server.
 
 ## Open questions
 
-| #   | Question                                                                                       | Leaning                                                                   |
-| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| CO1 | Should filtering rank results (prefix matches first) instead of keeping source order?          | Keep source order in 1.0. Ranking surprises users whose lists are already ordered. |
+| #   | Question                                                                              | Leaning                                                                            |
+| --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| CO1 | Should filtering rank results (prefix matches first) instead of keeping source order? | Keep source order in 1.0. Ranking surprises users whose lists are already ordered. |

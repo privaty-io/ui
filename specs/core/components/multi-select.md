@@ -1,6 +1,6 @@
 # MultiSelect
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new
+Status: Approved · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -11,13 +11,13 @@ and repeats only what is needed to read it alone.
 
 Use something else when:
 
-| Need                                                | Use                |
-| --------------------------------------------------- | ------------------ |
-| Choosing one option                                 | `Select`           |
-| A few options that fit on screen                    | `CheckboxGroup`    |
-| Entering values that are not in a list              | `TagsInput`        |
-| An always-visible list to pick from                 | `Listbox`          |
-| Toggling settings from a button                     | `Menu` with `MenuCheckboxItem` |
+| Need                                   | Use                            |
+| -------------------------------------- | ------------------------------ |
+| Choosing one option                    | `Select`                       |
+| A few options that fit on screen       | `CheckboxGroup`                |
+| Entering values that are not in a list | `TagsInput`                    |
+| An always-visible list to pick from    | `Listbox`                      |
+| Toggling settings from a button        | `Menu` with `MenuCheckboxItem` |
 
 ## Anatomy
 
@@ -25,29 +25,29 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`                   | Element          | Notes                                                                 |
-| ------------ | --------------------------- | ---------------- | --------------------------------------------------------------------- |
-| Root         | `multi-select`              | `<div>`          | The field wrapper. Takes `class`.                                     |
-| Control      | `multi-select.control`      | `<div>`          | The box. Holds the next seven parts.                                  |
-| Trigger      | `multi-select.trigger`      | `<button>`       | Fills the box. The target element.                                    |
-| Leading      | `multi-select.leading`      | wrapper          | The `icon` or `leading` content.                                      |
-| Placeholder  | `multi-select.placeholder`  | `<span>`         | Shown while nothing is selected.                                      |
-| Tags         | `multi-select.tags`         | `<div>`          | One [`Tag`](./tag.md) per selected option. Beside the trigger, not inside it, because each tag holds a remove button. |
-| Overflow     | `multi-select.overflow`     | `<span>`         | "+3": the count of selected options that did not fit.                 |
-| Clear        | `multi-select.clear`        | `<button>`       | Only when clearable and something is selected. Beside the trigger.    |
-| Chevron      | `multi-select.chevron`      | icon             | Decorative.                                                           |
+| Part         | `data-ui`                   | Element          | Notes                                                                                                                                                                       |
+| ------------ | --------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `multi-select`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                           |
+| Control      | `multi-select.control`      | `<div>`          | The box. Holds the next seven parts.                                                                                                                                        |
+| Trigger      | `multi-select.trigger`      | `<button>`       | Fills the box. The target element.                                                                                                                                          |
+| Leading      | `multi-select.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                            |
+| Placeholder  | `multi-select.placeholder`  | `<span>`         | Shown while nothing is selected.                                                                                                                                            |
+| Tags         | `multi-select.tags`         | `<div>`          | One [`Tag`](./tag.md) per selected option. Beside the trigger, not inside it, because each tag holds a remove button.                                                       |
+| Overflow     | `multi-select.overflow`     | `<span>`         | "+3": the count of selected options that did not fit.                                                                                                                       |
+| Clear        | `multi-select.clear`        | `<button>`       | Only when clearable and something is selected. Beside the trigger.                                                                                                          |
+| Chevron      | `multi-select.chevron`      | icon             | Decorative.                                                                                                                                                                 |
 | Popup        | `multi-select.popup`        | `<div>`          | Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added (see [Small screens and touch](#small-screens-and-touch)). |
-| Search       | `multi-select.search`       | `<input>`        | Only when `searchable`.                                               |
-| Listbox      | `multi-select.listbox`      | `<div>`          | The scrolling list.                                                   |
-| Group        | `multi-select.group`        | `<div>`          | One per option group.                                                 |
-| Group label  | `multi-select.group-label`  | `<div>`          |                                                                       |
-| Option       | `multi-select.option`       | `<div>`          |                                                                       |
-| Option check | `multi-select.option-check` | box with icon    | A checkbox-style indicator on every row, checked when selected.       |
-| Loading      | `multi-select.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                      |
-| Empty        | `multi-select.empty`        | `<div>`          | Shown when there is nothing to list.                                  |
-| Footer       | `multi-select.footer`       | `<div>`          | Only when the `footer` snippet is given.                              |
-| Clear action | `multi-select.clear-action` | `<button>`       | Sheet presentation only, when clearable and something is selected.    |
-| Form inputs  | —                           | `<input hidden>` | One per selected value, when `name` is given.                         |
+| Search       | `multi-select.search`       | `<input>`        | Only when `searchable`.                                                                                                                                                     |
+| Listbox      | `multi-select.listbox`      | `<div>`          | The scrolling list.                                                                                                                                                         |
+| Group        | `multi-select.group`        | `<div>`          | One per option group.                                                                                                                                                       |
+| Group label  | `multi-select.group-label`  | `<div>`          |                                                                                                                                                                             |
+| Option       | `multi-select.option`       | `<div>`          |                                                                                                                                                                             |
+| Option check | `multi-select.option-check` | box with icon    | A checkbox-style indicator on every row, checked when selected.                                                                                                             |
+| Loading      | `multi-select.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                                                                                                                            |
+| Empty        | `multi-select.empty`        | `<div>`          | Shown when there is nothing to list.                                                                                                                                        |
+| Footer       | `multi-select.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                    |
+| Clear action | `multi-select.clear-action` | `<button>`       | Sheet presentation only, when clearable and something is selected.                                                                                                          |
+| Form inputs  | —                           | `<input hidden>` | One per selected value, when `name` is given.                                                                                                                               |
 
 ## API
 
@@ -85,40 +85,40 @@ Rest props go to the trigger `<button>`.
 
 **Its own.** Everything not listed here is as on `Select`.
 
-| Prop           | Type                                         | Default       | Notes                                                                                       |
-| -------------- | -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]` | required      | Option contract.                                                                            |
-| `value`        | `V[]`                                        | `[]`          | Bindable. In the order the options were chosen. `[]` is "nothing selected".                 |
-| `defaultValue` | `V[]`                                        | initial value | Reset target.                                                                               |
-| `clearable`    | `boolean`                                    | `true`        | Shows the button that removes every selection. See [Decisions](#decisions).                 |
-| `searchable`   | `boolean`                                    | `false`       | As on `Select`: a search field at the top of the popup.                                     |
-| `query`        | `string`                                     | `""`          | Bindable. The search text. Cleared when the popup closes.                                   |
-| `filter`       | `((option: O, query: string) => boolean) \| false` | built in | As on `Select`.                                                                             |
-| `loading`      | `boolean`                                    | `false`       | As on `Select`.                                                                             |
+| Prop           | Type                                               | Default       | Notes                                                                       |
+| -------------- | -------------------------------------------------- | ------------- | --------------------------------------------------------------------------- |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`       | required      | Option contract.                                                            |
+| `value`        | `V[]`                                              | `[]`          | Bindable. In the order the options were chosen. `[]` is "nothing selected". |
+| `defaultValue` | `V[]`                                              | initial value | Reset target.                                                               |
+| `clearable`    | `boolean`                                          | `true`        | Shows the button that removes every selection. See [Decisions](#decisions). |
+| `searchable`   | `boolean`                                          | `false`       | As on `Select`: a search field at the top of the popup.                     |
+| `query`        | `string`                                           | `""`          | Bindable. The search text. Cleared when the popup closes.                   |
+| `filter`       | `((option: O, query: string) => boolean) \| false` | built in      | As on `Select`.                                                             |
+| `loading`      | `boolean`                                          | `false`       | As on `Select`.                                                             |
 
 ### Snippets
 
 All optional. Each works inline or as an attribute.
 
-| Snippet   | Argument                                        | Replaces                                                                         |
-| --------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| `option`  | `{ option, selected, active, disabled, query }` | The content of one option row. The row, its role and its indicator stay.         |
-| `tag`     | `{ option }`                                    | The content of one tag in the box. The tag and its remove button stay.           |
-| `empty`   | `{ query }`                                     | The message when there are no options or no matches.                             |
-| `footer`  | `{ close }`                                     | A fixed area under the list, for example "Select all" or "Done".                 |
-| `leading` | —                                               | Content before the tags in the box (field contract).                             |
+| Snippet   | Argument                                        | Replaces                                                                 |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `option`  | `{ option, selected, active, disabled, query }` | The content of one option row. The row, its role and its indicator stay. |
+| `tag`     | `{ option }`                                    | The content of one tag in the box. The tag and its remove button stay.   |
+| `empty`   | `{ query }`                                     | The message when there are no options or no matches.                     |
+| `footer`  | `{ close }`                                     | A fixed area under the list, for example "Select all" or "Done".         |
+| `leading` | —                                               | Content before the tags in the box (field contract).                     |
 
 `Select`'s `selection` snippet has no counterpart; `tag` plays that role per
 selected option.
 
 ### Callbacks
 
-| Callback        | Arguments                                     | Notes                                                                                 |
-| --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `onvaluechange` | `(value, { option, action })`                 | `action` is `"select"`, `"deselect"` or `"clear"`. `option` is `null` for `"clear"`.  |
-| `onvaluecommit` | `(value, { option, action })`                 | Fires together with each change. See [Decisions](#decisions).                         |
-| `onopenchange`  | `(open, { reason: MultiSelectCloseReason })`  | `select` occurs only when `closeOnSelect` is on.                                      |
-| `onquerychange` | `(query, {})`                                 | Use it to fetch options when `filter` is `false`.                                     |
+| Callback        | Arguments                                    | Notes                                                                                |
+| --------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `onvaluechange` | `(value, { option, action })`                | `action` is `"select"`, `"deselect"` or `"clear"`. `option` is `null` for `"clear"`. |
+| `onvaluecommit` | `(value, { option, action })`                | Fires together with each change. See [Decisions](#decisions).                        |
+| `onopenchange`  | `(open, { reason: MultiSelectCloseReason })` | `select` occurs only when `closeOnSelect` is on.                                     |
+| `onquerychange` | `(query, {})`                                | Use it to fetch options when `filter` is `false`.                                    |
 
 ### Exported methods
 
@@ -249,21 +249,21 @@ non-empty query first and closes on the second press.
 
 **Popup open with a `footer`**
 
-| Key         | Action                                                                                           |
-| ----------- | ------------------------------------------------------------------------------------------------ |
+| Key         | Action                                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Tab`       | From the trigger or the search field: moves into the footer, without closing. From the footer's last element: closes the popup and moves focus on. |
-| `Shift+Tab` | From the footer's first element: back to the trigger or the search field. From there: as without a footer. |
+| `Shift+Tab` | From the footer's first element: back to the trigger or the search field. From there: as without a footer.                                         |
 
 **Sheet presentation** (focus is inside the sheet: in the search field, or
 on the list)
 
-| Key                    | Action                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `ArrowDown`, `ArrowUp`, `Home`, `End`, `PageDown`, `PageUp` | As in the open popup. With `searchable`, `Home` and `End` move the text cursor. |
-| Printable characters   | Typeahead, or typing into the search field.                                           |
-| `Enter`, `Space`       | Toggles the active option. In the search field `Space` types.                         |
-| `Tab`, `Shift+Tab`     | Cycle through what the sheet holds: the search field or list, the clear action, a footer, the close button. |
-| `Escape`               | Closes (after clearing a non-empty query). Choices already made are kept.             |
+| Key                                                         | Action                                                                                                      |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ArrowDown`, `ArrowUp`, `Home`, `End`, `PageDown`, `PageUp` | As in the open popup. With `searchable`, `Home` and `End` move the text cursor.                             |
+| Printable characters                                        | Typeahead, or typing into the search field.                                                                 |
+| `Enter`, `Space`                                            | Toggles the active option. In the search field `Space` types.                                               |
+| `Tab`, `Shift+Tab`                                          | Cycle through what the sheet holds: the search field or list, the clear action, a footer, the close button. |
+| `Escape`                                                    | Closes (after clearing a non-empty query). Choices already made are kept.                                   |
 
 ## Accessibility
 
@@ -467,9 +467,9 @@ popup; `item` for rows. Tags are `Tag` components and take their skin from
 
 ## Open questions
 
-| #   | Question                                                                                                  | Leaning                                                                                              |
-| --- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| MS1 | Should the box be able to grow and wrap its tags instead of collapsing them into a count?                 | Not in 1.0. If a form needs it, add an opt-in prop later; the one-line box stays the default.        |
-| MS2 | Should there be a built-in "Select all" row?                                                              | No. It is ambiguous with search and groups. The `footer` snippet covers the cases that want it.      |
-| MS3 | Should a cap on the number of selections be a prop?                                                       | No. It is validation: report it through `error`.                                                     |
-| MS4 | Should arrow keys on the closed trigger move through the tags, to remove one in the middle by keyboard?   | Not in 1.0. The list already lets a keyboard user deselect any option.                               |
+| #   | Question                                                                                                | Leaning                                                                                         |
+| --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| MS1 | Should the box be able to grow and wrap its tags instead of collapsing them into a count?               | Not in 1.0. If a form needs it, add an opt-in prop later; the one-line box stays the default.   |
+| MS2 | Should there be a built-in "Select all" row?                                                            | No. It is ambiguous with search and groups. The `footer` snippet covers the cases that want it. |
+| MS3 | Should a cap on the number of selections be a prop?                                                     | No. It is validation: report it through `error`.                                                |
+| MS4 | Should arrow keys on the closed trigger move through the tags, to remove one in the middle by keyboard? | Not in 1.0. The list already lets a keyboard user deselect any option.                          |

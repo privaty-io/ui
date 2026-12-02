@@ -1,6 +1,6 @@
 # Switch
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new
+Status: Approved · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -9,11 +9,11 @@ notifications, make a document public, use compact mode.
 
 Use something else when:
 
-| Need                                                   | Use                              |
-| ------------------------------------------------------ | -------------------------------- |
-| A yes-or-no answer submitted later with a form         | [`Checkbox`](./checkbox.md)      |
-| Choosing between two named options ("Monthly / Yearly") | `SegmentedControl`              |
-| A button that stays pressed in a toolbar               | `ToggleButton`                   |
+| Need                                                    | Use                         |
+| ------------------------------------------------------- | --------------------------- |
+| A yes-or-no answer submitted later with a form          | [`Checkbox`](./checkbox.md) |
+| Choosing between two named options ("Monthly / Yearly") | `SegmentedControl`          |
+| A button that stays pressed in a toolbar                | `ToggleButton`              |
 
 ## Anatomy
 
@@ -53,15 +53,15 @@ submitted when on); `size` (the shared `Size`); `type` (not accepted).
 
 **Its own, or different here:**
 
-| Prop             | Type                        | Default       | Notes                                                                                   |
-| ---------------- | --------------------------- | ------------- | --------------------------------------------------------------------------------------- |
-| `checked`        | `boolean`                   | `false`       | Bindable. On or off. `undefined` is read as `false`.                                    |
-| `defaultChecked` | `boolean`                   | initial value | Reset target.                                                                           |
-| `value`          | `string`                    | `"on"`        | What is submitted under `name` when on.                                                 |
-| `loading`        | `boolean`                   | `false`       | The change is being saved: shows a spinner and ignores toggling. See [Loading](#loading). |
-| `labelPlacement` | `LabelPlacement`            | `"end"`       | An inline control: does not follow the configured default. `floating` renders as `end`. |
-| `classes`        | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `track`, `thumb`, `spinner` | — | |
-| `ref`            | `HTMLInputElement \| null`  | `null`        | Bindable.                                                                               |
+| Prop             | Type                                                                                                         | Default       | Notes                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------- |
+| `checked`        | `boolean`                                                                                                    | `false`       | Bindable. On or off. `undefined` is read as `false`.                                      |
+| `defaultChecked` | `boolean`                                                                                                    | initial value | Reset target.                                                                             |
+| `value`          | `string`                                                                                                     | `"on"`        | What is submitted under `name` when on.                                                   |
+| `loading`        | `boolean`                                                                                                    | `false`       | The change is being saved: shows a spinner and ignores toggling. See [Loading](#loading). |
+| `labelPlacement` | `LabelPlacement`                                                                                             | `"end"`       | An inline control: does not follow the configured default. `floating` renders as `end`.   |
+| `classes`        | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `track`, `thumb`, `spinner` | —             |                                                                                           |
+| `ref`            | `HTMLInputElement \| null`                                                                                   | `null`        | Bindable.                                                                                 |
 
 ### Snippets
 
@@ -69,16 +69,16 @@ None of its own. `label` and `description` accept a snippet.
 
 ### Callbacks
 
-| Callback          | Arguments         | Notes                                                                   |
-| ----------------- | ----------------- | ----------------------------------------------------------------------- |
-| `oncheckedchange` | `(checked, {})`   | When the user toggles. May return a promise; see [Loading](#loading).   |
-| `onvaluecommit`   | `(checked, {})`   | Fires together with `oncheckedchange`.                                  |
+| Callback          | Arguments       | Notes                                                                 |
+| ----------------- | --------------- | --------------------------------------------------------------------- |
+| `oncheckedchange` | `(checked, {})` | When the user toggles. May return a promise; see [Loading](#loading). |
+| `onvaluecommit`   | `(checked, {})` | Fires together with `oncheckedchange`.                                |
 
 ### Exported methods
 
-| Method    | Notes                |
-| --------- | -------------------- |
-| `focus()` | Focuses the switch.  |
+| Method    | Notes               |
+| --------- | ------------------- |
+| `focus()` | Focuses the switch. |
 
 ## Behavior
 
@@ -123,13 +123,13 @@ A switch takes effect at once, which usually means saving something.
 
 ### Label and messages
 
-| Placement  | Layout                                                        |
-| ---------- | ------------------------------------------------------------- |
-| `end`      | Switch, then label. The default.                              |
-| `start`    | Label, then switch. Common in settings lists.                 |
-| `top`      | Label above the switch.                                       |
-| `hidden`   | Switch only; the label is still the accessible name.          |
-| `floating` | Renders as `end`.                                             |
+| Placement  | Layout                                               |
+| ---------- | ---------------------------------------------------- |
+| `end`      | Switch, then label. The default.                     |
+| `start`    | Label, then switch. Common in settings lists.        |
+| `top`      | Label above the switch.                              |
+| `hidden`   | Switch only; the label is still the accessible name. |
+| `floating` | Renders as `end`.                                    |
 
 The error and the description sit under the label, aligned with its text.
 
@@ -149,10 +149,10 @@ pointers, at every `size`. The drawn track does not grow.
 
 Follows the ARIA switch pattern.
 
-| Key                | Action                                |
-| ------------------ | ------------------------------------- |
-| `Space`            | Toggles.                              |
-| `Tab`, `Shift+Tab` | Moves focus to and from the switch.   |
+| Key                | Action                              |
+| ------------------ | ----------------------------------- |
+| `Space`            | Toggles.                            |
+| `Tab`, `Shift+Tab` | Moves focus to and from the switch. |
 
 While loading, `Space` does nothing.
 
@@ -172,7 +172,7 @@ as optional). Inside a form, `Enter` keeps its native meaning.
   the [announcer](../engines/announcer.md), as a status message that names
   the switch and its restored state ("Notifications: not saved, still
   off"). The rejection arrives later, when focus may be somewhere else, so
-  the state change on the element alone would go unheard. Saying *why* it
+  the state change on the element alone would go unheard. Saying _why_ it
   failed is the consumer's, through `error` or a toast.
 - On and off differ by the thumb's position, not by color alone. The track
   and thumb keep visible boundaries in forced-colors mode.
@@ -302,6 +302,6 @@ track), `--ui-switch-thumb-gap` (space between thumb and track edge).
 
 ## Open questions
 
-| #   | Question                                                                                                  | Leaning                                                                                     |
-| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| #   | Question                                                                                                      | Leaning                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | SW1 | Should a promise returned from `oncheckedchange` put the switch in its loading state and revert on rejection? | Yes, as written. It mirrors `Button` (D16). Confirm the revert in the playground before it is final. |

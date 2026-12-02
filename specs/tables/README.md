@@ -1,6 +1,6 @@
 # `@privaty/ui-tables` — tables
 
-Status: In review
+Status: Approved
 
 Data tables: columns declared in markup, sorting, paging, expandable rows
 and inline row editing. It is built from core's components and the forms
@@ -35,15 +35,15 @@ page state, and the orchestration of row editing.
 
 **Left to the other packages:**
 
-| Concern                                                                                   | Owner                                                                                    |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Every control and surface inside a table: buttons, inputs, selects, popups, tooltips       | [Core](../core/README.md)                                                                |
+| Concern                                                                                            | Owner                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every control and surface inside a table: buttons, inputs, selects, popups, tooltips               | [Core](../core/README.md)                                                                                                                                                                                                                                                                                                       |
 | The empty message, the loading veil, clipped text, scrollbars, pagination, the delete confirmation | Core's [`EmptyState`](../core/components/empty-state.md), [`LoadingOverlay`](../core/components/loading-overlay.md), [`Truncate`](../core/components/truncate.md), [`ScrollArea`](../core/components/scroll-area.md), [`Pagination`](../core/components/pagination.md), [`ConfirmDialog`](../core/components/confirm-dialog.md) |
-| Announcing sort changes, result counts and loading                                         | Core's [announcer](../core/engines/announcer.md)                                         |
-| Density                                                                                   | Core's [density scope](../core/foundations/density.md)                                   |
-| Form state, validation, submission, wiring a control to a field                            | [Forms](../forms/README.md)                                                              |
-| Filtering, searching, a filter bar, a query value, putting it in the address bar           | [`@privaty/ui-query`](../query-ui/README.md), on the [query engine](../query/README.md)  |
-| Fetching rows, counting them, saving a row, sorting and paging on an API                   | The project                                                                              |
+| Announcing sort changes, result counts and loading                                                 | Core's [announcer](../core/engines/announcer.md)                                                                                                                                                                                                                                                                                |
+| Density                                                                                            | Core's [density scope](../core/foundations/density.md)                                                                                                                                                                                                                                                                          |
+| Form state, validation, submission, wiring a control to a field                                    | [Forms](../forms/README.md)                                                                                                                                                                                                                                                                                                     |
+| Filtering, searching, a filter bar, a query value, putting it in the address bar                   | [`@privaty/ui-query`](../query-ui/README.md), on the [query engine](../query/README.md)                                                                                                                                                                                                                                         |
+| Fetching rows, counting them, saving a row, sorting and paging on an API                           | The project                                                                                                                                                                                                                                                                                                                     |
 
 **Not goals for v1:**
 
@@ -60,19 +60,19 @@ page state, and the orchestration of row editing.
 
 **Public surface.** Three entry points in 1.0, and a fourth after it:
 
-| Entry                          | Holds                                                         |
-| ------------------------------ | ------------------------------------------------------------- |
-| `@privaty/ui-tables`           | Every component, class and type, as named exports             |
-| `@privaty/ui-tables/theme.css` | The package's class scanning ([core theming](../core/foundations/theming.md#delivery)) |
-| `@privaty/ui-tables/testing`   | Test helpers ([Testing](#testing))                            |
+| Entry                          | Holds                                                                                                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@privaty/ui-tables`           | Every component, class and type, as named exports                                                                                                                                                                  |
+| `@privaty/ui-tables/theme.css` | The package's class scanning ([core theming](../core/foundations/theming.md#delivery))                                                                                                                             |
+| `@privaty/ui-tables/testing`   | Test helpers ([Testing](#testing))                                                                                                                                                                                 |
 | `@privaty/ui-tables/locales/*` | This package's label sets for other languages, Danish first (`labels.table`). Optional imports, after 1.0, as core's are (D25). Core's set does not hold another package's strings, so each package ships its own. |
 
 What the main entry exports:
 
-| Kind       | Names                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| Components | `Table`, `Column`                                                                                                  |
-| Class      | `TableController`                                                                                                  |
+| Kind       | Names                                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Components | `Table`, `Column`                                                                                                                                                                                                                                                                                                                                                |
+| Class      | `TableController`                                                                                                                                                                                                                                                                                                                                                |
 | Types      | `TableRows`, `TableRowsSource`, `TableRowOf`, `TableProcessing`, `TableSortTerm`, `TableSortDirection`, `TablePageChangeReason`, `TableSelectionMode`, `TableEditing`, `TableEditingChangeReason`, `TableEditorValues`, `TableDeleteConfirmation`, `TableEditorLayout`, `ColumnEditorArgs`, `ColumnWiring`, `ColumnEditorGroup`, and each component's props type |
 
 **Dependencies.** Peer dependencies: `@privaty/ui`, `@privaty/ui-forms`
@@ -120,20 +120,20 @@ Each layer uses only the layers above it, and the packages named.
 
 ### Machinery
 
-| Name               | What it is                                                                                  | In v0                                                   | Tier | Phase | Spec                                  |
-| ------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---- | ----- | ------------------------------------- |
-| Data model         | Rows, a rows source, row keys, `sort`, `page` and `pageSize` as bindable state, internal or external processing, loading and empty states | `rows`, `RowsSource`, `rowKey`, the veil, the empty row; sort state inside the table or in a query value | 1.0  | 1–2   | [In review](data.md)                  |
-| `TableController`  | A table's state and imperative actions as one object                                         | Exists; held only the editor state and a scroll request | 1.0  | 2     | [In review](controller.md)            |
-| Row editing        | Create, edit and delete rows inline, one editor session at a time, saved by plain functions or by a form the page supplies | Exists, on SvelteKit remote forms directly | 1.0  | 3–4   | [In review](editing.md)               |
-| Config: `table`    | Labels, recipes, icons, default props                                                        | Labels in core's config; `tableTheme`                   | 1.0  | 0     | In review, per component spec         |
-| `fakeRowsSource`   | A rows source a test can drive                                                               | Fake remote forms                                       | 1.0  | 1     | [In review](#testing)                 |
+| Name              | What it is                                                                                                                                | In v0                                                                                                    | Tier | Phase | Spec                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---- | ----- | ---------------------------- |
+| Data model        | Rows, a rows source, row keys, `sort`, `page` and `pageSize` as bindable state, internal or external processing, loading and empty states | `rows`, `RowsSource`, `rowKey`, the veil, the empty row; sort state inside the table or in a query value | 1.0  | 1–2   | [Approved](data.md)          |
+| `TableController` | A table's state and imperative actions as one object                                                                                      | Exists; held only the editor state and a scroll request                                                  | 1.0  | 2     | [Approved](controller.md)    |
+| Row editing       | Create, edit and delete rows inline, one editor session at a time, saved by plain functions or by a form the page supplies                | Exists, on SvelteKit remote forms directly                                                               | 1.0  | 3–4   | [Approved](editing.md)       |
+| Config: `table`   | Labels, recipes, icons, default props                                                                                                     | Labels in core's config; `tableTheme`                                                                    | 1.0  | 0     | Approved, per component spec |
+| `fakeRowsSource`  | A rows source a test can drive                                                                                                            | Fake remote forms                                                                                        | 1.0  | 1     | [Approved](#testing)         |
 
 ### Components
 
-| Name          | What it is                                                                 | In v0                           | Tier | Phase | Spec                                    |
-| ------------- | -------------------------------------------------------------------------- | ------------------------------- | ---- | ----- | --------------------------------------- |
-| `Table`       | The table: header, rows, summary, expansion, actions, editors, pagination  | Exists                          | 1.0  | 1–4   | [In review](components/table.md)        |
-| `Column`      | Declares one column inside a `Table`                                       | Exists                          | 1.0  | 1     | [In review](components/column.md)       |
+| Name     | What it is                                                                | In v0  | Tier | Phase | Spec                             |
+| -------- | ------------------------------------------------------------------------- | ------ | ---- | ----- | -------------------------------- |
+| `Table`  | The table: header, rows, summary, expansion, actions, editors, pagination | Exists | 1.0  | 1–4   | [Approved](components/table.md)  |
+| `Column` | Declares one column inside a `Table`                                      | Exists | 1.0  | 1     | [Approved](components/column.md) |
 
 `FilterBar`, which v0 shipped in this package, is now
 [`@privaty/ui-query`'s](../query-ui/components/filter-bar.md).
@@ -143,33 +143,33 @@ Each layer uses only the layers above it, and the packages named.
 Features of `Table` that are not all 1.0. Each is specified in the spec
 named, with its tier marked there.
 
-| Capability                                               | In v0   | Tier  | Spec                                                         |
-| -------------------------------------------------------- | ------- | ----- | ------------------------------------------------------------ |
-| Columns, groups, widths, developer-declared pins, summary row | Exists  | 1.0   | [`Column`](components/column.md), [`Table`](components/table.md) |
-| Sorting by one column, by the table or elsewhere          | Exists  | 1.0   | [data](data.md#sorting)                                      |
-| Expandable rows                                           | Exists  | 1.0   | [`Table`](components/table.md#expandable-rows)               |
-| Row actions, delete with confirmation                     | Exists; the confirmation is new | 1.0 | [editing](editing.md#deleting)             |
-| Create and edit rows inline                               | Exists  | 1.0   | [editing](editing.md)                                        |
-| Pagination                                                | New     | 1.0   | [data](data.md#paging)                                       |
-| Row selection                                             | New     | 1.x   | [`Table`](components/table.md#row-selection)                 |
-| Editing in a sheet on compact viewports                   | New     | 1.x   | [editing](editing.md#later-editing-in-a-sheet)               |
-| Sorting by several columns                                | New     | 1.x   | [data](data.md#sorting)                                      |
-| Column visibility chosen by the user (a columns menu)     | New     | Later | —                                                            |
-| Keyboard navigation between cells (the grid pattern)      | New     | Later | [`Table`](components/table.md#accessibility)                 |
+| Capability                                                    | In v0                           | Tier  | Spec                                                             |
+| ------------------------------------------------------------- | ------------------------------- | ----- | ---------------------------------------------------------------- |
+| Columns, groups, widths, developer-declared pins, summary row | Exists                          | 1.0   | [`Column`](components/column.md), [`Table`](components/table.md) |
+| Sorting by one column, by the table or elsewhere              | Exists                          | 1.0   | [data](data.md#sorting)                                          |
+| Expandable rows                                               | Exists                          | 1.0   | [`Table`](components/table.md#expandable-rows)                   |
+| Row actions, delete with confirmation                         | Exists; the confirmation is new | 1.0   | [editing](editing.md#deleting)                                   |
+| Create and edit rows inline                                   | Exists                          | 1.0   | [editing](editing.md)                                            |
+| Pagination                                                    | New                             | 1.0   | [data](data.md#paging)                                           |
+| Row selection                                                 | New                             | 1.x   | [`Table`](components/table.md#row-selection)                     |
+| Editing in a sheet on compact viewports                       | New                             | 1.x   | [editing](editing.md#later-editing-in-a-sheet)                   |
+| Sorting by several columns                                    | New                             | 1.x   | [data](data.md#sorting)                                          |
+| Column visibility chosen by the user (a columns menu)         | New                             | Later | —                                                                |
+| Keyboard navigation between cells (the grid pattern)          | New                             | Later | [`Table`](components/table.md#accessibility)                     |
 
 ## Build phases
 
 Built after core 1.0 and forms 1.0. Each phase needs only what earlier
 phases, and the packages named, provide.
 
-| Phase | Builds                    | Contents                                                                                                   | Needs                                                                 |
-| ----- | ------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 0     | Foundations               | `theme.css`, recipes, labels, icons, config types                                                          | Core phase 0                                                          |
-| 1     | The display table         | `Table` and `Column` for showing rows: header, groups, widths, pins, summary, clipping, density, empty and loading states, rows sources | Core `EmptyState`, `Tooltip`, `LoadingOverlay`, `Truncate`, `ScrollArea` |
-| 2     | Sorting, paging, controller | `sort`, `page` and `pageSize`, internal and external processing, pagination, `TableController`           | Core `Pagination` and the announcer                                   |
-| 3     | Expansion and actions     | Expandable rows, the actions column, delete with confirmation                                              | Core `IconButton`, `ConfirmDialog`                                    |
-| 4     | Editing                   | Editor sessions, create and edit rows                                                                      | Forms 1.0                                                             |
-| 5     | The rest                  | Tier 1.x capabilities, then later ones on demand                                                           |                                                                       |
+| Phase | Builds                      | Contents                                                                                                                                | Needs                                                                    |
+| ----- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 0     | Foundations                 | `theme.css`, recipes, labels, icons, config types                                                                                       | Core phase 0                                                             |
+| 1     | The display table           | `Table` and `Column` for showing rows: header, groups, widths, pins, summary, clipping, density, empty and loading states, rows sources | Core `EmptyState`, `Tooltip`, `LoadingOverlay`, `Truncate`, `ScrollArea` |
+| 2     | Sorting, paging, controller | `sort`, `page` and `pageSize`, internal and external processing, pagination, `TableController`                                          | Core `Pagination` and the announcer                                      |
+| 3     | Expansion and actions       | Expandable rows, the actions column, delete with confirmation                                                                           | Core `IconButton`, `ConfirmDialog`                                       |
+| 4     | Editing                     | Editor sessions, create and edit rows                                                                                                   | Forms 1.0                                                                |
+| 5     | The rest                    | Tier 1.x capabilities, then later ones on demand                                                                                        |                                                                          |
 
 ## Changes from v0
 
@@ -177,46 +177,46 @@ phases, and the packages named, provide.
 
 Accepted 2026-12-01.
 
-| v0                                                  | v1                                              | Why                                                                                         |
-| --------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `key` (`Column`)                                    | `field`                                         | It names the row's field and the form's field ([`Column`](components/column.md#decisions)). |
-| `value` (`Column`: the accessor)                    | `accessor`, optional                            | `value` on an item is its identity in the shared vocabulary. Defaults to `row[field]`.      |
-| `field` (argument of the `editor` snippet)          | `wire`                                          | One object to spread onto the control ([editing](editing.md#api)).                          |
-| `expanded` (the snippet)                            | `detail`                                        | `expanded` is the shared name for the bindable list of open items.                          |
-| `createSeed` (`Column`)                             | `createValue`                                   | It is a value; "seed" was internal vocabulary.                                              |
-| `pin="left"` / `"right"`                            | `pin="start"` / `"end"`                         | The shared `Alignment` words.                                                               |
-| `tableClass`, `headerCellClass`, `cellClass`, `rowClass`, `editorRowClass`, `summaryCellClass`, `groupHeaderCellClass`, `loadingClass` | `classes={{ … }}` | One prop, keyed by part.                              |
-| `tableTheme`                                        | `recipes.table`                                 | Recipes are config, overridable per project ([core recipes](../core/foundations/recipes.md)). |
-| `controller.close()`                                | `controller.closeEditor()`                      | The controller now holds more than the editor.                                              |
-| `TableEditor` (`{ type: "idle" }`, …)               | `TableEditing` (`null`, `{ mode: "create" }`, `{ mode: "edit", key }`) | Idle is the empty value, `null`.                                     |
-| `RowKey`                                            | Core's `Key`                                    | The same type already exists.                                                               |
+| v0                                                                                                                                     | v1                                                                     | Why                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `key` (`Column`)                                                                                                                       | `field`                                                                | It names the row's field and the form's field ([`Column`](components/column.md#decisions)).   |
+| `value` (`Column`: the accessor)                                                                                                       | `accessor`, optional                                                   | `value` on an item is its identity in the shared vocabulary. Defaults to `row[field]`.        |
+| `field` (argument of the `editor` snippet)                                                                                             | `wire`                                                                 | One object to spread onto the control ([editing](editing.md#api)).                            |
+| `expanded` (the snippet)                                                                                                               | `detail`                                                               | `expanded` is the shared name for the bindable list of open items.                            |
+| `createSeed` (`Column`)                                                                                                                | `createValue`                                                          | It is a value; "seed" was internal vocabulary.                                                |
+| `pin="left"` / `"right"`                                                                                                               | `pin="start"` / `"end"`                                                | The shared `Alignment` words.                                                                 |
+| `tableClass`, `headerCellClass`, `cellClass`, `rowClass`, `editorRowClass`, `summaryCellClass`, `groupHeaderCellClass`, `loadingClass` | `classes={{ … }}`                                                      | One prop, keyed by part.                                                                      |
+| `tableTheme`                                                                                                                           | `recipes.table`                                                        | Recipes are config, overridable per project ([core recipes](../core/foundations/recipes.md)). |
+| `controller.close()`                                                                                                                   | `controller.closeEditor()`                                             | The controller now holds more than the editor.                                                |
+| `TableEditor` (`{ type: "idle" }`, …)                                                                                                  | `TableEditing` (`null`, `{ mode: "create" }`, `{ mode: "edit", key }`) | Idle is the empty value, `null`.                                                              |
+| `RowKey`                                                                                                                               | Core's `Key`                                                           | The same type already exists.                                                                 |
 
 ### Moved to `@privaty/ui-query`
 
-| v0, and the first v1 draft of this package                    | Now                                                                                              |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `FilterBar`, `FilterPreset`                                    | [`FilterBar`](../query-ui/components/filter-bar.md) and `QueryPreset` in the query UI package    |
+| v0, and the first v1 draft of this package                     | Now                                                                                                                        |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `FilterBar`, `FilterPreset`                                    | [`FilterBar`](../query-ui/components/filter-bar.md) and `QueryPreset` in the query UI package                              |
 | `query` and `queryValue` on `Table`                            | The [query state](../query-ui/state.md), which hands the table `sort`, `page`, `pageSize`, `total` and `filtered` as props |
-| Server sorting by a query definition                           | `processing="external"` on the table; the query state sends the order to the API                 |
-| Client filtering and sorting through a query definition        | The query state applies the query to the rows and passes the result                              |
-| `presetState`, and the functions that replaced it in the draft | The query state's presets                                                                        |
+| Server sorting by a query definition                           | `processing="external"` on the table; the query state sends the order to the API                                           |
+| Client filtering and sorting through a query definition        | The query state applies the query to the rows and passes the result                                                        |
+| `presetState`, and the functions that replaced it in the draft | The query state's presets                                                                                                  |
 
 ### Removed
 
-| v0                                                       | Instead                                                                                           |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `createForm`, `editForm` as remote forms, `createSchema`, `editSchema` | `oncreate` and `onupdate`, plain async functions, with an optional `editorSchema`; or `editorForm`, which returns a [`FormController`](../forms/controller.md) the page made ([editing](editing.md)) |
-| `onsuccess`, `onerror`                                    | Nothing: what follows a save is written in the page's own handler                                 |
-| `idKey`, `hiddenFields`                                   | Nothing: a handler receives the row and its key; a form the page makes carries its own extra values |
-| `EditorField`, `HiddenField`, `HiddenFieldAttributes`, `ColumnRegistration` types | The forms [wiring](../forms/wiring.md); registration is internal             |
-| `tooltip` (`Column`), `title` tooltips on every cell      | `format` on `Column` for the text; core `Truncate`, which shows the full text only when it is clipped |
-| The table's own scrollbar styling                         | Core `ScrollArea`                                                                                 |
-| The table's own loading veil and empty text               | Core `LoadingOverlay` and `EmptyState`                                                            |
-| The table's density context                               | Core's `data-ui-density` attribute                                                                |
-| The table's own live region for sort and row-count messages | Core's [announcer](../core/engines/announcer.md)                                                |
-| Wrapping the whole table in a `<form>` while editing      | A form element in the editor row's actions cell ([editing](editing.md#the-form-element))          |
-| "One editor per tree of nested tables"                    | Nothing: nested tables edit independently, since forms no longer nest                             |
-| The dependencies on SvelteKit, valibot and the query package | None of the three                                                                              |
+| v0                                                                                | Instead                                                                                                                                                                                              |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createForm`, `editForm` as remote forms, `createSchema`, `editSchema`            | `oncreate` and `onupdate`, plain async functions, with an optional `editorSchema`; or `editorForm`, which returns a [`FormController`](../forms/controller.md) the page made ([editing](editing.md)) |
+| `onsuccess`, `onerror`                                                            | Nothing: what follows a save is written in the page's own handler                                                                                                                                    |
+| `idKey`, `hiddenFields`                                                           | Nothing: a handler receives the row and its key; a form the page makes carries its own extra values                                                                                                  |
+| `EditorField`, `HiddenField`, `HiddenFieldAttributes`, `ColumnRegistration` types | The forms [wiring](../forms/wiring.md); registration is internal                                                                                                                                     |
+| `tooltip` (`Column`), `title` tooltips on every cell                              | `format` on `Column` for the text; core `Truncate`, which shows the full text only when it is clipped                                                                                                |
+| The table's own scrollbar styling                                                 | Core `ScrollArea`                                                                                                                                                                                    |
+| The table's own loading veil and empty text                                       | Core `LoadingOverlay` and `EmptyState`                                                                                                                                                               |
+| The table's density context                                                       | Core's `data-ui-density` attribute                                                                                                                                                                   |
+| The table's own live region for sort and row-count messages                       | Core's [announcer](../core/engines/announcer.md)                                                                                                                                                     |
+| Wrapping the whole table in a `<form>` while editing                              | A form element in the editor row's actions cell ([editing](editing.md#the-form-element))                                                                                                             |
+| "One editor per tree of nested tables"                                            | Nothing: nested tables edit independently, since forms no longer nest                                                                                                                                |
+| The dependencies on SvelteKit, valibot and the query package                      | None of the three                                                                                                                                                                                    |
 
 ### Added
 
@@ -233,27 +233,27 @@ editors; reactive columns (v0 captured a column's props once).
 
 Requests, not workarounds. The last column says where each stands.
 
-| #   | From   | Need                                                                                                                                                     | Why                                                                                                    | Stands                                                                                   |
-| --- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| T1  | Forms  | **`createForm({ initialValues, submit, schema? })` in the main entry**, returning a `FormController`, with a default error mapping when none is passed.    | The simple path: the table makes each session's controller from the page's handler.                    | Provided ([submission](../forms/submission.md)); the default mapper is config's `form.mapError`. |
-| T2  | Forms  | **Controls associated with a form from outside its element**: saving, validation, reset, `Enter`, focus after a failed save and mounted-field tracking work for them, for a controller from either forms entry. | A `<form>` cannot wrap table rows.                                              | Provided ([wiring](../forms/wiring.md#controls-outside-the-forms-element)).              |
-| T3  | Forms  | **`form.reset(values)` with a partial set** keeps the initial values of fields not named, and works before a `Form` is mounted.                           | With `editorForm`, the table seeds the editable columns' fields; the page may have given others.       | Provided ([controller](../forms/controller.md#actions)).                                 |
-| T4  | Forms  | **Field paths with index segments** (`months.0.value`) in the wiring methods.                                                                             | Grouped columns save one array field ([`Column`](components/column.md#grouped-editors)).               | Provided ([wiring](../forms/wiring.md#methods)).                                         |
-| T5  | Forms  | **`SubmitButton`, `ResetButton` and `FormError` accept `form={null}`** without a warning.                                                                 | A toolbar button bound to [`controller.form`](controller.md#editor-actions) has no form while no editor is open. | Provided ([`SubmitButton`](../forms/components/submit-button.md#outside-the-forms-element)). |
-| T6  | Core   | **`LoadingOverlay`, `Truncate` and `ScrollArea` in core 1.0.**                                                                                           | The display table (phase 1) is built on them.                                                          | Provided: all three are tier 1.0 in core (D19).                                          |
-| T7  | Core   | **`Pagination` with an unknown total**: previous and next only, when neither `total` nor `pageCount` is known.                                            | An API that does not count rows.                                                                       | Open question [TA8](data.md#open-questions); not needed while a total stays required.    |
-| T8  | Core   | **Reading the ambient field context** (`getFieldContext`), next to `setFieldContext`.                                                                     | The column header shows the required marker according to the marker policy set around the table.       | Provided ([field engine](../core/engines/field.md#fieldset)).                            |
-| T9  | Core   | **The compact breakpoint as container-query variants** (`@max-ui-compact:`, `@ui-compact:`).                                                              | Pins are released by the width of the table's container, decided in CSS at first paint.                | Provided ([core tokens](../core/foundations/tokens.md#breakpoint)).                      |
-| T10 | Forms  | **`HiddenInput` that works with a controller from either forms entry**, and outside the form element's markup order (it is rendered in the actions cell).   | The table renders one per key of a grouped editor, so a remote form submits the keys ([editing](editing.md#the-form-element)). | Provided ([`HiddenInput`](../forms/components/hidden-input.md)).                         |
-| T11 | Forms  | **A defined outcome for a submission that outlives its form.**                                                                                            | The table keeps a saving session mounted and cites the rule for why.                                    | Provided ([validation](../forms/validation.md#a-submission-that-outlives-its-form)).     |
+| #   | From  | Need                                                                                                                                                                                                            | Why                                                                                                                            | Stands                                                                                           |
+| --- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| T1  | Forms | **`createForm({ initialValues, submit, schema? })` in the main entry**, returning a `FormController`, with a default error mapping when none is passed.                                                         | The simple path: the table makes each session's controller from the page's handler.                                            | Provided ([submission](../forms/submission.md)); the default mapper is config's `form.mapError`. |
+| T2  | Forms | **Controls associated with a form from outside its element**: saving, validation, reset, `Enter`, focus after a failed save and mounted-field tracking work for them, for a controller from either forms entry. | A `<form>` cannot wrap table rows.                                                                                             | Provided ([wiring](../forms/wiring.md#controls-outside-the-forms-element)).                      |
+| T3  | Forms | **`form.reset(values)` with a partial set** keeps the initial values of fields not named, and works before a `Form` is mounted.                                                                                 | With `editorForm`, the table seeds the editable columns' fields; the page may have given others.                               | Provided ([controller](../forms/controller.md#actions)).                                         |
+| T4  | Forms | **Field paths with index segments** (`months.0.value`) in the wiring methods.                                                                                                                                   | Grouped columns save one array field ([`Column`](components/column.md#grouped-editors)).                                       | Provided ([wiring](../forms/wiring.md#methods)).                                                 |
+| T5  | Forms | **`SubmitButton`, `ResetButton` and `FormError` accept `form={null}`** without a warning.                                                                                                                       | A toolbar button bound to [`controller.form`](controller.md#editor-actions) has no form while no editor is open.               | Provided ([`SubmitButton`](../forms/components/submit-button.md#outside-the-forms-element)).     |
+| T6  | Core  | **`LoadingOverlay`, `Truncate` and `ScrollArea` in core 1.0.**                                                                                                                                                  | The display table (phase 1) is built on them.                                                                                  | Provided: all three are tier 1.0 in core (D19).                                                  |
+| T7  | Core  | **`Pagination` with an unknown total**: previous and next only, when neither `total` nor `pageCount` is known.                                                                                                  | An API that does not count rows.                                                                                               | Open question [TA8](data.md#open-questions); not needed while a total stays required.            |
+| T8  | Core  | **Reading the ambient field context** (`getFieldContext`), next to `setFieldContext`.                                                                                                                           | The column header shows the required marker according to the marker policy set around the table.                               | Provided ([field engine](../core/engines/field.md#fieldset)).                                    |
+| T9  | Core  | **The compact breakpoint as container-query variants** (`@max-ui-compact:`, `@ui-compact:`).                                                                                                                    | Pins are released by the width of the table's container, decided in CSS at first paint.                                        | Provided ([core tokens](../core/foundations/tokens.md#breakpoint)).                              |
+| T10 | Forms | **`HiddenInput` that works with a controller from either forms entry**, and outside the form element's markup order (it is rendered in the actions cell).                                                       | The table renders one per key of a grouped editor, so a remote form submits the keys ([editing](editing.md#the-form-element)). | Provided ([`HiddenInput`](../forms/components/hidden-input.md)).                                 |
+| T11 | Forms | **A defined outcome for a submission that outlives its form.**                                                                                                                                                  | The table keeps a saving session mounted and cites the rule for why.                                                           | Provided ([validation](../forms/validation.md#a-submission-that-outlives-its-form)).             |
 
 ## Testing
 
 `@privaty/ui-tables/testing` ships:
 
-| Export            | What it is                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `fakeRowsSource`  | A [rows source](data.md#rows) a test controls: set its rows, start and finish a load.                                        |
+| Export           | What it is                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `fakeRowsSource` | A [rows source](data.md#rows) a test controls: set its rows, start and finish a load. |
 
 - Row editors need no fake: `oncreate`, `onupdate` and `ondelete` are
   plain functions, so a test passes ones it controls and resolves or
@@ -318,11 +318,11 @@ Requests, not workarounds. The last column says where each stands.
 Each has a leaning, which is what gets built unless it is changed. Further
 questions are in the individual documents.
 
-| #    | Question                                                                                                                              | Leaning                                                                                                                              |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| TA2  | Is row selection 1.0 or 1.x? v0 has none.                                                                                             | 1.x. It is fully specified so the API is reserved.                                                                                   |
-| TA3  | Is editing in a sheet on compact viewports 1.0 or 1.x?                                                                                | 1.x. Inline editing works on a phone in 1.0; the sheet is the better experience and should follow soon.                              |
-| TA4  | Should pagination be 1.0, although v0 tables have none?                                                                               | Yes. Core's `Pagination` is 1.0 for this purpose, and an API-backed list needs it from the start.                                    |
+| #   | Question                                                | Leaning                                                                                                 |
+| --- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| TA2 | Is row selection 1.0 or 1.x? v0 has none.               | 1.x. It is fully specified so the API is reserved.                                                      |
+| TA3 | Is editing in a sheet on compact viewports 1.0 or 1.x?  | 1.x. Inline editing works on a phone in 1.0; the sheet is the better experience and should follow soon. |
+| TA4 | Should pagination be 1.0, although v0 tables have none? | Yes. Core's `Pagination` is 1.0 for this purpose, and an API-backed list needs it from the start.       |
 
 The questions in other documents that change the most:
 

@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "ui": "tui",
+  // AGENTS.md is this repository's agent contract; turbo must not write its own block into it.
+  "agentGuidance": false,
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".svelte-kit/**", "build/**"]
+    },
+    "check": {
+      "dependsOn": ["^check"]
+    },
+    "lint": {}
+  }
+}

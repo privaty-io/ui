@@ -1,6 +1,6 @@
 # Announcer engine
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new · added after the
+Status: Approved · Tier 1.0 · Phase 2 · v0: new · added after the
 accessibility review of the specs
 
 Makes "announced politely" true. Wherever a spec says a component announces
@@ -37,10 +37,7 @@ dozen places.
 ## API
 
 ```ts
-function announce(
-  message: string,
-  options?: { politeness?: "polite" | "assertive" },
-): void;
+function announce(message: string, options?: { politeness?: "polite" | "assertive" }): void;
 ```
 
 - Default politeness is `polite`.
@@ -49,15 +46,15 @@ function announce(
 
 ## Rules for components
 
-| Situation                                              | Politeness | What is announced                                                        |
-| ------------------------------------------------------ | ---------- | ------------------------------------------------------------------------ |
-| A field's error appears or changes                     | polite     | The field's label and the error: "Email: Enter a valid address".         |
-| A result count after filtering                         | polite     | The count label, after typing pauses.                                    |
-| A control enters a loading state the user is waiting on | polite     | The loading label, once the spinner delay has passed. Nothing if it finishes sooner. |
-| A value the control changed by itself                  | polite     | What it became: a day lowered to the month's last day, text restored on blur, a switch reverted after a failed save. |
-| A refusal (a duplicate tag, a file that is too large)  | polite     | The reason, from config labels.                                          |
-| A toast                                                | polite; assertive for `critical` | Its title and description, not its buttons.            |
-| A failure the user must act on now                     | assertive  | Reserved for this ([conventions §12](../../conventions.md#12-accessibility-baseline)). |
+| Situation                                               | Politeness                       | What is announced                                                                                                    |
+| ------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| A field's error appears or changes                      | polite                           | The field's label and the error: "Email: Enter a valid address".                                                     |
+| A result count after filtering                          | polite                           | The count label, after typing pauses.                                                                                |
+| A control enters a loading state the user is waiting on | polite                           | The loading label, once the spinner delay has passed. Nothing if it finishes sooner.                                 |
+| A value the control changed by itself                   | polite                           | What it became: a day lowered to the month's last day, text restored on blur, a switch reverted after a failed save. |
+| A refusal (a duplicate tag, a file that is too large)   | polite                           | The reason, from config labels.                                                                                      |
+| A toast                                                 | polite; assertive for `critical` | Its title and description, not its buttons.                                                                          |
+| A failure the user must act on now                      | assertive                        | Reserved for this ([conventions §12](../../conventions.md#12-accessibility-baseline)).                               |
 
 - The visible element (the error text under a field, the toast) stays
   linked to its control with `aria-describedby` where that applies, so the

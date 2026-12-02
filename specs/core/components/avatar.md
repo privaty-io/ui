@@ -1,6 +1,6 @@
 # Avatar
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -9,19 +9,19 @@ when there is one, initials when there is not.
 
 Use something else when:
 
-| Need                                       | Use                                   |
-| ------------------------------------------ | ------------------------------------- |
-| A decorative or content image              | A plain `<img>`                       |
-| A status next to a name                    | [`Badge`](./badge.md)                 |
-| An icon in a circle                        | `Icon` with utility classes           |
-| A pressable user menu                      | An `Avatar` inside a `Button` or `Menu` trigger |
+| Need                          | Use                                             |
+| ----------------------------- | ----------------------------------------------- |
+| A decorative or content image | A plain `<img>`                                 |
+| A status next to a name       | [`Badge`](./badge.md)                           |
+| An icon in a circle           | `Icon` with utility classes                     |
+| A pressable user menu         | An `Avatar` inside a `Button` or `Menu` trigger |
 
 ## Anatomy
 
-| Part     | `data-ui`         | Element  | Notes                                                        |
-| -------- | ----------------- | -------- | ------------------------------------------------------------ |
-| Root     | `avatar`          | `<span>` | The target element. Carries the accessible name.             |
-| Image    | `avatar.image`    | `<img>`  | Only with `src`, and only until it fails. Always `alt=""`.   |
+| Part     | `data-ui`         | Element  | Notes                                                                   |
+| -------- | ----------------- | -------- | ----------------------------------------------------------------------- |
+| Root     | `avatar`          | `<span>` | The target element. Carries the accessible name.                        |
+| Image    | `avatar.image`    | `<img>`  | Only with `src`, and only until it fails. Always `alt=""`.              |
 | Fallback | `avatar.fallback` | `<span>` | The initials, or the `icon`. Under the image; shown when there is none. |
 
 ## API
@@ -40,17 +40,17 @@ Extendable: `AvatarVariants`
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLSpanElement>`.
 
-| Prop       | Type                      | Default      | Notes                                                                                     |
-| ---------- | ------------------------- | ------------ | ----------------------------------------------------------------------------------------- |
-| `name`     | `string`                  | —            | Who or what this is. The accessible name, and the source of the initials.                 |
-| `src`      | `string`                  | —            | The picture.                                                                              |
-| `initials` | `string`                  | from `name`  | Overrides the derived initials. One or two characters.                                    |
-| `icon`     | `IconSource`              | —            | Shown when there is no picture and no `name` (an unassigned slot, a system account).      |
-| `variant`  | `AvatarVariant`           | `"circle"`   | `circle` for people, `square` (rounded) for organizations and things.                     |
-| `size`     | `Size`                    | from density | The same height as a control of that size.                                                |
-| `class`    | `ClassValue`              | —            | Root. A size utility here gives sizes outside the three.                                  |
-| `classes`  | parts: `image`, `fallback` | —           |                                                                                           |
-| `ref`      | `HTMLSpanElement \| null` | `null`       | Bindable.                                                                                 |
+| Prop       | Type                       | Default      | Notes                                                                                |
+| ---------- | -------------------------- | ------------ | ------------------------------------------------------------------------------------ |
+| `name`     | `string`                   | —            | Who or what this is. The accessible name, and the source of the initials.            |
+| `src`      | `string`                   | —            | The picture.                                                                         |
+| `initials` | `string`                   | from `name`  | Overrides the derived initials. One or two characters.                               |
+| `icon`     | `IconSource`               | —            | Shown when there is no picture and no `name` (an unassigned slot, a system account). |
+| `variant`  | `AvatarVariant`            | `"circle"`   | `circle` for people, `square` (rounded) for organizations and things.                |
+| `size`     | `Size`                     | from density | The same height as a control of that size.                                           |
+| `class`    | `ClassValue`               | —            | Root. A size utility here gives sizes outside the three.                             |
+| `classes`  | parts: `image`, `fallback` | —            |                                                                                      |
+| `ref`      | `HTMLSpanElement \| null`  | `null`       | Bindable.                                                                            |
 
 ### Snippets
 
@@ -116,12 +116,12 @@ None.
 
 **Recipe** (`recipes.avatar`):
 
-| Key                              | Styles                                                 |
-| -------------------------------- | ------------------------------------------------------ |
-| `base`                           | The square box, clipping, the fallback's soft background (`--ui-neutral-soft`) |
-| `sizes.sm` / `md` / `lg`         | Width and height from the control heights; text size   |
-| `variants.circle` / `square`     | The radius: `--ui-radius-pill` or `--ui-radius-control` |
-| `parts.image`, `parts.fallback`  | The parts                                              |
+| Key                             | Styles                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `base`                          | The square box, clipping, the fallback's soft background (`--ui-neutral-soft`) |
+| `sizes.sm` / `md` / `lg`        | Width and height from the control heights; text size                           |
+| `variants.circle` / `square`    | The radius: `--ui-radius-pill` or `--ui-radius-control`                        |
+| `parts.image`, `parts.fallback` | The parts                                                                      |
 
 **Component tokens**: `--ui-avatar-size` (defaults to the current control
 height; `sizes` and `class` set it).
@@ -192,7 +192,7 @@ height; `sizes` and `class` set it).
 
 ## Open questions
 
-| #   | Question                                                                            | Leaning                                                                        |
-| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| AV1 | Should the fallback color be derived from the name, so people are told apart?       | Not in 1.x. If added, as a small fixed set of tone-like token pairs, not hashes into arbitrary hues. |
-| AV2 | Is an `AvatarGroup` (overlapping stack with "+3") needed?                           | Later, when a screen needs it.                                                 |
+| #   | Question                                                                      | Leaning                                                                                              |
+| --- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| AV1 | Should the fallback color be derived from the name, so people are told apart? | Not in 1.x. If added, as a small fixed set of tone-like token pairs, not hashes into arbitrary hues. |
+| AV2 | Is an `AvatarGroup` (overlapping stack with "+3") needed?                     | Later, when a screen needs it.                                                                       |

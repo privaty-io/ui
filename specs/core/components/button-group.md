@@ -1,6 +1,6 @@
 # ButtonGroup
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -12,17 +12,17 @@ technology.
 
 Use something else when:
 
-| Need                                                 | Use                                              |
-| ---------------------------------------------------- | ------------------------------------------------ |
-| Exactly one of several options                       | [`SegmentedControl`](./segmented-control.md)     |
-| A row of mixed controls with one tab stop            | [`Toolbar`](./toolbar.md)                        |
-| Buttons that are merely next to each other           | A flex row with a gap                            |
-| A primary action with a menu of alternatives         | `SplitButton` (later tier), which is built from this |
+| Need                                         | Use                                                  |
+| -------------------------------------------- | ---------------------------------------------------- |
+| Exactly one of several options               | [`SegmentedControl`](./segmented-control.md)         |
+| A row of mixed controls with one tab stop    | [`Toolbar`](./toolbar.md)                            |
+| Buttons that are merely next to each other   | A flex row with a gap                                |
+| A primary action with a menu of alternatives | `SplitButton` (later tier), which is built from this |
 
 ## Anatomy
 
-| Part | `data-ui`      | Element | Notes                                           |
-| ---- | -------------- | ------- | ----------------------------------------------- |
+| Part | `data-ui`      | Element | Notes                                                    |
+| ---- | -------------- | ------- | -------------------------------------------------------- |
 | Root | `button-group` | `<div>` | The target element. The buttons are its direct children. |
 
 The buttons are the consumer's: `Button`, `IconButton`, `ToggleButton`,
@@ -38,15 +38,15 @@ None of its own. `ButtonVariant` comes from [`Button`](./button.md#types).
 
 Rest props go to the root.
 
-| Prop          | Type                     | Default        | Notes                                                                           |
-| ------------- | ------------------------ | -------------- | ------------------------------------------------------------------------------- |
-| `orientation` | `Orientation`            | `"horizontal"` | A row or a column.                                                              |
-| `variant`     | `ButtonVariant`          | —              | The default `variant` of the buttons inside.                                    |
-| `size`        | `Size`                   | —              | The default `size` of the buttons inside.                                       |
-| `disabled`    | `boolean`                | `false`        | Disables every button inside.                                                   |
-| `children`    | `Snippet`                | required       | The buttons.                                                                    |
-| `class`       | `ClassValue`             | —              | Root.                                                                           |
-| `ref`         | `HTMLDivElement \| null` | `null`         | Bindable.                                                                       |
+| Prop          | Type                     | Default        | Notes                                        |
+| ------------- | ------------------------ | -------------- | -------------------------------------------- |
+| `orientation` | `Orientation`            | `"horizontal"` | A row or a column.                           |
+| `variant`     | `ButtonVariant`          | —              | The default `variant` of the buttons inside. |
+| `size`        | `Size`                   | —              | The default `size` of the buttons inside.    |
+| `disabled`    | `boolean`                | `false`        | Disables every button inside.                |
+| `children`    | `Snippet`                | required       | The buttons.                                 |
+| `class`       | `ClassValue`             | —              | Root.                                        |
+| `ref`         | `HTMLDivElement \| null` | `null`         | Bindable.                                    |
 
 The group should have a name: pass `aria-label` or `aria-labelledby`.
 
@@ -194,6 +194,6 @@ only changes how they meet.
 
 ## Open questions
 
-| #   | Question                                                                                  | Leaning                                                                        |
-| --- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| BG1 | Should box controls (a `TextInput` joined to a `Button`, as in a search bar) join too?    | Not in 1.x. That is an input group with its own border and focus rules; specify it separately if needed. |
+| #   | Question                                                                               | Leaning                                                                                                  |
+| --- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| BG1 | Should box controls (a `TextInput` joined to a `Button`, as in a search bar) join too? | Not in 1.x. That is an input group with its own border and focus rules; specify it separately if needed. |

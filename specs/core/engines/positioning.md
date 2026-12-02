@@ -1,6 +1,6 @@
 # Positioning engine
 
-Status: In review · Tier 1.0 · Phase 3 · v0: exists (`anchorTo`,
+Status: Approved · Tier 1.0 · Phase 3 · v0: exists (`anchorTo`,
 `computeAnchorPosition`); extended
 
 Public. Places a floating element next to an anchor and keeps it there.
@@ -10,26 +10,26 @@ can use it directly for their own floating content.
 
 ## API
 
-| Export                  | Kind              | What it does                                                                    |
-| ----------------------- | ----------------- | ------------------------------------------------------------------------------- |
-| `anchorTo`              | attachment factory | Keeps the element it is attached to positioned against an anchor.              |
-| `computeAnchorPosition` | function          | The pure geometry: measurements in, coordinates and final placement out. No DOM. |
+| Export                  | Kind               | What it does                                                                     |
+| ----------------------- | ------------------ | -------------------------------------------------------------------------------- |
+| `anchorTo`              | attachment factory | Keeps the element it is attached to positioned against an anchor.                |
+| `computeAnchorPosition` | function           | The pure geometry: measurements in, coordinates and final placement out. No DOM. |
 
 ```ts
 interface AnchorRect {
   x: number;
   y: number;
-  width?: number;  // default 0: a point
+  width?: number; // default 0: a point
   height?: number; // default 0
 }
 
 interface AnchorPositionOptions {
-  placement?: Placement;        // default "bottom"
-  offset?: number;              // px; default 0
-  flip?: boolean;               // default true
-  shift?: boolean;              // default true
-  viewportPadding?: number;     // px; default 8
-  matchAnchorWidth?: boolean;   // default false
+  placement?: Placement; // default "bottom"
+  offset?: number; // px; default 0
+  flip?: boolean; // default true
+  shift?: boolean; // default true
+  viewportPadding?: number; // px; default 8
+  matchAnchorWidth?: boolean; // default false
 }
 
 interface AnchorToOptions extends AnchorPositionOptions {
@@ -42,11 +42,13 @@ function anchorTo(
   options?: AnchorToOptions,
 ): Attachment<HTMLElement>;
 
-function computeAnchorPosition(input: AnchorPositionOptions & {
-  anchor: Required<AnchorRect>;
-  floating: { width: number; height: number };
-  viewport: { width: number; height: number };
-}): { x: number; y: number; placement: Placement };
+function computeAnchorPosition(
+  input: AnchorPositionOptions & {
+    anchor: Required<AnchorRect>;
+    floating: { width: number; height: number };
+    viewport: { width: number; height: number };
+  },
+): { x: number; y: number; placement: Placement };
 ```
 
 `Side`, `Alignment` and `Placement` are the shared types from
@@ -96,12 +98,12 @@ function computeAnchorPosition(input: AnchorPositionOptions & {
 
 On the floating element:
 
-| Output                    | Meaning                                                      |
-| ------------------------- | ------------------------------------------------------------ |
-| `data-placement`          | The placement in use, after any flip.                        |
-| `--ui-anchor-width`, `--ui-anchor-height` | The anchor's size.                           |
-| `--ui-available-width`, `--ui-available-height` | Room on the chosen side.               |
-| `--ui-transform-origin`   | The point facing the anchor, for scale and slide transitions. |
+| Output                                          | Meaning                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| `data-placement`                                | The placement in use, after any flip.                         |
+| `--ui-anchor-width`, `--ui-anchor-height`       | The anchor's size.                                            |
+| `--ui-available-width`, `--ui-available-height` | Room on the chosen side.                                      |
+| `--ui-transform-origin`                         | The point facing the anchor, for scale and slide transitions. |
 
 ## Two engines, one behavior
 
@@ -138,14 +140,14 @@ Both work for elements in the top layer.
 
 ## Changes from v0
 
-| v0                                      | v1                                              |
-| --------------------------------------- | ----------------------------------------------- |
-| `padding`                               | `viewportPadding`, default `8`                  |
-| `engine: "js"`                          | `engine: "script"`                              |
-| `AnchorRect` with required size         | Size optional; a point is a valid anchor        |
-| Anchor is an element only               | An element or an `AnchorRect`                   |
-| Native engine: no shift, requested placement reported | Same behavior from both engines   |
-| —                                       | `matchAnchorWidth`, published sizes, hiding when the anchor is out of view |
+| v0                                                                 | v1                                                                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `padding`                                                          | `viewportPadding`, default `8`                                                                          |
+| `engine: "js"`                                                     | `engine: "script"`                                                                                      |
+| `AnchorRect` with required size                                    | Size optional; a point is a valid anchor                                                                |
+| Anchor is an element only                                          | An element or an `AnchorRect`                                                                           |
+| Native engine: no shift, requested placement reported              | Same behavior from both engines                                                                         |
+| —                                                                  | `matchAnchorWidth`, published sizes, hiding when the anchor is out of view                              |
 | `AnchorSize`, `AnchorPosition`, `ComputeAnchorPositionInput` types | Inlined in the signatures above; `AnchorRect`, `AnchorPositionOptions`, `AnchorToOptions` stay exported |
 
 ## Decisions
@@ -181,6 +183,6 @@ Both work for elements in the top layer.
 
 ## Open questions
 
-| #   | Question                                                                                             | Leaning                                                                        |
-| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| PO1 | Should flipping also try the perpendicular sides (a `right` popup that fits neither left nor right)? | Not in 1.0. Opposite-side flipping covers the components in the catalogue.     |
+| #   | Question                                                                                             | Leaning                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| PO1 | Should flipping also try the perpendicular sides (a `right` popup that fits neither left nor right)? | Not in 1.0. Opposite-side flipping covers the components in the catalogue. |

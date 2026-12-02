@@ -1,6 +1,6 @@
 # Textarea
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `Textarea`, reworked
+Status: Approved · Tier 1.0 · Phase 2 · v0: `Textarea`, reworked
 
 ## Purpose
 
@@ -9,11 +9,11 @@ grows with what is typed.
 
 Use something else when:
 
-| Need                                   | Use                                |
-| -------------------------------------- | ---------------------------------- |
-| One line of text                       | [`TextInput`](./text-input.md)     |
-| Formatted text (bold, lists, links)    | Not in core; wrap an editor in [`Field`](./field.md) |
-| Code                                   | Not in core                        |
+| Need                                | Use                                                  |
+| ----------------------------------- | ---------------------------------------------------- |
+| One line of text                    | [`TextInput`](./text-input.md)                       |
+| Formatted text (bold, lists, links) | Not in core; wrap an editor in [`Field`](./field.md) |
+| Code                                | Not in core                                          |
 
 ## Anatomy
 
@@ -51,16 +51,16 @@ keeps its HTML name and gains a meaning: the smallest height.
 
 **Its own:**
 
-| Prop           | Type                           | Default       | Notes                                                                      |
-| -------------- | ------------------------------ | ------------- | -------------------------------------------------------------------------- |
-| `value`        | `string`                       | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.         |
-| `defaultValue` | `string`                       | initial value | Reset target.                                                              |
-| `rows`         | `number`                       | `3`           | Lines shown when empty. The box never gets shorter than this.              |
-| `maxRows`      | `number`                       | `10`          | Lines after which the box stops growing and scrolls.                       |
-| `maxlength`    | `number`                       | —             | Typing and pasting stop at the limit. Enforced by the control, as on [`TextInput`](./text-input.md#length-limit); the native `minlength` is never rendered. |
-| `counter`      | `boolean`                      | `false`       | Shows the character count; with `maxlength`, as "count / limit".           |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `counter` | — | |
-| `ref`          | `HTMLTextAreaElement \| null`  | `null`        | Bindable.                                                                  |
+| Prop           | Type                                                                                       | Default       | Notes                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`        | `string`                                                                                   | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.                                                                                          |
+| `defaultValue` | `string`                                                                                   | initial value | Reset target.                                                                                                                                               |
+| `rows`         | `number`                                                                                   | `3`           | Lines shown when empty. The box never gets shorter than this.                                                                                               |
+| `maxRows`      | `number`                                                                                   | `10`          | Lines after which the box stops growing and scrolls.                                                                                                        |
+| `maxlength`    | `number`                                                                                   | —             | Typing and pasting stop at the limit. Enforced by the control, as on [`TextInput`](./text-input.md#length-limit); the native `minlength` is never rendered. |
+| `counter`      | `boolean`                                                                                  | `false`       | Shows the character count; with `maxlength`, as "count / limit".                                                                                            |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `counter` | —             |                                                                                                                                                             |
+| `ref`          | `HTMLTextAreaElement \| null`                                                              | `null`        | Bindable.                                                                                                                                                   |
 
 ### Snippets
 
@@ -68,18 +68,18 @@ None of its own. `label` and `description` accept a snippet.
 
 ### Callbacks
 
-| Callback        | Arguments                        | Notes                                              |
-| --------------- | -------------------------------- | -------------------------------------------------- |
-| `onvaluechange` | `(value, { reason: "input" })`   | On every edit.                                     |
-| `onvaluecommit` | `(value, { reason: "blur" })`    | When focus leaves, if the text changed since the last commit. |
+| Callback        | Arguments                      | Notes                                                         |
+| --------------- | ------------------------------ | ------------------------------------------------------------- |
+| `onvaluechange` | `(value, { reason: "input" })` | On every edit.                                                |
+| `onvaluecommit` | `(value, { reason: "blur" })`  | When focus leaves, if the text changed since the last commit. |
 
 Native handlers reach the `<textarea>` untouched.
 
 ### Exported methods
 
-| Method    | Notes                  |
-| --------- | ---------------------- |
-| `focus()` | Focuses the textarea.  |
+| Method    | Notes                 |
+| --------- | --------------------- |
+| `focus()` | Focuses the textarea. |
 
 ## Behavior
 
@@ -145,9 +145,9 @@ with the middle of the box.
 
 The native multi-line text keys, including:
 
-| Key                | Action                                    |
-| ------------------ | ----------------------------------------- |
-| `Enter`            | Inserts a line break.                     |
+| Key                | Action                                                                  |
+| ------------------ | ----------------------------------------------------------------------- |
+| `Enter`            | Inserts a line break.                                                   |
 | `Tab`, `Shift+Tab` | Moves focus on; leaving commits. `Tab` does not insert a tab character. |
 
 `Escape` is not used.
@@ -256,6 +256,6 @@ the text size and padding; the height comes from the rows.
 
 ## Open questions
 
-| #   | Question                                                                                    | Leaning                                                                              |
-| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| TA1 | The server cannot measure text. What height is rendered before hydration for a long value?  | Estimate from the number of line breaks, clamped to `rows`..`maxRows`; where the browser sizes a textarea to its content natively there is nothing to estimate. Verify at build. |
+| #   | Question                                                                                   | Leaning                                                                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TA1 | The server cannot measure text. What height is rendered before hydration for a long value? | Estimate from the number of line breaks, clamped to `rows`..`maxRows`; where the browser sizes a textarea to its content natively there is nothing to estimate. Verify at build. |

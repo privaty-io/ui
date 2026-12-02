@@ -1,6 +1,6 @@
 # Link
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Link`, extended
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Link`, extended
 
 ## Purpose
 
@@ -11,22 +11,22 @@ differ only in what they do.
 
 Use something else when:
 
-| Need                                        | Use                                         |
-| ------------------------------------------- | ------------------------------------------- |
-| Doing something on the current page         | `Button`.                                   |
-| An icon-only action                         | [`IconButton`](./icon-button.md).           |
-| The trail of pages above the current one    | `Breadcrumbs`.                              |
-| Jumping past navigation to the main content | `SkipLink`.                                 |
+| Need                                        | Use                               |
+| ------------------------------------------- | --------------------------------- |
+| Doing something on the current page         | `Button`.                         |
+| An icon-only action                         | [`IconButton`](./icon-button.md). |
+| The trail of pages above the current one    | `Breadcrumbs`.                    |
+| Jumping past navigation to the main content | `SkipLink`.                       |
 
 ## Anatomy
 
-| Part          | `data-ui`             | Element  | Notes                                                      |
-| ------------- | --------------------- | -------- | ---------------------------------------------------------- |
-| Root          | `link`                | `<a>`    | The target element.                                        |
-| Icon          | `link.icon`           | wrapper  | Leading icon. Decorative.                                  |
-| Label         | `link.label`          | `<span>` | The `children`.                                            |
-| Trailing icon | `link.trailing-icon`  | wrapper  | Decorative. Holds the external-link icon when `external`.  |
-| External hint | `link.external-hint`  | `<span>` | Visually hidden text. Only when `external`.                |
+| Part          | `data-ui`            | Element  | Notes                                                     |
+| ------------- | -------------------- | -------- | --------------------------------------------------------- |
+| Root          | `link`               | `<a>`    | The target element.                                       |
+| Icon          | `link.icon`          | wrapper  | Leading icon. Decorative.                                 |
+| Label         | `link.label`         | `<span>` | The `children`.                                           |
+| Trailing icon | `link.trailing-icon` | wrapper  | Decorative. Holds the external-link icon when `external`. |
+| External hint | `link.external-hint` | `<span>` | Visually hidden text. Only when `external`.               |
 
 ## API
 
@@ -38,20 +38,20 @@ Use something else when:
 
 Rest props go to the `<a>`. The props type extends `HTMLAnchorAttributes`.
 
-| Prop           | Type                       | Default      | Notes                                                                                             |
-| -------------- | -------------------------- | ------------ | ------------------------------------------------------------------------------------------------- |
-| `href`         | `string`                   | required     | Where it goes.                                                                                    |
-| `variant`      | `ButtonVariant`            | `"text"`     | `text` for links in running text; the others make the link look like a button.                    |
-| `tone`         | `ButtonTone`               | `"neutral"`  | As `Button`.                                                                                      |
-| `size`         | `Size`                     | from density | As `Button`. Ignored by the `text` variant, which takes its size from the text around it.         |
-| `external`     | `boolean`                  | `false`      | Opens in a new tab and says so. See [Behavior](#behavior).                                        |
-| `disabled`     | `boolean`                  | `false`      | See [Behavior](#behavior).                                                                        |
-| `icon`         | `IconSource`               | —            | Leading icon.                                                                                     |
-| `trailingIcon` | `IconSource`               | —            | Trailing icon. With `external`, it replaces the external-link icon.                               |
-| `children`     | `Snippet`                  | —            | The link text. Required unless `aria-label` is passed (an icon-only link).                        |
-| `class`        | `ClassValue`               | —            | Root.                                                                                             |
-| `classes`      | parts: `icon`, `label`, `trailingIcon`, `externalHint` | — |                                                                                  |
-| `ref`          | `HTMLAnchorElement \| null` | `null`      | Bindable.                                                                                         |
+| Prop           | Type                                                   | Default      | Notes                                                                                     |
+| -------------- | ------------------------------------------------------ | ------------ | ----------------------------------------------------------------------------------------- |
+| `href`         | `string`                                               | required     | Where it goes.                                                                            |
+| `variant`      | `ButtonVariant`                                        | `"text"`     | `text` for links in running text; the others make the link look like a button.            |
+| `tone`         | `ButtonTone`                                           | `"neutral"`  | As `Button`.                                                                              |
+| `size`         | `Size`                                                 | from density | As `Button`. Ignored by the `text` variant, which takes its size from the text around it. |
+| `external`     | `boolean`                                              | `false`      | Opens in a new tab and says so. See [Behavior](#behavior).                                |
+| `disabled`     | `boolean`                                              | `false`      | See [Behavior](#behavior).                                                                |
+| `icon`         | `IconSource`                                           | —            | Leading icon.                                                                             |
+| `trailingIcon` | `IconSource`                                           | —            | Trailing icon. With `external`, it replaces the external-link icon.                       |
+| `children`     | `Snippet`                                              | —            | The link text. Required unless `aria-label` is passed (an icon-only link).                |
+| `class`        | `ClassValue`                                           | —            | Root.                                                                                     |
+| `classes`      | parts: `icon`, `label`, `trailingIcon`, `externalHint` | —            |                                                                                           |
+| `ref`          | `HTMLAnchorElement \| null`                            | `null`       | Bindable.                                                                                 |
 
 ### Snippets
 
@@ -98,10 +98,10 @@ None. Focus it through `ref`.
 
 ## Keyboard
 
-| Key                | Action                                |
-| ------------------ | ------------------------------------- |
-| `Enter`            | Follows the link.                     |
-| `Tab`, `Shift+Tab` | Moves focus to and from the link.     |
+| Key                | Action                            |
+| ------------------ | --------------------------------- |
+| `Enter`            | Follows the link.                 |
+| `Tab`, `Shift+Tab` | Moves focus to and from the link. |
 
 `Space` does not activate a link, whatever it looks like. A disabled link
 is not in the tab order.
@@ -138,11 +138,11 @@ recipe, exactly like a button of the same variant, tone and size.
 `recipes.link` is applied after it and is empty by default; it exists so a
 project can restyle links without touching buttons:
 
-| Key                                                  | Styles                               |
-| ---------------------------------------------------- | ------------------------------------ |
-| `base`                                               | Anything links add to the button base |
-| `variants.<variant>`                                 | Link-only additions per variant      |
-| `parts.icon`, `parts.label`, `parts.trailingIcon`, `parts.externalHint` | The parts          |
+| Key                                                                     | Styles                                |
+| ----------------------------------------------------------------------- | ------------------------------------- |
+| `base`                                                                  | Anything links add to the button base |
+| `variants.<variant>`                                                    | Link-only additions per variant       |
+| `parts.icon`, `parts.label`, `parts.trailingIcon`, `parts.externalHint` | The parts                             |
 
 Because both elements share one recipe, its interaction and disabled
 styles must match a `<button>` and an `<a>` alike: `:not(:disabled)`
@@ -168,9 +168,7 @@ gates hover, and the disabled appearance covers `aria-disabled="true"`
 <Link href="https://example.com/terms" external>Terms of service</Link>
 
 <!-- Navigation: the current page -->
-<Link href="/orders" variant="ghost" aria-current={isOrders ? "page" : undefined}>
-  Orders
-</Link>
+<Link href="/orders" variant="ghost" aria-current={isOrders ? "page" : undefined}>Orders</Link>
 
 <!-- Icon-only -->
 <Link href="/" variant="ghost" icon={HomeIcon} aria-label="Home" />
@@ -226,7 +224,7 @@ gates hover, and the disabled appearance covers `aria-disabled="true"`
 
 ## Open questions
 
-| #   | Question                                                                                                      | Leaning                                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| LK1 | Do icon-only links need the `IconButton` treatment (a required `label` and a built-in tooltip)?               | Not in 1.0. `aria-label` plus an `icon` covers it; add an `IconLink` if the missing tooltip is felt. |
-| LK2 | Should a link to another origin be treated as `external` automatically?                                       | No. Whether a link opens a new tab is a product decision made per link, and guessing the origin differs between server and client. |
+| #   | Question                                                                                        | Leaning                                                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| LK1 | Do icon-only links need the `IconButton` treatment (a required `label` and a built-in tooltip)? | Not in 1.0. `aria-label` plus an `icon` covers it; add an `IconLink` if the missing tooltip is felt.                               |
+| LK2 | Should a link to another origin be treated as `external` automatically?                         | No. Whether a link opens a new tab is a product decision made per link, and guessing the origin differs between server and client. |

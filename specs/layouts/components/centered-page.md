@@ -1,6 +1,6 @@
 # CenteredPage
 
-Status: In review · Tier 1.0 · Phase L1 · v0: `CenteredPage`, reworked
+Status: Approved · Tier 1.0 · Phase L1 · v0: `CenteredPage`, reworked
 
 ## Purpose
 
@@ -10,20 +10,20 @@ settings form, a confirmation, an error page. The card is a core
 
 Use something else when:
 
-| Need                                         | Use                                             |
-| -------------------------------------------- | ----------------------------------------------- |
-| A full page of content                       | [`Page`](page.md)                               |
-| A card above the current page                | Core [`Dialog`](../../core/components/dialog.md) |
-| "Nothing here" inside a page                 | Core `EmptyState`                               |
+| Need                          | Use                                              |
+| ----------------------------- | ------------------------------------------------ |
+| A full page of content        | [`Page`](page.md)                                |
+| A card above the current page | Core [`Dialog`](../../core/components/dialog.md) |
+| "Nothing here" inside a page  | Core `EmptyState`                                |
 
 ## Anatomy
 
-| Part   | `data-ui`              | Element     | Notes                                                        |
-| ------ | ---------------------- | ----------- | ------------------------------------------------------------ |
-| Root   | `centered-page`        | `<div>`     | Fills the space and centers the column. Takes `class`.       |
-| Column | `centered-page.column` | `<div>`     | The width-capped column holding card and footer.             |
+| Part   | `data-ui`              | Element     | Notes                                                              |
+| ------ | ---------------------- | ----------- | ------------------------------------------------------------------ |
+| Root   | `centered-page`        | `<div>`     | Fills the space and centers the column. Takes `class`.             |
+| Column | `centered-page.column` | `<div>`     | The width-capped column holding card and footer.                   |
 | Card   | `centered-page.card`   | core `Tile` | The target element. The main landmark. Holds title and `children`. |
-| Footer | `centered-page.footer` | `<div>`     | Only with the `footer` snippet. A quiet line under the card. |
+| Footer | `centered-page.footer` | `<div>`     | Only with the `footer` snippet. A quiet line under the card.       |
 
 ## API
 
@@ -35,22 +35,22 @@ None.
 
 Rest props go to the card.
 
-| Prop          | Type                  | Default  | Notes                                                              |
-| ------------- | --------------------- | -------- | ------------------------------------------------------------------ |
-| `title`       | `string \| Snippet`   | —        | The card's heading, and the page's `<h1>`.                         |
-| `description` | `string \| Snippet`   | —        | Supporting text under the title. Needs `title`.                    |
-| `size`        | `Size`                | `"md"`   | The card's width. Not taken from density.                          |
-| `children`    | `Snippet`             | required | The card's content.                                                |
-| `class`       | `ClassValue`          | —        | Root.                                                              |
-| `classes`     | parts: `column`, `card`, `footer` | — |                                                               |
-| `ref`         | `HTMLElement \| null` | `null`   | Bindable. The card.                                                |
+| Prop          | Type                              | Default  | Notes                                           |
+| ------------- | --------------------------------- | -------- | ----------------------------------------------- |
+| `title`       | `string \| Snippet`               | —        | The card's heading, and the page's `<h1>`.      |
+| `description` | `string \| Snippet`               | —        | Supporting text under the title. Needs `title`. |
+| `size`        | `Size`                            | `"md"`   | The card's width. Not taken from density.       |
+| `children`    | `Snippet`                         | required | The card's content.                             |
+| `class`       | `ClassValue`                      | —        | Root.                                           |
+| `classes`     | parts: `column`, `card`, `footer` | —        |                                                 |
+| `ref`         | `HTMLElement \| null`             | `null`   | Bindable. The card.                             |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                                          |
-| ---------- | -------- | -------------------------------------------------------------- |
-| `children` | —        | Required.                                                      |
-| `footer`   | —        | Optional. Under the card: a sign-up link, legal fine print.    |
+| Snippet    | Argument | Notes                                                       |
+| ---------- | -------- | ----------------------------------------------------------- |
+| `children` | —        | Required.                                                   |
+| `footer`   | —        | Optional. Under the card: a sign-up link, legal fine print. |
 
 ### Callbacks
 

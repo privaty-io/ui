@@ -1,6 +1,6 @@
 # Breadcrumbs
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -9,24 +9,24 @@ above it: Suppliers › Nordlys ApS › Orders.
 
 Use something else when:
 
-| Need                                         | Use                                               |
-| -------------------------------------------- | ------------------------------------------------- |
-| The site's main navigation                   | The navigation components in `@privaty/ui-layouts` |
-| Steps of a flow the user moves through       | `Stepper` (later)                                 |
-| A single link back                           | [`Link`](./link.md) with a `chevronLeft` icon     |
-| Switching between views of one page          | [`Tabs`](./tabs.md)                               |
+| Need                                   | Use                                                |
+| -------------------------------------- | -------------------------------------------------- |
+| The site's main navigation             | The navigation components in `@privaty/ui-layouts` |
+| Steps of a flow the user moves through | `Stepper` (later)                                  |
+| A single link back                     | [`Link`](./link.md) with a `chevronLeft` icon      |
+| Switching between views of one page    | [`Tabs`](./tabs.md)                                |
 
 ## Anatomy
 
-| Part      | `data-ui`               | Element   | Notes                                                             |
-| --------- | ----------------------- | --------- | ----------------------------------------------------------------- |
-| Root      | `breadcrumbs`           | `<nav>`   | The target element. A navigation landmark.                        |
-| List      | `breadcrumbs.list`      | `<ol>`    |                                                                   |
-| Item      | `breadcrumbs.item`      | `<li>`    | One level.                                                        |
-| Link      | `breadcrumbs.link`      | `<a>`     | Every level but the last. A [`Link`](./link.md).                  |
-| Text      | `breadcrumbs.text`      | `<span>`  | A level other than the last that has no `href`. Not a link.       |
-| Current   | `breadcrumbs.current`   | `<span>`  | The last level: the current page. Not a link.                     |
-| Separator | `breadcrumbs.separator` | icon      | Between items. Decorative.                                        |
+| Part      | `data-ui`               | Element    | Notes                                                                |
+| --------- | ----------------------- | ---------- | -------------------------------------------------------------------- |
+| Root      | `breadcrumbs`           | `<nav>`    | The target element. A navigation landmark.                           |
+| List      | `breadcrumbs.list`      | `<ol>`     |                                                                      |
+| Item      | `breadcrumbs.item`      | `<li>`     | One level.                                                           |
+| Link      | `breadcrumbs.link`      | `<a>`      | Every level but the last. A [`Link`](./link.md).                     |
+| Text      | `breadcrumbs.text`      | `<span>`   | A level other than the last that has no `href`. Not a link.          |
+| Current   | `breadcrumbs.current`   | `<span>`   | The last level: the current page. Not a link.                        |
+| Separator | `breadcrumbs.separator` | icon       | Between items. Decorative.                                           |
 | More      | `breadcrumbs.more`      | `<button>` | Only when levels are collapsed. Opens a [`Menu`](./menu.md) of them. |
 
 ## API
@@ -50,18 +50,18 @@ interface BreadcrumbItem {
 Rest props go to the `<nav>`. The props type extends
 `HTMLAttributes<HTMLElement>`.
 
-| Prop       | Type                  | Default  | Notes                                                                                   |
-| ---------- | --------------------- | -------- | --------------------------------------------------------------------------------------- |
-| `items`    | `readonly T[]`        | required | From the top level down. The last one is the current page.                              |
-| `maxItems` | `number`              | —        | Collapse the middle when there are more levels than this, even if they would fit.       |
-| `class`    | `ClassValue`          | —        | Root.                                                                                   |
-| `classes`  | parts: `list`, `item`, `link`, `text`, `current`, `separator`, `more` | — |                                              |
-| `ref`      | `HTMLElement \| null` | `null`   | Bindable.                                                                               |
+| Prop       | Type                                                                  | Default  | Notes                                                                             |
+| ---------- | --------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
+| `items`    | `readonly T[]`                                                        | required | From the top level down. The last one is the current page.                        |
+| `maxItems` | `number`                                                              | —        | Collapse the middle when there are more levels than this, even if they would fit. |
+| `class`    | `ClassValue`                                                          | —        | Root.                                                                             |
+| `classes`  | parts: `list`, `item`, `link`, `text`, `current`, `separator`, `more` | —        |                                                                                   |
+| `ref`      | `HTMLElement \| null`                                                 | `null`   | Bindable.                                                                         |
 
 ### Snippets
 
-| Snippet | Argument            | Notes                                                                           |
-| ------- | ------------------- | ------------------------------------------------------------------------------- |
+| Snippet | Argument            | Notes                                                                                                                  |
+| ------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `item`  | `{ item, current }` | Replaces the content inside a level's link or current-page text. The link, the list structure and the separators stay. |
 
 ### Callbacks
@@ -105,11 +105,11 @@ None.
 
 ## Keyboard
 
-| Key                | Action                                                         |
-| ------------------ | -------------------------------------------------------------- |
-| `Tab`, `Shift+Tab` | Through the links and the more button, in order.               |
-| `Enter`            | Follows the focused link; on the more button, opens the menu.  |
-| `Space`            | On the more button: opens the menu.                            |
+| Key                | Action                                                        |
+| ------------------ | ------------------------------------------------------------- |
+| `Tab`, `Shift+Tab` | Through the links and the more button, in order.              |
+| `Enter`            | Follows the focused link; on the more button, opens the menu. |
+| `Space`            | On the more button: opens the menu.                           |
 
 The current page is not a tab stop. Inside the menu, the keys are the
 [`Menu`](./menu.md#keyboard)'s.
@@ -214,7 +214,7 @@ separators), `--ui-breadcrumbs-item-max-width` (where a label is clipped).
 
 ## Open questions
 
-| #   | Question                                                                                  | Leaning                                                                        |
-| --- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| BC1 | Should the layouts package derive `items` from the route automatically?                   | That is the layouts package's decision; core takes `items` and nothing else.   |
-| BC2 | On a compact viewport, show only a back link to the parent instead of a collapsed trail?  | No in 1.x: the collapsing rule already leaves the parent visible when it fits. |
+| #   | Question                                                                                 | Leaning                                                                        |
+| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| BC1 | Should the layouts package derive `items` from the route automatically?                  | That is the layouts package's decision; core takes `items` and nothing else.   |
+| BC2 | On a compact viewport, show only a back link to the parent instead of a collapsed trail? | No in 1.x: the collapsing rule already leaves the parent visible when it fits. |

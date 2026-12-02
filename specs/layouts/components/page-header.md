@@ -1,6 +1,6 @@
 # PageHeader
 
-Status: In review · Tier 1.0 · Phase L1 · v0: new
+Status: Approved · Tier 1.0 · Phase L1 · v0: new
 
 ## Purpose
 
@@ -13,24 +13,24 @@ header with breadcrumbs or a back link, or inside a `bare` scaffold.
 
 Use something else when:
 
-| Need                                  | Use                                                        |
-| ------------------------------------- | ---------------------------------------------------------- |
-| The title row of a tile               | Core [`TileHeader`](../../core/components/tile-header.md)  |
-| The application's top bar             | [`Header`](header.md)                                      |
-| A heading inside content              | A plain heading element                                    |
+| Need                      | Use                                                       |
+| ------------------------- | --------------------------------------------------------- |
+| The title row of a tile   | Core [`TileHeader`](../../core/components/tile-header.md) |
+| The application's top bar | [`Header`](header.md)                                     |
+| A heading inside content  | A plain heading element                                   |
 
 ## Anatomy
 
-| Part        | `data-ui`                 | Element  | Notes                                                           |
-| ----------- | ------------------------- | -------- | --------------------------------------------------------------- |
-| Root        | `page-header`             | `<div>`  | The target element.                                             |
-| Breadcrumbs | `page-header.breadcrumbs` | `<div>`  | Only with the `breadcrumbs` snippet. Above the title row.       |
-| Leading     | `page-header.leading`     | `<div>`  | Only with the `leading` snippet. Before the title.              |
-| Back        | `page-header.back`        | core `Link`, icon only | Only with `backHref`. Before the title.           |
-| Title       | `page-header.title`       | `<h1>`   |                                                                 |
-| Description | `page-header.description` | `<p>`    | Only with `description`.                                        |
-| Actions     | `page-header.actions`     | `<div>`  | Only with the `actions` snippet. At the end of the title row.   |
-| Content     | `page-header.content`     | `<div>`  | Only with `children`. A row under the title.                    |
+| Part        | `data-ui`                 | Element                | Notes                                                         |
+| ----------- | ------------------------- | ---------------------- | ------------------------------------------------------------- |
+| Root        | `page-header`             | `<div>`                | The target element.                                           |
+| Breadcrumbs | `page-header.breadcrumbs` | `<div>`                | Only with the `breadcrumbs` snippet. Above the title row.     |
+| Leading     | `page-header.leading`     | `<div>`                | Only with the `leading` snippet. Before the title.            |
+| Back        | `page-header.back`        | core `Link`, icon only | Only with `backHref`. Before the title.                       |
+| Title       | `page-header.title`       | `<h1>`                 |                                                               |
+| Description | `page-header.description` | `<p>`                  | Only with `description`.                                      |
+| Actions     | `page-header.actions`     | `<div>`                | Only with the `actions` snippet. At the end of the title row. |
+| Content     | `page-header.content`     | `<div>`                | Only with `children`. A row under the title.                  |
 
 ## API
 
@@ -44,25 +44,25 @@ Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined: ours is the
 visible heading).
 
-| Prop          | Type                     | Default                  | Notes                                                              |
-| ------------- | ------------------------ | ------------------------ | ------------------------------------------------------------------ |
-| `title`       | `string \| Snippet`      | required                 | The page's heading.                                                |
-| `description` | `string \| Snippet`      | —                        | Muted text under the title.                                        |
-| `backHref`    | `string`                 | —                        | Shows a back link to this address before the title.                |
-| `backLabel`   | `string`                 | `labels.pageHeader.back` | The back link's accessible name. Say where it goes: "Back to orders". |
-| `class`       | `ClassValue`             | —                        | Root.                                                              |
-| `classes`     | parts: `breadcrumbs`, `leading`, `back`, `title`, `description`, `actions`, `content` | — |                         |
-| `ref`         | `HTMLDivElement \| null` | `null`                   | Bindable.                                                          |
+| Prop          | Type                                                                                  | Default                  | Notes                                                                 |
+| ------------- | ------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| `title`       | `string \| Snippet`                                                                   | required                 | The page's heading.                                                   |
+| `description` | `string \| Snippet`                                                                   | —                        | Muted text under the title.                                           |
+| `backHref`    | `string`                                                                              | —                        | Shows a back link to this address before the title.                   |
+| `backLabel`   | `string`                                                                              | `labels.pageHeader.back` | The back link's accessible name. Say where it goes: "Back to orders". |
+| `class`       | `ClassValue`                                                                          | —                        | Root.                                                                 |
+| `classes`     | parts: `breadcrumbs`, `leading`, `back`, `title`, `description`, `actions`, `content` | —                        |                                                                       |
+| `ref`         | `HTMLDivElement \| null`                                                              | `null`                   | Bindable.                                                             |
 
 ### Snippets
 
 All optional. Each works inline or as an attribute.
 
-| Snippet       | Argument | Notes                                                                                          |
-| ------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| `breadcrumbs` | —        | The trail above the title: core's `Breadcrumbs`, or any content.                               |
-| `leading`     | —        | Before the title: a [`SidebarToggle`](sidebar-toggle.md), an avatar, a status icon.            |
-| `actions`     | —        | The page's actions, at the end.                                                                |
+| Snippet       | Argument | Notes                                                                                                 |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| `breadcrumbs` | —        | The trail above the title: core's `Breadcrumbs`, or any content.                                      |
+| `leading`     | —        | Before the title: a [`SidebarToggle`](sidebar-toggle.md), an avatar, a status icon.                   |
+| `actions`     | —        | The page's actions, at the end.                                                                       |
 | `children`    | —        | A row under the title: sub-navigation ([`NavList`](nav-list.md) with `variant="underline"`), filters. |
 
 ### Callbacks
@@ -201,6 +201,6 @@ type step).
 
 ## Open questions
 
-| #    | Question                                                                             | Leaning                                                                                       |
-| ---- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| LY16 | Should the heading level be configurable, for a `PageHeader` used inside a pane?      | No. Inside a pane the header is a `TileHeader`. One `PageHeader`, one `<h1>`.                  |
+| #    | Question                                                                         | Leaning                                                                       |
+| ---- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| LY16 | Should the heading level be configurable, for a `PageHeader` used inside a pane? | No. Inside a pane the header is a `TileHeader`. One `PageHeader`, one `<h1>`. |

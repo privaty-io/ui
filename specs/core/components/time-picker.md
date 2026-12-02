@@ -1,6 +1,6 @@
 # TimePicker
 
-Status: In review · Tier 1.0 · Phase 5 · v0: new
+Status: Approved · Tier 1.0 · Phase 5 · v0: new
 
 ## Purpose
 
@@ -27,16 +27,16 @@ of [`TimeInput`](./time-input.md#anatomy) under this component's name
 (`time-picker.control`, `.leading`, `.input`, `.segment`, `.literal`,
 `.trailing`, `.clear`), plus:
 
-| Part         | `data-ui`                  | Element    | Notes                                                          |
-| ------------ | -------------------------- | ---------- | -------------------------------------------------------------- |
-| Root         | `time-picker`              | `<div>`    | The field wrapper. Takes `class`.                              |
-| Button       | `time-picker.button`       | `<button>` | The clock button at the end of the box. Opens and closes the popup. A tab stop. |
-| Popup        | `time-picker.popup`        | `<div>`    | Top layer. Anchored panel, or the content of a bottom sheet.   |
-| Listbox      | `time-picker.listbox`      | `<div>`    | The scrolling list of times.                                   |
-| Option       | `time-picker.option`       | `<div>`    | One time.                                                      |
-| Option check | `time-picker.option-check` | icon       | Marks the selected time.                                       |
+| Part         | `data-ui`                  | Element    | Notes                                                                               |
+| ------------ | -------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| Root         | `time-picker`              | `<div>`    | The field wrapper. Takes `class`.                                                   |
+| Button       | `time-picker.button`       | `<button>` | The clock button at the end of the box. Opens and closes the popup. A tab stop.     |
+| Popup        | `time-picker.popup`        | `<div>`    | Top layer. Anchored panel, or the content of a bottom sheet.                        |
+| Listbox      | `time-picker.listbox`      | `<div>`    | The scrolling list of times.                                                        |
+| Option       | `time-picker.option`       | `<div>`    | One time.                                                                           |
+| Option check | `time-picker.option-check` | icon       | Marks the selected time.                                                            |
 | Footer       | `time-picker.footer`       | `<div>`    | Sheet presentation only, when clearable and a value is set. Holds the Clear action. |
-| Clear action | `time-picker.clear-action` | `<button>` | Sheet presentation only, when clearable and a value is set.    |
+| Clear action | `time-picker.clear-action` | `<button>` | Sheet presentation only, when clearable and a value is set.                         |
 
 In the sheet presentation the chrome around the list (backdrop, handle,
 heading, close button) is the [`Sheet`](./sheet.md)'s and carries the
@@ -85,8 +85,8 @@ Rest props go to the input group (`time-picker.input`).
 
 **Its own:**
 
-| Prop   | Type     | Default | Notes                                                                                                   |
-| ------ | -------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| Prop   | Type     | Default | Notes                                                                                                          |
+| ------ | -------- | ------- | -------------------------------------------------------------------------------------------------------------- |
 | `step` | `number` | `30`    | Minutes between the times in the list. Also what the arrow keys move the minute segment by, as in `TimeInput`. |
 
 ### Snippets
@@ -95,11 +95,11 @@ Rest props go to the input group (`time-picker.input`).
 
 ### Callbacks
 
-| Callback        | Arguments                                   | Notes                                                        |
-| --------------- | ------------------------------------------- | ------------------------------------------------------------ |
-| `onvaluechange` | `(value, TimeInputDetail)`                  | From typing and from picking.                                |
-| `onvaluecommit` | `(value, TimeInputDetail)`                  | As `TimeInput`, and immediately for a pick from the list.    |
-| `onopenchange`  | `(open, { reason: TimePickerCloseReason })` |                                                              |
+| Callback        | Arguments                                   | Notes                                                     |
+| --------------- | ------------------------------------------- | --------------------------------------------------------- |
+| `onvaluechange` | `(value, TimeInputDetail)`                  | From typing and from picking.                             |
+| `onvaluecommit` | `(value, TimeInputDetail)`                  | As `TimeInput`, and immediately for a pick from the list. |
+| `onopenchange`  | `(open, { reason: TimePickerCloseReason })` |                                                           |
 
 ### Exported methods
 
@@ -168,28 +168,28 @@ footer offers a "Clear" action (`time-picker.clear-action`, named by
 **In the field**: every key of [`TimeInput`](./time-input.md#keyboard),
 plus:
 
-| Key                 | Action                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `Alt+ArrowDown`     | Opens the popup and moves focus into the list.                                          |
-| `Tab`, `Shift+Tab`  | The segments are one tab stop and the clock button is the next; then out of the control. |
+| Key                | Action                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `Alt+ArrowDown`    | Opens the popup and moves focus into the list.                                           |
+| `Tab`, `Shift+Tab` | The segments are one tab stop and the clock button is the next; then out of the control. |
 
 **On the clock button**
 
-| Key                 | Action                                                              |
-| ------------------- | ------------------------------------------------------------------- |
-| `Enter`, `Space`    | Opens the popup and moves focus into the list; closes it when open. |
+| Key              | Action                                                              |
+| ---------------- | ------------------------------------------------------------------- |
+| `Enter`, `Space` | Opens the popup and moves focus into the list; closes it when open. |
 
 **In the list**
 
-| Key                    | Action                                                                  |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `ArrowDown`, `ArrowUp` | Next or previous time. Stops at the ends.                               |
-| `Home`, `End`          | First or last time.                                                     |
-| `PageDown`, `PageUp`   | Ten times down or up.                                                   |
-| Digits                 | Typeahead on the displayed time.                                        |
-| `Enter`, `Space`       | Chooses the focused time and closes.                                    |
-| `Escape`, `Alt+ArrowUp` | Closes without changing the value; focus returns to the field.         |
-| `Tab`, `Shift+Tab`     | Popover: leaves the popup and closes it without choosing. Sheet: cycles through the list, the Clear action and the sheet's close button. |
+| Key                     | Action                                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ArrowDown`, `ArrowUp`  | Next or previous time. Stops at the ends.                                                                                                |
+| `Home`, `End`           | First or last time.                                                                                                                      |
+| `PageDown`, `PageUp`    | Ten times down or up.                                                                                                                    |
+| Digits                  | Typeahead on the displayed time.                                                                                                         |
+| `Enter`, `Space`        | Chooses the focused time and closes.                                                                                                     |
+| `Escape`, `Alt+ArrowUp` | Closes without changing the value; focus returns to the field.                                                                           |
+| `Tab`, `Shift+Tab`      | Popover: leaves the popup and closes it without choosing. Sheet: cycles through the list, the Clear action and the sheet's close button. |
 
 ## Accessibility
 
@@ -314,8 +314,8 @@ shared `sheet` recipe.
 
 ## Open questions
 
-| #   | Question                                                                                               | Leaning                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| TP1 | Should the list interval be a separate prop, so `step` keeps one default (1) in both time controls?    | Keep one prop. If the differing default causes confusion in use, split it then.               |
-| TP2 | Hour and minute columns instead of one list, for picking any minute by pointer?                        | Not in 1.0. Typing covers any minute; add a `variant` later if touch users need it.           |
-| TP3 | A way to rule out single times in the list (`isTimeDisabled`)?                                         | Not in 1.0.                                                                                   |
+| #   | Question                                                                                            | Leaning                                                                             |
+| --- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| TP1 | Should the list interval be a separate prop, so `step` keeps one default (1) in both time controls? | Keep one prop. If the differing default causes confusion in use, split it then.     |
+| TP2 | Hour and minute columns instead of one list, for picking any minute by pointer?                     | Not in 1.0. Typing covers any minute; add a `variant` later if touch users need it. |
+| TP3 | A way to rule out single times in the list (`isTimeDisabled`)?                                      | Not in 1.0.                                                                         |

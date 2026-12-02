@@ -1,6 +1,6 @@
 # SidebarToggle
 
-Status: In review · Tier 1.0 · Phase L3 · v0: new (each project hand-built
+Status: Approved · Tier 1.0 · Phase L3 · v0: new (each project hand-built
 it)
 
 ## Purpose
@@ -13,15 +13,15 @@ a toggle somewhere else.
 
 Use something else when:
 
-| Need                                         | Use                                                      |
-| -------------------------------------------- | -------------------------------------------------------- |
-| Opening a drawer that is not the sidebar     | Core `Drawer` with its `trigger`                         |
-| Any other icon action                        | Core [`IconButton`](../../core/components/icon-button.md) |
+| Need                                     | Use                                                       |
+| ---------------------------------------- | --------------------------------------------------------- |
+| Opening a drawer that is not the sidebar | Core `Drawer` with its `trigger`                          |
+| Any other icon action                    | Core [`IconButton`](../../core/components/icon-button.md) |
 
 ## Anatomy
 
-| Part | `data-ui`        | Element           | Notes                                              |
-| ---- | ---------------- | ----------------- | -------------------------------------------------- |
+| Part | `data-ui`        | Element           | Notes                                                |
+| ---- | ---------------- | ----------------- | ---------------------------------------------------- |
 | Root | `sidebar-toggle` | core `IconButton` | The target element. Its parts are the icon button's. |
 
 ## API
@@ -37,12 +37,12 @@ type SidebarToggleShowOn = "always" | "compact" | "wide";
 Rest props go to the `IconButton`, including its `variant`, `tone` and
 `size`.
 
-| Prop     | Type                  | Default                    | Notes                                                                                   |
-| -------- | --------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
-| `showOn` | `SidebarToggleShowOn` | `"always"`                 | Which viewports the button is shown on: all, compact only, or everything but compact.   |
-| `label`  | `string`              | from config, by state      | The accessible name and tooltip. See [Accessibility](#accessibility).                   |
-| `class`  | `ClassValue`          | —                          | Root.                                                                                   |
-| `ref`    | `HTMLButtonElement \| null` | `null`               | Bindable.                                                                               |
+| Prop     | Type                        | Default               | Notes                                                                                 |
+| -------- | --------------------------- | --------------------- | ------------------------------------------------------------------------------------- |
+| `showOn` | `SidebarToggleShowOn`       | `"always"`            | Which viewports the button is shown on: all, compact only, or everything but compact. |
+| `label`  | `string`                    | from config, by state | The accessible name and tooltip. See [Accessibility](#accessibility).                 |
+| `class`  | `ClassValue`                | —                     | Root.                                                                                 |
+| `ref`    | `HTMLButtonElement \| null` | `null`                | Bindable.                                                                             |
 
 ### Snippets
 
@@ -82,10 +82,10 @@ None.
 
 ## Keyboard
 
-| Key                | Action                                                        |
-| ------------------ | ------------------------------------------------------------- |
-| `Enter`, `Space`   | Toggles the sidebar, or opens the drawer.                     |
-| `Tab`, `Shift+Tab` | Moves focus to and from the button.                           |
+| Key                | Action                                    |
+| ------------------ | ----------------------------------------- |
+| `Enter`, `Space`   | Toggles the sidebar, or opens the drawer. |
+| `Tab`, `Shift+Tab` | Moves focus to and from the button.       |
 
 ## Accessibility
 

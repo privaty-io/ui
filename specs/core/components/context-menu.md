@@ -1,6 +1,6 @@
 # ContextMenu
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -20,16 +20,16 @@ visible, usually a `Menu` behind a "more" button with the same items.
 
 Use something else when:
 
-| Need                                         | Use                    |
-| -------------------------------------------- | ---------------------- |
-| Actions behind a visible button              | `Menu`                 |
-| A panel at a point, not a list of actions    | `Popover` with an `anchor` rect |
+| Need                                      | Use                             |
+| ----------------------------------------- | ------------------------------- |
+| Actions behind a visible button           | `Menu`                          |
+| A panel at a point, not a list of actions | `Popover` with an `anchor` rect |
 
 ## Anatomy
 
-| Part    | `data-ui` | Element        | Notes                                                                 |
-| ------- | --------- | -------------- | --------------------------------------------------------------------- |
-| Area    | —         | the consumer's | Rendered by the `trigger` snippet. Not wrapped. The region the menu applies to. |
+| Part    | `data-ui` | Element        | Notes                                                                                         |
+| ------- | --------- | -------------- | --------------------------------------------------------------------------------------------- |
+| Area    | —         | the consumer's | Rendered by the `trigger` snippet. Not wrapped. The region the menu applies to.               |
 | Surface | `menu`    | `<div>`        | The root and target element. A menu surface, with all of [`Menu`'s parts](./menu.md#anatomy). |
 
 The surface and everything in it carry `Menu`'s `data-ui` names, plus
@@ -62,26 +62,26 @@ Rest props go to the surface.
 Not taken: `placement`, `offset`, `matchAnchorWidth`, `anchor`. The menu is
 placed at the point it was asked for.
 
-| Prop       | Type                     | Default | Notes                                                                                     |
-| ---------- | ------------------------ | ------- | ----------------------------------------------------------------------------------------- |
+| Prop       | Type                     | Default | Notes                                                                                                                                     |
+| ---------- | ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`    | `string \| Snippet`      | —       | Names the menu and is the heading in the sheet presentation. Without it the name comes from config. Redefines the HTML `title` attribute. |
-| `disabled` | `boolean`                | `false` | The area behaves as if there were no context menu: the platform's own menu appears.       |
-| `class`    | `ClassValue`             | —       | Surface.                                                                                  |
-| `classes`  | as `Menu`                | —       |                                                                                           |
-| `ref`      | `HTMLDivElement \| null` | `null`  | Bindable. The surface.                                                                    |
+| `disabled` | `boolean`                | `false` | The area behaves as if there were no context menu: the platform's own menu appears.                                                       |
+| `class`    | `ClassValue`             | —       | Surface.                                                                                                                                  |
+| `classes`  | as `Menu`                | —       |                                                                                                                                           |
+| `ref`      | `HTMLDivElement \| null` | `null`  | Bindable. The surface.                                                                                                                    |
 
 ### Snippets
 
-| Snippet    | Argument          | Notes                                                                                           |
-| ---------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| Snippet    | Argument          | Notes                                                                                                                             |
+| ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `trigger`  | `{ props, open }` | Required. Spread `props` onto the element that is the area. See [Decisions](#decisions) for how this differs from other triggers. |
-| `children` | —                 | Required. `Menu`'s item components.                                                             |
+| `children` | —                 | Required. `Menu`'s item components.                                                                                               |
 
 ### Callbacks
 
-| Callback       | Arguments                                                    | Notes                                                                                  |
-| -------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `onopenchange` | `(open, { reason: ContextMenuCloseReason, target })`         | On opening, `reason` is `trigger` and `target` is the element that was pressed or focused, so one menu on a list can tell which row was meant. |
+| Callback       | Arguments                                            | Notes                                                                                                                                          |
+| -------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onopenchange` | `(open, { reason: ContextMenuCloseReason, target })` | On opening, `reason` is `trigger` and `target` is the element that was pressed or focused, so one menu on a list can tell which row was meant. |
 
 ### Exported methods
 
@@ -95,12 +95,12 @@ how it opens and where.
 
 ### Opening
 
-| How                                              | Where the menu appears                                   |
-| ------------------------------------------------ | -------------------------------------------------------- |
-| Right-click (or the platform's equivalent) in the area | At the pointer.                                    |
-| Long press in the area, on a coarse pointer      | As a bottom sheet ([gestures](../engines/gestures.md#long-press)). |
-| `Shift+F10` or the context-menu key, with focus on or inside the area | At the focused element.             |
-| `open` set from outside                          | At the area's top-left corner.                           |
+| How                                                                   | Where the menu appears                                             |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Right-click (or the platform's equivalent) in the area                | At the pointer.                                                    |
+| Long press in the area, on a coarse pointer                           | As a bottom sheet ([gestures](../engines/gestures.md#long-press)). |
+| `Shift+F10` or the context-menu key, with focus on or inside the area | At the focused element.                                            |
+| `open` set from outside                                               | At the area's top-left corner.                                     |
 
 - The platform's own context menu is suppressed in the area, and on touch
   so are the long-press callout and text selection.
@@ -150,9 +150,9 @@ the viewport ([presentation engine](../engines/presentation.md#choosing-a-presen
 
 **Focus on or inside the area, menu closed**
 
-| Key                                | Action                                              |
-| ---------------------------------- | --------------------------------------------------- |
-| `Shift+F10`, the context-menu key  | Opens the menu at the focused element.              |
+| Key                               | Action                                 |
+| --------------------------------- | -------------------------------------- |
+| `Shift+F10`, the context-menu key | Opens the menu at the focused element. |
 
 **Menu open**: the [`Menu` key table](./menu.md#keyboard), unchanged.
 
@@ -283,7 +283,7 @@ different. A project that wants them to differ styles against
 
 ## Open questions
 
-| #   | Question                                                                                                   | Leaning                                                                                                   |
-| --- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| CM1 | Should holding a modifier while right-clicking always give the platform's menu, as some browsers do anyway? | Leave it to the browser. Do not add a rule of our own.                                                    |
-| CM3 | Should the items receive the `target` (as an argument of `children`) so they need no outside state?        | Not in 1.x. `Menu`'s `children` takes no argument, and sharing the items snippet between the two matters more. |
+| #   | Question                                                                                                    | Leaning                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| CM1 | Should holding a modifier while right-clicking always give the platform's menu, as some browsers do anyway? | Leave it to the browser. Do not add a rule of our own.                                                         |
+| CM3 | Should the items receive the `target` (as an argument of `children`) so they need no outside state?         | Not in 1.x. `Menu`'s `children` takes no argument, and sharing the items snippet between the two matters more. |

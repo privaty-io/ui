@@ -34,15 +34,15 @@ drags to give one of them more room. It is a sizing control and nothing
 more (D5, D12): no docking, no rearranging, no popping out, no pane tree
 management. Use a plain grid when the proportions are fixed.
 
-| Prop          | Type                | Notes                                                              |
-| ------------- | ------------------- | ------------------------------------------------------------------ |
-| `start`, `end` | `Snippet`          | The two panes.                                                     |
-| `orientation` | `Orientation`       | `horizontal`: side by side. Default.                               |
-| `value`       | `number`            | Bindable. Size in px of the sized pane (v0: `size`, renamed because `size` is the shared `Size`). |
-| `sizedPane`   | `"start" \| "end"`  | Which pane `value` measures; the other takes the rest (v0: `sized`). |
-| `min`, `max`  | `number`            | Bounds in px, for drag and keys alike.                             |
-| `resetValue`  | `number`            | What a double press on the divider returns to (v0: `initial`).     |
-| `label`       | `string`            | Required. Names the divider ("Resize navigation").                 |
+| Prop           | Type               | Notes                                                                                             |
+| -------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `start`, `end` | `Snippet`          | The two panes.                                                                                    |
+| `orientation`  | `Orientation`      | `horizontal`: side by side. Default.                                                              |
+| `value`        | `number`           | Bindable. Size in px of the sized pane (v0: `size`, renamed because `size` is the shared `Size`). |
+| `sizedPane`    | `"start" \| "end"` | Which pane `value` measures; the other takes the rest (v0: `sized`).                              |
+| `min`, `max`   | `number`           | Bounds in px, for drag and keys alike.                                                            |
+| `resetValue`   | `number`           | What a double press on the divider returns to (v0: `initial`).                                    |
+| `label`        | `string`           | Required. Names the divider ("Resize navigation").                                                |
 
 Callbacks: `onvaluechange` while dragging, `onvaluecommit` on release, so a
 project can persist the size.
@@ -69,13 +69,13 @@ A button for the main action with an attached button that opens a menu of
 alternatives: "Save" with "Save and close", "Save as draft". Use a plain
 `Menu` when no action is the obvious default.
 
-| Prop                         | Type            | Notes                                              |
-| ---------------------------- | --------------- | -------------------------------------------------- |
+| Prop                                                                 | Type        | Notes                                                                       |
+| -------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------- |
 | `variant`, `tone`, `size`, `icon`, `loading`, `disabled`, `children` | as `Button` | The main action. `onclick` (and its promise handling) is the main action's. |
-| `menu`                       | `Snippet`       | The `MenuItem`s of the alternatives.               |
-| `menuLabel`                  | `string`        | Name of the menu button; default from config ("More options"). |
-| `open`                       | `boolean`       | Bindable. The menu.                                |
-| `placement`                  | `Placement`     | Default `"bottom-end"`.                            |
+| `menu`                                                               | `Snippet`   | The `MenuItem`s of the alternatives.                                        |
+| `menuLabel`                                                          | `string`    | Name of the menu button; default from config ("More options").              |
+| `open`                                                               | `boolean`   | Bindable. The menu.                                                         |
+| `placement`                                                          | `Placement` | Default `"bottom-end"`.                                                     |
 
 - **Behavior.** Two buttons joined into one shape with a divider line.
   While the main action is loading, both parts ignore activation.
@@ -94,14 +94,14 @@ A search-driven list of commands in a dialog: type a few letters, pick an
 action or a destination. Use a `Menu` for a handful of actions tied to one
 button, and `Combobox` for choosing a form value.
 
-| Prop          | Type                         | Notes                                                        |
-| ------------- | ---------------------------- | ------------------------------------------------------------ |
-| `open`        | `boolean`                    | Bindable.                                                    |
-| `options`     | option contract, plus `shortcut?` and `href?` per option | Grouped with `OptionGroup`.      |
-| `query`       | `string`                     | Bindable.                                                    |
-| `filter`      | as `Select`                  | `false` for server-side search with `onquerychange`.         |
-| `loading`     | `boolean`                    | Results are being fetched.                                   |
-| `placeholder` | `string`                     |                                                              |
+| Prop          | Type                                                     | Notes                                                |
+| ------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| `open`        | `boolean`                                                | Bindable.                                            |
+| `options`     | option contract, plus `shortcut?` and `href?` per option | Grouped with `OptionGroup`.                          |
+| `query`       | `string`                                                 | Bindable.                                            |
+| `filter`      | as `Select`                                              | `false` for server-side search with `onquerychange`. |
+| `loading`     | `boolean`                                                | Results are being fetched.                           |
+| `placeholder` | `string`                                                 |                                                      |
 
 Snippets: `option({ option, active, query })`, `empty({ query })`, `footer`.
 Callbacks: `onrun(value, { item })` when a command is chosen (not
@@ -129,14 +129,14 @@ Picks a numeric range by dragging two thumbs on one track: a price span, a
 year range. Use two `NumberInput`s when exact values matter more than the
 gesture.
 
-| Prop            | Type                                  | Notes                                           |
-| --------------- | ------------------------------------- | ----------------------------------------------- |
-| `value`         | `{ start: number; end: number }`      | Bindable. Always a full range; never empty.     |
-| `min`, `max`, `step` | `number`                         | As `Slider`.                                    |
-| `minDistance`   | `number`                              | Smallest allowed gap between the thumbs.        |
-| `startName`, `endName` | `string`                       | Two submitted fields ([field engine](../engines/field.md#form-participation)). |
-| `formatValue`   | as [`Slider`](./slider.md)            | Formats each thumb's value text.                |
-| `orientation`   | `Orientation`                         |                                                 |
+| Prop                   | Type                             | Notes                                                                          |
+| ---------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| `value`                | `{ start: number; end: number }` | Bindable. Always a full range; never empty.                                    |
+| `min`, `max`, `step`   | `number`                         | As `Slider`.                                                                   |
+| `minDistance`          | `number`                         | Smallest allowed gap between the thumbs.                                       |
+| `startName`, `endName` | `string`                         | Two submitted fields ([field engine](../engines/field.md#form-participation)). |
+| `formatValue`          | as [`Slider`](./slider.md)       | Formats each thumb's value text.                                               |
+| `orientation`          | `Orientation`                    |                                                                                |
 
 Field contract props apply (group control: `floating` renders as `top`).
 Callbacks: `onvaluechange`, `onvaluecommit` on release.
@@ -159,12 +159,12 @@ One box per character, for short codes: a one-time passcode, a
 confirmation code. Use `TextInput` for anything longer or of unknown
 length.
 
-| Prop        | Type                           | Notes                                              |
-| ----------- | ------------------------------ | -------------------------------------------------- |
-| `value`     | `string`                       | Bindable. Text-like, so empty is `""`.             |
-| `length`    | `number`                       | Number of boxes. Default 6.                        |
-| `type`      | `"numeric" \| "alphanumeric"`  | Which characters are accepted and which keyboard is raised. |
-| `masked`    | `boolean`                      | Show dots instead of characters.                   |
+| Prop     | Type                          | Notes                                                       |
+| -------- | ----------------------------- | ----------------------------------------------------------- |
+| `value`  | `string`                      | Bindable. Text-like, so empty is `""`.                      |
+| `length` | `number`                      | Number of boxes. Default 6.                                 |
+| `type`   | `"numeric" \| "alphanumeric"` | Which characters are accepted and which keyboard is raised. |
+| `masked` | `boolean`                     | Show dots instead of characters.                            |
 
 Field contract props apply (group control). Callbacks: `onvaluechange` per
 character; `onvaluecommit` when the last box is filled, and on blur.
@@ -185,12 +185,12 @@ character; `onvaluecommit` when the last box is filled, and on blur.
 A field showing a color, with a popup to choose one. Use a `Select` or
 `RadioGroup` of swatches when only a fixed set is allowed.
 
-| Prop        | Type                 | Notes                                                       |
-| ----------- | -------------------- | ----------------------------------------------------------- |
-| `value`     | `string \| null`     | Bindable. A hex color (`#rrggbb`, or `#rrggbbaa` with `alpha`). |
-| `alpha`     | `boolean`            | Adds an opacity slider.                                     |
-| `swatches`  | `readonly string[]`  | Preset colors offered in the popup.                         |
-| `clearable` | `boolean`            | Default `!required`.                                        |
+| Prop        | Type                | Notes                                                           |
+| ----------- | ------------------- | --------------------------------------------------------------- |
+| `value`     | `string \| null`    | Bindable. A hex color (`#rrggbb`, or `#rrggbbaa` with `alpha`). |
+| `alpha`     | `boolean`           | Adds an opacity slider.                                         |
+| `swatches`  | `readonly string[]` | Preset colors offered in the popup.                             |
+| `clearable` | `boolean`           | Default `!required`.                                            |
 
 Field contract and overlay contract props apply, as on `Select`.
 Callbacks: `onvaluechange` while dragging, `onvaluecommit` on release and
@@ -215,13 +215,13 @@ Picks a score on a small scale, shown as a row of icons. Also displays a
 score read-only (an average). Use `Slider` or `NumberInput` for a wider
 scale.
 
-| Prop        | Type              | Notes                                                      |
-| ----------- | ----------------- | ---------------------------------------------------------- |
-| `value`     | `number \| null`  | Bindable.                                                  |
-| `max`       | `number`          | Number of icons. Default 5.                                |
-| `step`      | `number`          | `1`, or `0.5` for half steps.                              |
-| `icon`      | `IconSource`      | The symbol. Needs a default: see open points.              |
-| `clearable` | `boolean`         | Choosing the current score again clears it.                |
+| Prop        | Type             | Notes                                         |
+| ----------- | ---------------- | --------------------------------------------- |
+| `value`     | `number \| null` | Bindable.                                     |
+| `max`       | `number`         | Number of icons. Default 5.                   |
+| `step`      | `number`         | `1`, or `0.5` for half steps.                 |
+| `icon`      | `IconSource`     | The symbol. Needs a default: see open points. |
+| `clearable` | `boolean`        | Choosing the current score again clears it.   |
 
 Field contract props apply (group control). `readonly` shows fractional
 values exactly (4.3 of 5).
@@ -241,11 +241,11 @@ values exactly (4.3 of 5).
 A field plus popup for a year, completing the `MonthPicker` and
 `WeekPicker` family. Use a `Select` when only a few years are possible.
 
-| Prop        | Type              | Notes                                                        |
-| ----------- | ----------------- | ------------------------------------------------------------ |
-| `value`     | `IsoYear \| null` | Bindable. `YYYY`. See open points.                           |
-| `min`, `max` | `IsoYear`        | In the control's own value format ([calendar engine](../engines/calendar.md#disabled-dates)). |
-| `clearable` | `boolean`         | Default `!required`.                                         |
+| Prop         | Type              | Notes                                                                                         |
+| ------------ | ----------------- | --------------------------------------------------------------------------------------------- |
+| `value`      | `IsoYear \| null` | Bindable. `YYYY`. See open points.                                                            |
+| `min`, `max` | `IsoYear`         | In the control's own value format ([calendar engine](../engines/calendar.md#disabled-dates)). |
+| `clearable`  | `boolean`         | Default `!required`.                                                                          |
 
 Field and overlay contract props as on [`MonthPicker`](./month-picker.md).
 
@@ -269,11 +269,11 @@ the link: a user's card, a document summary. Unlike a `Tooltip` it may
 contain rich content. Everything in it must also be reachable at the
 link's destination. Use `Popover` for content the user is meant to operate.
 
-| Prop          | Type        | Notes                                                    |
-| ------------- | ----------- | -------------------------------------------------------- |
-| `open`        | `boolean`   | Bindable.                                                |
-| `openDelay`, `closeDelay` | `number` | Longer defaults than a tooltip's.                |
-| `placement`   | `Placement` | And the other positioning props of the overlay contract. |
+| Prop                      | Type        | Notes                                                    |
+| ------------------------- | ----------- | -------------------------------------------------------- |
+| `open`                    | `boolean`   | Bindable.                                                |
+| `openDelay`, `closeDelay` | `number`    | Longer defaults than a tooltip's.                        |
+| `placement`               | `Placement` | And the other positioning props of the overlay contract. |
 
 Snippets: `trigger({ props, open })`, `children`. Callback: `onopenchange`
 with reasons `hover`, `focus`, `escape`.
@@ -296,15 +296,15 @@ with reasons `hover`, `focus`, `escape`.
 A headline number with its label: revenue this month, open orders. Use
 [`DescriptionList`](./description-list.md) for many small facts.
 
-| Prop            | Type                          | Notes                                              |
-| --------------- | ----------------------------- | -------------------------------------------------- |
-| `label`         | `string \| Snippet`           | What the number is.                                |
-| `value`         | `number \| string \| null`    | A number is formatted with `formatOptions`.        |
-| `formatOptions` | `Intl.NumberFormatOptions`    |                                                    |
-| `description`   | `string \| Snippet`           | Supporting text under the value.                   |
-| `change`        | `number`                      | A change against a reference, shown with its direction. |
-| `loading`       | `boolean`                     | Shows a skeleton in place of the value.            |
-| `size`          | `Size`                        |                                                    |
+| Prop            | Type                       | Notes                                                   |
+| --------------- | -------------------------- | ------------------------------------------------------- |
+| `label`         | `string \| Snippet`        | What the number is.                                     |
+| `value`         | `number \| string \| null` | A number is formatted with `formatOptions`.             |
+| `formatOptions` | `Intl.NumberFormatOptions` |                                                         |
+| `description`   | `string \| Snippet`        | Supporting text under the value.                        |
+| `change`        | `number`                   | A change against a reference, shown with its direction. |
+| `loading`       | `boolean`                  | Shows a skeleton in place of the value.                 |
+| `size`          | `Size`                     |                                                         |
 
 - **Behavior.** Label, large value, optional change and description,
   stacked. The change takes the positive or critical tone from its sign,
@@ -320,14 +320,14 @@ A headline number with its label: revenue this month, open orders. Use
 Preformatted code or output with a copy action. Use the `<code>` element
 for code inside a sentence.
 
-| Prop          | Type                | Notes                                                    |
-| ------------- | ------------------- | -------------------------------------------------------- |
-| `code`        | `string`            | The text. Also what is copied.                           |
+| Prop          | Type                | Notes                                                                 |
+| ------------- | ------------------- | --------------------------------------------------------------------- |
+| `code`        | `string`            | The text. Also what is copied.                                        |
 | `language`    | `string`            | Shown as a caption and exposed as a hook; no highlighting of its own. |
-| `title`       | `string \| Snippet` | A file name or caption.                                  |
-| `copyable`    | `boolean`           | Default `true`.                                          |
-| `wrap`        | `boolean`           | Wrap long lines instead of scrolling sideways.           |
-| `lineNumbers` | `boolean`           |                                                          |
+| `title`       | `string \| Snippet` | A file name or caption.                                               |
+| `copyable`    | `boolean`           | Default `true`.                                                       |
+| `wrap`        | `boolean`           | Wrap long lines instead of scrolling sideways.                        |
+| `lineNumbers` | `boolean`           |                                                                       |
 
 Snippet: `children`, to render pre-highlighted markup in place of the plain
 `code`.
@@ -350,10 +350,10 @@ A sequence of events in time order: the history of an order, an audit
 trail. Use `Stepper` for steps of a flow, and a table for events the user
 sorts and filters.
 
-| Prop          | Type                  | Notes                                                    |
-| ------------- | --------------------- | -------------------------------------------------------- |
+| Prop          | Type                      | Notes                                                                                            |
+| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------ |
 | `items`       | `readonly TimelineItem[]` | Each: `title`, optional `description`, `time` (an ISO date or date-time), `icon`, `tone`, `key`. |
-| `orientation` | `Orientation`         | Default `vertical`.                                      |
+| `orientation` | `Orientation`             | Default `vertical`.                                                                              |
 
 Snippet: `item({ item })` for an event's content.
 
@@ -373,12 +373,12 @@ to an earlier one: a checkout, a setup wizard. Use
 [`Tabs`](./tabs.md) when the sections have no order, and
 [`Progress`](./progress.md) when the steps have no names.
 
-| Prop          | Type                  | Notes                                                    |
-| ------------- | --------------------- | -------------------------------------------------------- |
+| Prop          | Type                     | Notes                                                                    |
+| ------------- | ------------------------ | ------------------------------------------------------------------------ |
 | `steps`       | `readonly StepperStep[]` | Each: `value: Key`, `label`, optional `description`, `icon`, `disabled`. |
-| `value`       | `Key`                 | Bindable. The current step.                              |
-| `orientation` | `Orientation`         | Default `horizontal`.                                    |
-| `linear`      | `boolean`             | Only steps before the current one can be chosen.         |
+| `value`       | `Key`                    | Bindable. The current step.                                              |
+| `orientation` | `Orientation`            | Default `horizontal`.                                                    |
+| `linear`      | `boolean`                | Only steps before the current one can be chosen.                         |
 
 Callback: `onvaluechange(value, { step })`.
 

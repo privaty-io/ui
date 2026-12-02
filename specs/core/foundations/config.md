@@ -1,6 +1,6 @@
 # Config
 
-Status: In review · Tier 1.0 · Phase 0 · v0: `setUiConfig`, extended
+Status: Approved · Tier 1.0 · Phase 0 · v0: `setUiConfig`, extended
 
 One object holds everything a project decides once for the whole library:
 language, built-in strings, icons, default props, recipe overrides and a few
@@ -12,13 +12,13 @@ and the compact breakpoint are declared in the theme stylesheet
 
 ## API
 
-| Export            | Kind     | What it does                                                                                     |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `setUiConfig`     | function | Provides config to the calling component's subtree. Called during component initialization.      |
-| `getUiConfig`     | function | Returns the config in effect for the calling component. Reads stay reactive.                     |
-| `defaultUiConfig` | constant | The built-in defaults.                                                                           |
-| `mergeUiConfig`   | function | Merges partial config over a full one, by the rules below. For tests and tooling.                |
-| `replace`         | function | Marks a recipe value as replacing the library's classes ([recipes](recipes.md)).                 |
+| Export            | Kind     | What it does                                                                                |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `setUiConfig`     | function | Provides config to the calling component's subtree. Called during component initialization. |
+| `getUiConfig`     | function | Returns the config in effect for the calling component. Reads stay reactive.                |
+| `defaultUiConfig` | constant | The built-in defaults.                                                                      |
+| `mergeUiConfig`   | function | Merges partial config over a full one, by the rules below. For tests and tooling.           |
+| `replace`         | function | Marks a recipe value as replacing the library's classes ([recipes](recipes.md)).            |
 
 ```ts
 function setUiConfig(config: PartialUiConfig | (() => PartialUiConfig)): void;
@@ -34,6 +34,11 @@ function getUiConfig(): UiConfig;
   formats without a reload. Passing a plain object is a fixed config.
 - **No config is required.** With no call at all, every component works
   with the defaults.
+- **Read where the value is used.** `getUiConfig()` returns an object whose
+  properties are looked up in the config in effect each time they are read.
+  `config.labels.sheet.close` in a template or a `$derived` follows a later
+  change; a value copied out of it while the component initializes is a
+  snapshot. The object cannot be written to.
 
 ## Shape
 
@@ -81,9 +86,9 @@ camelCase: `labels.select.clear`, `labels.datePicker.open`.
 - A label is a string, or a function when it needs values:
   `labels.select.matches: (count: number) => string`.
 - English defaults ship with the library.
-- Each component spec lists its keys and defaults under Configuration.
-  The complete list is assembled from the specs when the config types are
-  written.
+- Each component spec lists its keys and defaults under Configuration. A
+  component's group is added to the config types and to the defaults when
+  the component is built, so the types never promise a label nothing reads.
 - Shared groups: `labels.field` (`required`: `"*"`, `optional`:
   `"(optional)"`, `requiredText`: `"required"`, read out where a role
   cannot carry the required state) and `labels.sheet` (`close`:
@@ -95,29 +100,29 @@ camelCase: `labels.select.clear`, `labels.datePicker.open`.
 Every icon the library renders by itself, looked up by name. Values are
 `IconSource` components; the defaults are lucide icons.
 
-| Name            | Used for                                             |
-| --------------- | ---------------------------------------------------- |
-| `check`         | Selected option, checked box                         |
-| `minus`         | Indeterminate box, decrement                         |
-| `plus`          | Increment, add                                       |
-| `close`         | Close and clear buttons, removable tags, dismissing  |
-| `chevronDown`   | Select and combobox triggers, collapsed sections     |
-| `chevronUp`     | Increment stepper, expanded sections                 |
-| `chevronLeft`   | Previous, back                                       |
-| `chevronRight`  | Next, submenu, breadcrumb separator                  |
-| `chevronsLeft`  | First page                                           |
-| `chevronsRight` | Last page                                            |
-| `search`        | Search fields                                        |
-| `spinner`       | Loading                                              |
-| `calendar`      | Date controls                                        |
-| `clock`         | Time controls                                        |
-| `eye`, `eyeOff` | Password reveal                                      |
-| `more`          | Overflow menus, ellipsis                             |
-| `info`, `positive`, `warning`, `critical` | The icon for each status tone      |
-| `externalLink`  | Links that leave the site                            |
-| `upload`        | File inputs                                          |
-| `copy`          | Copy actions                                         |
-| `themeSystem`, `themeLight`, `themeDark` | The theme toggle                     |
+| Name                                      | Used for                                            |
+| ----------------------------------------- | --------------------------------------------------- |
+| `check`                                   | Selected option, checked box                        |
+| `minus`                                   | Indeterminate box, decrement                        |
+| `plus`                                    | Increment, add                                      |
+| `close`                                   | Close and clear buttons, removable tags, dismissing |
+| `chevronDown`                             | Select and combobox triggers, collapsed sections    |
+| `chevronUp`                               | Increment stepper, expanded sections                |
+| `chevronLeft`                             | Previous, back                                      |
+| `chevronRight`                            | Next, submenu, breadcrumb separator                 |
+| `chevronsLeft`                            | First page                                          |
+| `chevronsRight`                           | Last page                                           |
+| `search`                                  | Search fields                                       |
+| `spinner`                                 | Loading                                             |
+| `calendar`                                | Date controls                                       |
+| `clock`                                   | Time controls                                       |
+| `eye`, `eyeOff`                           | Password reveal                                     |
+| `more`                                    | Overflow menus, ellipsis                            |
+| `info`, `positive`, `warning`, `critical` | The icon for each status tone                       |
+| `externalLink`                            | Links that leave the site                           |
+| `upload`                                  | File inputs                                         |
+| `copy`                                    | Copy actions                                        |
+| `themeSystem`, `themeLight`, `themeDark`  | The theme toggle                                    |
 
 A component spec names the icons it uses from this list. A spec that needs
 an icon not listed here adds it to this table.
@@ -146,6 +151,7 @@ setUiConfig({
 
   The nearer source wins: a `Fieldset labelPlacement="start"` beats a
   project-wide `defaults.TextInput.labelPlacement`.
+
 - Any prop that configures appearance or behavior can be defaulted
   (`variant`, `size`, `labelPlacement`, `placement`, `clearable`, the
   `closeOn…` family, delays).
@@ -157,25 +163,50 @@ setUiConfig({
 
 Overrides and extensions of the class recipes. See [recipes](recipes.md).
 
+Config holds the project's overrides only, and `defaultUiConfig.recipes` is
+empty. The library's own recipes are not in config: each component reads
+its recipe directly, so an application bundles the recipes of the
+components it uses and no others.
+
 ### `classGroups`
 
 The names a project added to its own Tailwind theme (a `brand` radius, a
 `display` font size), grouped the way the class-merging library expects.
 With them [`cn`](utilities.md#cn) can tell that a project's `rounded-brand`
 replaces a recipe's `rounded-ui-control`. Without them both classes are
-kept and stylesheet order decides. Its exact shape follows the merging
-library's extension format and is fixed when `cn` is built.
+kept and stylesheet order decides.
+
+Its shape is the `extend` object of the merging library (tailwind-merge):
+`theme` for names on one of Tailwind's theme scales, `classGroups` for
+utilities that are not on one.
+
+```ts
+setUiConfig({
+  classGroups: {
+    theme: { radius: ["brand"], text: ["display"], color: ["brand", "brand-soft"] },
+  },
+});
+```
+
+The library's components merge with these names. The exported `cn` function
+does not: it is a plain function with no component around it, so it cannot
+see config, and it knows the library's `ui-` names only
+([utilities](utilities.md#cn)).
 
 ## Merging
 
-| Key                         | How an inner config combines with the outer one             |
-| --------------------------- | ----------------------------------------------------------- |
-| `locale`                    | Replaces.                                                   |
-| `field`                     | Per key.                                                    |
-| `labels`                    | Per component group, then per key.                          |
-| `icons`                     | Per name.                                                   |
-| `defaults`                  | Per component, then per prop.                               |
-| `recipes`                   | Per recipe, then per key; class lists merge unless wrapped in `replace`. |
+| Key        | How an inner config combines with the outer one                          |
+| ---------- | ------------------------------------------------------------------------ |
+| `locale`   | Replaces.                                                                |
+| `field`    | Per key.                                                                 |
+| `labels`   | Per component group, then per key.                                       |
+| `icons`    | Per name.                                                                |
+| `defaults` | Per component, then per prop.                                            |
+| `recipes`  | Per recipe, then per key; class lists merge unless wrapped in `replace`. |
+
+`classGroups` add up: an inner config's names are added to the outer
+one's. A key another package adds to the config merges per key. In every
+merge a key given as `undefined` counts as not given.
 
 ## Other packages
 
@@ -225,24 +256,38 @@ library's extension format and is fixed when `cn` is built.
 - **Icons by name.** A project can swap the icon set without touching
   recipes or components.
 
+Corrections made while building (D30):
+
+- **`recipes` in config are overrides only.** The first version read as if
+  config held the library's recipes too. Keeping them out of config is what
+  lets an application leave out the recipes of components it does not use.
+- **Label groups arrive with their components**, not all at once when the
+  config types are written.
+- **`classGroups` has a shape and a merge rule**, and the limit of the
+  exported `cn` is stated. The spec left all three open.
+- **How to read config reactively is stated.** "Reads stay reactive" did not
+  say that a value copied out during initialization is a snapshot.
+- **The default icons for `warning` and `critical`** are lucide's triangle
+  and circle with an exclamation point, and `spinner` is its loader circle.
+
 ## Acceptance checklist
 
-- [ ] With no `setUiConfig` call every component renders with the defaults.
-- [ ] Nested calls merge by the table above; an inner label override does
+- [x] With no `setUiConfig` call every component renders with the defaults.
+- [x] Nested calls merge by the table above; an inner label override does
       not disturb the others.
-- [ ] A function config updates rendered components when the state it
+- [x] A function config updates rendered components when the state it
       reads changes, including `locale`.
-- [ ] Config never leaks between two server requests.
+- [x] Config never leaks between two server requests.
 - [ ] `defaults` applies to omitted props only; an explicit prop wins;
       non-defaultable entries warn in development.
-- [ ] Replacing an icon by name changes it in every component that uses
+- [x] Replacing an icon by name changes it in every component that uses
       that name.
 - [ ] Another package's labels, recipes and defaults are typed and
       overridable through the same call.
-- [ ] Server and client render identical text for a fixed `locale`.
+- [x] Server and client render identical text for a fixed `locale`.
 
 ## Open questions
 
-| #   | Question                                                                                                      | Leaning                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| C2  | Should `defaults` be able to depend on context (for example a different default `size` inside a `Dialog`)?    | No. Density and nested `setUiConfig` already cover regional differences.             |
+| #   | Question                                                                                                   | Leaning                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| C2  | Should `defaults` be able to depend on context (for example a different default `size` inside a `Dialog`)? | No. Density and nested `setUiConfig` already cover regional differences. |

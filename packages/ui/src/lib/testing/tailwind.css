@@ -1,0 +1,3 @@
+/* What a project's stylesheet contains, for tests that need real styles in the browser. */
+@import "tailwindcss";
+@import "../theme.css";

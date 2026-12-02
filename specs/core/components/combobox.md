@@ -1,6 +1,6 @@
 # Combobox
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new
+Status: Approved · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -10,13 +10,13 @@ typed can also be the value.
 
 Use something else when:
 
-| Need                                                        | Use                               |
-| ----------------------------------------------------------- | --------------------------------- |
-| Picking from a list without typing in the field             | `Select` (with `searchable` for long lists) |
-| Picking several                                             | `MultiSelect`                     |
-| Free text with no suggestions                               | `TextInput`                       |
-| Searching a page or a table, where the text is the query and nothing is "chosen" | `SearchInput` |
-| A list of commands                                          | `Menu`, `CommandPalette`          |
+| Need                                                                             | Use                                         |
+| -------------------------------------------------------------------------------- | ------------------------------------------- |
+| Picking from a list without typing in the field                                  | `Select` (with `searchable` for long lists) |
+| Picking several                                                                  | `MultiSelect`                               |
+| Free text with no suggestions                                                    | `TextInput`                                 |
+| Searching a page or a table, where the text is the query and nothing is "chosen" | `SearchInput`                               |
+| A list of commands                                                               | `Menu`, `CommandPalette`                    |
 
 ## Anatomy
 
@@ -24,25 +24,25 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`               | Element          | Notes                                                                  |
-| ------------ | ----------------------- | ---------------- | ---------------------------------------------------------------------- |
-| Root         | `combobox`              | `<div>`          | The field wrapper. Takes `class`.                                      |
-| Control      | `combobox.control`      | `<div>`          | The box. Holds the next four parts.                                    |
-| Leading      | `combobox.leading`      | wrapper          | The `icon` or `leading` content.                                       |
-| Input        | `combobox.input`        | `<input>`        | The target element. Holds the text.                                    |
-| Clear        | `combobox.clear`        | `<button>`       | Only when clearable and the field has text or a value.                 |
-| Chevron      | `combobox.chevron`      | `<button>`       | Opens and closes the full list.                                        |
+| Part         | `data-ui`               | Element          | Notes                                                                                                                                                                       |
+| ------------ | ----------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `combobox`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                           |
+| Control      | `combobox.control`      | `<div>`          | The box. Holds the next four parts.                                                                                                                                         |
+| Leading      | `combobox.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                            |
+| Input        | `combobox.input`        | `<input>`        | The target element. Holds the text.                                                                                                                                         |
+| Clear        | `combobox.clear`        | `<button>`       | Only when clearable and the field has text or a value.                                                                                                                      |
+| Chevron      | `combobox.chevron`      | `<button>`       | Opens and closes the full list.                                                                                                                                             |
 | Popup        | `combobox.popup`        | `<div>`          | Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added (see [Small screens and touch](#small-screens-and-touch)). |
-| Sheet input  | `combobox.sheet-input`  | `<input>`        | Sheet presentation only: the text field inside the sheet.              |
-| Listbox      | `combobox.listbox`      | `<div>`          | The scrolling list.                                                    |
-| Group        | `combobox.group`        | `<div>`          | One per option group.                                                  |
-| Group label  | `combobox.group-label`  | `<div>`          |                                                                        |
-| Option       | `combobox.option`       | `<div>`          |                                                                        |
-| Option check | `combobox.option-check` | icon             | Marks the option that is the current value.                            |
-| Loading      | `combobox.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                       |
-| Empty        | `combobox.empty`        | `<div>`          | Shown when nothing matches.                                            |
-| Footer       | `combobox.footer`       | `<div>`          | Only when the `footer` snippet is given.                               |
-| Form input   | —                       | `<input hidden>` | Only when `name` is given.                                             |
+| Sheet input  | `combobox.sheet-input`  | `<input>`        | Sheet presentation only: the text field inside the sheet.                                                                                                                   |
+| Listbox      | `combobox.listbox`      | `<div>`          | The scrolling list.                                                                                                                                                         |
+| Group        | `combobox.group`        | `<div>`          | One per option group.                                                                                                                                                       |
+| Group label  | `combobox.group-label`  | `<div>`          |                                                                                                                                                                             |
+| Option       | `combobox.option`       | `<div>`          |                                                                                                                                                                             |
+| Option check | `combobox.option-check` | icon             | Marks the option that is the current value.                                                                                                                                 |
+| Loading      | `combobox.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                                                                                                                            |
+| Empty        | `combobox.empty`        | `<div>`          | Shown when nothing matches.                                                                                                                                                 |
+| Footer       | `combobox.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                    |
+| Form input   | —                       | `<input hidden>` | Only when `name` is given.                                                                                                                                                  |
 
 ## API
 
@@ -85,45 +85,45 @@ Rest props go to the `<input>`. The props type extends
 
 **Its own:**
 
-| Prop           | Type                                         | Default       | Notes                                                                                                   |
-| -------------- | -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]` | required      | Option contract.                                                                                        |
-| `value`        | `V \| null`                                  | `null`        | Bindable. The settled choice: the chosen option's value, or with `freeText` the committed text.         |
-| `defaultValue` | `V \| null`                                  | initial value | Reset target.                                                                                           |
-| `query`        | `string`                                     | `""`          | Bindable. The text in the field, live, as it is typed.                                                  |
-| `freeText`     | `boolean`                                    | `false`       | The typed text may be the value when it matches no option. Requires string values.                      |
-| `clearable`    | `boolean`                                    | `!required`   | Whether the user can go back to no value.                                                               |
-| `filter`       | `((option: O, query: string) => boolean) \| false` | built in | How typed text narrows the list. `false` turns local filtering off, for options fetched per query.      |
-| `loading`      | `boolean`                                    | `false`       | Options are being fetched: the popup shows a loading row.                                               |
+| Prop           | Type                                               | Default       | Notes                                                                                              |
+| -------------- | -------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------- |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`       | required      | Option contract.                                                                                   |
+| `value`        | `V \| null`                                        | `null`        | Bindable. The settled choice: the chosen option's value, or with `freeText` the committed text.    |
+| `defaultValue` | `V \| null`                                        | initial value | Reset target.                                                                                      |
+| `query`        | `string`                                           | `""`          | Bindable. The text in the field, live, as it is typed.                                             |
+| `freeText`     | `boolean`                                          | `false`       | The typed text may be the value when it matches no option. Requires string values.                 |
+| `clearable`    | `boolean`                                          | `!required`   | Whether the user can go back to no value.                                                          |
+| `filter`       | `((option: O, query: string) => boolean) \| false` | built in      | How typed text narrows the list. `false` turns local filtering off, for options fetched per query. |
+| `loading`      | `boolean`                                          | `false`       | Options are being fetched: the popup shows a loading row.                                          |
 
 ### Snippets
 
 All optional. Each works inline or as an attribute.
 
-| Snippet   | Argument                                        | Replaces                                                                     |
-| --------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| `option`  | `{ option, selected, active, disabled, query }` | The content of one option row. The row, its role and its check mark stay.    |
-| `empty`   | `{ query }`                                     | The message when nothing matches.                                            |
-| `footer`  | `{ query, close }`                              | A fixed area under the list, for example a "Create …" action.                |
-| `leading` | —                                               | Content before the text in the box (field contract).                         |
+| Snippet   | Argument                                        | Replaces                                                                  |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
+| `option`  | `{ option, selected, active, disabled, query }` | The content of one option row. The row, its role and its check mark stay. |
+| `empty`   | `{ query }`                                     | The message when nothing matches.                                         |
+| `footer`  | `{ query, close }`                              | A fixed area under the list, for example a "Create …" action.             |
+| `leading` | —                                               | Content before the text in the box (field contract).                      |
 
 There is no `selection` snippet: the selection is shown as text in an
 input.
 
 ### Callbacks
 
-| Callback        | Arguments                                   | Notes                                                                                           |
-| --------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `onvaluechange` | `(value, { option })`                       | `option` is `null` when cleared and when free text was committed.                               |
-| `onvaluecommit` | `(value, { option })`                       | Fires together with the change: `value` only ever changes at a commit.                          |
-| `onopenchange`  | `(open, { reason: ComboboxCloseReason })`   |                                                                                                 |
-| `onquerychange` | `(query, { reason: ComboboxQueryReason })`  | `input` for typing and pasting. Fetch on `input` only when `filter` is `false`.                 |
+| Callback        | Arguments                                  | Notes                                                                           |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `onvaluechange` | `(value, { option })`                      | `option` is `null` when cleared and when free text was committed.               |
+| `onvaluecommit` | `(value, { option })`                      | Fires together with the change: `value` only ever changes at a commit.          |
+| `onopenchange`  | `(open, { reason: ComboboxCloseReason })`  |                                                                                 |
+| `onquerychange` | `(query, { reason: ComboboxQueryReason })` | `input` for typing and pasting. Fetch on `input` only when `filter` is `false`. |
 
 ### Exported methods
 
-| Method    | Notes               |
-| --------- | ------------------- |
-| `focus()` | Focuses the input.  |
+| Method    | Notes              |
+| --------- | ------------------ |
+| `focus()` | Focuses the input. |
 
 ## Behavior
 
@@ -177,12 +177,12 @@ with `freeText`; the value is left untouched either way.
 When focus leaves the field, or `Enter` is pressed with no active row, the
 text is settled:
 
-| The field holds                                                    | Without `freeText`                                          | With `freeText`                              |
-| ------------------------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------- |
-| The label of the current value's option                            | Nothing changes.                                            | Nothing changes.                             |
-| Text equal to exactly one enabled option's label, ignoring case and diacritics | That option is chosen.                          | That option is chosen.                       |
-| Nothing                                                            | `value` becomes `null` if `clearable`; otherwise the previous label is restored. | The same.               |
-| Anything else                                                      | The text is restored to the current value's label, or emptied if there is no value. | The text becomes the value, trimmed. |
+| The field holds                                                                | Without `freeText`                                                                  | With `freeText`                      |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------ |
+| The label of the current value's option                                        | Nothing changes.                                                                    | Nothing changes.                     |
+| Text equal to exactly one enabled option's label, ignoring case and diacritics | That option is chosen.                                                              | That option is chosen.               |
+| Nothing                                                                        | `value` becomes `null` if `clearable`; otherwise the previous label is restored.    | The same.                            |
+| Anything else                                                                  | The text is restored to the current value's label, or emptied if there is no value. | The text becomes the value, trimmed. |
 
 - Leaving the field never chooses the row that merely happens to be
   highlighted. Only `Enter` and a press on a row choose.
@@ -243,14 +243,14 @@ Focus stays in the input; the active row is an active descendant.
 
 **Popup closed**
 
-| Key                              | Action                                                                           |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| Printable characters, `Backspace`, `Delete`, paste | Edits the text and opens the popup with the narrowed list.     |
-| `ArrowDown`, `Alt+ArrowDown`     | Opens the full list; the current value's option is active, else the first.       |
-| `ArrowUp`                        | Opens the full list with the last option active.                                 |
-| `Enter`                          | Settles the text as when [leaving the field](#leaving-the-field). The key is not consumed, so a surrounding form still submits. |
-| `Escape`                         | Not handled; it reaches whatever contains the field.                             |
-| `ArrowLeft`, `ArrowRight`, `Home`, `End` | Move the text cursor.                                                    |
+| Key                                                | Action                                                                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Printable characters, `Backspace`, `Delete`, paste | Edits the text and opens the popup with the narrowed list.                                                                      |
+| `ArrowDown`, `Alt+ArrowDown`                       | Opens the full list; the current value's option is active, else the first.                                                      |
+| `ArrowUp`                                          | Opens the full list with the last option active.                                                                                |
+| `Enter`                                            | Settles the text as when [leaving the field](#leaving-the-field). The key is not consumed, so a surrounding form still submits. |
+| `Escape`                                           | Not handled; it reaches whatever contains the field.                                                                            |
+| `ArrowLeft`, `ArrowRight`, `Home`, `End`           | Move the text cursor.                                                                                                           |
 
 On a compact viewport the keys that open the popup open the sheet instead,
 and so does a printable character (see
@@ -258,23 +258,23 @@ and so does a printable character (see
 
 **Popup open**
 
-| Key                    | Action                                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| Printable characters, `Backspace`, `Delete` | Edits the text; the list narrows.                                         |
-| `ArrowDown`, `ArrowUp` | Next or previous enabled option. Stops at the ends. With no active row, `ArrowDown` goes to the first and `ArrowUp` to the last. |
-| `PageDown`, `PageUp`   | Ten options down or up.                                                                        |
-| `Enter`                | Chooses the active option and closes. With no active row, settles the text and closes. The key is consumed. |
-| `Alt+ArrowUp`          | Closes. Nothing is chosen.                                                                     |
-| `Escape`               | Closes. The text stays as typed.                                                               |
-| `Tab`, `Shift+Tab`     | Closes, settles the text, and moves focus on. With a `footer`, see below.                      |
-| `ArrowLeft`, `ArrowRight`, `Home`, `End` | Move the text cursor and clear the active row, so a screen reader reads the characters and not the option. |
+| Key                                         | Action                                                                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Printable characters, `Backspace`, `Delete` | Edits the text; the list narrows.                                                                                                |
+| `ArrowDown`, `ArrowUp`                      | Next or previous enabled option. Stops at the ends. With no active row, `ArrowDown` goes to the first and `ArrowUp` to the last. |
+| `PageDown`, `PageUp`                        | Ten options down or up.                                                                                                          |
+| `Enter`                                     | Chooses the active option and closes. With no active row, settles the text and closes. The key is consumed.                      |
+| `Alt+ArrowUp`                               | Closes. Nothing is chosen.                                                                                                       |
+| `Escape`                                    | Closes. The text stays as typed.                                                                                                 |
+| `Tab`, `Shift+Tab`                          | Closes, settles the text, and moves focus on. With a `footer`, see below.                                                        |
+| `ArrowLeft`, `ArrowRight`, `Home`, `End`    | Move the text cursor and clear the active row, so a screen reader reads the characters and not the option.                       |
 
 **Popup open with a `footer`**
 
-| Key         | Action                                                                                           |
-| ----------- | ------------------------------------------------------------------------------------------------ |
+| Key         | Action                                                                                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Tab`       | From the field: moves into the footer. The popup stays open and the text is not settled. From the footer's last element: closes, settles the text, and moves focus on. |
-| `Shift+Tab` | From the footer's first element: back to the field. From the field: as without a footer.         |
+| `Shift+Tab` | From the footer's first element: back to the field. From the field: as without a footer.                                                                               |
 
 **Sheet presentation** (focus is in the sheet's input)
 
@@ -502,9 +502,9 @@ and `Select` exactly; `popup` and `sheet` for the popup; `item` for rows.
 
 ## Open questions
 
-| #   | Question                                                                                                     | Leaning                                                                                         |
-| --- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| CX1 | Should the popup also open when the field receives keyboard focus?                                           | No. A list that opens while tabbing through a form gets in the way. Default props can't change it; add a prop only if asked for. |
-| CX2 | Inline completion (the rest of the first match appears selected in the field as you type)?                   | Not in 1.0. It fights with mobile keyboards and input methods.                                  |
-| CX3 | A built-in "Create …" row for values that do not exist yet?                                                  | Not in 1.0. The `footer` snippet covers it, and `freeText` covers plain text.                   |
-| CX4 | Should pressing the field with a pointer open the list, or only typing and the chevron?                      | Open it. It matches `Select`, and on compact viewports the press has to open the sheet anyway.  |
+| #   | Question                                                                                   | Leaning                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| CX1 | Should the popup also open when the field receives keyboard focus?                         | No. A list that opens while tabbing through a form gets in the way. Default props can't change it; add a prop only if asked for. |
+| CX2 | Inline completion (the rest of the first match appears selected in the field as you type)? | Not in 1.0. It fights with mobile keyboards and input methods.                                                                   |
+| CX3 | A built-in "Create …" row for values that do not exist yet?                                | Not in 1.0. The `footer` snippet covers it, and `freeText` covers plain text.                                                    |
+| CX4 | Should pressing the field with a pointer open the list, or only typing and the chevron?    | Open it. It matches `Select`, and on compact viewports the press has to open the sheet anyway.                                   |

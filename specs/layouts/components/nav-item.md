@@ -1,6 +1,6 @@
 # NavItem
 
-Status: In review · Tier 1.0 · Phase L2 · v0: `NavItem`, reworked
+Status: Approved · Tier 1.0 · Phase L2 · v0: `NavItem`, reworked
 
 ## Purpose
 
@@ -10,21 +10,21 @@ on and shows it.
 
 Use something else when:
 
-| Need                                         | Use                                                     |
-| -------------------------------------------- | ------------------------------------------------------- |
-| A link in running text or a button-like link | Core [`Link`](../../core/components/link.md)            |
-| An item in a dropdown                        | Core `MenuItem`                                         |
-| A heading over a set of items                | [`NavGroup`](nav-group.md)                              |
+| Need                                         | Use                                          |
+| -------------------------------------------- | -------------------------------------------- |
+| A link in running text or a button-like link | Core [`Link`](../../core/components/link.md) |
+| An item in a dropdown                        | Core `MenuItem`                              |
+| A heading over a set of items                | [`NavGroup`](nav-group.md)                   |
 
 ## Anatomy
 
-| Part     | `data-ui`           | Element                      | Notes                                                  |
-| -------- | ------------------- | ---------------------------- | ------------------------------------------------------ |
-| Root     | `nav-item`          | `<li>`                       | Takes `class`.                                         |
-| Link     | `nav-item.link`     | `<a>`, or `<button>` without `href` | The target element.                             |
-| Icon     | `nav-item.icon`     | wrapper                      | Decorative.                                            |
-| Label    | `nav-item.label`    | `<span>`; a core [`Truncate`](../../core/components/truncate.md) in a vertical list | The `children`. |
-| Trailing | `nav-item.trailing` | `<span>`                     | Only with the `trailing` snippet.                      |
+| Part     | `data-ui`           | Element                                                                             | Notes                             |
+| -------- | ------------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| Root     | `nav-item`          | `<li>`                                                                              | Takes `class`.                    |
+| Link     | `nav-item.link`     | `<a>`, or `<button>` without `href`                                                 | The target element.               |
+| Icon     | `nav-item.icon`     | wrapper                                                                             | Decorative.                       |
+| Label    | `nav-item.label`    | `<span>`; a core [`Truncate`](../../core/components/truncate.md) in a vertical list | The `children`.                   |
+| Trailing | `nav-item.trailing` | `<span>`                                                                            | Only with the `trailing` snippet. |
 
 ## API
 
@@ -38,24 +38,24 @@ type NavItemMatch = "prefix" | "exact";
 
 Rest props go to the link (`<a>` or `<button>`).
 
-| Prop       | Type           | Default    | Notes                                                                                                   |
-| ---------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
-| `href`     | `string`       | —          | Where it goes. Without it the item is a button and needs `onclick`.                                     |
-| `match`    | `NavItemMatch` | `"prefix"` | How `href` is compared with the current path. See [navigation context](../foundations.md#the-current-path). |
-| `current`  | `boolean`      | computed   | Overrides the comparison, in either direction.                                                          |
-| `icon`     | `IconSource`   | —          | Leading icon. What remains visible in a collapsed sidebar.                                              |
-| `disabled` | `boolean`      | `false`    |                                                                                                         |
-| `children` | `Snippet`      | required   | The label.                                                                                              |
-| `class`    | `ClassValue`   | —          | Root.                                                                                                   |
-| `classes`  | parts: `link`, `icon`, `label`, `trailing` | — |                                                                                      |
-| `ref`      | `HTMLAnchorElement \| HTMLButtonElement \| null` | `null` | Bindable. The link.                                                       |
+| Prop       | Type                                             | Default    | Notes                                                                                                       |
+| ---------- | ------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `href`     | `string`                                         | —          | Where it goes. Without it the item is a button and needs `onclick`.                                         |
+| `match`    | `NavItemMatch`                                   | `"prefix"` | How `href` is compared with the current path. See [navigation context](../foundations.md#the-current-path). |
+| `current`  | `boolean`                                        | computed   | Overrides the comparison, in either direction.                                                              |
+| `icon`     | `IconSource`                                     | —          | Leading icon. What remains visible in a collapsed sidebar.                                                  |
+| `disabled` | `boolean`                                        | `false`    |                                                                                                             |
+| `children` | `Snippet`                                        | required   | The label.                                                                                                  |
+| `class`    | `ClassValue`                                     | —          | Root.                                                                                                       |
+| `classes`  | parts: `link`, `icon`, `label`, `trailing`       | —          |                                                                                                             |
+| `ref`      | `HTMLAnchorElement \| HTMLButtonElement \| null` | `null`     | Bindable. The link.                                                                                         |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                                              |
-| ---------- | -------- | ------------------------------------------------------------------ |
-| `children` | —        | Required. The label.                                               |
-| `trailing` | —        | Optional. A count or badge at the end of the row.                  |
+| Snippet    | Argument | Notes                                             |
+| ---------- | -------- | ------------------------------------------------- |
+| `children` | —        | Required. The label.                              |
+| `trailing` | —        | Optional. A count or badge at the end of the row. |
 
 ### Callbacks
 
@@ -95,12 +95,12 @@ None.
 
 ## Keyboard
 
-| Key                | Action                                         |
-| ------------------ | ---------------------------------------------- |
-| `Enter`            | Follows the link, or activates the button.     |
-| `Space`            | Activates the button form.                     |
-| `Tab`, `Shift+Tab` | Moves to the next or previous item.            |
-| `Escape`           | Hides the tooltip in a collapsed sidebar.      |
+| Key                | Action                                     |
+| ------------------ | ------------------------------------------ |
+| `Enter`            | Follows the link, or activates the button. |
+| `Space`            | Activates the button form.                 |
+| `Tab`, `Shift+Tab` | Moves to the next or previous item.        |
+| `Escape`           | Hides the tooltip in a collapsed sidebar.  |
 
 ## Accessibility
 
@@ -204,7 +204,7 @@ Height comes from the current control size.
 
 ## Open questions
 
-| #    | Question                                                                                              | Leaning                                                                                          |
-| ---- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| LY12 | In a collapsed sidebar, should an item without an icon show its first character, or be a warning only? | Show the character and warn in development. A blank row is worse than an approximate one.        |
-| LY13 | Should a section match use `aria-current="true"`, or `"page"` like an exact match?                    | `"true"`. It is what the attribute's values mean, and screen readers announce both as current.   |
+| #    | Question                                                                                               | Leaning                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| LY12 | In a collapsed sidebar, should an item without an icon show its first character, or be a warning only? | Show the character and warn in development. A blank row is worse than an approximate one.      |
+| LY13 | Should a section match use `aria-current="true"`, or `"page"` like an exact match?                     | `"true"`. It is what the attribute's values mean, and screen readers announce both as current. |

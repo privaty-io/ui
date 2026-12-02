@@ -1,6 +1,6 @@
 # FileInput
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -13,10 +13,10 @@ application's job.
 
 Use something else when:
 
-| Need                                              | Use                                                   |
-| ------------------------------------------------- | ----------------------------------------------------- |
-| Showing files that are already stored             | The application's own list; they are not `File`s.     |
-| Picking an image and cropping it                  | Out of scope for core.                                |
+| Need                                  | Use                                               |
+| ------------------------------------- | ------------------------------------------------- |
+| Showing files that are already stored | The application's own list; they are not `File`s. |
+| Picking an image and cropping it      | Out of scope for core.                            |
 
 ## Anatomy
 
@@ -24,18 +24,18 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part      | `data-ui`              | Element               | Notes                                                              |
-| --------- | ---------------------- | --------------------- | ------------------------------------------------------------------ |
-| Root      | `file-input`           | `<div>`               | The field wrapper. Takes `class`.                                  |
-| Control   | `file-input.control`   | `<div>`               | The drop zone: a dashed box with the icon and prompt.              |
-| Input     | `file-input.input`     | `<input type="file">` | Invisible, covering the drop zone. The target element.             |
-| Icon      | `file-input.icon`      | wrapper               | Decorative.                                                        |
-| Prompt    | `file-input.prompt`    | `<span>`              | "Drop files here or choose files". Text from config.               |
-| List      | `file-input.list`      | `<ul>`                | The chosen files. Only when there are any.                         |
-| Item      | `file-input.item`      | `<li>`                | One file.                                                          |
-| Item name | `file-input.item-name` | `<span>`              |                                                                    |
-| Item size | `file-input.item-size` | `<span>`              |                                                                    |
-| Remove    | `file-input.remove`    | `<button>`            | One per file.                                                      |
+| Part      | `data-ui`              | Element               | Notes                                                  |
+| --------- | ---------------------- | --------------------- | ------------------------------------------------------ |
+| Root      | `file-input`           | `<div>`               | The field wrapper. Takes `class`.                      |
+| Control   | `file-input.control`   | `<div>`               | The drop zone: a dashed box with the icon and prompt.  |
+| Input     | `file-input.input`     | `<input type="file">` | Invisible, covering the drop zone. The target element. |
+| Icon      | `file-input.icon`      | wrapper               | Decorative.                                            |
+| Prompt    | `file-input.prompt`    | `<span>`              | "Drop files here or choose files". Text from config.   |
+| List      | `file-input.list`      | `<ul>`                | The chosen files. Only when there are any.             |
+| Item      | `file-input.item`      | `<li>`                | One file.                                              |
+| Item name | `file-input.item-name` | `<span>`              |                                                        |
+| Item size | `file-input.item-size` | `<span>`              |                                                        |
+| Remove    | `file-input.remove`    | `<button>`            | One per file.                                          |
 
 ## API
 
@@ -71,36 +71,36 @@ rendered as the native attribute.
 
 **Its own:**
 
-| Prop           | Type                        | Default       | Notes                                                                                        |
-| -------------- | --------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
-| `value`        | `File[]`                    | `[]`          | Bindable. A list in both modes; without `multiple` it holds at most one. `undefined` is read as `[]`. |
-| `defaultValue` | `File[]`                    | initial value | Reset target.                                                                                |
-| `multiple`     | `boolean`                   | `false`       | Several files. Choosing again adds to the list instead of replacing it.                      |
-| `accept`       | `string`                    | —             | The HTML attribute: file extensions and media types. Filters the system dialog and is enforced on dropped files. |
-| `maxSize`      | `number`                    | —             | Largest file accepted, in bytes.                                                             |
-| `maxFiles`     | `number`                    | —             | Most files accepted, with `multiple`.                                                        |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `icon`, `prompt`, `list`, `item`, `itemName`, `itemSize`, `remove` | — | |
-| `ref`          | `HTMLInputElement \| null`  | `null`        | Bindable. The native input.                                                                  |
+| Prop           | Type                                                                                                                                                | Default       | Notes                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `value`        | `File[]`                                                                                                                                            | `[]`          | Bindable. A list in both modes; without `multiple` it holds at most one. `undefined` is read as `[]`.            |
+| `defaultValue` | `File[]`                                                                                                                                            | initial value | Reset target.                                                                                                    |
+| `multiple`     | `boolean`                                                                                                                                           | `false`       | Several files. Choosing again adds to the list instead of replacing it.                                          |
+| `accept`       | `string`                                                                                                                                            | —             | The HTML attribute: file extensions and media types. Filters the system dialog and is enforced on dropped files. |
+| `maxSize`      | `number`                                                                                                                                            | —             | Largest file accepted, in bytes.                                                                                 |
+| `maxFiles`     | `number`                                                                                                                                            | —             | Most files accepted, with `multiple`.                                                                            |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `icon`, `prompt`, `list`, `item`, `itemName`, `itemSize`, `remove` | —             |                                                                                                                  |
+| `ref`          | `HTMLInputElement \| null`                                                                                                                          | `null`        | Bindable. The native input.                                                                                      |
 
 ### Snippets
 
-| Snippet | Argument           | Replaces                                                                              |
-| ------- | ------------------ | ------------------------------------------------------------------------------------- |
+| Snippet | Argument           | Replaces                                                                                                                       |
+| ------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | `file`  | `{ file, remove }` | The content of one row of the list: a thumbnail, an upload state. The row stays; call `remove()` from a custom remove control. |
 
 ### Callbacks
 
-| Callback        | Arguments                        | Notes                                                                      |
-| --------------- | -------------------------------- | -------------------------------------------------------------------------- |
-| `onvaluechange` | `(files, { added, removed })`    | `added` and `removed` are the files this change brought in or took out.    |
-| `onvaluecommit` | `(files, { added, removed })`    | Fires together with each change.                                           |
-| `onreject`      | `(rejections: FileRejection[])`  | Files that were chosen or dropped and not accepted. See [Refusals](#refusals). |
+| Callback        | Arguments                       | Notes                                                                          |
+| --------------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| `onvaluechange` | `(files, { added, removed })`   | `added` and `removed` are the files this change brought in or took out.        |
+| `onvaluecommit` | `(files, { added, removed })`   | Fires together with each change.                                               |
+| `onreject`      | `(rejections: FileRejection[])` | Files that were chosen or dropped and not accepted. See [Refusals](#refusals). |
 
 ### Exported methods
 
-| Method    | Notes                      |
-| --------- | -------------------------- |
-| `focus()` | Focuses the native input.  |
+| Method    | Notes                     |
+| --------- | ------------------------- |
+| `focus()` | Focuses the native input. |
 
 ## Behavior
 
@@ -136,11 +136,11 @@ which files were refused and why, in text.
 
 The reasons:
 
-| Reason  | When                                                                   |
-| ------- | ---------------------------------------------------------------------- |
+| Reason  | When                                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------- |
 | `type`  | The file does not match `accept`. Checked for drops and for dialogs alike, since a dialog's filter can be bypassed. |
-| `size`  | The file is larger than `maxSize`.                                     |
-| `limit` | The list already holds `maxFiles` files. Earlier files in the same batch are accepted first. |
+| `size`  | The file is larger than `maxSize`.                                                                                  |
+| `limit` | The list already holds `maxFiles` files. Earlier files in the same batch are accepted first.                        |
 
 ### The list
 
@@ -187,11 +187,11 @@ whatever `value` holds, and hydrates empty.
 
 ## Keyboard
 
-| Where         | Key                | Action                                                                  |
-| ------------- | ------------------ | ----------------------------------------------------------------------- |
-| Drop zone     | `Enter`, `Space`   | Opens the system file dialog.                                           |
-| Drop zone     | `Tab`              | Moves to the first remove button, then on through the list, then out.   |
-| Remove button | `Enter`, `Space`   | Removes that file. Focus moves to the next row's remove button, else the previous one, else the drop zone. |
+| Where         | Key              | Action                                                                                                     |
+| ------------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| Drop zone     | `Enter`, `Space` | Opens the system file dialog.                                                                              |
+| Drop zone     | `Tab`            | Moves to the first remove button, then on through the list, then out.                                      |
+| Remove button | `Enter`, `Space` | Removes that file. Focus moves to the next row's remove button, else the previous one, else the drop zone. |
 
 The drop zone and every remove button are tab stops: removing a file has
 no key on the drop zone itself
@@ -348,8 +348,8 @@ target, not as a text field.
 
 ## Open questions
 
-| #   | Question                                                                                     | Leaning                                                                                          |
-| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| FI1 | Should there be a compact form (a button and the list, no drop zone) for dense forms?        | Yes, as a `variant`, once a form needs it. The drop zone alone is enough to ship 1.x.            |
-| FI2 | Should the control show files that are already stored (not `File`s) in the same list?        | No. Stored files have their own actions (open, replace, delete on the server); mixing them in makes `value` two kinds of thing. |
-| FI3 | Should dropping anywhere on the page be accepted, with a page-wide cue?                      | No. That is an application-level decision; core's drop target is the control.                    |
+| #   | Question                                                                              | Leaning                                                                                                                         |
+| --- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| FI1 | Should there be a compact form (a button and the list, no drop zone) for dense forms? | Yes, as a `variant`, once a form needs it. The drop zone alone is enough to ship 1.x.                                           |
+| FI2 | Should the control show files that are already stored (not `File`s) in the same list? | No. Stored files have their own actions (open, replace, delete on the server); mixing them in makes `value` two kinds of thing. |
+| FI3 | Should dropping anywhere on the page be accepted, with a page-wide cue?               | No. That is an application-level decision; core's drop target is the control.                                                   |

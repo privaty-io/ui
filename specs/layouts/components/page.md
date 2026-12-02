@@ -1,6 +1,6 @@
 # Page
 
-Status: In review · Tier 1.0 · Phase L1 · v0: `Page`, reworked
+Status: Approved · Tier 1.0 · Phase L1 · v0: `Page`, reworked
 
 ## Purpose
 
@@ -10,20 +10,20 @@ around it leaves. It is what most routes render. The surface is a core
 
 Use something else when:
 
-| Need                                          | Use                                              |
-| --------------------------------------------- | ------------------------------------------------ |
-| Navigation beside the content                 | [`SidebarPage`](sidebar-page.md)                 |
-| One small card in the middle of the screen    | [`CenteredPage`](centered-page.md)               |
-| A list beside the chosen entry                | [`ListDetailPage`](list-detail-page.md)          |
-| A surface inside a page                       | Core `Tile`                                      |
+| Need                                       | Use                                     |
+| ------------------------------------------ | --------------------------------------- |
+| Navigation beside the content              | [`SidebarPage`](sidebar-page.md)        |
+| One small card in the middle of the screen | [`CenteredPage`](centered-page.md)      |
+| A list beside the chosen entry             | [`ListDetailPage`](list-detail-page.md) |
+| A surface inside a page                    | Core `Tile`                             |
 
 ## Anatomy
 
-| Part    | `data-ui`      | Element                               | Notes                                                            |
-| ------- | -------------- | ------------------------------------- | ---------------------------------------------------------------- |
-| Root    | `page`         | core `Tile`; a `<div>` with `bare`    | The target element. The main landmark. The part that scrolls, by default. |
-| Header  | `page-header`  | —                                     | A [`PageHeader`](page-header.md). Only when `title` is given.     |
-| Content | `page.content` | `<div>`                               | Holds `children`; the width-capped column. Not rendered with `bare`. |
+| Part    | `data-ui`      | Element                            | Notes                                                                     |
+| ------- | -------------- | ---------------------------------- | ------------------------------------------------------------------------- |
+| Root    | `page`         | core `Tile`; a `<div>` with `bare` | The target element. The main landmark. The part that scrolls, by default. |
+| Header  | `page-header`  | —                                  | A [`PageHeader`](page-header.md). Only when `title` is given.             |
+| Content | `page.content` | `<div>`                            | Holds `children`; the width-capped column. Not rendered with `bare`.      |
 
 ## API
 
@@ -38,16 +38,16 @@ type PageScroll = "content" | "page";
 Rest props go to the root. Without `bare`, the tile's own props (such as
 `flush`) are accepted and forwarded.
 
-| Prop          | Type                  | Default     | Notes                                                                                          |
-| ------------- | --------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
-| `title`       | `string \| Snippet`   | —           | The page's heading. Renders a `PageHeader` as the first child.                                 |
-| `description` | `string \| Snippet`   | —           | Supporting text under the title. Needs `title`.                                                |
-| `scroll`      | `PageScroll`          | `"content"` | What scrolls. See [Behavior](#behavior).                                                       |
-| `bare`        | `boolean`             | `false`     | No tile: `children` are rendered straight into the space, for pages that bring their own tiles. |
-| `children`    | `Snippet`             | required    | The content.                                                                                   |
-| `class`       | `ClassValue`          | —           | Root.                                                                                          |
-| `classes`     | parts: `header`, `content` | —      | `header` lands on the `PageHeader` root.                                                       |
-| `ref`         | `HTMLElement \| null` | `null`      | Bindable.                                                                                      |
+| Prop          | Type                       | Default     | Notes                                                                                           |
+| ------------- | -------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
+| `title`       | `string \| Snippet`        | —           | The page's heading. Renders a `PageHeader` as the first child.                                  |
+| `description` | `string \| Snippet`        | —           | Supporting text under the title. Needs `title`.                                                 |
+| `scroll`      | `PageScroll`               | `"content"` | What scrolls. See [Behavior](#behavior).                                                        |
+| `bare`        | `boolean`                  | `false`     | No tile: `children` are rendered straight into the space, for pages that bring their own tiles. |
+| `children`    | `Snippet`                  | required    | The content.                                                                                    |
+| `class`       | `ClassValue`               | —           | Root.                                                                                           |
+| `classes`     | parts: `header`, `content` | —           | `header` lands on the `PageHeader` root.                                                        |
+| `ref`         | `HTMLElement \| null`      | `null`      | Bindable.                                                                                       |
 
 `title`, `description` and `actions` are passed to the `PageHeader`
 unchanged. For a header with breadcrumbs or a back link, leave them out
@@ -55,9 +55,9 @@ and write a `PageHeader` as the first child.
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                                   |
-| ---------- | -------- | ------------------------------------------------------- |
-| `children` | —        | Required.                                               |
+| Snippet    | Argument | Notes                                                       |
+| ---------- | -------- | ----------------------------------------------------------- |
+| `children` | —        | Required.                                                   |
 | `actions`  | —        | Optional. Controls at the end of the header. Needs `title`. |
 
 ### Callbacks
@@ -192,6 +192,6 @@ behavior); `scrolls.content` / `scrolls.page`; `parts.header`,
 
 ## Open questions
 
-| #    | Question                                                                                           | Leaning                                                                                   |
-| ---- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| LY15 | With `scroll="content"`, should the `PageHeader` stay fixed at the top while the content scrolls?   | No by default: it scrolls with the content, as in v0. A project makes it sticky with `class`. |
+| #    | Question                                                                                          | Leaning                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| LY15 | With `scroll="content"`, should the `PageHeader` stay fixed at the top while the content scrolls? | No by default: it scrolls with the content, as in v0. A project makes it sticky with `class`. |

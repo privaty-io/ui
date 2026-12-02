@@ -1,6 +1,6 @@
 # Checkbox
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `Checkbox` (a native box),
+Status: Approved · Tier 1.0 · Phase 2 · v0: `Checkbox` (a native box),
 reworked
 
 ## Purpose
@@ -24,13 +24,13 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part      | `data-ui`            | Element                   | Notes                                                        |
-| --------- | -------------------- | ------------------------- | ------------------------------------------------------------ |
-| Root      | `checkbox`           | `<div>`                   | The field wrapper. Takes `class`.                            |
-| Control   | `checkbox.control`   | `<span>`                  | The hit area. Holds the input and the box.                   |
-| Input     | `checkbox.input`     | `<input type="checkbox">` | The target element. Invisible, covering the control.         |
-| Box       | `checkbox.box`       | `<span>`                  | The drawn box.                                               |
-| Indicator | `checkbox.indicator` | icon                      | The check mark, or a dash when indeterminate.                |
+| Part      | `data-ui`            | Element                   | Notes                                                |
+| --------- | -------------------- | ------------------------- | ---------------------------------------------------- |
+| Root      | `checkbox`           | `<div>`                   | The field wrapper. Takes `class`.                    |
+| Control   | `checkbox.control`   | `<span>`                  | The hit area. Holds the input and the box.           |
+| Input     | `checkbox.input`     | `<input type="checkbox">` | The target element. Invisible, covering the control. |
+| Box       | `checkbox.box`       | `<span>`                  | The drawn box.                                       |
+| Indicator | `checkbox.indicator` | icon                      | The check mark, or a dash when indeterminate.        |
 
 ## API
 
@@ -57,15 +57,15 @@ submitted when checked, not the control's state); `size` (the shared
 
 **Its own, or different here:**
 
-| Prop             | Type                        | Default       | Notes                                                                                     |
-| ---------------- | --------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
-| `checked`        | `boolean`                   | `false`       | Bindable. `undefined` is read as `false`.                                                 |
-| `defaultChecked` | `boolean`                   | initial value | Reset target.                                                                             |
-| `indeterminate`  | `boolean`                   | `false`       | Bindable. Shows the mixed state. Display only; it is not submitted.                       |
-| `value`          | `string`                    | `"on"`        | What is submitted under `name` when checked.                                              |
-| `labelPlacement` | `LabelPlacement`            | `"end"`       | An inline control: does not follow the configured default. `floating` renders as `end`.   |
-| `classes`        | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `box`, `indicator` | — | |
-| `ref`            | `HTMLInputElement \| null`  | `null`        | Bindable.                                                                                 |
+| Prop             | Type                                                                                                | Default       | Notes                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------- |
+| `checked`        | `boolean`                                                                                           | `false`       | Bindable. `undefined` is read as `false`.                                               |
+| `defaultChecked` | `boolean`                                                                                           | initial value | Reset target.                                                                           |
+| `indeterminate`  | `boolean`                                                                                           | `false`       | Bindable. Shows the mixed state. Display only; it is not submitted.                     |
+| `value`          | `string`                                                                                            | `"on"`        | What is submitted under `name` when checked.                                            |
+| `labelPlacement` | `LabelPlacement`                                                                                    | `"end"`       | An inline control: does not follow the configured default. `floating` renders as `end`. |
+| `classes`        | field parts (`label`, `marker`, `description`, `error`) plus `control`, `input`, `box`, `indicator` | —             |                                                                                         |
+| `ref`            | `HTMLInputElement \| null`                                                                          | `null`        | Bindable.                                                                               |
 
 ### Snippets
 
@@ -74,17 +74,17 @@ that contains a link.
 
 ### Callbacks
 
-| Callback                | Arguments              | Notes                                                              |
-| ----------------------- | ---------------------- | ------------------------------------------------------------------ |
-| `oncheckedchange`       | `(checked, {})`        | When the user toggles.                                             |
-| `onindeterminatechange` | `(indeterminate, {})`  | When a user toggle ends the mixed state.                           |
-| `onvaluecommit`         | `(checked, {})`        | Fires together with `oncheckedchange`; a checkbox has no in-between state. |
+| Callback                | Arguments             | Notes                                                                      |
+| ----------------------- | --------------------- | -------------------------------------------------------------------------- |
+| `oncheckedchange`       | `(checked, {})`       | When the user toggles.                                                     |
+| `onindeterminatechange` | `(indeterminate, {})` | When a user toggle ends the mixed state.                                   |
+| `onvaluecommit`         | `(checked, {})`       | Fires together with `oncheckedchange`; a checkbox has no in-between state. |
 
 ### Exported methods
 
-| Method    | Notes                  |
-| --------- | ---------------------- |
-| `focus()` | Focuses the checkbox.  |
+| Method    | Notes                 |
+| --------- | --------------------- |
+| `focus()` | Focuses the checkbox. |
 
 ## Behavior
 
@@ -110,13 +110,13 @@ that contains a link.
 
 ### Label and messages
 
-| Placement  | Layout                                                        |
-| ---------- | ------------------------------------------------------------- |
-| `end`      | Box, then label. The default.                                 |
-| `start`    | Label, then box.                                              |
-| `top`      | Label above the box.                                          |
-| `hidden`   | Box only; the label is still the accessible name.             |
-| `floating` | Renders as `end`.                                             |
+| Placement  | Layout                                            |
+| ---------- | ------------------------------------------------- |
+| `end`      | Box, then label. The default.                     |
+| `start`    | Label, then box.                                  |
+| `top`      | Label above the box.                              |
+| `hidden`   | Box only; the label is still the accessible name. |
+| `floating` | Renders as `end`.                                 |
 
 - The error and the description sit under the label, aligned with its
   text, not under the box.
@@ -141,10 +141,10 @@ does not grow.
 
 ## Keyboard
 
-| Key                | Action                                                   |
-| ------------------ | -------------------------------------------------------- |
-| `Space`            | Toggles.                                                 |
-| `Tab`, `Shift+Tab` | Moves focus to and from the checkbox.                    |
+| Key                | Action                                |
+| ------------------ | ------------------------------------- |
+| `Space`            | Toggles.                              |
+| `Tab`, `Shift+Tab` | Moves focus to and from the checkbox. |
 
 `Enter` does not toggle. Inside a form it does what it does on a native
 checkbox.

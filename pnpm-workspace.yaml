@@ -1,0 +1,26 @@
+packages:
+  - apps/*
+  - packages/*
+
+# A version must have been on the registry for seven days before it can be installed (minutes).
+minimumReleaseAge: 10080
+
+allowBuilds:
+  "@tailwindcss/oxide": true
+  esbuild: true
+
+# Versions shared by more than one workspace manifest.
+catalog:
+  "@lucide/svelte": ^1.52.0
+  "@sveltejs/kit": ^3.4.0
+  "@sveltejs/package": ^3.0.3
+  "@sveltejs/vite-plugin-svelte": ^7.3.2
+  "@tailwindcss/vite": ^4.3.5
+  clsx: ^2.1.1
+  publint: ^0.3.25
+  svelte: ^5.59.1
+  svelte-check: ^4.7.8
+  tailwind-merge: ^3.7.1
+  tailwindcss: ^4.3.5
+  typescript: ^6.0.3
+  vite: ^8.3.8

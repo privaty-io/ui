@@ -1,6 +1,6 @@
 # Alert
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new
+Status: Approved · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -11,25 +11,25 @@ changes or the user dismisses it.
 
 Use something else when:
 
-| Need                                                | Use                                            |
-| --------------------------------------------------- | ---------------------------------------------- |
-| A brief confirmation that goes away on its own      | [`Toast`](./toast.md).                         |
-| Something the user must answer before continuing    | [`Dialog`](./dialog.md), [`ConfirmDialog`](./confirm-dialog.md). |
-| The error of one form field                         | The field's `error` ([field contract](../../conventions.md#8-the-field-contract)). |
-| A one-word status                                   | [`Badge`](./badge.md).                         |
-| Nothing to show                                     | [`EmptyState`](./empty-state.md).              |
+| Need                                             | Use                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| A brief confirmation that goes away on its own   | [`Toast`](./toast.md).                                                             |
+| Something the user must answer before continuing | [`Dialog`](./dialog.md), [`ConfirmDialog`](./confirm-dialog.md).                   |
+| The error of one form field                      | The field's `error` ([field contract](../../conventions.md#8-the-field-contract)). |
+| A one-word status                                | [`Badge`](./badge.md).                                                             |
+| Nothing to show                                  | [`EmptyState`](./empty-state.md).                                                  |
 
 ## Anatomy
 
-| Part    | `data-ui`       | Element    | Notes                                                    |
-| ------- | --------------- | ---------- | -------------------------------------------------------- |
-| Root    | `alert`         | `<div>`    | The target element. Carries the role.                    |
-| Icon    | `alert.icon`    | wrapper    | The tone's icon, or the `icon` prop. Decorative.         |
-| Content | `alert.content` | `<div>`    | Wraps title, body and actions.                           |
-| Title   | `alert.title`   | `<div>`    | Only when `title` is given.                              |
-| Body    | `alert.body`    | `<div>`    | The `children`. Only when given.                         |
-| Actions | `alert.actions` | `<div>`    | Only when `actions` is given.                            |
-| Close   | `alert.close`   | `<button>` | Only when `dismissible`.                                 |
+| Part    | `data-ui`       | Element    | Notes                                            |
+| ------- | --------------- | ---------- | ------------------------------------------------ |
+| Root    | `alert`         | `<div>`    | The target element. Carries the role.            |
+| Icon    | `alert.icon`    | wrapper    | The tone's icon, or the `icon` prop. Decorative. |
+| Content | `alert.content` | `<div>`    | Wraps title, body and actions.                   |
+| Title   | `alert.title`   | `<div>`    | Only when `title` is given.                      |
+| Body    | `alert.body`    | `<div>`    | The `children`. Only when given.                 |
+| Actions | `alert.actions` | `<div>`    | Only when `actions` is given.                    |
+| Close   | `alert.close`   | `<button>` | Only when `dismissible`.                         |
 
 ## API
 
@@ -45,10 +45,10 @@ Extendable: `AlertVariants`, `AlertTones`.
 
 ### Variants
 
-| Variant   | Looks like                                                     | Use for                                         |
-| --------- | -------------------------------------------------------------- | ----------------------------------------------- |
-| `soft`    | The tone's quiet background, with a border and icon in the tone | The default.                                    |
-| `outline` | The plain surface, with a border and icon in the tone          | Inside an already tinted area, or several alerts in a row. |
+| Variant   | Looks like                                                      | Use for                                                    |
+| --------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `soft`    | The tone's quiet background, with a border and icon in the tone | The default.                                               |
+| `outline` | The plain surface, with a border and icon in the tone           | Inside an already tinted area, or several alerts in a row. |
 
 There is no filled variant: an alert is part of the page, and the page
 keeps one loud element.
@@ -58,19 +58,19 @@ keeps one loud element.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined).
 
-| Prop          | Type                     | Default     | Notes                                                                                              |
-| ------------- | ------------------------ | ----------- | -------------------------------------------------------------------------------------------------- |
-| `tone`        | `AlertTone`              | `"info"`    | What kind of message it is. Sets color, default icon and how it is announced.                      |
-| `variant`     | `AlertVariant`           | `"soft"`    |                                                                                                    |
-| `title`       | `string \| Snippet`      | —           | A short heading line. At least one of `title` and `children` is required.                          |
-| `children`    | `Snippet`                | —           | The message.                                                                                       |
-| `icon`        | `IconSource \| null`     | by tone     | Replaces the tone's icon. `null` shows none.                                                       |
-| `dismissible` | `boolean`                | `false`     | Shows a close button.                                                                              |
-| `politeness`  | `"polite" \| "assertive" \| "off"` | by tone | How an alert that appears is announced. See [Accessibility](#accessibility).                 |
-| `open`        | `boolean`                | `true`      | Bindable. Whether the alert is shown.                                                              |
-| `class`       | `ClassValue`             | —           | Root.                                                                                              |
-| `classes`     | parts: `icon`, `content`, `title`, `body`, `actions`, `close` | — |                                                                                     |
-| `ref`         | `HTMLDivElement \| null` | `null`      | Bindable.                                                                                          |
+| Prop          | Type                                                          | Default  | Notes                                                                         |
+| ------------- | ------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| `tone`        | `AlertTone`                                                   | `"info"` | What kind of message it is. Sets color, default icon and how it is announced. |
+| `variant`     | `AlertVariant`                                                | `"soft"` |                                                                               |
+| `title`       | `string \| Snippet`                                           | —        | A short heading line. At least one of `title` and `children` is required.     |
+| `children`    | `Snippet`                                                     | —        | The message.                                                                  |
+| `icon`        | `IconSource \| null`                                          | by tone  | Replaces the tone's icon. `null` shows none.                                  |
+| `dismissible` | `boolean`                                                     | `false`  | Shows a close button.                                                         |
+| `politeness`  | `"polite" \| "assertive" \| "off"`                            | by tone  | How an alert that appears is announced. See [Accessibility](#accessibility).  |
+| `open`        | `boolean`                                                     | `true`   | Bindable. Whether the alert is shown.                                         |
+| `class`       | `ClassValue`                                                  | —        | Root.                                                                         |
+| `classes`     | parts: `icon`, `content`, `title`, `body`, `actions`, `close` | —        |                                                                               |
+| `ref`         | `HTMLDivElement \| null`                                      | `null`   | Bindable.                                                                     |
 
 Default icon per tone: `info`, `positive`, `warning` and `critical` use
 the config icon of the same name. `neutral` and `accent` have none.
@@ -86,9 +86,9 @@ the config icon of the same name. `neutral` and `accent` have none.
 
 ### Callbacks
 
-| Callback       | Arguments                                 | Notes                                             |
-| -------------- | ----------------------------------------- | ------------------------------------------------- |
-| `onopenchange` | `(open, { reason: AlertCloseReason })`    | Fires when the user dismisses it.                 |
+| Callback       | Arguments                              | Notes                             |
+| -------------- | -------------------------------------- | --------------------------------- |
+| `onopenchange` | `(open, { reason: AlertCloseReason })` | Fires when the user dismisses it. |
 
 ### Exported methods
 
@@ -122,28 +122,29 @@ None.
 
 ## Keyboard
 
-| Where        | Key                | Action                              |
-| ------------ | ------------------ | ----------------------------------- |
-| Close button | `Enter`, `Space`   | Dismisses the alert.                |
+| Where        | Key                | Action                                               |
+| ------------ | ------------------ | ---------------------------------------------------- |
+| Close button | `Enter`, `Space`   | Dismisses the alert.                                 |
 | Anywhere     | `Tab`, `Shift+Tab` | Moves through actions and the close button in order. |
 
 `Escape` does nothing: an alert is not an overlay.
 
 ## Accessibility
 
-- **Announced by tone.** An alert that *appears* after the page has
+- **Announced by tone.** An alert that _appears_ after the page has
   loaded has its title and body announced through the
   [announcer](../engines/announcer.md):
 
-  | Tone                                              | `politeness` default | Announced            |
-  | ------------------------------------------------- | -------------------- | -------------------- |
-  | `critical`                                        | `assertive`          | Immediately          |
-  | `neutral`, `accent`, `info`, `positive`, `warning` | `polite`             | Politely, when idle  |
+  | Tone                                               | `politeness` default | Announced           |
+  | -------------------------------------------------- | -------------------- | ------------------- |
+  | `critical`                                         | `assertive`          | Immediately         |
+  | `neutral`, `accent`, `info`, `positive`, `warning` | `polite`             | Politely, when idle |
 
   This follows the
   [baseline](../../conventions.md#12-accessibility-baseline): assertive
   announcements are reserved for failures the user must act on. A warning
   is something to weigh, not a failure, so it waits its turn.
+
 - The root has no live-region role. A `status` or `alert` role on an
   element that is mounted together with its text is not announced
   reliably, and with the announcer it would announce twice.
@@ -174,12 +175,12 @@ alert; core's alert knows nothing about forms.
 
 **Recipe** (`recipes.alert`):
 
-| Key                    | Styles                                                                 |
-| ---------------------- | ---------------------------------------------------------------------- |
-| `base`                 | Layout, radius, padding, the exit transition                           |
-| `tones.<tone>`         | Points the alert's color tokens (below) at that tone's global tokens   |
-| `variants.<variant>`   | Which color tokens the background, border, text and icon use           |
-| `parts.icon`, `parts.content`, `parts.title`, `parts.body`, `parts.actions`, `parts.close` | The parts          |
+| Key                                                                                        | Styles                                                               |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `base`                                                                                     | Layout, radius, padding, the exit transition                         |
+| `tones.<tone>`                                                                             | Points the alert's color tokens (below) at that tone's global tokens |
+| `variants.<variant>`                                                                       | Which color tokens the background, border, text and icon use         |
+| `parts.icon`, `parts.content`, `parts.title`, `parts.body`, `parts.actions`, `parts.close` | The parts                                                            |
 
 As on [`Badge`](./badge.md#styling-hooks), tone and variant are
 independent: tones assign colors, variants use them. The close button
@@ -187,13 +188,13 @@ draws on the shared `pressable` recipe.
 
 **Component tokens**:
 
-| Token                   | Default for `tone="info"` | Used by                         |
-| ----------------------- | ------------------------- | ------------------------------- |
-| `--ui-alert-soft`       | `--ui-info-soft`          | `soft` background               |
-| `--ui-alert-on-soft`    | `--ui-on-info-soft`       | Icon and title color            |
-| `--ui-alert-line`       | `--ui-info-line`          | Border                          |
-| `--ui-alert-radius`     | `--ui-radius-surface`     |                                 |
-| `--ui-alert-padding`    | `--ui-tile-padding`       | Follows density through it.     |
+| Token                | Default for `tone="info"` | Used by                     |
+| -------------------- | ------------------------- | --------------------------- |
+| `--ui-alert-soft`    | `--ui-info-soft`          | `soft` background           |
+| `--ui-alert-on-soft` | `--ui-on-info-soft`       | Icon and title color        |
+| `--ui-alert-line`    | `--ui-info-line`          | Border                      |
+| `--ui-alert-radius`  | `--ui-radius-surface`     |                             |
+| `--ui-alert-padding` | `--ui-tile-padding`       | Follows density through it. |
 
 Body text uses `--ui-text` in both variants, so long messages keep full
 contrast.
@@ -207,9 +208,7 @@ contrast.
 ## Usage sketches
 
 ```svelte
-<Alert tone="critical" title="Could not save the supplier">
-  The VAT number is already in use.
-</Alert>
+<Alert tone="critical" title="Could not save the supplier">The VAT number is already in use.</Alert>
 
 <Alert tone="warning" title="Your trial ends in 3 days">
   {#snippet actions()}
@@ -282,7 +281,7 @@ contrast.
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                                        |
-| --- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| AL1 | Should `warning` interrupt like `critical` does?                                                 | No. Polite by default; pass `politeness="assertive"` for the rare warning that cannot wait.    |
-| AL2 | Is a page-wide banner (full bleed, no radius, above the layout) a variant of `Alert`?            | Not in 1.0. Utilities on `class` remove the radius; revisit when the layouts package needs it. |
+| #   | Question                                                                              | Leaning                                                                                        |
+| --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| AL1 | Should `warning` interrupt like `critical` does?                                      | No. Polite by default; pass `politeness="assertive"` for the rare warning that cannot wait.    |
+| AL2 | Is a page-wide banner (full bleed, no radius, above the layout) a variant of `Alert`? | Not in 1.0. Utilities on `class` remove the radius; revisit when the layouts package needs it. |

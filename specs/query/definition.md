@@ -1,6 +1,6 @@
 # Definitions
 
-Status: In review · Tier 1.0 · v0: `field`, `defineQuery`, the operators and
+Status: Approved · Tier 1.0 · v0: `field`, `defineQuery`, the operators and
 capability sets; reworked
 
 A definition says what can be asked of one list: which fields exist, what
@@ -72,10 +72,10 @@ semantics, including how null values compare, under
 [Semantics](wire-format.md#semantics). This package exports one constant
 per operator:
 
-| Exports                                                                                                   | Wire name                |
-| --------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Exports                                                                                                                     | Wire name              |
+| --------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `notIn`, `contains`, `startsWith`, `endsWith`, `like`, `ilike`, `isNull`, `isNotNull` | The same as the export |
-| `isIn`                                                                                                    | `in`                     |
+| `isIn`                                                                                                                      | `in`                   |
 
 ### Shapes
 
@@ -84,12 +84,12 @@ editor a user interface shows. The four shapes and their operands are
 defined in the [wire format](wire-format.md#operands). What this package
 adds is a field's own `schema`, a check local to this implementation:
 
-| Shape   | The field's `schema` and `allowedValues` apply                      |
-| ------- | ------------------------------------------------------------------- |
-| `value` | To the operand                                                      |
-| `list`  | To every entry                                                      |
-| `text`  | Not at all: a fragment or a pattern is not a value of the field     |
-| `flag`  | Not at all                                                          |
+| Shape   | The field's `schema` and `allowedValues` apply                  |
+| ------- | --------------------------------------------------------------- |
+| `value` | To the operand                                                  |
+| `list`  | To every entry                                                  |
+| `text`  | Not at all: a fragment or a pattern is not a value of the field |
+| `flag`  | Not at all                                                      |
 
 ### Types
 
@@ -130,24 +130,24 @@ const wireFormatVersion: 1;
 Operators are granted in groups. A set is a read-only array to spread into
 a field's `operators`.
 
-| Set          | Operators                                   | For                                         |
-| ------------ | ------------------------------------------- | ------------------------------------------- |
-| `equality`   | `eq`, `ne`                                  | Every kind                                  |
-| `comparison` | `gt`, `gte`, `lt`, `lte`                    | Kinds with an order                         |
-| `membership` | `in`, `notIn`                               | Every kind                                  |
-| `text`       | `contains`, `startsWith`, `endsWith`        | Strings                                     |
-| `pattern`    | `like`, `ilike`                             | Strings, granted deliberately               |
-| `nullable`   | `isNull`, `isNotNull`                       | Fields that can be null                     |
-| `scalar`     | `equality` and `membership`                 | Fields with a closed set of values, ids     |
+| Set          | Operators                            | For                                     |
+| ------------ | ------------------------------------ | --------------------------------------- |
+| `equality`   | `eq`, `ne`                           | Every kind                              |
+| `comparison` | `gt`, `gte`, `lt`, `lte`             | Kinds with an order                     |
+| `membership` | `in`, `notIn`                        | Every kind                              |
+| `text`       | `contains`, `startsWith`, `endsWith` | Strings                                 |
+| `pattern`    | `like`, `ilike`                      | Strings, granted deliberately           |
+| `nullable`   | `isNull`, `isNotNull`                | Fields that can be null                 |
+| `scalar`     | `equality` and `membership`          | Fields with a closed set of values, ids |
 
 The default set of each kind, used when a field does not list operators:
 
-| Set                | Operators, in order                               |
-| ------------------ | ------------------------------------------------- |
-| `stringOperators`  | `text`, then `equality`, then `membership`        |
-| `numberOperators`  | `equality`, then `comparison`, then `membership`  |
-| `dateOperators`    | `equality`, then `comparison`                     |
-| `booleanOperators` | `equality`                                        |
+| Set                | Operators, in order                              |
+| ------------------ | ------------------------------------------------ |
+| `stringOperators`  | `text`, then `equality`, then `membership`       |
+| `numberOperators`  | `equality`, then `comparison`, then `membership` |
+| `dateOperators`    | `equality`, then `comparison`                    |
+| `booleanOperators` | `equality`                                       |
 
 - **Order is meaningful.** A user interface lists a field's operators in
   the order the field grants them and preselects the first. That is why the
@@ -167,13 +167,13 @@ function field<Kind extends FieldKind, Value extends KindValue<Kind>, Operators>
 ): FieldDefinition<Kind, Value, Operators>;
 ```
 
-| Option          | Type                           | Default            | Notes                                                                                             |
-| --------------- | ------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `kind`          | `FieldKind`                    | required           |                                                                                                   |
-| `operators`     | `readonly Operator[]`          | the kind's set     | The operators this field grants, in display order. Each must be valid for the kind.               |
-| `allowedValues` | `readonly Value[]`             | —                  | A closed set. Operands of `value` and `list` operators must be one of these. A user interface offers them as choices. |
-| `schema`        | a valibot schema for one value | —                  | A further check on one value: a length, a range, a format. It narrows; it does not convert.       |
-| `sortable`      | `boolean`                      | `true`             | Whether `orderBy` may name this field.                                                            |
+| Option          | Type                           | Default        | Notes                                                                                                                 |
+| --------------- | ------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `kind`          | `FieldKind`                    | required       |                                                                                                                       |
+| `operators`     | `readonly Operator[]`          | the kind's set | The operators this field grants, in display order. Each must be valid for the kind.                                   |
+| `allowedValues` | `readonly Value[]`             | —              | A closed set. Operands of `value` and `list` operators must be one of these. A user interface offers them as choices. |
+| `schema`        | a valibot schema for one value | —              | A further check on one value: a length, a range, a format. It narrows; it does not convert.                           |
+| `sortable`      | `boolean`                      | `true`         | Whether `orderBy` may name this field.                                                                                |
 
 ```ts
 interface FieldOptions<Kind extends FieldKind, Value extends KindValue<Kind>, Operators> {
@@ -227,10 +227,7 @@ Rules:
 ## Definitions
 
 ```ts
-function defineQuery<F extends Fields>(
-  fields: F,
-  limits?: QueryLimits,
-): QueryDefinition<F>;
+function defineQuery<F extends Fields>(fields: F, limits?: QueryLimits): QueryDefinition<F>;
 
 type Fields = Record<string, FieldDefinition>;
 
@@ -277,15 +274,15 @@ interface QueryLimits {
 }
 ```
 
-| Limit             | Default  | Caps                                                                           |
-| ----------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxDepth`        | `4`      | How deeply `and`, `or` and `not` may nest.                                     |
-| `maxConditions`   | `50`     | Operators in the whole filter, counted across all fields and groups.           |
-| `maxListLength`   | `100`    | Entries in the operand of a `list` operator.                                   |
-| `maxStringLength` | `1000`   | Length of any string operand, in Unicode code points.                          |
-| `maxLimit`        | `100`    | The largest `limit` a query may ask for.                                       |
-| `defaultLimit`    | `50`     | Not a cap: the page size when a query has no `limit`. At most `maxLimit`.      |
-| `maxOffset`       | `100000` | The largest `offset`.                                                          |
+| Limit             | Default  | Caps                                                                            |
+| ----------------- | -------- | ------------------------------------------------------------------------------- |
+| `maxDepth`        | `4`      | How deeply `and`, `or` and `not` may nest.                                      |
+| `maxConditions`   | `50`     | Operators in the whole filter, counted across all fields and groups.            |
+| `maxListLength`   | `100`    | Entries in the operand of a `list` operator.                                    |
+| `maxStringLength` | `1000`   | Length of any string operand, in Unicode code points.                           |
+| `maxLimit`        | `100`    | The largest `limit` a query may ask for.                                        |
+| `defaultLimit`    | `50`     | Not a cap: the page size when a query has no `limit`. At most `maxLimit`.       |
+| `maxOffset`       | `100000` | The largest `offset`.                                                           |
 | `maxTextLength`   | `8192`   | Length of a [serialized query](ui-integration.md#urls), in Unicode code points. |
 
 A limit that is not a positive integer (zero is allowed for `maxOffset`),
@@ -363,7 +360,7 @@ type QueryValidation<F extends Fields> =
   | { valid: false; issues: readonly QueryIssue[] };
 
 /** A QueryInput<F> that has passed validation against its definition. */
-type ValidatedQuery<F extends Fields> = QueryInput<F> & { /* compile-time mark only */ };
+type ValidatedQuery<F extends Fields> = QueryInput<F> & {/* compile-time mark only */};
 
 interface QueryIssue {
   code: QueryIssueCode;
@@ -375,11 +372,25 @@ interface QueryIssue {
 
 /** The codes of the wire format's issue table. */
 type QueryIssueCode =
-  | "not-an-object" | "not-a-list" | "unknown-member" | "missing-member"
-  | "unknown-field" | "operator-not-granted" | "invalid-value" | "empty"
-  | "too-deep" | "too-many-conditions" | "list-too-long" | "string-too-long"
-  | "not-sortable" | "duplicate-order-field" | "invalid-direction"
-  | "invalid-limit" | "invalid-offset" | "text-too-long" | "malformed-text";
+  | "not-an-object"
+  | "not-a-list"
+  | "unknown-member"
+  | "missing-member"
+  | "unknown-field"
+  | "operator-not-granted"
+  | "invalid-value"
+  | "empty"
+  | "too-deep"
+  | "too-many-conditions"
+  | "list-too-long"
+  | "string-too-long"
+  | "not-sortable"
+  | "duplicate-order-field"
+  | "invalid-direction"
+  | "invalid-limit"
+  | "invalid-offset"
+  | "text-too-long"
+  | "malformed-text";
 ```
 
 - `validateQuery` never throws, for any input: any JSON value, and
@@ -405,7 +416,7 @@ type QueryIssueCode =
 ## Decisions
 
 - **The kind fixes the value type; the schema narrows.** In v0 the schema
-  *was* the type and the kind was a separate claim that nothing checked
+  _was_ the type and the kind was a separate claim that nothing checked
   against it. A language-neutral format needs the kind to be the truth.
 - **`allowedValues` is data on the field.** v0's filter bar detected a
   closed set by inspecting a valibot `picklist` object. Metadata a user
@@ -478,8 +489,8 @@ type QueryIssueCode =
 
 ## Open questions
 
-| #   | Question                                                                                                 | Leaning                                                                                                              |
-| --- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| QY4 | More kinds: a date-time, a time?                                                                         | Not in 1.0. A timestamp column filtered by day is a `date` field granted `comparison` only. Add `dateTime` as a wire-format minor version when a screen needs time-of-day filtering; the value would be an ISO date-time string without a zone (`YYYY-MM-DDTHH:mm`), the form the UI libraries' date-time controls produce. |
-| QY5 | A `between` operator?                                                                                    | No. `{ "gte": a, "lte": b }` in one condition already says it; a user interface can present that pair as a range. |
-| QY6 | Case-insensitive variants of `eq` and the `text` operators on the wire?                                  | No. Whether text is compared with or without case is decided where the field is bound ([converters](converters.md#text-matching)). |
+| #   | Question                                                                | Leaning                                                                                                                                                                                                                                                                                                                     |
+| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QY4 | More kinds: a date-time, a time?                                        | Not in 1.0. A timestamp column filtered by day is a `date` field granted `comparison` only. Add `dateTime` as a wire-format minor version when a screen needs time-of-day filtering; the value would be an ISO date-time string without a zone (`YYYY-MM-DDTHH:mm`), the form the UI libraries' date-time controls produce. |
+| QY5 | A `between` operator?                                                   | No. `{ "gte": a, "lte": b }` in one condition already says it; a user interface can present that pair as a range.                                                                                                                                                                                                           |
+| QY6 | Case-insensitive variants of `eq` and the `text` operators on the wire? | No. Whether text is compared with or without case is decided where the field is bound ([converters](converters.md#text-matching)).                                                                                                                                                                                          |

@@ -1,6 +1,6 @@
 # Button
 
-Status: Approved 2026-12-01, amended by the review (in review) · Tier 1.0 ·
+Status: Approved · Tier 1.0 ·
 Phase 1 · v0: `Button`, reworked
 
 ## Purpose
@@ -9,22 +9,22 @@ Triggers an action on the current page: save, submit, open, delete.
 
 Use something else when:
 
-| Need                                  | Use                                                    |
-| ------------------------------------- | ------------------------------------------------------ |
-| Going to another page or URL          | `Link`. Same look, same `variant`, `tone` and `size`.  |
-| A button that shows only an icon      | `IconButton`. It requires a label.                     |
-| A button that stays on or off         | `ToggleButton`.                                        |
-| One of several mutually exclusive choices | `SegmentedControl`.                                |
+| Need                                      | Use                                                   |
+| ----------------------------------------- | ----------------------------------------------------- |
+| Going to another page or URL              | `Link`. Same look, same `variant`, `tone` and `size`. |
+| A button that shows only an icon          | `IconButton`. It requires a label.                    |
+| A button that stays on or off             | `ToggleButton`.                                       |
+| One of several mutually exclusive choices | `SegmentedControl`.                                   |
 
 ## Anatomy
 
-| Part          | `data-ui`              | Element    | Notes                                                    |
-| ------------- | ---------------------- | ---------- | -------------------------------------------------------- |
-| Root          | `button`               | `<button>` | The target element.                                      |
-| Icon          | `button.icon`          | wrapper    | Leading icon. Decorative.                                |
-| Label         | `button.label`         | `<span>`   | The `children`.                                          |
-| Trailing icon | `button.trailing-icon` | wrapper    | Decorative.                                              |
-| Spinner       | `button.spinner`       | wrapper    | Present only while loading.                              |
+| Part          | `data-ui`              | Element    | Notes                       |
+| ------------- | ---------------------- | ---------- | --------------------------- |
+| Root          | `button`               | `<button>` | The target element.         |
+| Icon          | `button.icon`          | wrapper    | Leading icon. Decorative.   |
+| Label         | `button.label`         | `<span>`   | The `children`.             |
+| Trailing icon | `button.trailing-icon` | wrapper    | Decorative.                 |
+| Spinner       | `button.spinner`       | wrapper    | Present only while loading. |
 
 ## API
 
@@ -40,20 +40,20 @@ type ButtonTone = "neutral" | "critical";
 Rest props go to the `<button>`. The props type extends
 `HTMLButtonAttributes`.
 
-| Prop           | Type                              | Default        | Notes                                                                                              |
-| -------------- | --------------------------------- | -------------- | -------------------------------------------------------------------------------------------------- |
-| `variant`      | `ButtonVariant`                   | `"secondary"`  | Emphasis. See [Variants](#variants).                                                               |
-| `tone`         | `ButtonTone`                      | `"neutral"`    | `critical` for destructive actions. Combines with any variant.                                     |
-| `size`         | `Size`                            | from density   | Same height as a form control of the same size.                                                    |
-| `type`         | `"button" \| "submit" \| "reset"` | `"button"`     | Redefined default: a button never submits a form unless asked to.                                  |
-| `disabled`     | `boolean`                         | `false`        | Native `disabled`.                                                                                 |
-| `loading`      | `boolean`                         | `false`        | Shows the spinner and ignores activation. See [Behavior](#behavior).                               |
-| `icon`         | `IconSource`                      | —              | Leading icon.                                                                                      |
-| `trailingIcon` | `IconSource`                      | —              | Trailing icon.                                                                                     |
-| `children`     | `Snippet`                         | required       | The label.                                                                                         |
-| `class`        | `ClassValue`                      | —              | Root.                                                                                              |
-| `classes`      | parts: `icon`, `label`, `trailingIcon`, `spinner` | —  |                                                                                                |
-| `ref`          | `HTMLButtonElement \| null`       | `null`         | Bindable.                                                                                          |
+| Prop           | Type                                              | Default       | Notes                                                                |
+| -------------- | ------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| `variant`      | `ButtonVariant`                                   | `"secondary"` | Emphasis. See [Variants](#variants).                                 |
+| `tone`         | `ButtonTone`                                      | `"neutral"`   | `critical` for destructive actions. Combines with any variant.       |
+| `size`         | `Size`                                            | from density  | Same height as a form control of the same size.                      |
+| `type`         | `"button" \| "submit" \| "reset"`                 | `"button"`    | Redefined default: a button never submits a form unless asked to.    |
+| `disabled`     | `boolean`                                         | `false`       | Native `disabled`.                                                   |
+| `loading`      | `boolean`                                         | `false`       | Shows the spinner and ignores activation. See [Behavior](#behavior). |
+| `icon`         | `IconSource`                                      | —             | Leading icon.                                                        |
+| `trailingIcon` | `IconSource`                                      | —             | Trailing icon.                                                       |
+| `children`     | `Snippet`                                         | required      | The label.                                                           |
+| `class`        | `ClassValue`                                      | —             | Root.                                                                |
+| `classes`      | parts: `icon`, `label`, `trailingIcon`, `spinner` | —             |                                                                      |
+| `ref`          | `HTMLButtonElement \| null`                       | `null`        | Bindable.                                                            |
 
 Inside a [`ButtonGroup`](./button-group.md), `variant` and `size` resolve
 as: the button's own prop, then the group's, then config `defaults`, then
@@ -77,12 +77,12 @@ None. Focus it through `ref`.
 
 ### Variants
 
-| Variant     | Looks like                                            | Use for                                                        |
-| ----------- | ----------------------------------------------------- | -------------------------------------------------------------- |
-| `primary`   | Filled with the accent color                          | The one main action of a view or form. At most one per tile.   |
-| `secondary` | A hairline outline on a bare surface                  | Everything else that should look like a button. The default.   |
-| `ghost`     | No outline; a wash appears on hover                   | Toolbars, navigation items, repeated row actions.              |
-| `text`      | Underlined text with tight padding                    | Actions inside running text.                                   |
+| Variant     | Looks like                           | Use for                                                      |
+| ----------- | ------------------------------------ | ------------------------------------------------------------ |
+| `primary`   | Filled with the accent color         | The one main action of a view or form. At most one per tile. |
+| `secondary` | A hairline outline on a bare surface | Everything else that should look like a button. The default. |
+| `ghost`     | No outline; a wash appears on hover  | Toolbars, navigation items, repeated row actions.            |
+| `text`      | Underlined text with tight padding   | Actions inside running text.                                 |
 
 `tone="critical"` recolors any variant with the critical tone: a filled
 critical button for the confirm step of a deletion, a ghost critical button
@@ -125,10 +125,10 @@ and does not follow `size`.
 
 ## Keyboard
 
-| Key                  | Action                                    |
-| -------------------- | ----------------------------------------- |
-| `Enter`, `Space`     | Activates the button.                     |
-| `Tab`, `Shift+Tab`   | Moves focus to and from the button.       |
+| Key                | Action                              |
+| ------------------ | ----------------------------------- |
+| `Enter`, `Space`   | Activates the button.               |
+| `Tab`, `Shift+Tab` | Moves focus to and from the button. |
 
 While loading, `Enter` and `Space` do nothing.
 
@@ -168,13 +168,13 @@ While loading, `Enter` and `Space` do nothing.
 
 **Recipe** (`recipes.button`):
 
-| Key                     | Styles                                                       |
-| ----------------------- | ------------------------------------------------------------ |
-| `base`                  | Layout, radius, focus ring, transitions, disabled appearance |
-| `sizes.sm` / `md` / `lg` | Height, padding, text size, gap, icon size                  |
-| `variants.<variant>`    | Colors and states of each variant in the neutral tone        |
-| `tones.critical.<variant>` | The same for the critical tone                            |
-| `parts.icon`, `parts.label`, `parts.trailingIcon`, `parts.spinner` | The parts               |
+| Key                                                                | Styles                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `base`                                                             | Layout, radius, focus ring, transitions, disabled appearance |
+| `sizes.sm` / `md` / `lg`                                           | Height, padding, text size, gap, icon size                   |
+| `variants.<variant>`                                               | Colors and states of each variant in the neutral tone        |
+| `tones.critical.<variant>`                                         | The same for the critical tone                               |
+| `parts.icon`, `parts.label`, `parts.trailingIcon`, `parts.spinner` | The parts                                                    |
 
 Shared recipes: [`pressable`](../foundations/recipes.md#shared-recipes)
 for hover, pressed and focus-ring behavior, applied before this recipe.
@@ -202,9 +202,7 @@ control-size tokens.
 
 <Button icon={PlusIcon}>Add supplier</Button>
 
-<Button variant="ghost" tone="critical" icon={TrashIcon} onclick={() => remove(row)}>
-  Delete
-</Button>
+<Button variant="ghost" tone="critical" icon={TrashIcon} onclick={() => remove(row)}>Delete</Button>
 
 <!-- remove() returns a promise: the button is busy until it settles -->
 ```

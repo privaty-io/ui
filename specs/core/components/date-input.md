@@ -1,6 +1,6 @@
 # DateInput
 
-Status: In review · Tier 1.0 · Phase 5 · v0: new (forms `DateInput` wrapped
+Status: Approved · Tier 1.0 · Phase 5 · v0: new (forms `DateInput` wrapped
 a native date input)
 
 ## Purpose
@@ -14,12 +14,12 @@ date and time picker reuse.
 
 Use something else when:
 
-| Need                                         | Use                                         |
-| -------------------------------------------- | ------------------------------------------- |
-| Typed entry plus a calendar to pick from     | [`DatePicker`](./date-picker.md)            |
-| A start and an end date                      | [`DateRangePicker`](./date-range-picker.md) |
-| A time                                       | [`TimeInput`](./time-input.md)              |
-| A date in free text ("next Friday")          | `TextInput` and the project's own parsing   |
+| Need                                             | Use                                                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Typed entry plus a calendar to pick from         | [`DatePicker`](./date-picker.md)                                                                    |
+| A start and an end date                          | [`DateRangePicker`](./date-range-picker.md)                                                         |
+| A time                                           | [`TimeInput`](./time-input.md)                                                                      |
+| A date in free text ("next Friday")              | `TextInput` and the project's own parsing                                                           |
 | A date the browser should fill in (a birth date) | `TextInput` with `autocomplete="bday"`, until date controls can be autofilled. See [Forms](#forms). |
 
 ## Anatomy
@@ -28,17 +28,17 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part       | `data-ui`             | Element                   | Notes                                                              |
-| ---------- | --------------------- | ------------------------- | ------------------------------------------------------------------ |
-| Root       | `date-input`          | `<div>`                   | The field wrapper. Takes `class`.                                  |
-| Control    | `date-input.control`  | `<div>`                   | The box.                                                           |
-| Leading    | `date-input.leading`  | wrapper                   | The `icon` or `leading` content.                                   |
-| Input      | `date-input.input`    | `<div role="group">`      | Holds the segments. The target element.                            |
+| Part       | `data-ui`             | Element                    | Notes                                                                                                                                                             |
+| ---------- | --------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root       | `date-input`          | `<div>`                    | The field wrapper. Takes `class`.                                                                                                                                 |
+| Control    | `date-input.control`  | `<div>`                    | The box.                                                                                                                                                          |
+| Leading    | `date-input.leading`  | wrapper                    | The `icon` or `leading` content.                                                                                                                                  |
+| Input      | `date-input.input`    | `<div role="group">`       | Holds the segments. The target element.                                                                                                                           |
 | Segment    | `date-input.segment`  | `<span role="spinbutton">` | One per segment. `data-segment` says which. An editable element with a numeric input mode; see [Segments are editable elements](#segments-are-editable-elements). |
-| Literal    | `date-input.literal`  | `<span>`                  | The separators between segments. Hidden from assistive technology. |
-| Trailing   | `date-input.trailing` | wrapper                   | The `trailing` content.                                            |
-| Clear      | `date-input.clear`    | `<button>`                | Only when clearable and at least one segment is filled.            |
-| Form input | —                     | `<input hidden>`          | Only when `name` is given.                                         |
+| Literal    | `date-input.literal`  | `<span>`                   | The separators between segments. Hidden from assistive technology.                                                                                                |
+| Trailing   | `date-input.trailing` | wrapper                    | The `trailing` content.                                                                                                                                           |
+| Clear      | `date-input.clear`    | `<button>`                 | Only when clearable and at least one segment is filled.                                                                                                           |
+| Form input | —                     | `<input hidden>`           | Only when `name` is given.                                                                                                                                        |
 
 ## API
 
@@ -66,27 +66,27 @@ Rest props go to the input group (`date-input.input`).
 
 **Its own:**
 
-| Prop             | Type                         | Default       | Notes                                                                                  |
-| ---------------- | ---------------------------- | ------------- | -------------------------------------------------------------------------------------- |
-| `value`          | `IsoDate \| null`            | `null`        | Bindable. `null` until every segment is filled.                                        |
-| `defaultValue`   | `IsoDate \| null`            | initial value | Reset target.                                                                          |
-| `min`            | `IsoDate`                    | —             | See [Bounds](#bounds).                                                                 |
-| `max`            | `IsoDate`                    | —             |                                                                                        |
-| `isDateDisabled` | `(date: IsoDate) => boolean` | —             |                                                                                        |
-| `clearable`      | `boolean`                    | `!required`   | Shows a clear button while anything is filled in.                                      |
+| Prop             | Type                         | Default       | Notes                                             |
+| ---------------- | ---------------------------- | ------------- | ------------------------------------------------- |
+| `value`          | `IsoDate \| null`            | `null`        | Bindable. `null` until every segment is filled.   |
+| `defaultValue`   | `IsoDate \| null`            | initial value | Reset target.                                     |
+| `min`            | `IsoDate`                    | —             | See [Bounds](#bounds).                            |
+| `max`            | `IsoDate`                    | —             |                                                   |
+| `isDateDisabled` | `(date: IsoDate) => boolean` | —             |                                                   |
+| `clearable`      | `boolean`                    | `!required`   | Shows a clear button while anything is filled in. |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                           |
-| ---------- | -------- | ----------------------------------------------- |
-| `leading`  | —        | Content before the segments (field contract).   |
-| `trailing` | —        | Content after the segments (field contract).    |
+| Snippet    | Argument | Notes                                         |
+| ---------- | -------- | --------------------------------------------- |
+| `leading`  | —        | Content before the segments (field contract). |
+| `trailing` | —        | Content after the segments (field contract).  |
 
 ### Callbacks
 
-| Callback        | Arguments                  | Notes                                                                                                         |
-| --------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `onvaluechange` | `(value, DateInputDetail)` | Whenever `value` changes: a date becomes complete, a complete date is edited into another, or it stops being complete (`null`). |
+| Callback        | Arguments                  | Notes                                                                                                                                                           |
+| --------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onvaluechange` | `(value, DateInputDetail)` | Whenever `value` changes: a date becomes complete, a complete date is edited into another, or it stops being complete (`null`).                                 |
 | `onvaluecommit` | `(value, DateInputDetail)` | When focus leaves the control or `Enter` is pressed, if the value or its `incomplete` state differs from the last commit; and when the clear button is pressed. |
 
 Moving between segments is not a blur. Typing digits into a segment of an
@@ -94,9 +94,9 @@ incomplete date changes nothing bound and fires nothing.
 
 ### Exported methods
 
-| Method    | Notes                                                        |
-| --------- | ------------------------------------------------------------ |
-| `focus()` | Focuses the first empty segment, else the first segment.     |
+| Method    | Notes                                                    |
+| --------- | -------------------------------------------------------- |
+| `focus()` | Focuses the first empty segment, else the first segment. |
 
 ## Behavior
 
@@ -160,7 +160,7 @@ order and with the separators of the locale
 
 - `value` is a date only while all three segments are filled. Otherwise it
   is `null`.
-- An *incomplete* control (some segments filled, some not) keeps showing
+- An _incomplete_ control (some segments filled, some not) keeps showing
   what was typed. It is marked with `data-incomplete` on the root and
   reported as `incomplete: true` in the callbacks' detail, so a validating
   layer can tell "nothing entered" from "half entered". The control itself
@@ -247,19 +247,19 @@ Device tests, not assumptions:
 
 Each segment follows the ARIA spinbutton pattern.
 
-| Key                         | Action                                                                                   |
-| --------------------------- | ---------------------------------------------------------------------------------------- |
-| Digits                      | Fill the segment; move on when it is complete.                                           |
-| `ArrowUp`, `ArrowDown`      | Increase or decrease the segment by one, wrapping.                                       |
-| `PageUp`, `PageDown`        | Larger steps: 7 days, 3 months, 10 years.                                                |
-| `Home`, `End`               | The segment's lowest or highest value.                                                   |
-| `ArrowLeft`, `ArrowRight`   | Previous or next segment. Stops at the ends.                                             |
-| Separator characters        | Next segment, when the current one has content.                                          |
-| `Backspace`                 | Removes the last digit; on an empty segment, moves to the previous one.                  |
-| `Delete`                    | Empties the segment.                                                                     |
-| `Enter`                     | Commits the value, then submits the owning form as `Enter` in a text input does.         |
-| `Tab`, `Shift+Tab`          | Leaves the control.                                                                      |
-| Paste shortcut              | Replaces the whole date.                                                                 |
+| Key                       | Action                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| Digits                    | Fill the segment; move on when it is complete.                                   |
+| `ArrowUp`, `ArrowDown`    | Increase or decrease the segment by one, wrapping.                               |
+| `PageUp`, `PageDown`      | Larger steps: 7 days, 3 months, 10 years.                                        |
+| `Home`, `End`             | The segment's lowest or highest value.                                           |
+| `ArrowLeft`, `ArrowRight` | Previous or next segment. Stops at the ends.                                     |
+| Separator characters      | Next segment, when the current one has content.                                  |
+| `Backspace`               | Removes the last digit; on an empty segment, moves to the previous one.          |
+| `Delete`                  | Empties the segment.                                                             |
+| `Enter`                   | Commits the value, then submits the owning form as `Enter` in a text input does. |
+| `Tab`, `Shift+Tab`        | Leaves the control.                                                              |
+| Paste shortcut            | Replaces the whole date.                                                         |
 
 ## Accessibility
 
@@ -434,8 +434,8 @@ width as they are edited.
 
 ## Open questions
 
-| #   | Question                                                                                                  | Leaning                                                                                      |
-| --- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| DI1 | One tab stop for the whole control (proposed), or one per segment as native date inputs do?               | One. Try it with a screen reader in the playground before it is final.                       |
-| DI2 | Browser autofill of a birth date needs a real form control with `autocomplete`. Worth doing in 1.0?       | Not in 1.0; recorded as an exception in conventions §12, with `TextInput` as the workaround. Add a hidden native control that bridges autofill in 1.x, together with `Select`'s S3. |
-| DI3 | Should `ArrowUp` and `ArrowDown` skip values that `min`/`max` rule out?                                   | No. A segment cannot know the bound until the other segments are filled.                     |
+| #   | Question                                                                                            | Leaning                                                                                                                                                                             |
+| --- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DI1 | One tab stop for the whole control (proposed), or one per segment as native date inputs do?         | One. Try it with a screen reader in the playground before it is final.                                                                                                              |
+| DI2 | Browser autofill of a birth date needs a real form control with `autocomplete`. Worth doing in 1.0? | Not in 1.0; recorded as an exception in conventions §12, with `TextInput` as the workaround. Add a hidden native control that bridges autofill in 1.x, together with `Select`'s S3. |
+| DI3 | Should `ArrowUp` and `ArrowDown` skip values that `min`/`max` rule out?                             | No. A segment cannot know the bound until the other segments are filled.                                                                                                            |

@@ -1,6 +1,6 @@
 # Backend
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `ValidatableForm`, a partial
+Status: Approved · Tier 1.0 · Phase 1 · v0: `ValidatableForm`, a partial
 structural slice of a SvelteKit remote form
 
 ## Purpose
@@ -12,50 +12,50 @@ and is identical whichever backend is behind it.
 
 1.0 ships two implementations:
 
-| Backend   | Made with                                                | Specified in                     |
-| --------- | -------------------------------------------------------- | -------------------------------- |
-| Function  | `createForm`, from `@privaty/ui-forms`                   | [submission.md](submission.md)   |
-| SvelteKit | `remoteForm`, from `@privaty/ui-forms/sveltekit`         | [sveltekit.md](sveltekit.md)     |
+| Backend   | Made with                                        | Specified in                   |
+| --------- | ------------------------------------------------ | ------------------------------ |
+| Function  | `createForm`, from `@privaty/ui-forms`           | [submission.md](submission.md) |
+| SvelteKit | `remoteForm`, from `@privaty/ui-forms/sveltekit` | [sveltekit.md](sveltekit.md)   |
 
 A project does not normally see this interface. It calls one of the two
 functions and gets a [controller](controller.md).
 
 The split of responsibilities:
 
-| The backend                                                    | The controller                                                 |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| Knows how the data reaches the server, and in what form         | Knows which fields exist and what each holds                   |
-| Runs validation, in the browser, on the server, or both         | Decides when to ask for validation                             |
-| Holds the current set of issues                                 | Decides which issues are visible                               |
-| Submits, and reports success, rejection or failure              | Runs the submit flow around it                                 |
+| The backend                                             | The controller                               |
+| ------------------------------------------------------- | -------------------------------------------- |
+| Knows how the data reaches the server, and in what form | Knows which fields exist and what each holds |
+| Runs validation, in the browser, on the server, or both | Decides when to ask for validation           |
+| Holds the current set of issues                         | Decides which issues are visible             |
+| Submits, and reports success, rejection or failure      | Runs the submit flow around it               |
 
 ## How the two backends differ
 
 Everything not in this table is the same for both.
 
-| | Function backend (`createForm`) | SvelteKit backend (`remoteForm`) |
-| --- | --- | --- |
-| What submits | The `submit` function the project passes: a generated API client call, a `fetch` | The SvelteKit remote `form` function |
-| How the values travel | As the typed values the controller holds: numbers stay numbers, lists stay lists. One object, handed to `submit`. | As form data strings, collected by the browser from the named controls of the `<form>` |
-| What is sent | Every value the controller holds, whether its control is on screen or not | What the named controls in the document hold; a field without a mounted control is not sent |
-| Instant validation in the browser | The `schema` option, any Standard Schema | The `schema` option, run as the remote form's preflight |
-| Without a schema | Nothing is checked until the API answers | Each edit is validated on the server, debounced |
-| Where server issues come from | The rejected `submit`, read by `mapError` | The remote form's own issues: the server's schema, and `invalid(…)` in the handler |
-| How a server issue leaves | When the user changes its field; all of them when the next submission is sent | When the server is asked again: a validation round-trip while the user edits, or the next submission |
-| The server can be asked to validate without submitting | No | Yes |
-| After a success | Nothing automatic. The project refreshes what it shows, in `onsuccess` or inside `submit`. | SvelteKit refreshes the queries the handler names in the same round-trip, and follows a redirect |
-| `HiddenInput` | Sets a value on the controller | Puts a hidden input into the form data |
-| Before the page's script has loaded | Nothing can be submitted; the submit button is disabled until the form is live | Whatever SvelteKit does with a native submit. Not specified or tested here. |
-| Field names in the document | The field's path, for autofill only | The framework's name for the field, which is what the server reads |
-| `initialValues` | Required: it gives the form its fields and their types | Optional: the types come from the remote form, and a field without a starting value starts empty |
-| The form's default `id` | Generated per controller, identical on server and browser | Derived from the remote form's identity and, for a keyed instance, its key |
-| Issues in server-rendered markup | None: nothing is validated on the server | Any issues the remote form already holds |
-| Wired fields before the form is live | Read-only, so nothing typed before the script has loaded can be lost | Editable; the document is what is sent |
-| What `valid` reflects without a schema | Nothing: it is `true` | The server's validation of the latest edit |
-| A list of numbers | Sent as numbers | Sent as strings and read back as numbers by the framework's field, which is why the [wiring](wiring.md#options) states the element type |
-| The `<form>`'s `action` | None | The remote form's own |
-| The result given to `onsuccess` | What `submit` resolved to | The remote function's result |
-| What `onfailure` receives for a rejection that [outlived its form](validation.md#a-submission-that-outlives-its-form) | The value `submit` rejected with | An error whose `cause` is the list of issues |
+|                                                                                                                       | Function backend (`createForm`)                                                                                   | SvelteKit backend (`remoteForm`)                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| What submits                                                                                                          | The `submit` function the project passes: a generated API client call, a `fetch`                                  | The SvelteKit remote `form` function                                                                                                    |
+| How the values travel                                                                                                 | As the typed values the controller holds: numbers stay numbers, lists stay lists. One object, handed to `submit`. | As form data strings, collected by the browser from the named controls of the `<form>`                                                  |
+| What is sent                                                                                                          | Every value the controller holds, whether its control is on screen or not                                         | What the named controls in the document hold; a field without a mounted control is not sent                                             |
+| Instant validation in the browser                                                                                     | The `schema` option, any Standard Schema                                                                          | The `schema` option, run as the remote form's preflight                                                                                 |
+| Without a schema                                                                                                      | Nothing is checked until the API answers                                                                          | Each edit is validated on the server, debounced                                                                                         |
+| Where server issues come from                                                                                         | The rejected `submit`, read by `mapError`                                                                         | The remote form's own issues: the server's schema, and `invalid(…)` in the handler                                                      |
+| How a server issue leaves                                                                                             | When the user changes its field; all of them when the next submission is sent                                     | When the server is asked again: a validation round-trip while the user edits, or the next submission                                    |
+| The server can be asked to validate without submitting                                                                | No                                                                                                                | Yes                                                                                                                                     |
+| After a success                                                                                                       | Nothing automatic. The project refreshes what it shows, in `onsuccess` or inside `submit`.                        | SvelteKit refreshes the queries the handler names in the same round-trip, and follows a redirect                                        |
+| `HiddenInput`                                                                                                         | Sets a value on the controller                                                                                    | Puts a hidden input into the form data                                                                                                  |
+| Before the page's script has loaded                                                                                   | Nothing can be submitted; the submit button is disabled until the form is live                                    | Whatever SvelteKit does with a native submit. Not specified or tested here.                                                             |
+| Field names in the document                                                                                           | The field's path, for autofill only                                                                               | The framework's name for the field, which is what the server reads                                                                      |
+| `initialValues`                                                                                                       | Required: it gives the form its fields and their types                                                            | Optional: the types come from the remote form, and a field without a starting value starts empty                                        |
+| The form's default `id`                                                                                               | Generated per controller, identical on server and browser                                                         | Derived from the remote form's identity and, for a keyed instance, its key                                                              |
+| Issues in server-rendered markup                                                                                      | None: nothing is validated on the server                                                                          | Any issues the remote form already holds                                                                                                |
+| Wired fields before the form is live                                                                                  | Read-only, so nothing typed before the script has loaded can be lost                                              | Editable; the document is what is sent                                                                                                  |
+| What `valid` reflects without a schema                                                                                | Nothing: it is `true`                                                                                             | The server's validation of the latest edit                                                                                              |
+| A list of numbers                                                                                                     | Sent as numbers                                                                                                   | Sent as strings and read back as numbers by the framework's field, which is why the [wiring](wiring.md#options) states the element type |
+| The `<form>`'s `action`                                                                                               | None                                                                                                              | The remote form's own                                                                                                                   |
+| The result given to `onsuccess`                                                                                       | What `submit` resolved to                                                                                         | The remote function's result                                                                                                            |
+| What `onfailure` receives for a rejection that [outlived its form](validation.md#a-submission-that-outlives-its-form) | The value `submit` rejected with                                                                                  | An error whose `cause` is the list of issues                                                                                            |
 
 ## API
 
@@ -175,12 +175,12 @@ The controller never asks which backend it holds. It reads these four
 flags, the issue set and `clientValid`, and that is the whole reason one
 [validation model](validation.md) fits both.
 
-| Flag                | Function backend            | SvelteKit backend          | What the controller does with it                                                    |
-| ------------------- | --------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
-| `clientValidation`  | `true` with a `schema`      | `true` with a `schema`     | Validates in the browser on every edit, at once.                                    |
-| `serverValidation`  | `false`                     | `true`                     | Without client validation, validates on the server while the user edits, debounced. With server issues present, asks the server again instead of dismissing them. |
-| `keepsServerIssues` | `true`                      | `true`                     | Tracks whether server issues are present, and never lets them block a resubmit.     |
-| `submitsNatively`   | `false`                     | `true`                     | When false, [`SubmitButton`](components/submit-button.md#before-the-form-is-live) stays disabled until the form is live. |
+| Flag                | Function backend       | SvelteKit backend      | What the controller does with it                                                                                                                                  |
+| ------------------- | ---------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientValidation`  | `true` with a `schema` | `true` with a `schema` | Validates in the browser on every edit, at once.                                                                                                                  |
+| `serverValidation`  | `false`                | `true`                 | Without client validation, validates on the server while the user edits, debounced. With server issues present, asks the server again instead of dismissing them. |
+| `keepsServerIssues` | `true`                 | `true`                 | Tracks whether server issues are present, and never lets them block a resubmit.                                                                                   |
+| `submitsNatively`   | `false`                | `true`                 | When false, [`SubmitButton`](components/submit-button.md#before-the-form-is-live) stays disabled until the form is live.                                          |
 
 ## Behavior
 
@@ -253,10 +253,10 @@ until something says they no longer apply, and declare it with
 What "no longer apply" means depends on whether the server can be asked
 again without submitting:
 
-| `serverValidation` | A server issue on a field leaves when                                                   | A server issue on the form leaves when |
-| ------------------ | --------------------------------------------------------------------------------------- | -------------------------------------- |
-| `true`             | A "full" validation re-judges it. The controller escalates to "full" while any are present ([validation](validation.md#server-issues)). | The same.                              |
-| `false`            | The user changes that field; the controller calls `dismissServerIssues`.                 | The next submission is sent, or a reset. |
+| `serverValidation` | A server issue on a field leaves when                                                                                                   | A server issue on the form leaves when   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `true`             | A "full" validation re-judges it. The controller escalates to "full" while any are present ([validation](validation.md#server-issues)). | The same.                                |
+| `false`            | The user changes that field; the controller calls `dismissServerIssues`.                                                                | The next submission is sent, or a reset. |
 
 In both cases all of them are cleared at the moment the backend sends the
 next submission, before the server answers, and by a reset. A submit
@@ -345,6 +345,6 @@ shipped ones pass, which the [testing entry](testing.md) makes runnable.
 
 ## Open questions
 
-| #    | Question                                                                                                   | Leaning                                                                                         |
-| ---- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| FO6  | Should `FormIssue` carry a machine-readable `code` next to `message`, for projects that translate by code?  | No new field. v0's pattern (the code is the message; `resolveMessage` translates it) keeps working, and an API that sends codes can put them in `message` through `mapError`. |
+| #   | Question                                                                                                   | Leaning                                                                                                                                                                       |
+| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FO6 | Should `FormIssue` carry a machine-readable `code` next to `message`, for projects that translate by code? | No new field. v0's pattern (the code is the message; `resolveMessage` translates it) keeps working, and an API that sends codes can put them in `message` through `mapError`. |

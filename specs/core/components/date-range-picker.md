@@ -1,6 +1,6 @@
 # DateRangePicker
 
-Status: In review · Tier 1.0 · Phase 5 · v0: new
+Status: Approved · Tier 1.0 · Phase 5 · v0: new
 
 ## Purpose
 
@@ -14,38 +14,38 @@ range.
 
 Use something else when:
 
-| Need                                              | Use                                              |
-| ------------------------------------------------- | ------------------------------------------------ |
-| One date                                          | [`DatePicker`](./date-picker.md)                 |
-| A range that is always visible                    | [`Calendar`](./calendar.md) with `mode="range"`  |
-| Start and end that are validated or laid out separately | Two `DatePicker`s                          |
-| A whole week or month                             | [`WeekPicker`](./week-picker.md), [`MonthPicker`](./month-picker.md) |
+| Need                                                    | Use                                                                  |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| One date                                                | [`DatePicker`](./date-picker.md)                                     |
+| A range that is always visible                          | [`Calendar`](./calendar.md) with `mode="range"`                      |
+| Start and end that are validated or laid out separately | Two `DatePicker`s                                                    |
+| A whole week or month                                   | [`WeekPicker`](./week-picker.md), [`MonthPicker`](./month-picker.md) |
 
 ## Anatomy
 
 The field parts of the
 [field contract](../../conventions.md#8-the-field-contract), plus:
 
-| Part       | `data-ui`                     | Element              | Notes                                                              |
-| ---------- | ----------------------------- | -------------------- | ------------------------------------------------------------------ |
-| Root       | `date-range-picker`           | `<div>`              | The field wrapper. Takes `class`.                                  |
-| Control    | `date-range-picker.control`   | `<div>`              | The box.                                                           |
-| Leading    | `date-range-picker.leading`   | wrapper              | The `icon` or `leading` content.                                   |
-| Input      | `date-range-picker.input`     | `<div role="group">` | Holds both dates. The target element.                              |
-| Start      | `date-range-picker.start`     | `<div role="group">` | The start date's segments.                                         |
-| Separator  | `date-range-picker.separator` | `<span>`             | Between the two dates. Hidden from assistive technology.           |
-| End        | `date-range-picker.end`       | `<div role="group">` | The end date's segments.                                           |
-| Segment    | `date-range-picker.segment`   | `<span role="spinbutton">` | As in `DateInput`.                                           |
-| Literal    | `date-range-picker.literal`   | `<span>`             | The separators inside one date.                                    |
-| Trailing   | `date-range-picker.trailing`  | wrapper              | The `trailing` content.                                            |
-| Clear      | `date-range-picker.clear`     | `<button>`           | Only when clearable and anything is filled in.                     |
-| Button     | `date-range-picker.button`    | `<button>`           | The calendar button. A tab stop.                                   |
-| Popup      | `date-range-picker.popup`     | `<div>`              | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar`. |
-| Presets    | `date-range-picker.presets`   | `<div role="group">` | Only with `presets`.                                               |
-| Preset     | `date-range-picker.preset`    | `<button>`           | One per preset.                                                    |
-| Footer     | `date-range-picker.footer`    | `<div>`              | Only with the `footer` snippet, or in the sheet when clearable.    |
-| Clear action | `date-range-picker.clear-action` | `<button>`      | Sheet presentation only, when clearable and anything is set. In the footer. |
-| Form inputs | —                            | two `<input hidden>` | Only when `startName` or `endName` is given.                       |
+| Part         | `data-ui`                        | Element                    | Notes                                                                            |
+| ------------ | -------------------------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| Root         | `date-range-picker`              | `<div>`                    | The field wrapper. Takes `class`.                                                |
+| Control      | `date-range-picker.control`      | `<div>`                    | The box.                                                                         |
+| Leading      | `date-range-picker.leading`      | wrapper                    | The `icon` or `leading` content.                                                 |
+| Input        | `date-range-picker.input`        | `<div role="group">`       | Holds both dates. The target element.                                            |
+| Start        | `date-range-picker.start`        | `<div role="group">`       | The start date's segments.                                                       |
+| Separator    | `date-range-picker.separator`    | `<span>`                   | Between the two dates. Hidden from assistive technology.                         |
+| End          | `date-range-picker.end`          | `<div role="group">`       | The end date's segments.                                                         |
+| Segment      | `date-range-picker.segment`      | `<span role="spinbutton">` | As in `DateInput`.                                                               |
+| Literal      | `date-range-picker.literal`      | `<span>`                   | The separators inside one date.                                                  |
+| Trailing     | `date-range-picker.trailing`     | wrapper                    | The `trailing` content.                                                          |
+| Clear        | `date-range-picker.clear`        | `<button>`                 | Only when clearable and anything is filled in.                                   |
+| Button       | `date-range-picker.button`       | `<button>`                 | The calendar button. A tab stop.                                                 |
+| Popup        | `date-range-picker.popup`        | `<div>`                    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar`. |
+| Presets      | `date-range-picker.presets`      | `<div role="group">`       | Only with `presets`.                                                             |
+| Preset       | `date-range-picker.preset`       | `<button>`                 | One per preset.                                                                  |
+| Footer       | `date-range-picker.footer`       | `<div>`                    | Only with the `footer` snippet, or in the sheet when clearable.                  |
+| Clear action | `date-range-picker.clear-action` | `<button>`                 | Sheet presentation only, when clearable and anything is set. In the footer.      |
+| Form inputs  | —                                | two `<input hidden>`       | Only when `startName` or `endName` is given.                                     |
 
 In the sheet presentation the chrome (backdrop, handle, heading, close
 button) is the [`Sheet`](./sheet.md)'s, with the sheet's part names, as in
@@ -102,41 +102,41 @@ Rest props go to the input group (`date-range-picker.input`).
 
 **Its own:**
 
-| Prop             | Type                           | Default                      | Notes                                                                    |
-| ---------------- | ------------------------------ | ---------------------------- | ------------------------------------------------------------------------ |
-| `value`          | `DateRange`                    | `{ start: null, end: null }` | Bindable. Written as a new object on every change. `null` and `undefined` are read as the empty range. |
-| `defaultValue`   | `DateRange`                    | initial value                | Reset target.                                                            |
-| `startName`      | `string`                       | —                            | Form name of the start date.                                             |
-| `endName`        | `string`                       | —                            | Form name of the end date.                                               |
-| `min`            | `IsoDate`                      | —                            | Applies to both ends.                                                    |
-| `max`            | `IsoDate`                      | —                            |                                                                          |
-| `isDateDisabled` | `(date: IsoDate) => boolean`   | —                            | Applies to both ends.                                                    |
-| `clearable`      | `boolean`                      | `!required`                  | Shows a clear button while anything is filled in.                        |
-| `months`         | `1 \| 2`                       | `2`                          | Month panels in the popup. Always one in the sheet.                      |
-| `presets`        | `readonly DateRangePreset[]`   | —                            | Named ranges offered beside the calendar.                                |
+| Prop             | Type                         | Default                      | Notes                                                                                                  |
+| ---------------- | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `value`          | `DateRange`                  | `{ start: null, end: null }` | Bindable. Written as a new object on every change. `null` and `undefined` are read as the empty range. |
+| `defaultValue`   | `DateRange`                  | initial value                | Reset target.                                                                                          |
+| `startName`      | `string`                     | —                            | Form name of the start date.                                                                           |
+| `endName`        | `string`                     | —                            | Form name of the end date.                                                                             |
+| `min`            | `IsoDate`                    | —                            | Applies to both ends.                                                                                  |
+| `max`            | `IsoDate`                    | —                            |                                                                                                        |
+| `isDateDisabled` | `(date: IsoDate) => boolean` | —                            | Applies to both ends.                                                                                  |
+| `clearable`      | `boolean`                    | `!required`                  | Shows a clear button while anything is filled in.                                                      |
+| `months`         | `1 \| 2`                     | `2`                          | Month panels in the popup. Always one in the sheet.                                                    |
+| `presets`        | `readonly DateRangePreset[]` | —                            | Named ranges offered beside the calendar.                                                              |
 
 ### Snippets
 
-| Snippet    | Argument                                | Notes                                         |
-| ---------- | --------------------------------------- | --------------------------------------------- |
-| `leading`  | —                                       | Field contract.                               |
-| `trailing` | —                                       | Field contract.                               |
-| `day`      | as [`Calendar`](./calendar.md#snippets) | Passed to the calendar.                       |
-| `footer`   | `{ close }`                             | Content under the calendar.                   |
+| Snippet    | Argument                                | Notes                       |
+| ---------- | --------------------------------------- | --------------------------- |
+| `leading`  | —                                       | Field contract.             |
+| `trailing` | —                                       | Field contract.             |
+| `day`      | as [`Calendar`](./calendar.md#snippets) | Passed to the calendar.     |
+| `footer`   | `{ close }`                             | Content under the calendar. |
 
 ### Callbacks
 
-| Callback               | Arguments                                        | Notes                                                                                         |
-| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `onvaluechange`        | `(value, DateRangePickerDetail)`                 | Whenever either end changes, from typing or picking. The first pick in the calendar reports an open end. |
+| Callback               | Arguments                                        | Notes                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onvaluechange`        | `(value, DateRangePickerDetail)`                 | Whenever either end changes, from typing or picking. The first pick in the calendar reports an open end.                                                                                         |
 | `onvaluecommit`        | `(value, DateRangePickerDetail)`                 | When a range is completed in the calendar; when a preset is chosen; on `Enter` in the field; on clear; and when focus leaves the field and popup with a value that differs from the last commit. |
-| `onopenchange`         | `(open, { reason: DateRangePickerCloseReason })` |                                                                                               |
-| `onvisiblemonthchange` | `(month, {})`                                    | From the calendar.                                                                            |
+| `onopenchange`         | `(open, { reason: DateRangePickerCloseReason })` |                                                                                                                                                                                                  |
+| `onvisiblemonthchange` | `(month, {})`                                    | From the calendar.                                                                                                                                                                               |
 
 ### Exported methods
 
-| Method    | Notes                                                               |
-| --------- | ------------------------------------------------------------------- |
+| Method    | Notes                                                                 |
+| --------- | --------------------------------------------------------------------- |
 | `focus()` | Focuses the first empty segment, else the first segment of the start. |
 
 ## Behavior
@@ -230,28 +230,28 @@ On a compact viewport the popup is a bottom sheet:
 **In the field**: every key of [`DateInput`](./date-input.md#keyboard),
 across both dates, plus:
 
-| Key                 | Action                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `ArrowLeft`, `ArrowRight` | Also cross between the start's last segment and the end's first.                     |
-| `Alt+ArrowDown`     | Opens the popup and moves focus to the active day.                                         |
-| `Enter`             | Commits (putting the ends in order), then submits the owning form.                         |
-| `Tab`, `Shift+Tab`  | The six segments are one tab stop and the calendar button is the next; then out of the control. |
+| Key                       | Action                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ArrowLeft`, `ArrowRight` | Also cross between the start's last segment and the end's first.                                |
+| `Alt+ArrowDown`           | Opens the popup and moves focus to the active day.                                              |
+| `Enter`                   | Commits (putting the ends in order), then submits the owning form.                              |
+| `Tab`, `Shift+Tab`        | The six segments are one tab stop and the calendar button is the next; then out of the control. |
 
 **On the calendar button**
 
-| Key                 | Action                                                                  |
-| ------------------- | ----------------------------------------------------------------------- |
-| `Enter`, `Space`    | Opens the popup and moves focus to the active day; closes it when open. |
+| Key              | Action                                                                  |
+| ---------------- | ----------------------------------------------------------------------- |
+| `Enter`, `Space` | Opens the popup and moves focus to the active day; closes it when open. |
 
 **In the popup**: every key of [`Calendar`](./calendar.md#keyboard) in
 `range` mode, plus:
 
-| Key                 | Action                                                                                    |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `Enter`, `Space`    | On a day: first or second pick. On a preset: chooses it.                                  |
-| `Escape`            | Closes; the value stays as it is, an open end included.                                   |
-| `Alt+ArrowUp`       | The same as `Escape`.                                                                     |
-| `Tab`, `Shift+Tab`  | Through the presets, the header controls, the grid and the footer. Past either end it leaves and closes the popup (popover) or cycles (sheet). |
+| Key                | Action                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Enter`, `Space`   | On a day: first or second pick. On a preset: chooses it.                                                                                       |
+| `Escape`           | Closes; the value stays as it is, an open end included.                                                                                        |
+| `Alt+ArrowUp`      | The same as `Escape`.                                                                                                                          |
+| `Tab`, `Shift+Tab` | Through the presets, the header controls, the grid and the footer. Past either end it leaves and closes the popup (popover) or cycles (sheet). |
 
 ## Accessibility
 
@@ -389,8 +389,8 @@ calendar inside is styled by `recipes.calendar`.
 
 ## Open questions
 
-| #    | Question                                                                                           | Leaning                                                                                   |
-| ---- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| DRP1 | Ends typed in reverse: swap on commit (proposed), or keep them and report it for validation?       | Swap. The intent is almost always clear, and a committed range is then always ordered.    |
-| DRP2 | Should the library ship ready-made presets ("Last 7 days", "This month") with translated labels?   | Not in 1.0. The engine functions make them one line each; ship them if every project repeats them. |
-| DRP3 | Minimum and maximum length of a range (`minDays`, `maxDays`)?                                      | Later. It is validation today; add props when a booking screen needs the grid to enforce it. |
+| #    | Question                                                                                         | Leaning                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| DRP1 | Ends typed in reverse: swap on commit (proposed), or keep them and report it for validation?     | Swap. The intent is almost always clear, and a committed range is then always ordered.             |
+| DRP2 | Should the library ship ready-made presets ("Last 7 days", "This month") with translated labels? | Not in 1.0. The engine functions make them one line each; ship them if every project repeats them. |
+| DRP3 | Minimum and maximum length of a range (`minDays`, `maxDays`)?                                    | Later. It is validation today; add props when a booking screen needs the grid to enforce it.       |

@@ -1,6 +1,6 @@
 # Density
 
-Status: In review · Tier 1.0 · Phase 0 · v0: a JavaScript context
+Status: Approved · Tier 1.0 · Phase 0 · v0: a JavaScript context
 (`getUiDensity`, `setUiDensity`); becomes a token scope
 
 How tightly a region is packed. Two densities: `comfortable` (the default)
@@ -20,20 +20,25 @@ Everything in the subtree that reads them follows, with no script and no
 context. `data-ui-density="comfortable"` inside a compact region switches
 back.
 
-| Token                           | Comfortable         | Compact             |
-| ------------------------------- | ------------------- | ------------------- |
-| `--ui-control-height`           | the `md` value      | the `sm` value      |
-| `--ui-control-padding`          | the `md` value      | the `sm` value      |
-| `--ui-control-font-size`        | the `md` value      | the `sm` value      |
-| `--ui-control-icon`             | the `md` value      | the `sm` value      |
-| `--ui-control-floating-height`  | the `md` value      | the `sm` value      |
-| `--ui-item-height`              | the `md` value      | the `sm` value      |
-| `--ui-field-gap`                | default             | tighter             |
-| `--ui-tile-padding`             | default             | tighter             |
-| `--ui-popup-padding`            | default             | tighter             |
+| Token                          | Comfortable    | Compact        |
+| ------------------------------ | -------------- | -------------- |
+| `--ui-control-height`          | the `md` value | the `sm` value |
+| `--ui-control-padding`         | the `md` value | the `sm` value |
+| `--ui-control-font-size`       | the `md` value | the `sm` value |
+| `--ui-control-icon`            | the `md` value | the `sm` value |
+| `--ui-control-floating-height` | the `md` value | the `sm` value |
+| `--ui-item-height`             | the `md` value | the `sm` value |
+| `--ui-field-gap`               | default        | tighter        |
+| `--ui-tile-padding`            | default        | tighter        |
+| `--ui-popup-padding`           | default        | tighter        |
 
 `--ui-gutter` does not change with density: the spacing between tiles is
 part of the page's look, not of a region's packing.
+
+The defaults: the field gap is `0.25rem` and `0.125rem`, tile padding
+`0.375rem` and `0.25rem`, popup padding `0.75rem` and `0.5rem`. These three
+have a value per density, so a project that changes one declares it for
+each density ([tokens](tokens.md#the-current-size)).
 
 ## Rules
 
@@ -74,8 +79,8 @@ part of the page's look, not of a region's packing.
 - [ ] Inside `data-ui-density="compact"`, every control, button and list
       row without a `size` renders at the `sm` dimensions.
 - [ ] An explicit `size` is unaffected by density.
-- [ ] Nested density attributes resolve to the nearest one.
-- [ ] A popup opened from a compact region is compact.
+- [x] Nested density attributes resolve to the nearest one.
+- [x] A popup opened from a compact region is compact.
 - [ ] Correct in server-rendered markup with scripting disabled.
 - [ ] Hit areas still meet the minimums on a coarse pointer.
 

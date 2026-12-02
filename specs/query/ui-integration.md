@@ -1,6 +1,6 @@
 # User-interface integration
 
-Status: In review · Tier 1.0 · v0: `AnyQueryDef` and the erased input types
+Status: Approved · Tier 1.0 · v0: `AnyQueryDef` and the erased input types
 exist; everything else here was private code in v0's `@privaty/ui-tables`
 or did not exist
 
@@ -58,15 +58,15 @@ function describeQuery(definition: QueryDefinition): QueryMetadata;
 
 What a user interface gets from it:
 
-| Need                                              | From                                              |
-| ------------------------------------------------- | ------------------------------------------------- |
-| The fields that can be filtered                   | `fields` whose `operators` is not empty           |
-| The fields that can be sorted                     | `fields` with `sortable`                          |
-| The operators to offer for a field, and the default | `operators`, in order                           |
-| Which kind of editor an operator needs            | The operator's `shape`, with the field's `kind` and `allowedValues` |
-| The choices of a closed set                       | `allowedValues`                                   |
-| How many values a list may take                   | `limits.maxListLength`                            |
-| The page size, and the largest one to offer       | `limits.defaultLimit`, `limits.maxLimit`          |
+| Need                                                | From                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| The fields that can be filtered                     | `fields` whose `operators` is not empty                             |
+| The fields that can be sorted                       | `fields` with `sortable`                                            |
+| The operators to offer for a field, and the default | `operators`, in order                                               |
+| Which kind of editor an operator needs              | The operator's `shape`, with the field's `kind` and `allowedValues` |
+| The choices of a closed set                         | `allowedValues`                                                     |
+| How many values a list may take                     | `limits.maxListLength`                                              |
+| The page size, and the largest one to offer         | `limits.defaultLimit`, `limits.maxLimit`                            |
 
 **Labels are the user interface's.** The package has no display names for
 fields, operators or allowed values. A user interface keys its labels by
@@ -78,17 +78,17 @@ map be checked for completeness) and by value.
 Guidance for a filter editor, not a requirement. The operator's shape
 decides first:
 
-| Shape   | Field                    | Editor                                              |
-| ------- | ------------------------ | --------------------------------------------------- |
-| `flag`  | any                      | None. Choosing the operator is the whole condition. |
-| `text`  | any                      | A text input, also when the field has `allowedValues`. |
-| `value` | has `allowedValues`      | A single choice among them.                         |
-| `value` | `string`                 | A text input.                                       |
-| `value` | `number`                 | A number input.                                     |
-| `value` | `boolean`                | A choice between the two values.                    |
-| `value` | `date`                   | A date control. Its ISO value is the operand as is. |
-| `list`  | has `allowedValues`      | A multiple choice among them.                       |
-| `list`  | otherwise                | Entry of several values of the kind.                |
+| Shape   | Field               | Editor                                                 |
+| ------- | ------------------- | ------------------------------------------------------ |
+| `flag`  | any                 | None. Choosing the operator is the whole condition.    |
+| `text`  | any                 | A text input, also when the field has `allowedValues`. |
+| `value` | has `allowedValues` | A single choice among them.                            |
+| `value` | `string`            | A text input.                                          |
+| `value` | `number`            | A number input.                                        |
+| `value` | `boolean`           | A choice between the two values.                       |
+| `value` | `date`              | A date control. Its ISO value is the operand as is.    |
+| `list`  | has `allowedValues` | A multiple choice among them.                          |
+| `list`  | otherwise           | Entry of several values of the kind.                   |
 
 ## Conditions
 
@@ -109,11 +109,11 @@ function fromConditions(conditions: readonly Condition[]): AnyWhereInput | undef
 
 **`fromConditions`** builds a filter in which every condition must hold:
 
-| Conditions | Result                                                              |
-| ---------- | ------------------------------------------------------------------- |
-| none       | `undefined`                                                         |
-| one        | `{ [field]: { [operator]: value } }`                                |
-| several    | `{ and: [ … ] }` with one node per condition, in order              |
+| Conditions | Result                                                 |
+| ---------- | ------------------------------------------------------ |
+| none       | `undefined`                                            |
+| one        | `{ [field]: { [operator]: value } }`                   |
+| several    | `{ and: [ … ] }` with one node per condition, in order |
 
 Each condition gets its own node, so two conditions on the same field
 (price at least 10, price at most 100) never overwrite one another.
@@ -159,13 +159,13 @@ function validateCondition(
 Every function that checks or runs a query accepts metadata in place of a
 definition, for a front end that has no definition in code:
 
-| Function                                                  | Needs from the metadata                                     | Without a definition                                         |
-| --------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| [`validateQuery`](definition.md#validating-a-query)       | Field names, kinds, granted operators, `allowedValues`, limits | A field's own `schema` is not run; the result is not typed per field. |
-| `validateCondition`                                       | The same, for one field                                     | The same.                                                    |
-| [`deserializeQuery`](#urls)                               | `limits.maxTextLength`, then everything `validateQuery` needs | The same.                                                  |
-| [`arrayQuery`](converters.md#the-array-converter)         | Field names, kinds, `limits.defaultLimit`                   | Nothing is lost; only the typing of the query and of accessor keys. |
-| `pageOf`                                                  | `limits.defaultLimit`                                       | Nothing is lost.                                             |
+| Function                                            | Needs from the metadata                                        | Without a definition                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`validateQuery`](definition.md#validating-a-query) | Field names, kinds, granted operators, `allowedValues`, limits | A field's own `schema` is not run; the result is not typed per field. |
+| `validateCondition`                                 | The same, for one field                                        | The same.                                                             |
+| [`deserializeQuery`](#urls)                         | `limits.maxTextLength`, then everything `validateQuery` needs  | The same.                                                             |
+| [`arrayQuery`](converters.md#the-array-converter)   | Field names, kinds, `limits.defaultLimit`                      | Nothing is lost; only the typing of the query and of accessor keys.   |
+| `pageOf`                                            | `limits.defaultLimit`                                          | Nothing is lost.                                                      |
 
 The drizzle converter is the exception: it takes a definition, because it
 runs on a server that has one.
@@ -184,11 +184,11 @@ function allOf(...nodes: (AnyWhereInput | undefined)[]): AnyWhereInput | undefin
 function anyOf(...nodes: (AnyWhereInput | undefined)[]): AnyWhereInput | undefined;
 ```
 
-| Entries after dropping `undefined` | `allOf` gives        | `anyOf` gives       |
-| ---------------------------------- | -------------------- | ------------------- |
-| none                               | `undefined`          | `undefined`         |
-| one                                | that node            | that node           |
-| several                            | `{ and: [ … ] }`     | `{ or: [ … ] }`     |
+| Entries after dropping `undefined` | `allOf` gives    | `anyOf` gives   |
+| ---------------------------------- | ---------------- | --------------- |
+| none                               | `undefined`      | `undefined`     |
+| one                                | that node        | that node       |
+| several                            | `{ and: [ … ] }` | `{ or: [ … ] }` |
 
 - An entry that is itself nothing but an `and` list has its entries
   spliced into `allOf`'s result (and likewise `or` into `anyOf`), so
@@ -212,16 +212,22 @@ leave the rest alone. A user-interface package may route all three through
 one state object (`@privaty/ui-query` does); the helpers below are what it,
 or a page that does without it, writes each part with.
 
-| Part                | Owner                         |
-| ------------------- | ----------------------------- |
-| `where`             | The filter interface          |
-| `orderBy`           | Sortable column headers       |
-| `limit`, `offset`   | Pagination                    |
+| Part              | Owner                   |
+| ----------------- | ----------------------- |
+| `where`           | The filter interface    |
+| `orderBy`         | Sortable column headers |
+| `limit`, `offset` | Pagination              |
 
 ```ts
 function withWhere<Q extends AnyQueryInput>(query: Q | undefined, where: Q["where"] | undefined): Q;
-function withOrderBy<Q extends AnyQueryInput>(query: Q | undefined, orderBy: Q["orderBy"] | undefined): Q;
-function withPage<Q extends AnyQueryInput>(query: Q | undefined, page: { page: number; pageSize: number }): Q;
+function withOrderBy<Q extends AnyQueryInput>(
+  query: Q | undefined,
+  orderBy: Q["orderBy"] | undefined,
+): Q;
+function withPage<Q extends AnyQueryInput>(
+  query: Q | undefined,
+  page: { page: number; pageSize: number },
+): Q;
 
 function pageOf(
   query: AnyQueryInput | undefined,
@@ -243,9 +249,9 @@ Rules, the same for all three `with…` functions:
 Paging, with pages counted from 1 (see also: the UI family's `Pagination`
 component counts the same way):
 
-| Function   | Result                                                                                         |
-| ---------- | ---------------------------------------------------------------------------------------------- |
-| `withPage` | `limit` is `pageSize`; `offset` is `(page − 1) × pageSize`, left out when it is 0.             |
+| Function   | Result                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `withPage` | `limit` is `pageSize`; `offset` is `(page − 1) × pageSize`, left out when it is 0.                   |
 | `pageOf`   | `pageSize` is `limit`, or the definition's `defaultLimit`; `page` is `floor(offset ÷ pageSize) + 1`. |
 
 The total number of rows, which a pagination control also needs, comes
@@ -315,11 +321,11 @@ to the empty query.
 A component that works with any definition cannot be generic over every
 definition's fields. Two things replace the generics:
 
-| Type              | Stands for                                                        |
-| ----------------- | ----------------------------------------------------------------- |
-| `QueryMetadata`   | Any definition                                                    |
-| `AnyQueryInput`   | A query value of any definition                                   |
-| `AnyWhereInput`   | A filter of any definition                                        |
+| Type            | Stands for                      |
+| --------------- | ------------------------------- |
+| `QueryMetadata` | Any definition                  |
+| `AnyQueryInput` | A query value of any definition |
+| `AnyWhereInput` | A filter of any definition      |
 
 Requirements on the types:
 
@@ -343,16 +349,16 @@ The parts of this package that `@privaty/ui-query` needs, in one place. The
 UI family's tables package needs none of them: it knows nothing of
 queries, and is driven by the query UI package through plain props.
 
-| Feature                    | Uses                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| The query state's value    | `QueryInput<F>`, `ValidatedQuery<F>`, `validateQuery`, `AnyQueryInput`; the empty value is `{}`        |
-| Filter bar and its editor  | `QueryMetadata` (`fields`, `kind`, `operators`, `allowedValues`, `limits`), `OperatorName`, `operatorNames`, `OperatorShape`, `Condition`, `toConditions`, `fromConditions`, `validateCondition`, `QueryIssue` |
-| Quick search and presets   | `allOf`, `anyOf`, `WhereInput<F>` for typed fragments                                                  |
-| Writing the filter         | `withWhere`                                                                                            |
-| The order it hands a table | `FieldMetadata.sortable`, `OrderTerm`, `SortDirection`, `withOrderBy`                                  |
-| The page                   | `pageOf`, `withPage`, `limits.defaultLimit`, `limits.maxLimit`                                         |
-| The address bar, equality of filter fragments | `serializeQuery`, `deserializeQuery` (accepts metadata)                             |
-| Rows held in the browser   | `arrayQuery` from `@privaty/query/array` (accepts metadata)                                            |
+| Feature                                       | Uses                                                                                                                                                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The query state's value                       | `QueryInput<F>`, `ValidatedQuery<F>`, `validateQuery`, `AnyQueryInput`; the empty value is `{}`                                                                                                                |
+| Filter bar and its editor                     | `QueryMetadata` (`fields`, `kind`, `operators`, `allowedValues`, `limits`), `OperatorName`, `operatorNames`, `OperatorShape`, `Condition`, `toConditions`, `fromConditions`, `validateCondition`, `QueryIssue` |
+| Quick search and presets                      | `allOf`, `anyOf`, `WhereInput<F>` for typed fragments                                                                                                                                                          |
+| Writing the filter                            | `withWhere`                                                                                                                                                                                                    |
+| The order it hands a table                    | `FieldMetadata.sortable`, `OrderTerm`, `SortDirection`, `withOrderBy`                                                                                                                                          |
+| The page                                      | `pageOf`, `withPage`, `limits.defaultLimit`, `limits.maxLimit`                                                                                                                                                 |
+| The address bar, equality of filter fragments | `serializeQuery`, `deserializeQuery` (accepts metadata)                                                                                                                                                        |
+| Rows held in the browser                      | `arrayQuery` from `@privaty/query/array` (accepts metadata)                                                                                                                                                    |
 
 It needs nothing from valibot and nothing from the drizzle entry.
 
@@ -425,8 +431,8 @@ It needs nothing from valibot and nothing from the drizzle entry.
 
 ## Open questions
 
-| #    | Question                                                                                                  | Leaning                                                                                                      |
-| ---- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| QY14 | Should there be a structured view for filters with `or` and `not`, for a nested group editor?             | Not in 1.0. A group editor can walk the filter tree directly; add helpers when one is built.                 |
-| QY15 | Should metadata carry display hints (a unit, a number format) so editors can format values?               | No. Formatting is keyed by field name in the user interface, like labels.                                    |
-| QY16 | Should `withPage` clamp to the definition's limits, or leave an out-of-range page to validation?          | Leave it to validation. A helper that silently changes the page hides the bug that produced it.              |
+| #    | Question                                                                                         | Leaning                                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| QY14 | Should there be a structured view for filters with `or` and `not`, for a nested group editor?    | Not in 1.0. A group editor can walk the filter tree directly; add helpers when one is built.    |
+| QY15 | Should metadata carry display hints (a unit, a number format) so editors can format values?      | No. Formatting is keyed by field name in the user interface, like labels.                       |
+| QY16 | Should `withPage` clamp to the definition's limits, or leave an out-of-range page to validation? | Leave it to validation. A helper that silently changes the page hides the bug that produced it. |

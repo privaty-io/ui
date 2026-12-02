@@ -1,0 +1,43 @@
+{
+  "name": "privaty-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "check": "turbo run check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint *.config.ts && turbo run lint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "^24.19.1",
+    "@vitest/browser-playwright": "^5.1.1",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
+    "playwright": "^1.65.1",
+    "svelte": "catalog:",
+    "tailwindcss": "catalog:",
+    "turbo": "^2.11.13",
+    "typescript": "catalog:",
+    "vitest": "^5.1.1",
+    "vitest-browser-svelte": "^3.1.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12",
+      "onFail": "error"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=24",
+      "onFail": "error"
+    }
+  }
+}

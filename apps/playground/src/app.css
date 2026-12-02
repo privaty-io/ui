@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@privaty/ui/theme.css";
+@import "@fontsource-variable/inter";
+
+/* The first lever a project has: tokens. The playground swaps the font and nothing else. */
+:root {
+  --ui-font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}

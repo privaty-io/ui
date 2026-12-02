@@ -1,6 +1,6 @@
 # TextInput
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `Input`, renamed and narrowed
+Status: Approved · Tier 1.0 · Phase 2 · v0: `Input`, renamed and narrowed
 to text
 
 ## Purpose
@@ -9,14 +9,14 @@ One line of free text: a name, an email address, a URL, a phone number.
 
 Use something else when:
 
-| Need                                           | Use                                  |
-| ---------------------------------------------- | ------------------------------------ |
-| More than one line                             | [`Textarea`](./textarea.md)          |
-| A password or other secret                     | [`PasswordInput`](./password-input.md) |
-| Text that searches or filters something        | [`SearchInput`](./search-input.md)   |
-| A number                                       | [`NumberInput`](./number-input.md)   |
-| A date or time                                 | `DateInput`, `DatePicker`, `TimeInput` |
-| Text with suggestions to pick from             | `Combobox`                           |
+| Need                                    | Use                                    |
+| --------------------------------------- | -------------------------------------- |
+| More than one line                      | [`Textarea`](./textarea.md)            |
+| A password or other secret              | [`PasswordInput`](./password-input.md) |
+| Text that searches or filters something | [`SearchInput`](./search-input.md)     |
+| A number                                | [`NumberInput`](./number-input.md)     |
+| A date or time                          | `DateInput`, `DatePicker`, `TimeInput` |
+| Text with suggestions to pick from      | `Combobox`                             |
 
 ## Anatomy
 
@@ -24,15 +24,15 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part     | `data-ui`             | Element    | Notes                                                        |
-| -------- | --------------------- | ---------- | ------------------------------------------------------------ |
-| Root     | `text-input`          | `<div>`    | The field wrapper. Takes `class`.                            |
-| Control  | `text-input.control`  | `<div>`    | The box: border, background, focus ring.                     |
-| Leading  | `text-input.leading`  | wrapper    | The `icon`, or the `leading` snippet.                        |
-| Input    | `text-input.input`    | `<input>`  | The target element.                                          |
-| Trailing | `text-input.trailing` | wrapper    | The `trailing` snippet.                                      |
-| Clear    | `text-input.clear`    | `<button>` | Only when `clearable` and there is text.                     |
-| Counter  | `text-input.counter`  | `<div>`    | Only when `counter`. Under the box, at the end of the line.  |
+| Part     | `data-ui`             | Element    | Notes                                                       |
+| -------- | --------------------- | ---------- | ----------------------------------------------------------- |
+| Root     | `text-input`          | `<div>`    | The field wrapper. Takes `class`.                           |
+| Control  | `text-input.control`  | `<div>`    | The box: border, background, focus ring.                    |
+| Leading  | `text-input.leading`  | wrapper    | The `icon`, or the `leading` snippet.                       |
+| Input    | `text-input.input`    | `<input>`  | The target element.                                         |
+| Trailing | `text-input.trailing` | wrapper    | The `trailing` snippet.                                     |
+| Clear    | `text-input.clear`    | `<button>` | Only when `clearable` and there is text.                    |
+| Counter  | `text-input.counter`  | `<div>`    | Only when `counter`. Under the box, at the end of the line. |
 
 ## API
 
@@ -61,42 +61,42 @@ attribute.
 
 **Its own:**
 
-| Prop           | Type                        | Default       | Notes                                                                                   |
-| -------------- | --------------------------- | ------------- | --------------------------------------------------------------------------------------- |
-| `value`        | `string`                    | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.                      |
-| `defaultValue` | `string`                    | initial value | Reset target.                                                                           |
-| `type`         | `TextInputType`             | `"text"`      | Chooses the on-screen keyboard and text behavior. See [Types of text](#types-of-text).  |
-| `clearable`    | `boolean`                   | `false`       | Shows a clear button while there is text.                                               |
-| `maxlength`    | `number`                    | —             | Typing and pasting stop at the limit. See [Length limit](#length-limit).                |
-| `counter`      | `boolean`                   | `false`       | Shows the character count; with `maxlength`, as "count / limit".                        |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `trailing`, `clear`, `counter` | — | |
-| `ref`          | `HTMLInputElement \| null`  | `null`        | Bindable.                                                                               |
+| Prop           | Type                                                                                                                       | Default       | Notes                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `value`        | `string`                                                                                                                   | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.                     |
+| `defaultValue` | `string`                                                                                                                   | initial value | Reset target.                                                                          |
+| `type`         | `TextInputType`                                                                                                            | `"text"`      | Chooses the on-screen keyboard and text behavior. See [Types of text](#types-of-text). |
+| `clearable`    | `boolean`                                                                                                                  | `false`       | Shows a clear button while there is text.                                              |
+| `maxlength`    | `number`                                                                                                                   | —             | Typing and pasting stop at the limit. See [Length limit](#length-limit).               |
+| `counter`      | `boolean`                                                                                                                  | `false`       | Shows the character count; with `maxlength`, as "count / limit".                       |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `trailing`, `clear`, `counter` | —             |                                                                                        |
+| `ref`          | `HTMLInputElement \| null`                                                                                                 | `null`        | Bindable.                                                                              |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                                                 |
-| ---------- | -------- | --------------------------------------------------------------------- |
-| `leading`  | —        | Content before the text: a unit, a protocol, a small control.         |
-| `trailing` | —        | Content after the text.                                               |
+| Snippet    | Argument | Notes                                                         |
+| ---------- | -------- | ------------------------------------------------------------- |
+| `leading`  | —        | Content before the text: a unit, a protocol, a small control. |
+| `trailing` | —        | Content after the text.                                       |
 
 `label` and `description` also accept a snippet
 ([conventions §5](../../conventions.md#text-or-snippet)).
 
 ### Callbacks
 
-| Callback        | Arguments                                   | Notes                                                              |
-| --------------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| `onvaluechange` | `(value, { reason: "input" \| "clear" })`   | On every edit.                                                     |
-| `onvaluecommit` | `(value, { reason: "blur" \| "enter" })`    | When the text is settled. See [Change and commit](#change-and-commit). |
+| Callback        | Arguments                                 | Notes                                                                  |
+| --------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
+| `onvaluechange` | `(value, { reason: "input" \| "clear" })` | On every edit.                                                         |
+| `onvaluecommit` | `(value, { reason: "blur" \| "enter" })`  | When the text is settled. See [Change and commit](#change-and-commit). |
 
 Native handlers (`oninput`, `onkeydown`, `onfocus`, `onblur`, `onpaste`, …)
 reach the `<input>` untouched.
 
 ### Exported methods
 
-| Method    | Notes               |
-| --------- | ------------------- |
-| `focus()` | Focuses the input.  |
+| Method    | Notes              |
+| --------- | ------------------ |
+| `focus()` | Focuses the input. |
 
 Selecting text and moving the cursor go through `ref`.
 
@@ -108,18 +108,18 @@ No `type` renders a browser-validated input
 ([field engine](../engines/field.md#no-browser-validation)). Each one sets
 hints instead:
 
-| `type`  | Rendered `type` | `inputmode` | Also set                                          |
-| ------- | --------------- | ----------- | ------------------------------------------------- |
-| `text`  | `text`          | —           | —                                                 |
-| `email` | `text`          | `email`     | `autocapitalize="none"`, `spellcheck="false"`     |
-| `url`   | `text`          | `url`       | `autocapitalize="none"`, `spellcheck="false"`     |
-| `tel`   | `tel`           | `tel`       | `spellcheck="false"`                              |
+| `type`  | Rendered `type` | `inputmode` | Also set                                      |
+| ------- | --------------- | ----------- | --------------------------------------------- |
+| `text`  | `text`          | —           | —                                             |
+| `email` | `text`          | `email`     | `autocapitalize="none"`, `spellcheck="false"` |
+| `url`   | `text`          | `url`       | `autocapitalize="none"`, `spellcheck="false"` |
+| `tel`   | `tel`           | `tel`       | `spellcheck="false"`                          |
 
 - An explicit `inputmode`, `autocapitalize`, `spellcheck`, `enterkeyhint`
   or `autocomplete` passed by the consumer wins.
 - `autocomplete` is never guessed: an email field is not always the user's
   own address. Set it where autofill is wanted (`autocomplete="email"`).
-- Whether the text *is* a valid email or URL is validation, which arrives
+- Whether the text _is_ a valid email or URL is validation, which arrives
   through `error`.
 
 ### Change and commit
@@ -207,10 +207,10 @@ All five placements apply
 
 The native single-line text keys, plus:
 
-| Key                | Action                                                                       |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `Enter`            | Commits. Inside a form it then submits the form, as a native input does.     |
-| `Tab`, `Shift+Tab` | Moves focus on; leaving commits. The clear button is skipped.                |
+| Key                | Action                                                                   |
+| ------------------ | ------------------------------------------------------------------------ |
+| `Enter`            | Commits. Inside a form it then submits the form, as a native input does. |
+| `Tab`, `Shift+Tab` | Moves focus on; leaving commits. The clear button is skipped.            |
 
 `Escape` is not used, so it reaches a surrounding popup or dialog.
 
@@ -362,7 +362,7 @@ the control-size tokens.
 
 ## Open questions
 
-| #   | Question                                                                                          | Leaning                                                                              |
-| --- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| TX1 | Should `type="email"` and `type="url"` set a default `autocomplete`?                              | No. A wrong autofill is worse than none; it is one attribute to add.                 |
-| TX2 | Should there be input masking (a fixed pattern such as a phone or card number format)?            | Not in 1.0. It is a component of its own if a project needs it.                      |
+| #   | Question                                                                               | Leaning                                                              |
+| --- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| TX1 | Should `type="email"` and `type="url"` set a default `autocomplete`?                   | No. A wrong autofill is worse than none; it is one attribute to add. |
+| TX2 | Should there be input masking (a fixed pattern such as a phone or card number format)? | Not in 1.0. It is a component of its own if a project needs it.      |

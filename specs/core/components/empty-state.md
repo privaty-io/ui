@@ -1,6 +1,6 @@
 # EmptyState
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new (the tables package had
+Status: Approved · Tier 1.0 · Phase 1 · v0: new (the tables package had
 its own filler row)
 
 ## Purpose
@@ -11,22 +11,22 @@ is missing and, where possible, offers the way to fix it.
 
 Use something else when:
 
-| Need                                             | Use                                           |
-| ------------------------------------------------ | --------------------------------------------- |
-| Content is still loading                         | [`Skeleton`](./skeleton.md), [`Spinner`](./spinner.md). |
-| Something went wrong                             | [`Alert`](./alert.md) with `tone="critical"`. |
-| "No options" inside a select's popup             | That control's own `empty` message.           |
+| Need                                 | Use                                                     |
+| ------------------------------------ | ------------------------------------------------------- |
+| Content is still loading             | [`Skeleton`](./skeleton.md), [`Spinner`](./spinner.md). |
+| Something went wrong                 | [`Alert`](./alert.md) with `tone="critical"`.           |
+| "No options" inside a select's popup | That control's own `empty` message.                     |
 
 ## Anatomy
 
-| Part        | `data-ui`                 | Element        | Notes                                    |
-| ----------- | ------------------------- | -------------- | ---------------------------------------- |
-| Root        | `empty-state`             | `<div>`        | The target element.                      |
-| Icon        | `empty-state.icon`        | wrapper        | Only when `icon` is given. Decorative.   |
-| Title       | `empty-state.title`       | `<h1>`…`<h6>`  | Level from `headingLevel`.               |
-| Description | `empty-state.description` | `<p>`          | Only when `description` is given.        |
-| Content     | `empty-state.content`     | `<div>`        | The `children`. Only when given.         |
-| Actions     | `empty-state.actions`     | `<div>`        | Only when `actions` is given.            |
+| Part        | `data-ui`                 | Element       | Notes                                  |
+| ----------- | ------------------------- | ------------- | -------------------------------------- |
+| Root        | `empty-state`             | `<div>`       | The target element.                    |
+| Icon        | `empty-state.icon`        | wrapper       | Only when `icon` is given. Decorative. |
+| Title       | `empty-state.title`       | `<h1>`…`<h6>` | Level from `headingLevel`.             |
+| Description | `empty-state.description` | `<p>`         | Only when `description` is given.      |
+| Content     | `empty-state.content`     | `<div>`       | The `children`. Only when given.       |
+| Actions     | `empty-state.actions`     | `<div>`       | Only when `actions` is given.          |
 
 ## API
 
@@ -40,24 +40,24 @@ Use something else when:
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined).
 
-| Prop           | Type                     | Default  | Notes                                                                 |
-| -------------- | ------------------------ | -------- | --------------------------------------------------------------------- |
-| `title`        | `string \| Snippet`      | required | What is missing, in a few words: "No suppliers yet".                  |
-| `description`  | `string \| Snippet`      | —        | Why, or what to do next.                                              |
-| `icon`         | `IconSource`             | —        | A picture of the thing that is missing.                               |
-| `headingLevel` | `HeadingLevel`           | `3`      | Heading level of the title.                                           |
-| `size`         | `Size`                   | `"md"`   | How much room it takes. Does not follow density.                      |
-| `children`     | `Snippet`                | —        | Anything extra, between the description and the actions.              |
-| `class`        | `ClassValue`             | —        | Root.                                                                 |
-| `classes`      | parts: `icon`, `title`, `description`, `content`, `actions` | — |                                                  |
-| `ref`          | `HTMLDivElement \| null` | `null`   | Bindable.                                                             |
+| Prop           | Type                                                        | Default  | Notes                                                    |
+| -------------- | ----------------------------------------------------------- | -------- | -------------------------------------------------------- |
+| `title`        | `string \| Snippet`                                         | required | What is missing, in a few words: "No suppliers yet".     |
+| `description`  | `string \| Snippet`                                         | —        | Why, or what to do next.                                 |
+| `icon`         | `IconSource`                                                | —        | A picture of the thing that is missing.                  |
+| `headingLevel` | `HeadingLevel`                                              | `3`      | Heading level of the title.                              |
+| `size`         | `Size`                                                      | `"md"`   | How much room it takes. Does not follow density.         |
+| `children`     | `Snippet`                                                   | —        | Anything extra, between the description and the actions. |
+| `class`        | `ClassValue`                                                | —        | Root.                                                    |
+| `classes`      | parts: `icon`, `title`, `description`, `content`, `actions` | —        |                                                          |
+| `ref`          | `HTMLDivElement \| null`                                    | `null`   | Bindable.                                                |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                                       |
-| ---------- | -------- | ----------------------------------------------------------- |
-| `actions`  | —        | The way forward: usually one primary button, maybe a link.  |
-| `children` | —        | Extra content.                                              |
+| Snippet    | Argument | Notes                                                      |
+| ---------- | -------- | ---------------------------------------------------------- |
+| `actions`  | —        | The way forward: usually one primary button, maybe a link. |
+| `children` | —        | Extra content.                                             |
 
 `title` and `description` accept a snippet in place of a string.
 
@@ -79,11 +79,11 @@ None.
   vertically in a tall region is one utility on `class` or on the parent.
 - **Sizes.**
 
-  | Size | For                                                    | Looks like                                   |
-  | ---- | ------------------------------------------------------ | -------------------------------------------- |
-  | `sm` | Inside a table body, a popup, a small tile             | Small icon, tight padding, one text size     |
-  | `md` | A tile                                                 | The default                                  |
-  | `lg` | A whole page                                           | Large icon, generous padding, larger title   |
+  | Size | For                                        | Looks like                                 |
+  | ---- | ------------------------------------------ | ------------------------------------------ |
+  | `sm` | Inside a table body, a popup, a small tile | Small icon, tight padding, one text size   |
+  | `md` | A tile                                     | The default                                |
+  | `lg` | A whole page                               | Large icon, generous padding, larger title |
 
 - **Actions.** Laid out in a row that wraps. `EmptyState` renders what the
   snippet gives it and sets nothing on the buttons.
@@ -123,11 +123,11 @@ the size does not come from density).
 
 **Recipe** (`recipes.emptyState`):
 
-| Key                      | Styles                                              |
-| ------------------------ | --------------------------------------------------- |
-| `base`                   | The centered column                                 |
-| `sizes.sm` / `md` / `lg` | Padding, gaps, icon size, title size                |
-| `parts.icon`, `parts.title`, `parts.description`, `parts.content`, `parts.actions` | The parts |
+| Key                                                                                | Styles                               |
+| ---------------------------------------------------------------------------------- | ------------------------------------ |
+| `base`                                                                             | The centered column                  |
+| `sizes.sm` / `md` / `lg`                                                           | Padding, gaps, icon size, title size |
+| `parts.icon`, `parts.title`, `parts.description`, `parts.content`, `parts.actions` | The parts                            |
 
 **Component tokens**: `--ui-empty-state-max-width` (the reading width of
 the text column).
@@ -209,7 +209,7 @@ Global tokens used: `--ui-text`, `--ui-muted`, `--ui-subtle` (icon).
 
 ## Open questions
 
-| #   | Question                                                                            | Leaning                                                                                 |
-| --- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| #   | Question                                                                            | Leaning                                                                                    |
+| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | ES1 | Should there be a `media` snippet for an illustration in place of the icon?         | Not in 1.0. Add it when a project brings illustrations; `icon` and `children` cover today. |
-| ES2 | Should other titled surfaces (`Dialog`, `Drawer`, `Alert`) take `headingLevel` too? | No. Dialogs and drawers start their own outline; an alert's title is not a heading.     |
+| ES2 | Should other titled surfaces (`Dialog`, `Drawer`, `Alert`) take `headingLevel` too? | No. Dialogs and drawers start their own outline; an alert's title is not a heading.        |

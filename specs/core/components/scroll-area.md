@@ -1,6 +1,6 @@
 # ScrollArea
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new (tables style their own
+Status: Approved · Tier 1.0 · Phase 1 · v0: new (tables style their own
 scrollbars)
 
 ## Purpose
@@ -15,17 +15,17 @@ feels is replaced.
 
 Use something else when:
 
-| Need                                         | Use                                                    |
-| -------------------------------------------- | ------------------------------------------------------ |
-| The page itself scrolling                    | Nothing. The theme file styles the page's scrollbars.  |
-| The body of a `Dialog`, `Drawer` or `Sheet`  | Nothing. They scroll their own body.                   |
-| Text cut off on one line                     | `Truncate`                                             |
-| Thousands of rows                            | Virtualization is out of scope ([core non-goals](../README.md#scope)). |
+| Need                                        | Use                                                                    |
+| ------------------------------------------- | ---------------------------------------------------------------------- |
+| The page itself scrolling                   | Nothing. The theme file styles the page's scrollbars.                  |
+| The body of a `Dialog`, `Drawer` or `Sheet` | Nothing. They scroll their own body.                                   |
+| Text cut off on one line                    | `Truncate`                                                             |
+| Thousands of rows                           | Virtualization is out of scope ([core non-goals](../README.md#scope)). |
 
 ## Anatomy
 
-| Part | `data-ui`     | Element | Notes                                                        |
-| ---- | ------------- | ------- | ------------------------------------------------------------ |
+| Part | `data-ui`     | Element | Notes                                                                    |
+| ---- | ------------- | ------- | ------------------------------------------------------------------------ |
 | Root | `scroll-area` | `<div>` | The scrolling element and the target element. Holds `children` directly. |
 
 There is no inner viewport, no scripted scrollbar and no thumb element.
@@ -44,13 +44,13 @@ type ScrollAreaOrientation = Orientation | "both";
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop          | Type                     | Default      | Notes                                                                                  |
-| ------------- | ------------------------ | ------------ | -------------------------------------------------------------------------------------- |
+| Prop          | Type                     | Default      | Notes                                                                                     |
+| ------------- | ------------------------ | ------------ | ----------------------------------------------------------------------------------------- |
 | `orientation` | `ScrollAreaOrientation`  | `"vertical"` | Which way it scrolls. The other axis does not scroll and its content wraps or is clipped. |
-| `shadows`     | `boolean`                | `false`      | Marks each edge where content continues beyond it.                                     |
-| `children`    | `Snippet`                | required     | The content.                                                                           |
-| `class`       | `ClassValue`             | —            | Root. The size limit goes here (`max-h-80`, `h-full`).                                 |
-| `ref`         | `HTMLDivElement \| null` | `null`       | Bindable. The scrolling element: read and set its scroll position on it.               |
+| `shadows`     | `boolean`                | `false`      | Marks each edge where content continues beyond it.                                        |
+| `children`    | `Snippet`                | required     | The content.                                                                              |
+| `class`       | `ClassValue`             | —            | Root. The size limit goes here (`max-h-80`, `h-full`).                                    |
+| `ref`         | `HTMLDivElement \| null` | `null`       | Bindable. The scrolling element: read and set its scroll position on it.                  |
 
 ### Snippets
 
@@ -95,10 +95,10 @@ None. Scroll through `ref` with the platform's own methods.
 
 ## Keyboard
 
-| Key                                         | Action                                              |
-| ------------------------------------------- | --------------------------------------------------- |
-| `Tab`                                       | Focuses the scroll area, when it is a tab stop (see Accessibility). |
-| Arrow keys, `PageUp`, `PageDown`, `Home`, `End`, `Space` | Scroll it, as the browser defines.     |
+| Key                                                      | Action                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Tab`                                                    | Focuses the scroll area, when it is a tab stop (see Accessibility). |
+| Arrow keys, `PageUp`, `PageDown`, `Home`, `End`, `Space` | Scroll it, as the browser defines.                                  |
 
 ## Accessibility
 
@@ -206,7 +206,7 @@ scrollbar in a project matches.
 
 ## Open questions
 
-| #   | Question                                                                                   | Leaning                                                                                 |
-| --- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| SA1 | Should scrollbars be able to hide until the area is hovered or scrolled?                   | No prop. It is skin: a recipe can do it, and the default keeps them visible for discoverability. |
-| SA2 | Should there be a callback when the end is reached, for loading more?                      | Not in 1.0. Add it with the first component that needs it (a long `Listbox` or `Combobox`). |
+| #   | Question                                                                 | Leaning                                                                                          |
+| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| SA1 | Should scrollbars be able to hide until the area is hovered or scrolled? | No prop. It is skin: a recipe can do it, and the default keeps them visible for discoverability. |
+| SA2 | Should there be a callback when the end is reached, for loading more?    | Not in 1.0. Add it with the first component that needs it (a long `Listbox` or `Combobox`).      |

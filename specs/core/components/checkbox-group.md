@@ -1,6 +1,6 @@
 # CheckboxGroup
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new
+Status: Approved · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -9,12 +9,12 @@ group holds one value: the list of chosen options.
 
 Use something else when:
 
-| Need                                              | Use                                |
-| ------------------------------------------------- | ---------------------------------- |
-| One yes-or-no choice                              | [`Checkbox`](./checkbox.md)        |
-| Exactly one option                                | [`RadioGroup`](./radio-group.md)   |
-| Many options, or little room                      | `MultiSelect`                      |
-| Unrelated checkboxes that share only a heading    | `Checkbox`es in a [`Fieldset`](./fieldset.md) |
+| Need                                           | Use                                           |
+| ---------------------------------------------- | --------------------------------------------- |
+| One yes-or-no choice                           | [`Checkbox`](./checkbox.md)                   |
+| Exactly one option                             | [`RadioGroup`](./radio-group.md)              |
+| Many options, or little room                   | `MultiSelect`                                 |
+| Unrelated checkboxes that share only a heading | `Checkbox`es in a [`Fieldset`](./fieldset.md) |
 
 ## Anatomy
 
@@ -61,36 +61,36 @@ Not taken: `placeholder`, `icon`, `leading`, `trailing`.
 
 **Its own:**
 
-| Prop           | Type                                         | Default        | Notes                                                              |
-| -------------- | -------------------------------------------- | -------------- | ------------------------------------------------------------------ |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]` | required       | Option contract.                                                   |
-| `value`        | `V[]`                                        | `[]`           | Bindable. The chosen options' values. `undefined` is read as `[]`. |
-| `defaultValue` | `V[]`                                        | initial value  | Reset target.                                                      |
-| `orientation`  | `Orientation`                                | `"vertical"`   | A column, or a row that wraps.                                     |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `item`, `input`, `box`, `indicator`, `itemIcon`, `itemLabel`, `itemDescription` | — | |
-| `ref`          | `HTMLElement \| null`                        | `null`         | Bindable. The group element.                                       |
+| Prop           | Type                                                                                                                                                                           | Default       | Notes                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------ |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`                                                                                                                                   | required      | Option contract.                                                   |
+| `value`        | `V[]`                                                                                                                                                                          | `[]`          | Bindable. The chosen options' values. `undefined` is read as `[]`. |
+| `defaultValue` | `V[]`                                                                                                                                                                          | initial value | Reset target.                                                      |
+| `orientation`  | `Orientation`                                                                                                                                                                  | `"vertical"`  | A column, or a row that wraps.                                     |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `item`, `input`, `box`, `indicator`, `itemIcon`, `itemLabel`, `itemDescription` | —             |                                                                    |
+| `ref`          | `HTMLElement \| null`                                                                                                                                                          | `null`        | Bindable. The group element.                                       |
 
 ### Snippets
 
-| Snippet  | Argument                          | Replaces                                                                  |
-| -------- | --------------------------------- | ------------------------------------------------------------------------- |
-| `option` | `{ option, selected, disabled }`  | The content beside the box. The item, its input and its box stay.         |
+| Snippet  | Argument                         | Replaces                                                          |
+| -------- | -------------------------------- | ----------------------------------------------------------------- |
+| `option` | `{ option, selected, disabled }` | The content beside the box. The item, its input and its box stay. |
 
 Most groups need no snippet: an option's `label`, `description` and `icon`
 are rendered by default.
 
 ### Callbacks
 
-| Callback        | Arguments                          | Notes                                                         |
-| --------------- | ---------------------------------- | ------------------------------------------------------------- |
-| `onvaluechange` | `(value, { option, checked })`     | `option` is the one toggled; `checked` is its new state.      |
-| `onvaluecommit` | `(value, { option, checked })`     | Fires together with the change.                               |
+| Callback        | Arguments                      | Notes                                                    |
+| --------------- | ------------------------------ | -------------------------------------------------------- |
+| `onvaluechange` | `(value, { option, checked })` | `option` is the one toggled; `checked` is its new state. |
+| `onvaluecommit` | `(value, { option, checked })` | Fires together with the change.                          |
 
 ### Exported methods
 
-| Method    | Notes                                                              |
-| --------- | ------------------------------------------------------------------ |
-| `focus()` | Focuses the first checked option, or else the first enabled one.   |
+| Method    | Notes                                                            |
+| --------- | ---------------------------------------------------------------- |
+| `focus()` | Focuses the first checked option, or else the first enabled one. |
 
 ## Behavior
 
@@ -139,10 +139,10 @@ pointers. A horizontal group wraps instead of scrolling.
 
 ## Keyboard
 
-| Key                | Action                                                        |
-| ------------------ | ------------------------------------------------------------- |
+| Key                | Action                                                         |
+| ------------------ | -------------------------------------------------------------- |
 | `Tab`, `Shift+Tab` | Moves to the next or previous checkbox, then out of the group. |
-| `Space`            | Toggles the focused checkbox.                                 |
+| `Space`            | Toggles the focused checkbox.                                  |
 
 Every checkbox is its own tab stop. There is no arrow-key navigation, as
 with native checkboxes

@@ -1,6 +1,6 @@
 # DateTimePicker
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -15,12 +15,12 @@ what the combination adds.
 
 Use something else when:
 
-| Need                                             | Use                                              |
-| ------------------------------------------------ | ------------------------------------------------ |
-| Only a date, or only a time                      | [`DatePicker`](./date-picker.md), [`TimePicker`](./time-picker.md) |
-| A date and a time that are validated separately  | A `DatePicker` and a `TimePicker` side by side   |
-| A start and an end                               | [`DateRangePicker`](./date-range-picker.md)      |
-| An instant in a time zone                        | Application code around this control. Values here are wall-clock ([calendar engine](../engines/calendar.md#decisions)). |
+| Need                                            | Use                                                                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Only a date, or only a time                     | [`DatePicker`](./date-picker.md), [`TimePicker`](./time-picker.md)                                                      |
+| A date and a time that are validated separately | A `DatePicker` and a `TimePicker` side by side                                                                          |
+| A start and an end                              | [`DateRangePicker`](./date-range-picker.md)                                                                             |
+| An instant in a time zone                       | Application code around this control. Values here are wall-clock ([calendar engine](../engines/calendar.md#decisions)). |
 
 ## Anatomy
 
@@ -28,22 +28,22 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`                       | Element                    | Notes                                                              |
-| ------------ | ------------------------------- | -------------------------- | ------------------------------------------------------------------ |
-| Root         | `date-time-picker`              | `<div>`                    | The field wrapper. Takes `class`.                                  |
-| Control      | `date-time-picker.control`      | `<div>`                    | The box.                                                           |
-| Leading      | `date-time-picker.leading`      | wrapper                    | The `icon` or `leading` content.                                   |
-| Input        | `date-time-picker.input`        | `<div role="group">`       | Holds all segments. The target element.                            |
+| Part         | `data-ui`                       | Element                    | Notes                                                                                                                             |
+| ------------ | ------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `date-time-picker`              | `<div>`                    | The field wrapper. Takes `class`.                                                                                                 |
+| Control      | `date-time-picker.control`      | `<div>`                    | The box.                                                                                                                          |
+| Leading      | `date-time-picker.leading`      | wrapper                    | The `icon` or `leading` content.                                                                                                  |
+| Input        | `date-time-picker.input`        | `<div role="group">`       | Holds all segments. The target element.                                                                                           |
 | Segment      | `date-time-picker.segment`      | `<span role="spinbutton">` | The segments of [`DateInput`](./date-input.md#anatomy), then those of [`TimeInput`](./time-input.md#anatomy). Editable, as there. |
-| Literal      | `date-time-picker.literal`      | `<span>`                   | The separators. The one between the date group and the time group carries `data-literal="date-time"`. |
-| Trailing     | `date-time-picker.trailing`     | wrapper                    | The `trailing` content.                                            |
-| Clear        | `date-time-picker.clear`        | `<button>`                 | Only when clearable and a segment is filled. Not a tab stop.       |
-| Button       | `date-time-picker.button`       | `<button>`                 | The calendar button. Opens and closes the popup. A tab stop.       |
-| Popup        | `date-time-picker.popup`        | `<div>`                    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar`. |
-| Footer       | `date-time-picker.footer`       | `<div>`                    | Only with `todayButton`, the `footer` snippet, or in the sheet when clearable. |
-| Today        | `date-time-picker.today`        | `<button>`                 | Only with `todayButton`.                                           |
-| Clear action | `date-time-picker.clear-action` | `<button>`                 | Sheet presentation only, when clearable and anything is set.       |
-| Form input   | —                               | `<input hidden>`           | Only when `name` is given.                                         |
+| Literal      | `date-time-picker.literal`      | `<span>`                   | The separators. The one between the date group and the time group carries `data-literal="date-time"`.                             |
+| Trailing     | `date-time-picker.trailing`     | wrapper                    | The `trailing` content.                                                                                                           |
+| Clear        | `date-time-picker.clear`        | `<button>`                 | Only when clearable and a segment is filled. Not a tab stop.                                                                      |
+| Button       | `date-time-picker.button`       | `<button>`                 | The calendar button. Opens and closes the popup. A tab stop.                                                                      |
+| Popup        | `date-time-picker.popup`        | `<div>`                    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar`.                                                  |
+| Footer       | `date-time-picker.footer`       | `<div>`                    | Only with `todayButton`, the `footer` snippet, or in the sheet when clearable.                                                    |
+| Today        | `date-time-picker.today`        | `<button>`                 | Only with `todayButton`.                                                                                                          |
+| Clear action | `date-time-picker.clear-action` | `<button>`                 | Sheet presentation only, when clearable and anything is set.                                                                      |
+| Form input   | —                               | `<input hidden>`           | Only when `name` is given.                                                                                                        |
 
 In the sheet presentation the chrome (backdrop, handle, heading, close
 button) is the [`Sheet`](./sheet.md)'s, with the sheet's part names, as in
@@ -95,12 +95,12 @@ same defaults.
 
 **Its own:**
 
-| Prop           | Type                  | Default       | Notes                                                                                     |
-| -------------- | --------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| Prop           | Type                  | Default       | Notes                                                                                                          |
+| -------------- | --------------------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
 | `value`        | `IsoDateTime \| null` | `null`        | Bindable. `YYYY-MM-DDTHH:mm`, or with `:ss` when `granularity="second"`. `null` until every segment is filled. |
-| `defaultValue` | `IsoDateTime \| null` | initial value | Reset target.                                                                             |
-| `min`          | `IsoDateTime`         | —             | Earliest date-time. See [Bounds](#bounds).                                                |
-| `max`          | `IsoDateTime`         | —             | Latest date-time.                                                                         |
+| `defaultValue` | `IsoDateTime \| null` | initial value | Reset target.                                                                                                  |
+| `min`          | `IsoDateTime`         | —             | Earliest date-time. See [Bounds](#bounds).                                                                     |
+| `max`          | `IsoDateTime`         | —             | Latest date-time.                                                                                              |
 
 ### Snippets
 
@@ -109,12 +109,12 @@ same defaults.
 
 ### Callbacks
 
-| Callback               | Arguments                                       | Notes                                                    |
-| ---------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| `onvaluechange`        | `(value, DateTimePickerDetail)`                 | Whenever `value` changes, from typing or from a pick.    |
+| Callback               | Arguments                                       | Notes                                                                                         |
+| ---------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `onvaluechange`        | `(value, DateTimePickerDetail)`                 | Whenever `value` changes, from typing or from a pick.                                         |
 | `onvaluecommit`        | `(value, DateTimePickerDetail)`                 | As [`DateInput`](./date-input.md#callbacks); and at once for a pick that completes the value. |
-| `onopenchange`         | `(open, { reason: DateTimePickerCloseReason })` |                                                          |
-| `onvisiblemonthchange` | `(month, {})`                                   | From the calendar.                                       |
+| `onopenchange`         | `(open, { reason: DateTimePickerCloseReason })` |                                                                                               |
+| `onvisiblemonthchange` | `(month, {})`                                   | From the calendar.                                                                            |
 
 ### Exported methods
 
@@ -149,7 +149,7 @@ same defaults.
 - `value` is a date-time only while every shown segment of both groups is
   filled. In every other state it is `null`.
 - A control with a complete date and no time (or the reverse) is
-  *incomplete*, marked and reported as in
+  _incomplete_, marked and reported as in
   [`DateInput`](./date-input.md#complete-and-incomplete). The control
   never invents the missing half: there is no implied midnight.
 - Seconds in a value follow `granularity`, as in
@@ -216,18 +216,18 @@ action (`date-time-picker.clear-action`, named by
 the date segments and of [`TimeInput`](./time-input.md#keyboard) in the
 time segments, plus:
 
-| Key                        | Action                                                        |
-| -------------------------- | ------------------------------------------------------------- |
-| `ArrowLeft`, `ArrowRight`  | Also cross between the date group and the time group.         |
-| `Alt+ArrowDown`            | Opens the popup and moves focus to the active day.            |
-| `Enter`                    | Commits, then submits the owning form.                        |
-| `Tab`, `Shift+Tab`         | The segments are one tab stop and the calendar button is the next; then out of the control. |
+| Key                       | Action                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `ArrowLeft`, `ArrowRight` | Also cross between the date group and the time group.                                       |
+| `Alt+ArrowDown`           | Opens the popup and moves focus to the active day.                                          |
+| `Enter`                   | Commits, then submits the owning form.                                                      |
+| `Tab`, `Shift+Tab`        | The segments are one tab stop and the calendar button is the next; then out of the control. |
 
 **On the calendar button**
 
-| Key                 | Action                                                                  |
-| ------------------- | ----------------------------------------------------------------------- |
-| `Enter`, `Space`    | Opens the popup and moves focus to the active day; closes it when open. |
+| Key              | Action                                                                  |
+| ---------------- | ----------------------------------------------------------------------- |
+| `Enter`, `Space` | Opens the popup and moves focus to the active day; closes it when open. |
 
 **In the popup**: as [`DatePicker`](./date-picker.md#keyboard).
 
@@ -295,7 +295,12 @@ recipe. The calendar inside is styled by `recipes.calendar`.
 <!-- "Now" is the consumer's action, in the footer -->
 <DateTimePicker label="Logged at" bind:value={loggedAt} granularity="second">
   {#snippet footer({ close })}
-    <Button onclick={() => { loggedAt = now(); close(); }}>Now</Button>
+    <Button
+      onclick={() => {
+        loggedAt = now();
+        close();
+      }}>Now</Button
+    >
   {/snippet}
 </DateTimePicker>
 ```
@@ -353,7 +358,7 @@ recipe. The calendar inside is styled by `recipes.calendar`.
 
 ## Open questions
 
-| #    | Question                                                                                          | Leaning                                                                                     |
-| ---- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| DTP1 | Should the popup also offer the time (a list of times beside the calendar, as `TimePicker` has)?  | No in 1.x. Revisit if touch users find typing the time after a pick awkward.                |
-| DTP2 | Should there be a built-in "Now" action next to "Today"?                                          | No. It needs the clock and a rounding rule; the `footer` snippet covers it in three lines.  |
+| #    | Question                                                                                         | Leaning                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| DTP1 | Should the popup also offer the time (a list of times beside the calendar, as `TimePicker` has)? | No in 1.x. Revisit if touch users find typing the time after a pick awkward.               |
+| DTP2 | Should there be a built-in "Now" action next to "Today"?                                         | No. It needs the clock and a rounding rule; the `footer` snippet covers it in three lines. |

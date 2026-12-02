@@ -1,19 +1,18 @@
 # Theming — direction
 
-Status: Approved 2026-12-01 (D17) · Tier 1.0 · Phase 0 · amended since (see
-the [tracker](../../README.md#changes-to-what-was-approved))
+Status: Approved (D17) · Tier 1.0 · Phase 0
 
 This is the direction for D6: end projects can customize the look far more
 than today. It fixes the architecture and the levers. The details are in
 the documents it led to:
 
-| Document                                  | Holds                                                    |
-| ----------------------------------------- | -------------------------------------------------------- |
-| [tokens.md](tokens.md)                    | The full token list and how it maps to Tailwind          |
-| [recipes.md](recipes.md)                  | The shape of a recipe, shared recipes, overriding and extending |
-| [config.md](config.md)                    | Locale, labels, icons, default props, recipe overrides   |
-| [theme-switching.md](theme-switching.md)  | Preferences, storage, flash-free rendering, the toggle   |
-| [density.md](density.md)                  | Comfortable and compact as a token scope                 |
+| Document                                 | Holds                                                           |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| [tokens.md](tokens.md)                   | The full token list and how it maps to Tailwind                 |
+| [recipes.md](recipes.md)                 | The shape of a recipe, shared recipes, overriding and extending |
+| [config.md](config.md)                   | Locale, labels, icons, default props, recipe overrides          |
+| [theme-switching.md](theme-switching.md) | Preferences, storage, flash-free rendering, the toggle          |
+| [density.md](density.md)                 | Comfortable and compact as a token scope                        |
 
 ## Contents
 
@@ -63,13 +62,13 @@ the goal then. For a project that uses the library it gives almost nothing:
 Five levers, from broad and cheap to narrow and precise. A project uses the
 first one that solves its problem.
 
-| #   | Lever                    | Changes                                               | How                                                    | Typical use                                   |
-| --- | ------------------------ | ----------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
-| 1   | **Tokens**               | Color, type, spacing, radius, shadow, motion, everywhere | Override CSS variables in the project's stylesheet     | Brand color, rounder corners, own font        |
-| 2   | **Themes and density**   | A whole token set, for the page or a region            | An attribute on any element                            | Dark sidebar on a light page; a compact table |
-| 3   | **Recipes**              | How one component is styled, in every instance         | Override or extend the component's recipe in config    | Restyle all inputs; add a `brand` button      |
-| 4   | **Default props**        | What a component does when a prop is omitted           | Config                                                 | Labels at the start; buttons small by default |
-| 5   | **Instance**             | One instance                                           | `class`, `classes`, a `--ui-…` variable, plain CSS on `data-ui` hooks | A one-off                      |
+| #   | Lever                  | Changes                                                  | How                                                                   | Typical use                                   |
+| --- | ---------------------- | -------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------- |
+| 1   | **Tokens**             | Color, type, spacing, radius, shadow, motion, everywhere | Override CSS variables in the project's stylesheet                    | Brand color, rounder corners, own font        |
+| 2   | **Themes and density** | A whole token set, for the page or a region              | An attribute on any element                                           | Dark sidebar on a light page; a compact table |
+| 3   | **Recipes**            | How one component is styled, in every instance           | Override or extend the component's recipe in config                   | Restyle all inputs; add a `brand` button      |
+| 4   | **Default props**      | What a component does when a prop is omitted             | Config                                                                | Labels at the start; buttons small by default |
+| 5   | **Instance**           | One instance                                             | `class`, `classes`, a `--ui-…` variable, plain CSS on `data-ui` hooks | A one-off                                     |
 
 Icons and built-in strings are replaceable through config as well.
 
@@ -80,19 +79,19 @@ Every visual value a component uses is a CSS custom property with a
 
 The roles, in outline (the full list is in [tokens.md](tokens.md)):
 
-| Group        | Roles                                                                                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------------- |
-| Surfaces     | canvas (the page behind tiles), surface (tiles), raised (popups, dialogs), sunken (control wash), inverse (tooltips), backdrop |
-| Text         | default, muted, subtle, disabled, inverse                                                                   |
-| Borders      | hairline, the hover step, the focus step, control border                                                    |
-| Accent       | accent, its hover and active steps, the text color that sits on it                                          |
-| Focus        | focus ring color, width and offset                                                                          |
-| Tones        | for each of info, positive, warning, critical: a solid, the text on it, a soft background, the text on the soft background |
-| Type         | font families, size steps, weights, line heights                                                            |
-| Space        | the spacing step, control heights and paddings per size, tile padding, the gutter between tiles             |
-| Shape        | radius for controls, surfaces and pills; border width                                                       |
-| Elevation    | shadow steps for raised surfaces                                                                            |
-| Motion       | durations and easings                                                                                       |
+| Group     | Roles                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Surfaces  | canvas (the page behind tiles), surface (tiles), raised (popups, dialogs), sunken (control wash), inverse (tooltips), backdrop |
+| Text      | default, muted, subtle, disabled, inverse                                                                                      |
+| Borders   | hairline, the hover step, the focus step, control border                                                                       |
+| Accent    | accent, its hover and active steps, the text color that sits on it                                                             |
+| Focus     | focus ring color, width and offset                                                                                             |
+| Tones     | for each of info, positive, warning, critical: a solid, the text on it, a soft background, the text on the soft background     |
+| Type      | font families, size steps, weights, line heights                                                                               |
+| Space     | the spacing step, control heights and paddings per size, tile padding, the gutter between tiles                                |
+| Shape     | radius for controls, surfaces and pills; border width                                                                          |
+| Elevation | shadow steps for raised surfaces                                                                                               |
+| Motion    | durations and easings                                                                                                          |
 
 Two layers of tokens:
 
@@ -257,23 +256,27 @@ what it does.
 
 ## To verify when building
 
-The direction relies on Tailwind v4 features that must be checked against
-the installed version before the spec is finalized:
+The direction relies on Tailwind v4 features that had to be checked
+against the installed version. The first four were checked when the theme
+file was built, with Tailwind 4.3
+([tokens](tokens.md#verified-when-building)):
 
-- Registering variables as theme values that resolve at runtime, so a
-  token override changes every utility that uses it.
-- Namespaced theme keys producing the `…-ui-…` utilities as described.
-- A package's stylesheet carrying its own source-scanning directive that
-  resolves relative to the package.
-- Class merging (`tailwind-merge`) understanding the custom `ui-` utilities,
-  so a project's `class` reliably overrides a recipe.
-- Whether project-added variant names can be typed without the project
-  writing a declaration file.
+- Verified: registering variables as theme values that resolve at runtime,
+  so a token override changes every utility that uses it.
+- Verified: namespaced theme keys producing the `…-ui-…` utilities as
+  described.
+- Verified: a package's stylesheet carrying its own source-scanning
+  directive that resolves relative to the package. Still to see with a
+  published package and real recipes ([recipes](recipes.md#to-verify-when-building)).
+- Verified: class merging (`tailwind-merge`) understanding the custom `ui-`
+  utilities, so a project's `class` reliably overrides a recipe.
+- Open: whether project-added variant names can be typed without the
+  project writing a declaration file.
 
 ## Open questions
 
-| #   | Question                                                                                                                    | Leaning                                                                                 |
-| --- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| T1  | Should the default accent stay the neutral ink of v0, or should the library ship with a colored accent?                     | Stay neutral. A project sets its brand color with one variable.                         |
-| T2  | Do we ship more than `light` and `dark` (for example a high-contrast theme)?                                                | Not in 1.0. The mechanism allows it later, and projects can add their own.              |
-| T3  | Should a headless mode (empty recipes) be a supported use?                                                                  | No. It falls out of the design for free, but supporting it is a commitment (non-goal).  |
+| #   | Question                                                                                                | Leaning                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| T1  | Should the default accent stay the neutral ink of v0, or should the library ship with a colored accent? | Stay neutral. A project sets its brand color with one variable.                        |
+| T2  | Do we ship more than `light` and `dark` (for example a high-contrast theme)?                            | Not in 1.0. The mechanism allows it later, and projects can add their own.             |
+| T3  | Should a headless mode (empty recipes) be a supported use?                                              | No. It falls out of the design for free, but supporting it is a commitment (non-goal). |

@@ -1,0 +1,26 @@
+node_modules/
+.turbo/
+
+# Output
+.svelte-kit/
+build/
+dist/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Playwright and vitest browser mode
+test-results/
+playwright-report/
+__screenshots__/
+.vitest/
+
+# OS
+.DS_Store
+Thumbs.db

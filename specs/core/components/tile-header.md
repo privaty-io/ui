@@ -1,6 +1,6 @@
 # TileHeader
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `TileTitle`, renamed and
+Status: Approved · Tier 1.0 · Phase 1 · v0: `TileTitle`, renamed and
 extended
 
 ## Purpose
@@ -17,20 +17,20 @@ classes, a different element order.
 
 Use something else when:
 
-| Need                                 | Use                                         |
-| ------------------------------------ | ------------------------------------------- |
-| The heading of a dialog or drawer    | Their own `title`; they bring their header. |
-| A heading inside content             | A plain heading element.                    |
-| A row of controls with no title      | `Toolbar` (1.x).                            |
+| Need                              | Use                                         |
+| --------------------------------- | ------------------------------------------- |
+| The heading of a dialog or drawer | Their own `title`; they bring their header. |
+| A heading inside content          | A plain heading element.                    |
+| A row of controls with no title   | `Toolbar` (1.x).                            |
 
 ## Anatomy
 
-| Part        | `data-ui`                 | Element        | Notes                                    |
-| ----------- | ------------------------- | -------------- | ---------------------------------------- |
-| Root        | `tile-header`             | `<div>`        | The target element.                      |
-| Title       | `tile-header.title`       | `<h1>`…`<h6>`  | Level from `headingLevel`.               |
-| Description | `tile-header.description` | `<p>`          | Only when `description` is given.        |
-| Actions     | `tile-header.actions`     | `<div>`        | Only when `actions` is given.            |
+| Part        | `data-ui`                 | Element       | Notes                             |
+| ----------- | ------------------------- | ------------- | --------------------------------- |
+| Root        | `tile-header`             | `<div>`       | The target element.               |
+| Title       | `tile-header.title`       | `<h1>`…`<h6>` | Level from `headingLevel`.        |
+| Description | `tile-header.description` | `<p>`         | Only when `description` is given. |
+| Actions     | `tile-header.actions`     | `<div>`       | Only when `actions` is given.     |
 
 ## API
 
@@ -44,20 +44,20 @@ None of its own. `HeadingLevel` (1 to 6) is the shared type from
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined).
 
-| Prop           | Type                     | Default  | Notes                                                         |
-| -------------- | ------------------------ | -------- | ------------------------------------------------------------- |
-| `title`        | `string \| Snippet`      | required | The tile's visible name.                                      |
-| `description`  | `string \| Snippet`      | —        | Muted text under the title.                                   |
-| `actions`      | `Snippet`                | —        | Controls at the end of the row.                               |
-| `headingLevel` | `HeadingLevel`           | `2`      | Which heading element the title is.                           |
-| `class`        | `ClassValue`             | —        | Root.                                                         |
-| `classes`      | parts: `title`, `description`, `actions` | — |                                              |
-| `ref`          | `HTMLDivElement \| null` | `null`   | Bindable.                                                     |
+| Prop           | Type                                     | Default  | Notes                               |
+| -------------- | ---------------------------------------- | -------- | ----------------------------------- |
+| `title`        | `string \| Snippet`                      | required | The tile's visible name.            |
+| `description`  | `string \| Snippet`                      | —        | Muted text under the title.         |
+| `actions`      | `Snippet`                                | —        | Controls at the end of the row.     |
+| `headingLevel` | `HeadingLevel`                           | `2`      | Which heading element the title is. |
+| `class`        | `ClassValue`                             | —        | Root.                               |
+| `classes`      | parts: `title`, `description`, `actions` | —        |                                     |
+| `ref`          | `HTMLDivElement \| null`                 | `null`   | Bindable.                           |
 
 ### Snippets
 
-| Snippet   | Argument | Notes                                                    |
-| --------- | -------- | -------------------------------------------------------- |
+| Snippet   | Argument | Notes                                                       |
+| --------- | -------- | ----------------------------------------------------------- |
 | `actions` | —        | Optional. Typically small ghost `IconButton`s or a `Badge`. |
 
 `title` and `description` accept a snippet in place of a string
@@ -117,10 +117,10 @@ None.
 
 **Recipe** (`recipes.tileHeader`):
 
-| Key                                                    | Styles                                         |
-| ------------------------------------------------------ | ---------------------------------------------- |
-| `base`                                                 | Row layout, minimum height, gap to the content |
-| `parts.title`, `parts.description`, `parts.actions`    | The parts                                      |
+| Key                                                 | Styles                                         |
+| --------------------------------------------------- | ---------------------------------------------- |
+| `base`                                              | Row layout, minimum height, gap to the content |
+| `parts.title`, `parts.description`, `parts.actions` | The parts                                      |
 
 What a header looks like inside a flush tile is part of
 [`recipes.tile`](./tile.md#styling-hooks).
@@ -203,6 +203,6 @@ Global tokens used: `--ui-text`, `--ui-muted` (description),
 
 ## Open questions
 
-| #   | Question                                                                                   | Leaning                                                                                 |
-| --- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| TH1 | Should the full text of a truncated title be offered in a tooltip?                         | Yes, through `Truncate`, from phase 3 when it is built; the title uses it. Until then titles should be short. |
+| #   | Question                                                           | Leaning                                                                                                       |
+| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| TH1 | Should the full text of a truncated title be offered in a tooltip? | Yes, through `Truncate`, from phase 3 when it is built; the title uses it. Until then titles should be short. |

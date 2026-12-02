@@ -1,6 +1,6 @@
 # Kbd
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Kbd`, kept
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Kbd`, kept
 
 ## Purpose
 
@@ -9,18 +9,18 @@ Shows a keyboard key: a shortcut hint in a menu item or tooltip, "press
 
 Use something else when:
 
-| Need                              | Use                              |
-| --------------------------------- | -------------------------------- |
-| Showing code or a command         | A `<code>` element, or `CodeBlock` (later). |
-| Making a shortcut actually work   | The project's own key handling. `Kbd` only displays. |
+| Need                            | Use                                                  |
+| ------------------------------- | ---------------------------------------------------- |
+| Showing code or a command       | A `<code>` element, or `CodeBlock` (later).          |
+| Making a shortcut actually work | The project's own key handling. `Kbd` only displays. |
 
 ## Anatomy
 
-| Part | `data-ui` | Element | Notes               |
-| ---- | --------- | ------- | ------------------- |
-| Root | `kbd`     | `<kbd>` | The target element. |
-| Glyph | `kbd.glyph` | `<span>` | Only with `label`: wraps `children` and hides them from assistive technology. Unstyled. |
-| Label | —         | `<span>` | Only with `label`: the name as visually hidden text ([`VisuallyHidden`](../foundations/utilities.md#visuallyhidden)). |
+| Part  | `data-ui`   | Element  | Notes                                                                                                                 |
+| ----- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| Root  | `kbd`       | `<kbd>`  | The target element.                                                                                                   |
+| Glyph | `kbd.glyph` | `<span>` | Only with `label`: wraps `children` and hides them from assistive technology. Unstyled.                               |
+| Label | —           | `<span>` | Only with `label`: the name as visually hidden text ([`VisuallyHidden`](../foundations/utilities.md#visuallyhidden)). |
 
 ## API
 
@@ -33,12 +33,12 @@ None.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLElement>`.
 
-| Prop       | Type                  | Default  | Notes                              |
-| ---------- | --------------------- | -------- | ---------------------------------- |
-| `children` | `Snippet`             | required | The key: a letter, a name, a symbol. |
+| Prop       | Type                  | Default  | Notes                                                                                        |
+| ---------- | --------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `children` | `Snippet`             | required | The key: a letter, a name, a symbol.                                                         |
 | `label`    | `string`              | —        | The key's name, for a key shown as a symbol or an abbreviation. Read in place of `children`. |
-| `class`    | `ClassValue`          | —        | Root.                              |
-| `ref`      | `HTMLElement \| null` | `null`   | Bindable.                          |
+| `class`    | `ClassValue`          | —        | Root.                                                                                        |
+| `ref`      | `HTMLElement \| null` | `null`   | Bindable.                                                                                    |
 
 ### Snippets
 
@@ -92,9 +92,9 @@ None.
 
 **Recipe** (`recipes.kbd`):
 
-| Key    | Styles                                                        |
-| ------ | ------------------------------------------------------------- |
-| `base` | The key cap: border, background, radius, padding, mono font   |
+| Key    | Styles                                                      |
+| ------ | ----------------------------------------------------------- |
+| `base` | The key cap: border, background, radius, padding, mono font |
 
 **Component tokens**: none.
 
@@ -146,6 +146,6 @@ Global tokens used: `--ui-font-mono`, `--ui-radius-control`,
 
 ## Open questions
 
-| #   | Question                                                                                     | Leaning                                                                                       |
-| --- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| KB1 | Should the library offer a helper that formats a shortcut for the user's platform?           | Not in 1.0. It needs a client-only render and a decision on how shortcuts are declared at all. |
+| #   | Question                                                                           | Leaning                                                                                        |
+| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| KB1 | Should the library offer a helper that formats a shortcut for the user's platform? | Not in 1.0. It needs a client-only render and a decision on how shortcuts are declared at all. |

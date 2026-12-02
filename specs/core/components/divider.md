@@ -1,6 +1,6 @@
 # Divider
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Divider`, reworked
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Divider`, reworked
 
 ## Purpose
 
@@ -10,12 +10,12 @@ in a toolbar, items in a header row. It can carry a short piece of text
 
 Use something else when:
 
-| Need                                        | Use                                              |
-| ------------------------------------------- | ------------------------------------------------ |
-| Separating whole surfaces                   | Two [`Tile`](./tile.md)s; the gutter separates them. |
-| A boundary the user can drag                | `SplitPane` (later).                             |
-| A line between groups of menu items         | The menu's own separator ([`Menu`](./menu.md)).  |
-| Space, with no line                         | A margin or gap utility.                         |
+| Need                                | Use                                                  |
+| ----------------------------------- | ---------------------------------------------------- |
+| Separating whole surfaces           | Two [`Tile`](./tile.md)s; the gutter separates them. |
+| A boundary the user can drag        | `SplitPane` (later).                                 |
+| A line between groups of menu items | The menu's own separator ([`Menu`](./menu.md)).      |
+| Space, with no line                 | A margin or gap utility.                             |
 
 ## Anatomy
 
@@ -36,13 +36,13 @@ None. `Orientation` is the shared type.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop          | Type                     | Default        | Notes                                                              |
-| ------------- | ------------------------ | -------------- | ------------------------------------------------------------------ |
-| `orientation` | `Orientation`            | `"horizontal"` | The direction of the line.                                         |
-| `children`    | `Snippet`                | —              | Short text set into the line. Horizontal only.                     |
-| `class`       | `ClassValue`             | —              | Root.                                                              |
-| `classes`     | parts: `line`, `label`   | —              |                                                                    |
-| `ref`         | `HTMLDivElement \| null` | `null`         | Bindable.                                                          |
+| Prop          | Type                     | Default        | Notes                                          |
+| ------------- | ------------------------ | -------------- | ---------------------------------------------- |
+| `orientation` | `Orientation`            | `"horizontal"` | The direction of the line.                     |
+| `children`    | `Snippet`                | —              | Short text set into the line. Horizontal only. |
+| `class`       | `ClassValue`             | —              | Root.                                          |
+| `classes`     | parts: `line`, `label`   | —              |                                                |
+| `ref`         | `HTMLDivElement \| null` | `null`         | Bindable.                                      |
 
 ### Snippets
 
@@ -98,11 +98,11 @@ None.
 
 **Recipe** (`recipes.divider`):
 
-| Key                                              | Styles                                   |
-| ------------------------------------------------ | ---------------------------------------- |
-| `base`                                           | What both orientations share             |
-| `orientations.horizontal` / `orientations.vertical` | Width, height, stretch                |
-| `parts.line`, `parts.label`                      | The segments and the text of a labelled divider |
+| Key                                                 | Styles                                          |
+| --------------------------------------------------- | ----------------------------------------------- |
+| `base`                                              | What both orientations share                    |
+| `orientations.horizontal` / `orientations.vertical` | Width, height, stretch                          |
+| `parts.line`, `parts.label`                         | The segments and the text of a labelled divider |
 
 **Component tokens**: `--ui-divider-color` (defaults to
 `--ui-line-strong`).
@@ -164,6 +164,6 @@ Global tokens used: `--ui-line-width`, `--ui-subtle` (label text),
 
 ## Open questions
 
-| #   | Question                                                                    | Leaning                                                             |
-| --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| DV1 | Should the label be alignable to the start or end instead of the center?    | Not in 1.0. Hiding one segment through `classes.line` covers a one-off. |
+| #   | Question                                                                 | Leaning                                                                 |
+| --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| DV1 | Should the label be alignable to the start or end instead of the center? | Not in 1.0. Hiding one segment through `classes.line` covers a one-off. |

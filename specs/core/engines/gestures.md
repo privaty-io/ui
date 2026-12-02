@@ -1,6 +1,6 @@
 # Gestures engine
 
-Status: In review · Tier 1.0 · Phase 3 · v0: partly (`TileSplit`'s drag)
+Status: Approved · Tier 1.0 · Phase 3 · v0: partly (`TileSplit`'s drag)
 
 Internal. Dragging and swiping with a pointer, for the few components that
 need it: sheets and drawers (swipe to dismiss), toasts (swipe away),

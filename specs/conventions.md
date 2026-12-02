@@ -1,9 +1,6 @@
 # Conventions
 
-Status: Approved 2026-12-01 · applies to every library in the family, core
-first. Amended since by the spec writing and the review; the amendments are
-listed in the [tracker](README.md#changes-to-what-was-approved) and are in
-review.
+Status: Approved · applies to every library in the family, core first.
 
 These are the rules every component follows. A component spec only describes
 what is specific to that component; anything it does not mention behaves as
@@ -34,22 +31,22 @@ section, with the reason.
 The rules below are written against real inconsistencies in v0. The main
 ones:
 
-| In v0                                                                                                                                        | In v1                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Per-part classes are named after elements: `labelClass`, `inputClass`, `selectClass`, `textareaClass`, `markerClass`, `tableClass`           | One `classes` prop keyed by documented part names ([§6](#6-the-element-contract))               |
-| Direction is a boolean on `Divider` (`vertical`) and an enum on `TileSplit` (`orientation`)                                                  | Always `orientation` ([§3](#3-the-shared-vocabulary))                                           |
-| The color/style axis is `variant` on `Button` and `tone` on `Badge`                                                                          | Two separate axes with fixed meanings: `variant` and `tone`                                     |
-| `label` is a field label on `Input`, an accessible name on `Tile`, and visible text on `Divider`                                             | `label`, `title` and `children` have one meaning each                                           |
-| The floating label works on `Input` only                                                                                                     | Every control with a box supports it; elsewhere it falls back predictably ([§8](#8-the-field-contract)) |
-| Each overlay hands its trigger a different prop bag, and finds its anchor through a wrapper element                                          | One trigger contract ([§5](#5-content-and-snippets))                                            |
-| Dismissal is `lightDismiss` on `Modal` and not configurable on `Popover`                                                                     | One `closeOn…` family ([§10](#10-the-overlay-contract))                                         |
-| Pickers report changes with `onselect`, inputs with nothing, tables with `ondelete`/`onsuccess`                                              | Every bindable prop has one matching change callback ([§4](#4-state-and-bindings))              |
-| `Button`, `Tile` and `Input` forward unknown props; `Badge`, `Divider`, `Popover`, `Modal` and the pickers do not                            | Every component forwards them to one documented element                                         |
-| No `size` prop anywhere; density reaches `Input`, `Select` and `Textarea` only                                                               | `size` on every sized component, defaulted from ambient density                                 |
-| "Nothing selected" is `""`, `undefined` or `false` depending on the component                                                                | One empty value per kind of control                                                             |
-| `Input` (core) vs `TextInput` (forms); `DatePicker` is an inline calendar while the real picker field is `DatePickerInput` in forms          | Names say what the thing is ([§2](#2-naming))                                                   |
-| No way to get at a component's element                                                                                                       | `ref` on every component                                                                        |
-| The palette is hard-coded in class strings (`stone-*` plus `dark:`), so a project cannot rebrand                                             | Tokens and overridable recipes ([theming](core/foundations/theming.md))                         |
+| In v0                                                                                                                               | In v1                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Per-part classes are named after elements: `labelClass`, `inputClass`, `selectClass`, `textareaClass`, `markerClass`, `tableClass`  | One `classes` prop keyed by documented part names ([§6](#6-the-element-contract))                       |
+| Direction is a boolean on `Divider` (`vertical`) and an enum on `TileSplit` (`orientation`)                                         | Always `orientation` ([§3](#3-the-shared-vocabulary))                                                   |
+| The color/style axis is `variant` on `Button` and `tone` on `Badge`                                                                 | Two separate axes with fixed meanings: `variant` and `tone`                                             |
+| `label` is a field label on `Input`, an accessible name on `Tile`, and visible text on `Divider`                                    | `label`, `title` and `children` have one meaning each                                                   |
+| The floating label works on `Input` only                                                                                            | Every control with a box supports it; elsewhere it falls back predictably ([§8](#8-the-field-contract)) |
+| Each overlay hands its trigger a different prop bag, and finds its anchor through a wrapper element                                 | One trigger contract ([§5](#5-content-and-snippets))                                                    |
+| Dismissal is `lightDismiss` on `Modal` and not configurable on `Popover`                                                            | One `closeOn…` family ([§10](#10-the-overlay-contract))                                                 |
+| Pickers report changes with `onselect`, inputs with nothing, tables with `ondelete`/`onsuccess`                                     | Every bindable prop has one matching change callback ([§4](#4-state-and-bindings))                      |
+| `Button`, `Tile` and `Input` forward unknown props; `Badge`, `Divider`, `Popover`, `Modal` and the pickers do not                   | Every component forwards them to one documented element                                                 |
+| No `size` prop anywhere; density reaches `Input`, `Select` and `Textarea` only                                                      | `size` on every sized component, defaulted from ambient density                                         |
+| "Nothing selected" is `""`, `undefined` or `false` depending on the component                                                       | One empty value per kind of control                                                                     |
+| `Input` (core) vs `TextInput` (forms); `DatePicker` is an inline calendar while the real picker field is `DatePickerInput` in forms | Names say what the thing is ([§2](#2-naming))                                                           |
+| No way to get at a component's element                                                                                              | `ref` on every component                                                                                |
+| The palette is hard-coded in class strings (`stone-*` plus `dark:`), so a project cannot rebrand                                    | Tokens and overridable recipes ([theming](core/foundations/theming.md))                                 |
 
 ## 1. Principles
 
@@ -83,13 +80,13 @@ ones:
 
 The last word says what kind of thing it is:
 
-| Suffix    | Meaning                                              | Examples                                |
-| --------- | ---------------------------------------------------- | --------------------------------------- |
-| `…Input`  | Typed entry in a box, no popup                       | `TextInput`, `NumberInput`, `DateInput` |
-| `…Picker` | A box plus a popup to choose from                    | `DatePicker`, `TimePicker`              |
-| `…Group`  | Several of the same control sharing one value        | `CheckboxGroup`, `RadioGroup`           |
-| `…Button` | Something that is pressed                            | `IconButton`, `ToggleButton`            |
-| `…Dialog` | A modal surface                                      | `ConfirmDialog`                         |
+| Suffix    | Meaning                                       | Examples                                |
+| --------- | --------------------------------------------- | --------------------------------------- |
+| `…Input`  | Typed entry in a box, no popup                | `TextInput`, `NumberInput`, `DateInput` |
+| `…Picker` | A box plus a popup to choose from             | `DatePicker`, `TimePicker`              |
+| `…Group`  | Several of the same control sharing one value | `CheckboxGroup`, `RadioGroup`           |
+| `…Button` | Something that is pressed                     | `IconButton`, `ToggleButton`            |
+| `…Dialog` | A modal surface                               | `ConfirmDialog`                         |
 
 **Props**
 
@@ -161,84 +158,84 @@ never different words for the same thing.
 
 ### Value and state
 
-| Concept                                         | Prop             | Type            | Notes                                                                  |
-| ----------------------------------------------- | ---------------- | --------------- | ---------------------------------------------------------------------- |
-| The data a control holds                        | `value`          | per control     | Bindable. Empty values in [§4](#4-state-and-bindings).                 |
-| What a form reset returns to                    | `defaultValue`   | same as `value` | Form controls only.                                                    |
-| On/off state of a checkbox or switch            | `checked`        | `boolean`       | Bindable. Reset target is `defaultChecked`.                            |
-| Mixed state of a checkbox                       | `indeterminate`  | `boolean`       | Bindable.                                                              |
-| On/off state of a toggle button                 | `pressed`        | `boolean`       | Bindable.                                                              |
-| Whether one thing is open                       | `open`           | `boolean`       | Bindable. Popups, dialogs, drawers, a single collapsible.              |
-| Which items of a set are open                   | `expanded`       | `Key[]`         | Bindable. Accordion items, tree nodes, expandable rows.                |
-| Which items of a data collection are selected   | `selected`       | `Key[]`         | Bindable. Tree, lists, rows. A form-like choice uses `value` instead.  |
-| What identifies one item within its set         | `value` (on the item) | `Key`      | `Tab`, `AccordionItem`, `MenuRadioItem`, and the nodes of a `Tree`'s data. The set's state (`value`, `expanded`, `selected`) refers to it. |
-| Search text                                     | `query`          | `string`        | Bindable.                                                              |
-| Whether several can be chosen or open at once   | `multiple`       | `boolean`       | HTML's name. `Listbox`, `FileInput`, `Accordion`. Where the value type changes with it and the rendering differs a lot, it is a separate component instead (`Select` and `MultiSelect`). |
-| How a collection selects, when "not at all" is one of the answers | `selectionMode` | `"none" \| "single" \| "multiple"` | `Tree`, and data collections such as a table. An enumeration because there are three states. |
+| Concept                                                           | Prop                  | Type                               | Notes                                                                                                                                                                                    |
+| ----------------------------------------------------------------- | --------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The data a control holds                                          | `value`               | per control                        | Bindable. Empty values in [§4](#4-state-and-bindings).                                                                                                                                   |
+| What a form reset returns to                                      | `defaultValue`        | same as `value`                    | Form controls only.                                                                                                                                                                      |
+| On/off state of a checkbox or switch                              | `checked`             | `boolean`                          | Bindable. Reset target is `defaultChecked`.                                                                                                                                              |
+| Mixed state of a checkbox                                         | `indeterminate`       | `boolean`                          | Bindable.                                                                                                                                                                                |
+| On/off state of a toggle button                                   | `pressed`             | `boolean`                          | Bindable.                                                                                                                                                                                |
+| Whether one thing is open                                         | `open`                | `boolean`                          | Bindable. Popups, dialogs, drawers, a single collapsible.                                                                                                                                |
+| Which items of a set are open                                     | `expanded`            | `Key[]`                            | Bindable. Accordion items, tree nodes, expandable rows.                                                                                                                                  |
+| Which items of a data collection are selected                     | `selected`            | `Key[]`                            | Bindable. Tree, lists, rows. A form-like choice uses `value` instead.                                                                                                                    |
+| What identifies one item within its set                           | `value` (on the item) | `Key`                              | `Tab`, `AccordionItem`, `MenuRadioItem`, and the nodes of a `Tree`'s data. The set's state (`value`, `expanded`, `selected`) refers to it.                                               |
+| Search text                                                       | `query`               | `string`                           | Bindable.                                                                                                                                                                                |
+| Whether several can be chosen or open at once                     | `multiple`            | `boolean`                          | HTML's name. `Listbox`, `FileInput`, `Accordion`. Where the value type changes with it and the rendering differs a lot, it is a separate component instead (`Select` and `MultiSelect`). |
+| How a collection selects, when "not at all" is one of the answers | `selectionMode`       | `"none" \| "single" \| "multiple"` | `Tree`, and data collections such as a table. An enumeration because there are three states.                                                                                             |
 
 ### Control state
 
-| Concept                                    | Prop        | Type      | Notes                                                      |
-| ------------------------------------------ | ----------- | --------- | ---------------------------------------------------------- |
-| Cannot be used at all                      | `disabled`  | `boolean` | See the table in [§4](#disabled-readonly-and-loading).     |
-| Can be read and focused, not changed       | `readonly`  | `boolean` | Works on every form control, not only text inputs.         |
-| Must have a value                          | `required`  | `boolean` |                                                            |
-| Currently failing validation               | `invalid`   | `boolean` | Defaults to "an `error` is present".                       |
-| Busy; activation is ignored for now        | `loading`   | `boolean` |                                                            |
+| Concept                              | Prop       | Type      | Notes                                                  |
+| ------------------------------------ | ---------- | --------- | ------------------------------------------------------ |
+| Cannot be used at all                | `disabled` | `boolean` | See the table in [§4](#disabled-readonly-and-loading). |
+| Can be read and focused, not changed | `readonly` | `boolean` | Works on every form control, not only text inputs.     |
+| Must have a value                    | `required` | `boolean` |                                                        |
+| Currently failing validation         | `invalid`  | `boolean` | Defaults to "an `error` is present".                   |
+| Busy; activation is ignored for now  | `loading`  | `boolean` |                                                        |
 
 ### Text and content
 
-| Concept                                         | Prop               | Type                           | Notes                                                                   |
-| ----------------------------------------------- | ------------------ | ------------------------------ | ----------------------------------------------------------------------- |
-| The name of a control                           | `label`            | `string \| Snippet`            | Always the accessible name. Visible unless placed `hidden`.             |
-| Where the label sits                            | `labelPlacement`   | `LabelPlacement`               |                                                                         |
-| Supporting text under a control or title        | `description`      | `string \| Snippet`            |                                                                         |
-| Validation message(s)                           | `error`            | `string \| readonly string[]`  |                                                                         |
-| Hint shown while empty                          | `placeholder`      | `string`                       | Never a substitute for a label.                                         |
-| Visible heading of a surface                    | `title`            | `string \| Snippet`            | Dialog, drawer, popover, tile, alert. Names the surface.                |
-| Which heading element a component renders       | `headingLevel`     | `HeadingLevel`                 | On components that render a heading of the document outline (`Tile`, `TileHeader`, `EmptyState`, `Accordion`). The right level depends on the page, so it is a prop with a per-component default. Headings inside a modal surface (`Dialog`, `Drawer`) are fixed. |
-| Main content                                    | `children`         | `Snippet`                      |                                                                         |
-| Leading icon                                    | `icon`             | `IconSource`                   |                                                                         |
-| Trailing icon                                   | `trailingIcon`     | `IconSource`                   |                                                                         |
-| Free content before / after a box's value       | `leading`, `trailing` | `Snippet`                   | Box controls. Not `prefix`/`suffix`: `prefix` is an HTML attribute.     |
-| The element that opens an overlay               | `trigger`          | `Snippet`                      | See [§5](#the-trigger-snippet).                                         |
+| Concept                                   | Prop                  | Type                          | Notes                                                                                                                                                                                                                                                             |
+| ----------------------------------------- | --------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The name of a control                     | `label`               | `string \| Snippet`           | Always the accessible name. Visible unless placed `hidden`.                                                                                                                                                                                                       |
+| Where the label sits                      | `labelPlacement`      | `LabelPlacement`              |                                                                                                                                                                                                                                                                   |
+| Supporting text under a control or title  | `description`         | `string \| Snippet`           |                                                                                                                                                                                                                                                                   |
+| Validation message(s)                     | `error`               | `string \| readonly string[]` |                                                                                                                                                                                                                                                                   |
+| Hint shown while empty                    | `placeholder`         | `string`                      | Never a substitute for a label.                                                                                                                                                                                                                                   |
+| Visible heading of a surface              | `title`               | `string \| Snippet`           | Dialog, drawer, popover, tile, alert. Names the surface.                                                                                                                                                                                                          |
+| Which heading element a component renders | `headingLevel`        | `HeadingLevel`                | On components that render a heading of the document outline (`Tile`, `TileHeader`, `EmptyState`, `Accordion`). The right level depends on the page, so it is a prop with a per-component default. Headings inside a modal surface (`Dialog`, `Drawer`) are fixed. |
+| Main content                              | `children`            | `Snippet`                     |                                                                                                                                                                                                                                                                   |
+| Leading icon                              | `icon`                | `IconSource`                  |                                                                                                                                                                                                                                                                   |
+| Trailing icon                             | `trailingIcon`        | `IconSource`                  |                                                                                                                                                                                                                                                                   |
+| Free content before / after a box's value | `leading`, `trailing` | `Snippet`                     | Box controls. Not `prefix`/`suffix`: `prefix` is an HTML attribute.                                                                                                                                                                                               |
+| The element that opens an overlay         | `trigger`             | `Snippet`                     | See [§5](#the-trigger-snippet).                                                                                                                                                                                                                                   |
 
 ### Appearance
 
-| Concept                              | Prop          | Type                            | Notes                                                                                   |
-| ------------------------------------ | ------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
-| Visual emphasis or style family      | `variant`     | per component                   | For example `primary`, `secondary`, `ghost`, `text`.                                    |
-| Meaning carried by color             | `tone`        | subset of `Tone`                | Independent of `variant`: a critical ghost button is `variant="ghost" tone="critical"`. |
-| Physical size                        | `size`        | `Size`                          | Default comes from ambient density. Same `size` means same height across controls.      |
-| Axis                                 | `orientation` | `Orientation`                   |                                                                                         |
-| Edge a surface is attached to        | `side`        | `Side`                          | `Drawer`. Anchored overlays use `placement` instead.                                    |
-| Classes for the root element         | `class`       | `ClassValue`                    | Merged after theme classes, so it wins.                                                 |
-| Classes for named parts              | `classes`     | `Partial<Record<Part, ClassValue>>` | Keys are the part names in the spec's Anatomy table, in camelCase (`trailingIcon` for `button.trailing-icon`). |
+| Concept                         | Prop          | Type                                | Notes                                                                                                          |
+| ------------------------------- | ------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Visual emphasis or style family | `variant`     | per component                       | For example `primary`, `secondary`, `ghost`, `text`.                                                           |
+| Meaning carried by color        | `tone`        | subset of `Tone`                    | Independent of `variant`: a critical ghost button is `variant="ghost" tone="critical"`.                        |
+| Physical size                   | `size`        | `Size`                              | Default comes from ambient density. Same `size` means same height across controls.                             |
+| Axis                            | `orientation` | `Orientation`                       |                                                                                                                |
+| Edge a surface is attached to   | `side`        | `Side`                              | `Drawer`. Anchored overlays use `placement` instead.                                                           |
+| Classes for the root element    | `class`       | `ClassValue`                        | Merged after theme classes, so it wins.                                                                        |
+| Classes for named parts         | `classes`     | `Partial<Record<Part, ClassValue>>` | Keys are the part names in the spec's Anatomy table, in camelCase (`trailingIcon` for `button.trailing-icon`). |
 
 ### Overlay
 
-| Concept                                        | Prop                  | Type           | Default          |
-| ---------------------------------------------- | --------------------- | -------------- | ---------------- |
-| Preferred position relative to the anchor      | `placement`           | `Placement`    | per component    |
-| Gap between anchor and overlay, in px          | `offset`              | `number`       | from theme       |
-| Flip to the opposite side when out of room     | `flip`                | `boolean`      | `true`           |
-| Slide along the edge to stay on screen         | `shift`               | `boolean`      | `true`           |
-| Minimum distance kept from viewport edges, px  | `viewportPadding`     | `number`       | `8`              |
-| Overlay is at least as wide as its anchor      | `matchAnchorWidth`    | `boolean`      | per component    |
-| Anchored popup or bottom sheet                 | `presentation`        | `Presentation` | `"auto"`         |
-| Escape closes it                               | `closeOnEscape`       | `boolean`      | `true`           |
-| Pressing outside closes it                     | `closeOnOutsidePress` | `boolean`      | `true`           |
-| Focus leaving closes it                        | `closeOnFocusOut`     | `boolean`      | per component    |
-| Choosing an item closes it                     | `closeOnSelect`       | `boolean`      | per component    |
-| Keep content mounted while closed              | `keepMounted`         | `boolean`      | `false`          |
+| Concept                                       | Prop                  | Type           | Default       |
+| --------------------------------------------- | --------------------- | -------------- | ------------- |
+| Preferred position relative to the anchor     | `placement`           | `Placement`    | per component |
+| Gap between anchor and overlay, in px         | `offset`              | `number`       | from theme    |
+| Flip to the opposite side when out of room    | `flip`                | `boolean`      | `true`        |
+| Slide along the edge to stay on screen        | `shift`               | `boolean`      | `true`        |
+| Minimum distance kept from viewport edges, px | `viewportPadding`     | `number`       | `8`           |
+| Overlay is at least as wide as its anchor     | `matchAnchorWidth`    | `boolean`      | per component |
+| Anchored popup or bottom sheet                | `presentation`        | `Presentation` | `"auto"`      |
+| Escape closes it                              | `closeOnEscape`       | `boolean`      | `true`        |
+| Pressing outside closes it                    | `closeOnOutsidePress` | `boolean`      | `true`        |
+| Focus leaving closes it                       | `closeOnFocusOut`     | `boolean`      | per component |
+| Choosing an item closes it                    | `closeOnSelect`       | `boolean`      | per component |
+| Keep content mounted while closed             | `keepMounted`         | `boolean`      | `false`       |
 
 ### Element
 
-| Concept                                   | Prop   | Type                  | Notes                                 |
-| ----------------------------------------- | ------ | --------------------- | ------------------------------------- |
-| The component's main DOM element          | `ref`  | `HTMLElement \| null` | Bindable. See [§6](#6-the-element-contract). |
-| Id of the element assistive tech sees     | `id`   | `string`              | Generated when omitted.               |
-| Form field name                           | `name` | `string`              | Makes the control submit with a form. |
+| Concept                               | Prop   | Type                  | Notes                                        |
+| ------------------------------------- | ------ | --------------------- | -------------------------------------------- |
+| The component's main DOM element      | `ref`  | `HTMLElement \| null` | Bindable. See [§6](#6-the-element-contract). |
+| Id of the element assistive tech sees | `id`   | `string`              | Generated when omitted.                      |
+| Form field name                       | `name` | `string`              | Makes the control submit with a form.        |
 
 ## 4. State and bindings
 
@@ -247,12 +244,12 @@ never different words for the same thing.
 Every piece of state a consumer might care about is a bindable prop. That
 gives three modes with one API:
 
-| Mode                 | How                                                    | Who owns the state                                                      |
-| -------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Let it be            | Do not pass the prop, or pass a plain starting value   | The component. `open={true}` without `bind:` is just the starting state. An expression instead of a constant is applied again whenever what it reads changes. |
-| Share it             | `bind:value={x}`                                       | Both sides see every change.                                            |
-| Control it           | A function binding: `bind:value={get, set}`            | The consumer. `set` can transform or refuse a change.                   |
-| Pass and listen      | `value={x}` with `onvaluechange` updating `x`, no `bind:` | The consumer keeps its own copy in step. The control shows what it is given, reports edits through the callback, and follows the prop when the consumer changes it. |
+| Mode            | How                                                       | Who owns the state                                                                                                                                                  |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Let it be       | Do not pass the prop, or pass a plain starting value      | The component. `open={true}` without `bind:` is just the starting state. An expression instead of a constant is applied again whenever what it reads changes.       |
+| Share it        | `bind:value={x}`                                          | Both sides see every change.                                                                                                                                        |
+| Control it      | A function binding: `bind:value={get, set}`               | The consumer. `set` can transform or refuse a change.                                                                                                               |
+| Pass and listen | `value={x}` with `onvaluechange` updating `x`, no `bind:` | The consumer keeps its own copy in step. The control shows what it is given, reports edits through the callback, and follows the prop when the consumer changes it. |
 
 The last mode exists because a binding cannot be part of a spread of props,
 and a forms layer wires controls by spreading. It cannot refuse a change;
@@ -277,15 +274,15 @@ Rules for components:
 
 Every bindable prop `x` has one matching callback `onxchange`:
 
-| Bindable     | Callback                          |
-| ------------ | --------------------------------- |
-| `value`      | `onvaluechange(value, detail)`    |
-| `checked`    | `oncheckedchange(checked, detail)` |
-| `pressed`    | `onpressedchange(pressed, detail)` |
-| `open`       | `onopenchange(open, detail)`      |
-| `expanded`   | `onexpandedchange(keys, detail)`  |
-| `selected`   | `onselectedchange(keys, detail)`  |
-| `query`      | `onquerychange(query, detail)`    |
+| Bindable   | Callback                           |
+| ---------- | ---------------------------------- |
+| `value`    | `onvaluechange(value, detail)`     |
+| `checked`  | `oncheckedchange(checked, detail)` |
+| `pressed`  | `onpressedchange(pressed, detail)` |
+| `open`     | `onopenchange(open, detail)`       |
+| `expanded` | `onexpandedchange(keys, detail)`   |
+| `selected` | `onselectedchange(keys, detail)`   |
+| `query`    | `onquerychange(query, detail)`     |
 
 - The new value comes first, so the simple case is `onvaluechange={save}`.
 - `detail` is an object. It carries context such as `reason` (why an overlay
@@ -295,7 +292,7 @@ Every bindable prop `x` has one matching callback `onxchange`:
   the component writes the prop. It does not fire when the consumer changes
   the prop.
 - `onvaluecommit(value, detail)` additionally fires when a value is
-  *settled*: on blur or Enter for typed input, on release for a slider. For
+  _settled_: on blur or Enter for typed input, on release for a slider. For
   controls with no in-between state (a select, a checkbox) it fires together
   with the change. Every value control has both, so a forms layer can
   validate "on commit" without knowing which control it is talking to.
@@ -310,15 +307,15 @@ props ([§6](#6-the-element-contract)).
 
 ### Empty values
 
-| Kind of control                              | Empty value                  |
-| -------------------------------------------- | ---------------------------- |
-| Text-like (`TextInput`, `Textarea`, …)       | `""`                         |
+| Kind of control                               | Empty value                  |
+| --------------------------------------------- | ---------------------------- |
+| Text-like (`TextInput`, `Textarea`, …)        | `""`                         |
 | Any other single value (select, date, number) | `null`                       |
-| Multiple values                              | `[]`                         |
-| A range                                      | `{ start: null, end: null }` |
-| A toggle                                     | `false`                      |
+| Multiple values                               | `[]`                         |
+| A range                                       | `{ start: null, end: null }` |
+| A toggle                                      | `false`                      |
 
-Components always *write* the empty value from this table. On input they
+Components always _write_ the empty value from this table. On input they
 also accept `undefined` as empty, so `let x = $state()` with `bind:value`
 works. For that reason no bindable prop has a fallback value in its
 declaration: Svelte refuses to bind `undefined` to a prop that has one, and
@@ -421,14 +418,14 @@ component it is the root. For a form control it is the native control (the
 `<input>`, or the trigger `<button>` of a custom control), because that is
 where `autocomplete`, `inputmode`, `aria-*` and focus events belong.
 
-| What                         | Where it goes                                                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Unknown props (rest props)   | The target element. This includes native event handlers, `aria-*`, `data-*` and attachments (`{@attach …}`).    |
-| `class`                      | The **root** element (for a field, the wrapper around label, control and messages). Merged last.                |
-| `classes.<part>`             | The named part.                                                                                                 |
-| `id`                         | The target element. Other ids the component needs are derived from a generated one.                             |
-| `ref`                        | Bindable; the target element.                                                                                   |
-| `style` and `--ui-…` props   | The root element.                                                                                               |
+| What                       | Where it goes                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Unknown props (rest props) | The target element. This includes native event handlers, `aria-*`, `data-*` and attachments (`{@attach …}`). |
+| `class`                    | The **root** element (for a field, the wrapper around label, control and messages). Merged last.             |
+| `classes.<part>`           | The named part.                                                                                              |
+| `id`                       | The target element. Other ids the component needs are derived from a generated one.                          |
+| `ref`                      | Bindable; the target element.                                                                                |
+| `style` and `--ui-…` props | The root element.                                                                                            |
 
 Rest props are applied over the component's own default attributes on the
 target element, so a consumer can replace a default such as `role` or
@@ -467,17 +464,17 @@ CSS and tests never depend on class strings.
   `:popover-open`). A `data-…` attribute is added only where neither
   exists:
 
-  | Attribute           | Values                                   |
-  | ------------------- | ---------------------------------------- |
-  | `data-variant`      | the `variant`                            |
-  | `data-tone`         | the `tone`                               |
+  | Attribute           | Values                                                                                                                            |
+  | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+  | `data-variant`      | the `variant`                                                                                                                     |
+  | `data-tone`         | the `tone`                                                                                                                        |
   | `data-size`         | the size in effect. Absent only on a component whose size comes from [density](core/foundations/density.md) and has no `size` set |
-  | `data-orientation`  | `horizontal` / `vertical`                |
-  | `data-state`        | `open` / `closed` on anything that opens and closes: overlay surfaces, collapsing content |
-  | `data-placement`    | the placement actually used, after flips |
-  | `data-presentation` | `popover` / `sheet`                      |
-  | `data-active`       | present on the keyboard-highlighted item |
-  | `data-loading`      | present while loading                    |
+  | `data-orientation`  | `horizontal` / `vertical`                                                                                                         |
+  | `data-state`        | `open` / `closed` on anything that opens and closes: overlay surfaces, collapsing content                                         |
+  | `data-placement`    | the placement actually used, after flips                                                                                          |
+  | `data-presentation` | `popover` / `sheet`                                                                                                               |
+  | `data-active`       | present on the keyboard-highlighted item                                                                                          |
+  | `data-loading`      | present while loading                                                                                                             |
 
   The table is the standard set, not a closed list. A component may add
   attributes of its own for state that neither ARIA nor a native
@@ -499,32 +496,32 @@ wrapping a custom or third-party control.
 
 ### Anatomy
 
-| Part        | `data-ui`           | Notes                                                                 |
-| ----------- | ------------------- | --------------------------------------------------------------------- |
-| Root        | `<component>`       | Also carries `data-field`. Wraps everything below.                    |
-| Label       | `field.label`       | A real `<label>` (or the group's `<legend>`).                         |
-| Marker      | `field.marker`      | The required or optional indicator.                                   |
+| Part        | `data-ui`             | Notes                                                               |
+| ----------- | --------------------- | ------------------------------------------------------------------- |
+| Root        | `<component>`         | Also carries `data-field`. Wraps everything below.                  |
+| Label       | `field.label`         | A real `<label>` (or the group's `<legend>`).                       |
+| Marker      | `field.marker`        | The required or optional indicator.                                 |
 | Control     | `<component>.control` | The box or control area. Contains the target element.               |
-| Error       | `field.error`       | Directly under the control. A list when there are several messages.   |
-| Description | `field.description` | After the error.                                                      |
+| Error       | `field.error`         | Directly under the control. A list when there are several messages. |
+| Description | `field.description`   | After the error.                                                    |
 
 ### Props every form control has
 
-| Prop             | Type                           | Default         | Notes                                                                                                        |
-| ---------------- | ------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `label`          | `string \| Snippet`            | required        | Required unless `aria-label` or `aria-labelledby` is passed (a cell labelled by its column header).          |
-| `labelPlacement` | `LabelPlacement`               | from config     | See [Label placement](#label-placement).                                                                     |
-| `description`    | `string \| Snippet`            | —               | Linked with `aria-describedby`.                                                                              |
-| `error`          | `string \| readonly string[]`  | —               | Shown under the control, linked with `aria-describedby`, announced politely when it appears.                 |
-| `invalid`        | `boolean`                      | `error` present | Sets `aria-invalid`. Only ever true together with a visible reason.                                          |
-| `required`       | `boolean`                      | `false`         |                                                                                                              |
-| `disabled`       | `boolean`                      | `false`         |                                                                                                              |
-| `readonly`       | `boolean`                      | `false`         |                                                                                                              |
-| `name`           | `string`                       | —               |                                                                                                              |
-| `value` / `checked` | per control                 | empty           | Bindable.                                                                                                    |
-| `defaultValue` / `defaultChecked` | same          | initial value   | Reset target.                                                                                                |
-| `size`           | `Size`                         | from density    |                                                                                                              |
-| `id`             | `string`                       | generated       | Lands on the control, so an outside `<label for>` names and focuses it.                                      |
+| Prop                              | Type                          | Default         | Notes                                                                                               |
+| --------------------------------- | ----------------------------- | --------------- | --------------------------------------------------------------------------------------------------- |
+| `label`                           | `string \| Snippet`           | required        | Required unless `aria-label` or `aria-labelledby` is passed (a cell labelled by its column header). |
+| `labelPlacement`                  | `LabelPlacement`              | from config     | See [Label placement](#label-placement).                                                            |
+| `description`                     | `string \| Snippet`           | —               | Linked with `aria-describedby`.                                                                     |
+| `error`                           | `string \| readonly string[]` | —               | Shown under the control, linked with `aria-describedby`, announced politely when it appears.        |
+| `invalid`                         | `boolean`                     | `error` present | Sets `aria-invalid`. Only ever true together with a visible reason.                                 |
+| `required`                        | `boolean`                     | `false`         |                                                                                                     |
+| `disabled`                        | `boolean`                     | `false`         |                                                                                                     |
+| `readonly`                        | `boolean`                     | `false`         |                                                                                                     |
+| `name`                            | `string`                      | —               |                                                                                                     |
+| `value` / `checked`               | per control                   | empty           | Bindable.                                                                                           |
+| `defaultValue` / `defaultChecked` | same                          | initial value   | Reset target.                                                                                       |
+| `size`                            | `Size`                        | from density    |                                                                                                     |
+| `id`                              | `string`                      | generated       | Lands on the control, so an outside `<label for>` names and focuses it.                             |
 
 Box-shaped controls (text inputs, select triggers, pickers) also take
 `placeholder`, `icon`, `leading` and `trailing`.
@@ -536,21 +533,21 @@ invalid field without knowing what kind of control it is.
 
 ### Label placement
 
-| Placement  | Where the label is                                                              |
-| ---------- | ------------------------------------------------------------------------------- |
-| `top`      | Above the control.                                                              |
-| `start`    | Inline, before the control.                                                     |
-| `end`      | Inline, after the control.                                                      |
+| Placement  | Where the label is                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| `top`      | Above the control.                                                                                 |
+| `start`    | Inline, before the control.                                                                        |
+| `end`      | Inline, after the control.                                                                         |
 | `floating` | Inside the control's box: in the value's place while empty, small at the top of the box otherwise. |
-| `hidden`   | Visually hidden; still the accessible name.                                     |
+| `hidden`   | Visually hidden; still the accessible name.                                                        |
 
 How each kind of control resolves it:
 
-| Kind of control                                                                   | Default       | `floating` |
-| --------------------------------------------------------------------------------- | ------------- | ---------- |
-| **Box controls**: text inputs, `Textarea`, `Select`, `MultiSelect`, `Combobox`, `TagsInput`, the date and time controls | from config (`top`) | Supported by all of them. |
-| **Group controls**: `RadioGroup`, `CheckboxGroup`, `SegmentedControl`, `Listbox`, `Calendar`, `Slider`, `FileInput` | from config (`top`) | Renders as `top`. |
-| **Inline controls**: `Checkbox`, `Switch`                                         | `end`, whatever the config says | Renders as `end`. |
+| Kind of control                                                                                                         | Default                         | `floating`                |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------- |
+| **Box controls**: text inputs, `Textarea`, `Select`, `MultiSelect`, `Combobox`, `TagsInput`, the date and time controls | from config (`top`)             | Supported by all of them. |
+| **Group controls**: `RadioGroup`, `CheckboxGroup`, `SegmentedControl`, `Listbox`, `Calendar`, `Slider`, `FileInput`     | from config (`top`)             | Renders as `top`.         |
+| **Inline controls**: `Checkbox`, `Switch`                                                                               | `end`, whatever the config says | Renders as `end`.         |
 
 - **A placement works on every control it can apply to** (D11). `top`,
   `start`, `end` and `hidden` work on all controls. `floating` needs a box
@@ -561,8 +558,8 @@ How each kind of control resolves it:
   does not follow the configured default placement: a form that puts labels
   on top still wants "☐ Remember me". An explicit `labelPlacement` on the
   control, or `defaults.Checkbox`, changes it.
-- **Floating labels.** The label *rests* in the value's place while the
-  control is empty and not focused, and is *floated* to the top of the box
+- **Floating labels.** The label _rests_ in the value's place while the
+  control is empty and not focused, and is _floated_ to the top of the box
   while it is focused, open or holds a value. Controls whose box is never
   visually empty (the segmented date and time controls, `Textarea`, and a
   control whose `leading` or `trailing` content would collide with a

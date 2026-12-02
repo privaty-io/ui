@@ -1,6 +1,6 @@
 # Submitting through a function: `createForm`
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new
+Status: Approved · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -108,7 +108,7 @@ a project can wrap it; see [The built-in mapper](#the-built-in-mapper).
 
 - With a `schema`, the values are checked in the browser. When that
   happens (once when the form's `Form` mounts, on every edit, after a
-  reset) and whether the results are *shown* is the
+  reset) and whether the results are _shown_ is the
   [validation model](validation.md)'s business and is the same for both
   backends.
 - The schema only checks. `submit` receives the values the controller
@@ -127,12 +127,12 @@ When a [submit attempt](validation.md#submit-attempt) has passed the
 browser-side gate, `submit(values)` is called once. While its promise is
 pending the form is submitting.
 
-| The promise                                         | Outcome  | What happens                                                                                   |
-| --------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| Resolves                                            | Success  | The resolved value is the result handed to `onsuccess`.                                        |
-| Rejects, and `mapError` returns one or more issues  | Rejected | The issues become the form's server issues.                                                    |
+| The promise                                         | Outcome  | What happens                                                                                                 |
+| --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| Resolves                                            | Success  | The resolved value is the result handed to `onsuccess`.                                                      |
+| Rejects, and `mapError` returns one or more issues  | Rejected | The issues become the form's server issues.                                                                  |
 | Rejects, and `mapError` returns `null` or no issues | Failure  | The rejection is the form's submit error; [`FormError`](components/form-error.md) shows the general message. |
-| `mapError` itself throws                            | Failure  | As above, with the mapper's error.                                                             |
+| `mapError` itself throws                            | Failure  | As above, with the mapper's error.                                                                           |
 
 What each outcome does to the form (reset, focus, callbacks) is in the
 [validation model](validation.md#submit-attempt).
@@ -208,14 +208,14 @@ way.
 entry's `message` is the issue's message. Its `value` member is ignored.
 Its `location` gives the path:
 
-| `location`                                                    | `path`                                                        |
-| ------------------------------------------------------------- | ------------------------------------------------------------- |
-| `body.name`, `body.address.street`                            | The rest after `body.`: `name`, `address.street`.              |
-| With bracketed indexes: `body.items[0].name`                  | Each `[n]` becomes a segment: `items.0.name`.                  |
-| No known prefix: `name`, `items[0].name`                      | Taken as a path into the body, as is: `name`, `items.0.name`.  |
-| `body` alone                                                  | `null`: the issue belongs to the form.                         |
-| Starts with `query.`, `path.`, `header.` or `cookie.`, or is one of those words alone | `null`: the value was not a field of this form. |
-| Missing, empty or not a string                                | `null`.                                                        |
+| `location`                                                                            | `path`                                                        |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `body.name`, `body.address.street`                                                    | The rest after `body.`: `name`, `address.street`.             |
+| With bracketed indexes: `body.items[0].name`                                          | Each `[n]` becomes a segment: `items.0.name`.                 |
+| No known prefix: `name`, `items[0].name`                                              | Taken as a path into the body, as is: `name`, `items.0.name`. |
+| `body` alone                                                                          | `null`: the issue belongs to the form.                        |
+| Starts with `query.`, `path.`, `header.` or `cookie.`, or is one of those words alone | `null`: the value was not a field of this form.               |
+| Missing, empty or not a string                                                        | `null`.                                                       |
 
 **When it returns `null`.** When no candidate qualifies, and when a thrown
 value is not an object at all. It never throws: a property that cannot be
@@ -242,7 +242,7 @@ translate, or to replace an API's technical wording.
 
 ### Before the form is live
 
-The form is *live* once its [`Form`](components/form.md) has mounted in
+The form is _live_ once its [`Form`](components/form.md) has mounted in
 the browser. Until then no script is listening, and this backend has no
 other way to submit.
 
@@ -279,24 +279,24 @@ other way to submit.
 
 ### How it maps onto `FormBackend`
 
-| `FormBackend`           | Function backend                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `clientValidation`      | `true` when a `schema` was given.                                                         |
-| `serverValidation`      | `false`.                                                                                  |
-| `keepsServerIssues`     | `true`.                                                                                   |
-| `submitsNatively`       | `false`.                                                                                  |
-| `formAttributes`        | `method="post"`, `novalidate`, and a submit handler that cancels the native submit, checks the schema, and calls `onsubmit` if it passes. |
-| `fieldName(path, kind)` | The path itself. The name is there for autofill and password managers; nothing reads it back. |
-| `setValue`              | Nothing. The controller's copy is the only one.                                           |
-| `validate("client")`    | Runs the schema against the controller's values.                                          |
-| `validate("full")`      | The same.                                                                                 |
-| `issues()`              | The schema's issues, then the server issues.                                              |
+| `FormBackend`           | Function backend                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientValidation`      | `true` when a `schema` was given.                                                                                                                                 |
+| `serverValidation`      | `false`.                                                                                                                                                          |
+| `keepsServerIssues`     | `true`.                                                                                                                                                           |
+| `submitsNatively`       | `false`.                                                                                                                                                          |
+| `formAttributes`        | `method="post"`, `novalidate`, and a submit handler that cancels the native submit, checks the schema, and calls `onsubmit` if it passes.                         |
+| `fieldName(path, kind)` | The path itself. The name is there for autofill and password managers; nothing reads it back.                                                                     |
+| `setValue`              | Nothing. The controller's copy is the only one.                                                                                                                   |
+| `validate("client")`    | Runs the schema against the controller's values.                                                                                                                  |
+| `validate("full")`      | The same.                                                                                                                                                         |
+| `issues()`              | The schema's issues, then the server issues.                                                                                                                      |
 | `clientValid`           | Whether the last run of the schema found no issue. `true` without a schema. The backend keeps the two kinds of issue in separate lists, so this is a direct read. |
-| `dismissServerIssues`   | Removes the server issues at that path and at every path under it.                        |
-| `submit(values)`        | Calls the project's `submit`; see [Submitting](#submitting).                              |
-| `reset()`               | Removes the server issues.                                                                |
-| `connect(settings)`     | Takes `form.mapError` from config, unless the `mapError` option was given.                |
-| `readInput`             | Not implemented. The fields are read-only until the form is live, so the document cannot hold anything the controller does not. |
+| `dismissServerIssues`   | Removes the server issues at that path and at every path under it.                                                                                                |
+| `submit(values)`        | Calls the project's `submit`; see [Submitting](#submitting).                                                                                                      |
+| `reset()`               | Removes the server issues.                                                                                                                                        |
+| `connect(settings)`     | Takes `form.mapError` from config, unless the `mapError` option was given.                                                                                        |
+| `readInput`             | Not implemented. The fields are read-only until the form is live, so the document cannot hold anything the controller does not.                                   |
 
 ### With SvelteKit
 
@@ -408,7 +408,7 @@ the [tracker](../README.md#decisions-so-far) as D26 and D27.
 
 ## Open questions
 
-| #    | Question                                                                                                   | Leaning                                                                                         |
-| ---- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| FO16 | Should `submit` receive the schema's output (trimmed, coerced) instead of the values as held?               | No. Shape the request in `submit`. Revisit if every project ends up running the schema again there. |
-| FO17 | Should the built-in mapper show the top-level `detail` when a 4xx response has no `errors` list?            | No. It cannot tell a client error from a server error by the document alone, and a server error's text must not be shown. A project that knows its API can add it in its own mapper. |
+| #    | Question                                                                                         | Leaning                                                                                                                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FO16 | Should `submit` receive the schema's output (trimmed, coerced) instead of the values as held?    | No. Shape the request in `submit`. Revisit if every project ends up running the schema again there.                                                                                  |
+| FO17 | Should the built-in mapper show the top-level `detail` when a 4xx response has no `errors` list? | No. It cannot tell a client error from a server error by the document alone, and a server error's text must not be shown. A project that knows its API can add it in its own mapper. |

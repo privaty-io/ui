@@ -1,6 +1,6 @@
 # Canvas
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `TileCanvas`, renamed
+Status: Approved · Tier 1.0 · Phase 1 · v0: `TileCanvas`, renamed
 
 ## Purpose
 
@@ -11,17 +11,17 @@ look (D5): a color, a gap and a padding.
 
 Use something else when:
 
-| Need                                         | Use                                             |
-| -------------------------------------------- | ----------------------------------------------- |
-| A surface that holds content                 | `Tile`.                                         |
-| A page shell with header, sidebar and footer | `@privaty/ui-layouts`, which is built on this.  |
-| Panes the user can resize                    | `SplitPane` (later).                            |
+| Need                                         | Use                                            |
+| -------------------------------------------- | ---------------------------------------------- |
+| A surface that holds content                 | `Tile`.                                        |
+| A page shell with header, sidebar and footer | `@privaty/ui-layouts`, which is built on this. |
+| Panes the user can resize                    | `SplitPane` (later).                           |
 
 ## Anatomy
 
-| Part | `data-ui` | Element | Notes                        |
-| ---- | --------- | ------- | ---------------------------- |
-| Root | `canvas`  | `<div>` | The target element.          |
+| Part | `data-ui` | Element | Notes               |
+| ---- | --------- | ------- | ------------------- |
+| Root | `canvas`  | `<div>` | The target element. |
 
 ## API
 
@@ -34,11 +34,11 @@ None.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop       | Type                     | Default  | Notes                                             |
-| ---------- | ------------------------ | -------- | ------------------------------------------------- |
-| `children` | `Snippet`                | required | The tiles.                                        |
-| `class`    | `ClassValue`             | —        | Root. This is where the arrangement goes.         |
-| `ref`      | `HTMLDivElement \| null` | `null`   | Bindable.                                         |
+| Prop       | Type                     | Default  | Notes                                     |
+| ---------- | ------------------------ | -------- | ----------------------------------------- |
+| `children` | `Snippet`                | required | The tiles.                                |
+| `class`    | `ClassValue`             | —        | Root. This is where the arrangement goes. |
+| `ref`      | `HTMLDivElement \| null` | `null`   | Bindable.                                 |
 
 ### Snippets
 
@@ -93,9 +93,9 @@ None.
 
 **Recipe** (`recipes.canvas`):
 
-| Key    | Styles                                        |
-| ------ | --------------------------------------------- |
-| `base` | Background, gap, padding, the default grid    |
+| Key    | Styles                                     |
+| ------ | ------------------------------------------ |
+| `base` | Background, gap, padding, the default grid |
 
 **Component tokens**: `--ui-canvas-padding` (the frame around the tiles;
 defaults to `--ui-gutter`).
@@ -155,6 +155,6 @@ Global tokens used: `--ui-canvas`, `--ui-gutter`.
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| CV1 | Should `theme.css` also paint the document body with `--ui-canvas`, so the area outside a `Canvas` matches? | Yes, as a low-specificity default on the root element. `Canvas` then only adds the gutters.   |
+| #   | Question                                                                                                    | Leaning                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| CV1 | Should `theme.css` also paint the document body with `--ui-canvas`, so the area outside a `Canvas` matches? | Yes, as a low-specificity default on the root element. `Canvas` then only adds the gutters. |

@@ -1,6 +1,6 @@
 # Select
 
-Status: Approved 2026-12-01, amended by the review (in review) · Tier 1.0 ·
+Status: Approved · Tier 1.0 ·
 Phase 4 · v0: `Select` (a native `<select>`), rebuilt as a custom control
 
 ## Purpose
@@ -11,12 +11,12 @@ screens, a bottom sheet on compact ones.
 
 Use something else when:
 
-| Need                                              | Use                                |
-| ------------------------------------------------- | ---------------------------------- |
-| Choosing several options                          | `MultiSelect`                      |
-| Typing to find or enter a value in the field itself | `Combobox`                       |
-| Two to five options that fit on screen            | `RadioGroup` or `SegmentedControl` |
-| Picking an action, not a value                    | `Menu`                             |
+| Need                                                | Use                                |
+| --------------------------------------------------- | ---------------------------------- |
+| Choosing several options                            | `MultiSelect`                      |
+| Typing to find or enter a value in the field itself | `Combobox`                         |
+| Two to five options that fit on screen              | `RadioGroup` or `SegmentedControl` |
+| Picking an action, not a value                      | `Menu`                             |
 
 ## Anatomy
 
@@ -24,27 +24,27 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`             | Element          | Notes                                                              |
-| ------------ | --------------------- | ---------------- | ------------------------------------------------------------------ |
-| Root         | `select`              | `<div>`          | The field wrapper. Takes `class`.                                  |
-| Control      | `select.control`      | `<div>`          | The box: border, background, focus ring. Holds the next five parts. |
-| Trigger      | `select.trigger`      | `<button>`       | Fills the box. The target element. Holds leading and value.        |
-| Leading      | `select.leading`      | wrapper          | The `icon` or `leading` content.                                   |
-| Value        | `select.value`        | `<span>`         | The selected option's label, or the placeholder.                   |
-| Clear        | `select.clear`        | `<button>`       | Only when clearable and a value is set. Beside the trigger, not inside it. |
-| Chevron      | `select.chevron`      | icon             | Decorative.                                                        |
+| Part         | `data-ui`             | Element          | Notes                                                                                                                                                                       |
+| ------------ | --------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `select`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                           |
+| Control      | `select.control`      | `<div>`          | The box: border, background, focus ring. Holds the next five parts.                                                                                                         |
+| Trigger      | `select.trigger`      | `<button>`       | Fills the box. The target element. Holds leading and value.                                                                                                                 |
+| Leading      | `select.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                            |
+| Value        | `select.value`        | `<span>`         | The selected option's label, or the placeholder.                                                                                                                            |
+| Clear        | `select.clear`        | `<button>`       | Only when clearable and a value is set. Beside the trigger, not inside it.                                                                                                  |
+| Chevron      | `select.chevron`      | icon             | Decorative.                                                                                                                                                                 |
 | Popup        | `select.popup`        | `<div>`          | Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added (see [Small screens and touch](#small-screens-and-touch)). |
-| Search       | `select.search`       | `<input>`        | Only when `searchable`.                                            |
-| Listbox      | `select.listbox`      | `<div>`          | The scrolling list.                                                |
-| Group        | `select.group`        | `<div>`          | One per option group.                                              |
-| Group label  | `select.group-label`  | `<div>`          |                                                                    |
-| Option       | `select.option`       | `<div>`          |                                                                    |
-| Option check | `select.option-check` | icon             | Marks the selected option.                                         |
-| Loading      | `select.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                   |
-| Empty        | `select.empty`        | `<div>`          | Shown when there is nothing to list.                               |
-| Footer       | `select.footer`       | `<div>`          | Only when the `footer` snippet is given.                           |
-| Clear action | `select.clear-action` | `<button>`       | Sheet presentation only, when clearable and a value is set.        |
-| Form input   | —                     | `<input hidden>` | Only when `name` is given.                                         |
+| Search       | `select.search`       | `<input>`        | Only when `searchable`.                                                                                                                                                     |
+| Listbox      | `select.listbox`      | `<div>`          | The scrolling list.                                                                                                                                                         |
+| Group        | `select.group`        | `<div>`          | One per option group.                                                                                                                                                       |
+| Group label  | `select.group-label`  | `<div>`          |                                                                                                                                                                             |
+| Option       | `select.option`       | `<div>`          |                                                                                                                                                                             |
+| Option check | `select.option-check` | icon             | Marks the selected option.                                                                                                                                                  |
+| Loading      | `select.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                                                                                                                            |
+| Empty        | `select.empty`        | `<div>`          | Shown when there is nothing to list.                                                                                                                                        |
+| Footer       | `select.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                    |
+| Clear action | `select.clear-action` | `<button>`       | Sheet presentation only, when clearable and a value is set.                                                                                                                 |
+| Form input   | —                     | `<input hidden>` | Only when `name` is given.                                                                                                                                                  |
 
 ## API
 
@@ -82,46 +82,46 @@ Rest props go to the trigger `<button>`.
 
 **Its own:**
 
-| Prop           | Type                                       | Default      | Notes                                                                                                         |
-| -------------- | ------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------- |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]` | required     | Option contract.                                                                                              |
-| `value`        | `V \| null`                                | `null`       | Bindable. `null` is "nothing selected".                                                                       |
-| `defaultValue` | `V \| null`                                | initial value | Reset target.                                                                                                 |
-| `clearable`    | `boolean`                                  | `!required`  | Whether the user can go back to nothing selected.                                                             |
-| `searchable`   | `boolean`                                  | `false`      | Adds a search field at the top of the popup.                                                                  |
-| `query`        | `string`                                   | `""`         | Bindable. The search text. Cleared when the popup closes.                                                     |
-| `filter`       | `((option: O, query: string) => boolean) \| false` | built in | How `query` narrows the list. `false` turns local filtering off, for options fetched per query.         |
-| `loading`      | `boolean`                                  | `false`      | Options are being fetched: the popup shows a loading row.                                                     |
+| Prop           | Type                                               | Default       | Notes                                                                                           |
+| -------------- | -------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`       | required      | Option contract.                                                                                |
+| `value`        | `V \| null`                                        | `null`        | Bindable. `null` is "nothing selected".                                                         |
+| `defaultValue` | `V \| null`                                        | initial value | Reset target.                                                                                   |
+| `clearable`    | `boolean`                                          | `!required`   | Whether the user can go back to nothing selected.                                               |
+| `searchable`   | `boolean`                                          | `false`       | Adds a search field at the top of the popup.                                                    |
+| `query`        | `string`                                           | `""`          | Bindable. The search text. Cleared when the popup closes.                                       |
+| `filter`       | `((option: O, query: string) => boolean) \| false` | built in      | How `query` narrows the list. `false` turns local filtering off, for options fetched per query. |
+| `loading`      | `boolean`                                          | `false`       | Options are being fetched: the popup shows a loading row.                                       |
 
 ### Snippets
 
 All optional. Each works inline or as an attribute.
 
-| Snippet     | Argument                                          | Replaces                                                                              |
-| ----------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `option`    | `{ option, selected, active, disabled, query }`   | The content of one option row. The row itself, its role and its check mark stay.      |
-| `selection` | `{ option }`                                      | What the trigger shows for the selected option.                                       |
-| `empty`     | `{ query }`                                       | The message when there are no options or no matches.                                  |
-| `footer`    | `{ close }`                                       | A fixed area under the list, for example a "Create new" action.                       |
-| `leading`   | —                                                 | Content before the value in the trigger (field contract).                             |
+| Snippet     | Argument                                        | Replaces                                                                         |
+| ----------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| `option`    | `{ option, selected, active, disabled, query }` | The content of one option row. The row itself, its role and its check mark stay. |
+| `selection` | `{ option }`                                    | What the trigger shows for the selected option.                                  |
+| `empty`     | `{ query }`                                     | The message when there are no options or no matches.                             |
+| `footer`    | `{ close }`                                     | A fixed area under the list, for example a "Create new" action.                  |
+| `leading`   | —                                               | Content before the value in the trigger (field contract).                        |
 
 Most selects need none of these: an option's `icon` and `description` are
 rendered by default.
 
 ### Callbacks
 
-| Callback        | Arguments                                 | Notes                                                    |
-| --------------- | ----------------------------------------- | -------------------------------------------------------- |
-| `onvaluechange` | `(value, { option })`                     | `option` is `null` when cleared.                         |
-| `onvaluecommit` | `(value, { option })`                     | Fires together with the change; a select has no in-between state. |
-| `onopenchange`  | `(open, { reason: SelectCloseReason })`   |                                                          |
-| `onquerychange` | `(query, {})`                             | Use it to fetch options when `filter` is `false`.        |
+| Callback        | Arguments                               | Notes                                                             |
+| --------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| `onvaluechange` | `(value, { option })`                   | `option` is `null` when cleared.                                  |
+| `onvaluecommit` | `(value, { option })`                   | Fires together with the change; a select has no in-between state. |
+| `onopenchange`  | `(open, { reason: SelectCloseReason })` |                                                                   |
+| `onquerychange` | `(query, {})`                           | Use it to fetch options when `filter` is `false`.                 |
 
 ### Exported methods
 
-| Method    | Notes                  |
-| --------- | ---------------------- |
-| `focus()` | Focuses the trigger.   |
+| Method    | Notes                |
+| --------- | -------------------- |
+| `focus()` | Focuses the trigger. |
 
 ## Behavior
 
@@ -145,7 +145,7 @@ rendered by default.
   into view when the popup opens.
 - Each row shows the option's icon, label and description, and a check mark
   when selected. Grouped options appear under their group's label.
-- One row is always *active* (the keyboard highlight): the selected option
+- One row is always _active_ (the keyboard highlight): the selected option
   when the popup opens, otherwise the first enabled one. Hovering a row
   makes it active.
 - Choosing a row sets the value, closes the popup and returns focus to the
@@ -223,26 +223,26 @@ Follows the ARIA "select-only combobox" pattern.
 
 **Trigger focused, popup closed**
 
-| Key                              | Action                                                      |
-| -------------------------------- | ----------------------------------------------------------- |
-| `Enter`, `Space`, `ArrowDown`, `Alt+ArrowDown` | Opens; the selected option is active.         |
-| `ArrowUp`, `Home`                | Opens with the first option active.                         |
-| `End`                            | Opens with the last option active.                          |
-| Printable characters             | Opens and makes the first matching option active.           |
-| `Backspace`, `Delete`            | Clears the value, when `clearable`.                         |
+| Key                                            | Action                                            |
+| ---------------------------------------------- | ------------------------------------------------- |
+| `Enter`, `Space`, `ArrowDown`, `Alt+ArrowDown` | Opens; the selected option is active.             |
+| `ArrowUp`, `Home`                              | Opens with the first option active.               |
+| `End`                                          | Opens with the last option active.                |
+| Printable characters                           | Opens and makes the first matching option active. |
+| `Backspace`, `Delete`                          | Clears the value, when `clearable`.               |
 
 **Popup open** (focus stays on the trigger; the active row is highlighted)
 
-| Key                    | Action                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------- |
-| `ArrowDown`, `ArrowUp` | Next or previous enabled option. Stops at the ends.                              |
-| `Home`, `End`          | First or last enabled option.                                                    |
-| `PageDown`, `PageUp`   | Ten options down or up.                                                          |
+| Key                    | Action                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `ArrowDown`, `ArrowUp` | Next or previous enabled option. Stops at the ends.                                   |
+| `Home`, `End`          | First or last enabled option.                                                         |
+| `PageDown`, `PageUp`   | Ten options down or up.                                                               |
 | Printable characters   | Typeahead: first option starting with what was typed. Repeating one character cycles. |
-| `Enter`, `Space`       | Chooses the active option and closes.                                            |
-| `Alt+ArrowUp`          | Chooses the active option and closes.                                            |
-| `Tab`, `Shift+Tab`     | Chooses the active option, closes, and moves focus on. With a `footer`, see below. |
-| `Escape`               | Closes without changing the value.                                               |
+| `Enter`, `Space`       | Chooses the active option and closes.                                                 |
+| `Alt+ArrowUp`          | Chooses the active option and closes.                                                 |
+| `Tab`, `Shift+Tab`     | Chooses the active option, closes, and moves focus on. With a `footer`, see below.    |
+| `Escape`               | Closes without changing the value.                                                    |
 
 **Popup open with `searchable`** (focus is in the search field)
 
@@ -258,21 +258,21 @@ Same as above, except that:
 
 **Popup open with a `footer`**
 
-| Key                    | Action                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------- |
-| `Tab`                  | From the trigger or the search field: moves into the footer, without choosing and without closing. From the footer's last element: closes the popup and moves focus on. |
-| `Shift+Tab`            | From the footer's first element: back to the trigger or the search field. From the trigger or search field: as without a footer. |
+| Key         | Action                                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tab`       | From the trigger or the search field: moves into the footer, without choosing and without closing. From the footer's last element: closes the popup and moves focus on. |
+| `Shift+Tab` | From the footer's first element: back to the trigger or the search field. From the trigger or search field: as without a footer.                                        |
 
 **Sheet presentation** (focus is inside the sheet: in the search field, or
 on the list)
 
-| Key                    | Action                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------- |
-| `ArrowDown`, `ArrowUp`, `Home`, `End`, `PageDown`, `PageUp` | As in the open popup. With `searchable`, `Home` and `End` move the text cursor. |
-| Printable characters   | Typeahead, or typing into the search field.                                      |
-| `Enter`, `Space`       | Chooses the active option and closes. In the search field `Space` types.         |
-| `Tab`, `Shift+Tab`     | Cycle through what the sheet holds: the search field or list, the clear action, a footer, the close button. They never choose. |
-| `Escape`               | Closes without changing the value (after clearing a non-empty query).            |
+| Key                                                         | Action                                                                                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ArrowDown`, `ArrowUp`, `Home`, `End`, `PageDown`, `PageUp` | As in the open popup. With `searchable`, `Home` and `End` move the text cursor.                                                |
+| Printable characters                                        | Typeahead, or typing into the search field.                                                                                    |
+| `Enter`, `Space`                                            | Chooses the active option and closes. In the search field `Space` types.                                                       |
+| `Tab`, `Shift+Tab`                                          | Cycle through what the sheet holds: the search field or list, the clear action, a footer, the close button. They never choose. |
+| `Escape`                                                    | Closes without changing the value (after clearing a non-empty query).                                                          |
 
 ## Accessibility
 
@@ -480,8 +480,8 @@ the rows, so options match menu items
 
 ## Open questions
 
-| #  | Question                                                                                                                        | Leaning                                                                                  |
-| -- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| S1 | `Tab` with the popup open: choose the active option (the ARIA pattern, proposed) or close without changing the value?           | Choose it, as native selects do, but in `searchable` mode only when the user moved the highlight with the arrow keys. Worth trying in the playground before it is final. |
-| S2 | Should search switch on by itself for long lists (for example more than 10 options)?                                            | No. A control that changes behavior with its data is hard to predict. Use default props. |
-| S3 | Browser autofill needs a real form control with `autocomplete`. Worth doing in 1.0?                                             | Not in 1.0; recorded as an exception in conventions §12, with `TextInput` plus `autocomplete` as the way to build such a field meanwhile. Specify an autofill bridge when the first address form needs it. |
+| #   | Question                                                                                                              | Leaning                                                                                                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1  | `Tab` with the popup open: choose the active option (the ARIA pattern, proposed) or close without changing the value? | Choose it, as native selects do, but in `searchable` mode only when the user moved the highlight with the arrow keys. Worth trying in the playground before it is final.                                   |
+| S2  | Should search switch on by itself for long lists (for example more than 10 options)?                                  | No. A control that changes behavior with its data is hard to predict. Use default props.                                                                                                                   |
+| S3  | Browser autofill needs a real form control with `autocomplete`. Worth doing in 1.0?                                   | Not in 1.0; recorded as an exception in conventions §12, with `TextInput` plus `autocomplete` as the way to build such a field meanwhile. Specify an autofill bridge when the first address form needs it. |

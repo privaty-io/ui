@@ -1,6 +1,6 @@
 # Tooltip
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `Tooltip`, reworked
+Status: Approved · Tier 1.0 · Phase 3 · v0: `Tooltip`, reworked
 
 ## Purpose
 
@@ -19,19 +19,19 @@ user cannot do without: it does not appear on touch
 
 Use something else when:
 
-| Need                                             | Use                                      |
-| ------------------------------------------------ | ---------------------------------------- |
-| Content with links, buttons or a form            | `Popover`                                |
-| Help the user needs on every device              | A field's `description`, or visible text |
-| A rich preview of a linked thing                 | `HoverCard`                              |
-| Explaining why a control is disabled             | Visible text next to the control. A disabled control receives no hover or focus. |
+| Need                                  | Use                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| Content with links, buttons or a form | `Popover`                                                                        |
+| Help the user needs on every device   | A field's `description`, or visible text                                         |
+| A rich preview of a linked thing      | `HoverCard`                                                                      |
+| Explaining why a control is disabled  | Visible text next to the control. A disabled control receives no hover or focus. |
 
 ## Anatomy
 
-| Part    | `data-ui`  | Element        | Notes                                                          |
-| ------- | ---------- | -------------- | -------------------------------------------------------------- |
-| Trigger | —          | the consumer's | Rendered by the `trigger` snippet, or the element the attachment is on. Not wrapped. |
-| Bubble  | `tooltip`  | `<div>`        | The root and target element. Lives in the top layer.           |
+| Part    | `data-ui` | Element        | Notes                                                                                |
+| ------- | --------- | -------------- | ------------------------------------------------------------------------------------ |
+| Trigger | —         | the consumer's | Rendered by the `trigger` snippet, or the element the attachment is on. Not wrapped. |
+| Bubble  | `tooltip` | `<div>`        | The root and target element. Lives in the top layer.                                 |
 
 There is no arrow in 1.0.
 
@@ -65,20 +65,20 @@ function tooltip(
 
 Rest props go to the bubble.
 
-| Prop              | Type              | Default         | Notes                                                                                             |
-| ----------------- | ----------------- | --------------- | ------------------------------------------------------------------------------------------------- |
-| `open`            | `boolean`         | `false`         | Bindable.                                                                                         |
-| `relation`        | `TooltipRelation` | `"description"` | `description`: describes the trigger. `label`: is the trigger's name. `none`: purely visual, for a trigger that already carries the same text. |
-| `disabled`        | `boolean`         | `false`         | The tooltip never opens and adds no ARIA link to the trigger. For a hint that only applies sometimes (text that is not truncated). |
-| `openDelay`       | `number`          | `300`           | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once. |
-| `closeDelay`      | `number`          | `100`           | Milliseconds before it hides after the pointer leaves. Long enough to move onto the bubble.       |
-| `placement`       | `Placement`       | `"top"`         | Overlay contract.                                                                                 |
-| `offset`          | `number`          | from theme      | Overlay contract.                                                                                 |
-| `flip`            | `boolean`         | `true`          | Overlay contract.                                                                                 |
-| `shift`           | `boolean`         | `true`          | Overlay contract.                                                                                 |
-| `viewportPadding` | `number`          | `8`             | Overlay contract.                                                                                 |
-| `class`           | `ClassValue`      | —               | Bubble.                                                                                           |
-| `ref`             | `HTMLDivElement \| null` | `null`   | Bindable. The bubble; `null` while closed.                                                        |
+| Prop              | Type                     | Default         | Notes                                                                                                                                          |
+| ----------------- | ------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`            | `boolean`                | `false`         | Bindable.                                                                                                                                      |
+| `relation`        | `TooltipRelation`        | `"description"` | `description`: describes the trigger. `label`: is the trigger's name. `none`: purely visual, for a trigger that already carries the same text. |
+| `disabled`        | `boolean`                | `false`         | The tooltip never opens and adds no ARIA link to the trigger. For a hint that only applies sometimes (text that is not truncated).             |
+| `openDelay`       | `number`                 | `300`           | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once.                                       |
+| `closeDelay`      | `number`                 | `100`           | Milliseconds before it hides after the pointer leaves. Long enough to move onto the bubble.                                                    |
+| `placement`       | `Placement`              | `"top"`         | Overlay contract.                                                                                                                              |
+| `offset`          | `number`                 | from theme      | Overlay contract.                                                                                                                              |
+| `flip`            | `boolean`                | `true`          | Overlay contract.                                                                                                                              |
+| `shift`           | `boolean`                | `true`          | Overlay contract.                                                                                                                              |
+| `viewportPadding` | `number`                 | `8`             | Overlay contract.                                                                                                                              |
+| `class`           | `ClassValue`             | —               | Bubble.                                                                                                                                        |
+| `ref`             | `HTMLDivElement \| null` | `null`          | Bindable. The bubble; `null` while closed.                                                                                                     |
 
 Not available, by design: `presentation`, `closeOnEscape`,
 `closeOnOutsidePress`, `closeOnFocusOut`, `keepMounted`, `classes` (there
@@ -86,16 +86,16 @@ are no parts besides the root).
 
 ### Snippets
 
-| Snippet    | Argument          | Notes                                                                                      |
-| ---------- | ----------------- | ------------------------------------------------------------------------------------------ |
-| `trigger`  | `{ props, open }` | Required. The [trigger contract](../../conventions.md#the-trigger-snippet).                |
-| `children` | —                 | Required. The tooltip's content: text and simple inline markup. Nothing interactive.       |
+| Snippet    | Argument          | Notes                                                                                |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------ |
+| `trigger`  | `{ props, open }` | Required. The [trigger contract](../../conventions.md#the-trigger-snippet).          |
+| `children` | —                 | Required. The tooltip's content: text and simple inline markup. Nothing interactive. |
 
 ### Callbacks
 
-| Callback       | Arguments                                 | Notes                     |
-| -------------- | ----------------------------------------- | ------------------------- |
-| `onopenchange` | `(open, { reason: TooltipCloseReason })`  | User-caused changes only. |
+| Callback       | Arguments                                | Notes                     |
+| -------------- | ---------------------------------------- | ------------------------- |
+| `onopenchange` | `(open, { reason: TooltipCloseReason })` | User-caused changes only. |
 
 ### Exported methods
 
@@ -121,12 +121,12 @@ it blocks nothing, takes no focus, and is outside the overlay stack.
 
 ### Closing
 
-| Cause                                              | Reason    |
-| -------------------------------------------------- | --------- |
-| The pointer leaves the trigger and the bubble, after `closeDelay` | `hover` |
-| Keyboard focus leaves the trigger                  | `focus`   |
-| `Escape`                                           | `escape`  |
-| The trigger is pressed or activated                | `trigger` |
+| Cause                                                             | Reason    |
+| ----------------------------------------------------------------- | --------- |
+| The pointer leaves the trigger and the bubble, after `closeDelay` | `hover`   |
+| Keyboard focus leaves the trigger                                 | `focus`   |
+| `Escape`                                                          | `escape`  |
+| The trigger is pressed or activated                               | `trigger` |
 
 - **Hoverable.** The pointer can move from the trigger onto the bubble and
   stay there without the tooltip closing; `closeDelay` covers the gap
@@ -193,12 +193,12 @@ only open after hydration.
 
 ## Keyboard
 
-| Where            | Key                 | Action                                                                  |
-| ---------------- | ------------------- | ----------------------------------------------------------------------- |
-| Trigger          | focus by keyboard   | Shows the tooltip immediately.                                          |
-| Trigger          | `Escape`            | Hides the tooltip. Focus stays. The key press is not consumed: it also reaches the layer underneath, so in a dialog the same press closes the dialog. |
-| Trigger          | `Tab`, `Shift+Tab`  | Focus moves on; the tooltip hides.                                      |
-| Trigger          | `Enter`, `Space`    | Activates the trigger as usual; the tooltip hides.                      |
+| Where   | Key                | Action                                                                                                                                                |
+| ------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trigger | focus by keyboard  | Shows the tooltip immediately.                                                                                                                        |
+| Trigger | `Escape`           | Hides the tooltip. Focus stays. The key press is not consumed: it also reaches the layer underneath, so in a dialog the same press closes the dialog. |
+| Trigger | `Tab`, `Shift+Tab` | Focus moves on; the tooltip hides.                                                                                                                    |
+| Trigger | `Enter`, `Space`   | Activates the trigger as usual; the tooltip hides.                                                                                                    |
 
 The bubble is never focusable and has no keys of its own.
 
@@ -244,8 +244,8 @@ None.
 
 **Recipe** (`recipes.tooltip`):
 
-| Key    | Styles                                                                      |
-| ------ | --------------------------------------------------------------------------- |
+| Key    | Styles                                                                                                           |
+| ------ | ---------------------------------------------------------------------------------------------------------------- |
 | `base` | The inverse surface (`--ui-inverse`, `--ui-on-inverse`), radius, padding, text size, maximum width, shadow, fade |
 
 It does not use the shared `popup` recipe: a tooltip is deliberately a
@@ -272,7 +272,8 @@ different surface from an interactive popup.
   {#snippet trigger({ props })}
     <Button {...props} icon={SaveIcon}>Save</Button>
   {/snippet}
-  Save <Kbd>Ctrl</Kbd> <Kbd>S</Kbd>
+  Save <Kbd>Ctrl</Kbd>
+  <Kbd>S</Kbd>
 </Tooltip>
 
 <!-- Only when needed -->
@@ -286,8 +287,12 @@ different surface from an interactive popup.
 <!-- On an element that is already another overlay's trigger -->
 <Menu>
   {#snippet trigger({ props })}
-    <IconButton {...props} icon={MoreIcon} label="More actions"
-      {@attach tooltip("More actions", { relation: "none" })} />
+    <IconButton
+      {...props}
+      icon={MoreIcon}
+      label="More actions"
+      {@attach tooltip("More actions", { relation: "none" })}
+    />
   {/snippet}
   …
 </Menu>
@@ -355,8 +360,8 @@ different surface from an interactive popup.
 
 ## Open questions
 
-| #   | Question                                                                                                                                  | Leaning                                                                                                   |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| TT1 | The attachment runs outside component initialization. How does it get scoped config (default delays, recipe overrides)?                    | Requirement stands: it must match the component. Resolve at build; if scoped config cannot reach it, it uses the root config and that limit is documented. |
-| TT2 | Should the library export a `mergeProps` helper, so two components' trigger bags can be combined on one element?                           | Yes, as a small public utility, once a second case besides tooltips needs it. Until then the attachment covers it. |
-| TT3 | Is the grace period worth a prop?                                                                                                         | No. It is a constant; nobody tunes it per tooltip.                                                        |
+| #   | Question                                                                                                                | Leaning                                                                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TT1 | The attachment runs outside component initialization. How does it get scoped config (default delays, recipe overrides)? | Requirement stands: it must match the component. Resolve at build; if scoped config cannot reach it, it uses the root config and that limit is documented. |
+| TT2 | Should the library export a `mergeProps` helper, so two components' trigger bags can be combined on one element?        | Yes, as a small public utility, once a second case besides tooltips needs it. Until then the attachment covers it.                                         |
+| TT3 | Is the grace period worth a prop?                                                                                       | No. It is a constant; nobody tunes it per tooltip.                                                                                                         |

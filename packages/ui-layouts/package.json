@@ -1,0 +1,59 @@
+{
+  "name": "@privaty/ui-layouts",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "description": "Page shells built from core: frame, navigation and page scaffolds.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/privaty-io/ui.git",
+    "directory": "packages/ui-layouts"
+  },
+  "files": [
+    "dist",
+    "NOTICE",
+    "!dist/**/*.test.*",
+    "!dist/**/*.fixture.*"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "svelte": "./src/lib/index.js",
+      "default": "./src/lib/index.js"
+    }
+  },
+  "publishConfig": {
+    "types": "./dist/index.d.ts",
+    "exports": {
+      "./package.json": "./package.json",
+      ".": {
+        "types": "./dist/index.d.ts",
+        "svelte": "./dist/index.js",
+        "default": "./dist/index.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "svelte-package && publint",
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@privaty/ui": "workspace:*",
+    "@sveltejs/package": "catalog:",
+    "publint": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@privaty/ui": "workspace:^",
+    "svelte": "^5.57.0"
+  }
+}

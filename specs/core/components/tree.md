@@ -1,6 +1,6 @@
 # Tree
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -9,27 +9,27 @@ files, categories and subcategories, an organization chart as a list.
 
 Use something else when:
 
-| Need                                              | Use                                         |
-| ------------------------------------------------- | ------------------------------------------- |
-| A flat list to select from                        | `Listbox`                                   |
-| Site navigation with sections                     | The navigation components in `@privaty/ui-layouts` |
-| Sections of content that open and close           | [`Collapsible`](./collapsible.md), `Accordion` |
-| Rows of data with a hierarchy column              | A table (`@privaty/ui-tables`)              |
-| Picking one node as a form value                  | A `Select` over a flattened, grouped option list |
+| Need                                    | Use                                                |
+| --------------------------------------- | -------------------------------------------------- |
+| A flat list to select from              | `Listbox`                                          |
+| Site navigation with sections           | The navigation components in `@privaty/ui-layouts` |
+| Sections of content that open and close | [`Collapsible`](./collapsible.md), `Accordion`     |
+| Rows of data with a hierarchy column    | A table (`@privaty/ui-tables`)                     |
+| Picking one node as a form value        | A `Select` over a flattened, grouped option list   |
 
 ## Anatomy
 
-| Part      | `data-ui`        | Element              | Notes                                                              |
-| --------- | ---------------- | -------------------- | ------------------------------------------------------------------ |
-| Root      | `tree`           | `<div role="tree">`  | The target element.                                                |
-| Item      | `tree.item`      | `<div role="treeitem">` | One node: its row and, when open, its group.                    |
-| Row       | `tree.row`       | `<div>`              | The visible line. Takes hover, active and selected styles.         |
-| Expander  | `tree.expander`  | `<button>`           | Branches only. Opens and closes the branch. A named button in the accessibility tree; not a tab stop. |
-| Indicator | `tree.indicator` | icon                 | The check box of a row, in `selectionMode="multiple"` only.        |
-| Icon      | `tree.icon`      | wrapper              | The item's `icon`. Decorative.                                     |
-| Label     | `tree.label`     | `<span>`             | The item's `label`, or the `item` snippet's output.                |
-| Group     | `tree.group`     | `<div role="group">` | The children of an open branch.                                    |
-| Loading   | `tree.loading`   | `<div>`              | The row shown under a branch whose children are being loaded.      |
+| Part      | `data-ui`        | Element                 | Notes                                                                                                 |
+| --------- | ---------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Root      | `tree`           | `<div role="tree">`     | The target element.                                                                                   |
+| Item      | `tree.item`      | `<div role="treeitem">` | One node: its row and, when open, its group.                                                          |
+| Row       | `tree.row`       | `<div>`                 | The visible line. Takes hover, active and selected styles.                                            |
+| Expander  | `tree.expander`  | `<button>`              | Branches only. Opens and closes the branch. A named button in the accessibility tree; not a tab stop. |
+| Indicator | `tree.indicator` | icon                    | The check box of a row, in `selectionMode="multiple"` only.                                           |
+| Icon      | `tree.icon`      | wrapper                 | The item's `icon`. Decorative.                                                                        |
+| Label     | `tree.label`     | `<span>`                | The item's `label`, or the `item` snippet's output.                                                   |
+| Group     | `tree.group`     | `<div role="group">`    | The children of an open branch.                                                                       |
+| Loading   | `tree.loading`   | `<div>`                 | The row shown under a branch whose children are being loaded.                                         |
 
 ## API
 
@@ -61,31 +61,31 @@ and callbacks get the consumer's own shape back.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop            | Type                     | Default      | Notes                                                                                   |
-| --------------- | ------------------------ | ------------ | --------------------------------------------------------------------------------------- |
-| `items`         | `readonly T[]`           | required     | The top-level nodes.                                                                    |
-| `expanded`      | `Key[]`                  | `[]`         | Bindable. The values of the open branches.                                              |
-| `selected`      | `Key[]`                  | `[]`         | Bindable. The values of the selected nodes, in the order they were selected ([collection engine](../engines/collection.md#selection)). One entry at most in `single` mode. |
-| `selectionMode` | `TreeSelectionMode`      | `"single"`   | `none`: nodes only open and close.                                                      |
-| `size`          | `Size`                   | from density | Row height.                                                                             |
-| `class`         | `ClassValue`             | —            | Root.                                                                                   |
-| `classes`       | parts: `item`, `row`, `expander`, `indicator`, `icon`, `label`, `group`, `loading` | — |                                        |
-| `ref`           | `HTMLDivElement \| null` | `null`       | Bindable.                                                                               |
+| Prop            | Type                                                                               | Default      | Notes                                                                                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`         | `readonly T[]`                                                                     | required     | The top-level nodes.                                                                                                                                                       |
+| `expanded`      | `Key[]`                                                                            | `[]`         | Bindable. The values of the open branches.                                                                                                                                 |
+| `selected`      | `Key[]`                                                                            | `[]`         | Bindable. The values of the selected nodes, in the order they were selected ([collection engine](../engines/collection.md#selection)). One entry at most in `single` mode. |
+| `selectionMode` | `TreeSelectionMode`                                                                | `"single"`   | `none`: nodes only open and close.                                                                                                                                         |
+| `size`          | `Size`                                                                             | from density | Row height.                                                                                                                                                                |
+| `class`         | `ClassValue`                                                                       | —            | Root.                                                                                                                                                                      |
+| `classes`       | parts: `item`, `row`, `expander`, `indicator`, `icon`, `label`, `group`, `loading` | —            |                                                                                                                                                                            |
+| `ref`           | `HTMLDivElement \| null`                                                           | `null`       | Bindable.                                                                                                                                                                  |
 
 The tree needs a name: pass `aria-label` or `aria-labelledby`.
 
 ### Snippets
 
-| Snippet | Argument                                      | Notes                                                                                     |
-| ------- | --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Snippet | Argument                                        | Notes                                                                                                     |
+| ------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `item`  | `{ item, level, expanded, selected, disabled }` | Replaces the icon and label of a row. The row itself, its role, indentation, expander and indicator stay. |
 
 ### Callbacks
 
-| Callback           | Arguments                                | Notes                                                              |
-| ------------------ | ---------------------------------------- | ------------------------------------------------------------------ |
-| `onexpandedchange` | `(keys, { item, expanded: boolean })`    | `item` is the branch that opened or closed. Also the signal to load its children. |
-| `onselectedchange` | `(keys, { item, selected: boolean })`    | `item` is the node that was selected or deselected.                |
+| Callback           | Arguments                             | Notes                                                                             |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------- |
+| `onexpandedchange` | `(keys, { item, expanded: boolean })` | `item` is the branch that opened or closed. Also the signal to load its children. |
+| `onselectedchange` | `(keys, { item, selected: boolean })` | `item` is the node that was selected or deselected.                               |
 
 ### Exported methods
 
@@ -133,10 +133,10 @@ array is a loaded branch with nothing in it.
 
 ### Selection
 
-| Mode       | Pressing a row                                                 | Shown by                         |
-| ---------- | -------------------------------------------------------------- | -------------------------------- |
-| `none`     | Toggles a branch; does nothing on a leaf.                      | —                                |
-| `single`   | Selects that node and deselects the previous one. Pressing the selected node keeps it selected. | The selected row style |
+| Mode       | Pressing a row                                                                                        | Shown by                 |
+| ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------ |
+| `none`     | Toggles a branch; does nothing on a leaf.                                                             | —                        |
+| `single`   | Selects that node and deselects the previous one. Pressing the selected node keeps it selected.       | The selected row style   |
 | `multiple` | Toggles that node. `Shift` + press selects the range from the last toggled node, among visible nodes. | A check box on every row |
 
 - Branches and leaves are both selectable.
@@ -167,20 +167,20 @@ tab stop with a roving focus; focus enters on the node focused last, else
 the first selected node, else the first node. Navigation does not wrap
 ([collection engine](../engines/collection.md#navigation)).
 
-| Key                         | Action                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ArrowDown`, `ArrowUp`      | Next or previous visible enabled node. Stops at the ends.                                      |
-| `ArrowRight`                | On a closed branch: opens it. On an open branch: moves to its first child. On a leaf: nothing. |
-| `ArrowLeft`                 | On an open branch: closes it. On a child or a closed branch: moves to its parent.              |
-| `Home`, `End`               | First or last visible enabled node.                                                            |
-| `PageDown`, `PageUp`        | Ten visible nodes down or up.                                                                  |
-| `Enter`                     | `single`: selects the node. `multiple`: toggles it. `none`: toggles a branch.                  |
-| `Space`                     | The same as `Enter`.                                                                           |
-| `Shift+ArrowDown`, `Shift+ArrowUp` | `multiple` only: moves and toggles the node moved to.                                   |
-| `Ctrl+A` / `Cmd+A`          | `multiple` only: selects every visible enabled node; pressed again, deselects them.            |
-| `*`                         | Opens every closed branch at the focused node's level.                                         |
-| Printable characters        | Typeahead among visible nodes.                                                                 |
-| `Tab`, `Shift+Tab`          | Leaves the tree.                                                                               |
+| Key                                | Action                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `ArrowDown`, `ArrowUp`             | Next or previous visible enabled node. Stops at the ends.                                      |
+| `ArrowRight`                       | On a closed branch: opens it. On an open branch: moves to its first child. On a leaf: nothing. |
+| `ArrowLeft`                        | On an open branch: closes it. On a child or a closed branch: moves to its parent.              |
+| `Home`, `End`                      | First or last visible enabled node.                                                            |
+| `PageDown`, `PageUp`               | Ten visible nodes down or up.                                                                  |
+| `Enter`                            | `single`: selects the node. `multiple`: toggles it. `none`: toggles a branch.                  |
+| `Space`                            | The same as `Enter`.                                                                           |
+| `Shift+ArrowDown`, `Shift+ArrowUp` | `multiple` only: moves and toggles the node moved to.                                          |
+| `Ctrl+A` / `Cmd+A`                 | `multiple` only: selects every visible enabled node; pressed again, deselects them.            |
+| `*`                                | Opens every closed branch at the focused node's level.                                         |
+| Printable characters               | Typeahead among visible nodes.                                                                 |
+| `Tab`, `Shift+Tab`                 | Leaves the tree.                                                                               |
 
 Deviation from the pattern: none in the keys above. The pattern's optional
 `Shift+Click`-style keyboard range selection (`Shift+Space`,
@@ -272,7 +272,8 @@ recipe to multiply.
 <!-- Custom rows, inline -->
 <Tree aria-label="Files" items={files} selectionMode="none">
   {#snippet item({ item })}
-    <FileIcon type={item.type} /> {item.label}
+    <FileIcon type={item.type} />
+    {item.label}
     <Badge size="sm">{item.count}</Badge>
   {/snippet}
 </Tree>
@@ -343,8 +344,8 @@ recipe to multiply.
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                                  |
-| --- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| TR1 | Should `multiple` mode offer cascading selection (a branch selects its descendants, with a mixed state)? | Not in 1.x. If added, as an opt-in prop, with `selected` holding leaves only.     |
-| TR2 | Does a tree used for navigation need an activation callback or `href` on items?                  | Not in 1.x. Use `single` selection and react to `onselectedchange`; link trees belong to the layouts package. |
-| TR3 | Should `selectionMode` default to `single` or `none`?                                            | `single`. Most trees exist to pick a node.                                               |
+| #   | Question                                                                                                 | Leaning                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| TR1 | Should `multiple` mode offer cascading selection (a branch selects its descendants, with a mixed state)? | Not in 1.x. If added, as an opt-in prop, with `selected` holding leaves only.                                 |
+| TR2 | Does a tree used for navigation need an activation callback or `href` on items?                          | Not in 1.x. Use `single` selection and react to `onselectedchange`; link trees belong to the layouts package. |
+| TR3 | Should `selectionMode` default to `single` or `none`?                                                    | `single`. Most trees exist to pick a node.                                                                    |

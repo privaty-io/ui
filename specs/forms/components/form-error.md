@@ -1,6 +1,6 @@
 # FormError
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `FormError`, restyled as an
+Status: Approved · Tier 1.0 · Phase 3 · v0: `FormError`, restyled as an
 `Alert`
 
 ## Purpose
@@ -20,21 +20,21 @@ shows nothing while there is nothing to say.
 
 Use something else when:
 
-| Need                                              | Use                                                         |
-| ------------------------------------------------- | ----------------------------------------------------------- |
+| Need                                              | Use                                                             |
+| ------------------------------------------------- | --------------------------------------------------------------- |
 | A message at one field                            | The field's own `error`, supplied by the [wiring](../wiring.md) |
-| A list of every field error after a failed submit | `FormErrorSummary` (tier 1.x, [outline](../README.md#later)) |
-| A message that is not about this form             | Core's [`Alert`](../../core/components/alert.md) or `Toast` |
+| A list of every field error after a failed submit | `FormErrorSummary` (tier 1.x, [outline](../README.md#later))    |
+| A message that is not about this form             | Core's [`Alert`](../../core/components/alert.md) or `Toast`     |
 
 ## Anatomy
 
 It renders one core `Alert` with `tone="critical"`, and inside its body:
 
-| Part    | `data-ui`            | Element          | Notes                                           |
-| ------- | -------------------- | ---------------- | ----------------------------------------------- |
-| Root    | `form-error`         | from `Alert`     | The target element: the root of the core `Alert` it renders. Absent while there are no messages. |
-| List    | `form-error.list`    | `<ul>`           | Only when there are several messages.           |
-| Message | `form-error.message` | `<li>` or `<div>` | One per message.                               |
+| Part    | `data-ui`            | Element           | Notes                                                                                            |
+| ------- | -------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| Root    | `form-error`         | from `Alert`      | The target element: the root of the core `Alert` it renders. Absent while there are no messages. |
+| List    | `form-error.list`    | `<ul>`            | Only when there are several messages.                                                            |
+| Message | `form-error.message` | `<li>` or `<div>` | One per message.                                                                                 |
 
 It wraps exactly one core `Alert`: the root carries this component's
 name, and the rest of the anatomy (icon, body, title) keeps
@@ -62,17 +62,17 @@ Rest props go to the `Alert`, so its props work (`variant`, `title`,
 `open` and `dismissible` are not available: the message leaves when its
 cause does.
 
-| Prop       | Type                                | Default              | Notes                                                              |
-| ---------- | ----------------------------------- | -------------------- | ------------------------------------------------------------------ |
-| `form`     | `FormController \| null`            | the surrounding form | Needed only when rendered outside its `Form`. `null`: no form at the moment; nothing is rendered, without a warning. |
-| `children` | `Snippet<[FormErrorArgs]>`          | —                    | Replaces the default rendering of the messages. See Snippets.      |
-| `classes`  | `Alert`'s parts, plus `list`, `message` | —                |                                                                    |
+| Prop       | Type                                    | Default              | Notes                                                                                                                |
+| ---------- | --------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `form`     | `FormController \| null`                | the surrounding form | Needed only when rendered outside its `Form`. `null`: no form at the moment; nothing is rendered, without a warning. |
+| `children` | `Snippet<[FormErrorArgs]>`              | —                    | Replaces the default rendering of the messages. See Snippets.                                                        |
+| `classes`  | `Alert`'s parts, plus `list`, `message` | —                    |                                                                                                                      |
 
 ### Snippets
 
-| Snippet    | Argument               | Notes                                                                                                   |
-| ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `children` | `{ messages, error }`  | Optional. `messages` is the list that would be shown; `error` is the thrown value of a failed submission, or `undefined`. For showing something more specific than the general message when the project recognizes the error. |
+| Snippet    | Argument              | Notes                                                                                                                                                                                                                         |
+| ---------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children` | `{ messages, error }` | Optional. `messages` is the list that would be shown; `error` is the thrown value of a failed submission, or `undefined`. For showing something more specific than the general message when the project recognizes the error. |
 
 ### Callbacks
 
@@ -156,10 +156,10 @@ None. It displays; it holds no value.
 
 **Recipe** (`recipes.formError`):
 
-| Key             | Styles                              |
-| --------------- | ----------------------------------- |
-| `parts.list`    | The list of several messages        |
-| `parts.message` | One message                         |
+| Key             | Styles                       |
+| --------------- | ---------------------------- |
+| `parts.list`    | The list of several messages |
+| `parts.message` | One message                  |
 
 No tokens of its own.
 
@@ -249,6 +249,6 @@ No tokens of its own.
 
 ## Open questions
 
-| #     | Question                                                                                         | Leaning                                                                                       |
-| ----- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| FO15  | Should the general message offer a retry action when the failure was the request itself?         | Not in 1.0. The submit button is right there, and the form cannot tell a network failure from a bug in `onsuccess`. |
+| #    | Question                                                                                 | Leaning                                                                                                             |
+| ---- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| FO15 | Should the general message offer a retry action when the failure was the request itself? | Not in 1.0. The submit button is right there, and the form cannot tell a network failure from a bug in `onsuccess`. |

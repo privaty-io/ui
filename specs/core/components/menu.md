@@ -1,6 +1,6 @@
 # Menu
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new
+Status: Approved · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -11,47 +11,47 @@ links, checkable settings, or submenus.
 The menu is a family of components, because the consumer authors its
 structure (D2):
 
-| Component          | What it is                                              |
-| ------------------ | ------------------------------------------------------- |
-| `Menu`             | The trigger and the popup.                              |
-| `MenuItem`         | One action or link.                                     |
-| `MenuCheckboxItem` | An item that toggles on and off.                        |
-| `MenuRadioGroup`   | A group of items of which one is chosen.                |
-| `MenuRadioItem`    | One choice in a `MenuRadioGroup`.                       |
-| `MenuGroup`        | Items under a shared label.                             |
-| `MenuSeparator`    | A dividing line.                                        |
-| `MenuSubmenu`      | An item that opens a nested menu.                       |
+| Component          | What it is                               |
+| ------------------ | ---------------------------------------- |
+| `Menu`             | The trigger and the popup.               |
+| `MenuItem`         | One action or link.                      |
+| `MenuCheckboxItem` | An item that toggles on and off.         |
+| `MenuRadioGroup`   | A group of items of which one is chosen. |
+| `MenuRadioItem`    | One choice in a `MenuRadioGroup`.        |
+| `MenuGroup`        | Items under a shared label.              |
+| `MenuSeparator`    | A dividing line.                         |
+| `MenuSubmenu`      | An item that opens a nested menu.        |
 
 Use something else when:
 
-| Need                                                | Use                              |
-| --------------------------------------------------- | -------------------------------- |
-| Choosing a value for a form                         | `Select`, `RadioGroup`           |
-| A panel with arbitrary content                      | `Popover`                        |
-| A menu on right-click or long-press                 | `ContextMenu`                    |
-| A primary action plus alternatives                  | `SplitButton`                    |
-| Site navigation                                     | The navigation components in `@privaty/ui-layouts` |
+| Need                                | Use                                                |
+| ----------------------------------- | -------------------------------------------------- |
+| Choosing a value for a form         | `Select`, `RadioGroup`                             |
+| A panel with arbitrary content      | `Popover`                                          |
+| A menu on right-click or long-press | `ContextMenu`                                      |
+| A primary action plus alternatives  | `SplitButton`                                      |
+| Site navigation                     | The navigation components in `@privaty/ui-layouts` |
 
 ## Anatomy
 
-| Component                    | Part        | `data-ui`               | Element         | Notes                                                        |
-| ---------------------------- | ----------- | ----------------------- | --------------- | ------------------------------------------------------------ |
-| `Menu`                       | Trigger     | —                       | the consumer's  | Rendered by the `trigger` snippet. Not wrapped.              |
-| `Menu`                       | Surface     | `menu`                  | `<div>`         | The root and target element. Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added. |
-| `Menu`                       | List        | `menu.list`             | `<div>`         | Has the menu role. Holds the items.                          |
-| `Menu`                       | Back        | `menu.back`             | `<button>`      | Sheet presentation only, while a submenu is shown. Sits in the sheet's header. |
-| every kind of item           | Root        | `menu-item`             | `<div>`, or `<a>` with `href` | The target element of the item component.      |
-| every kind of item           | Indicator   | `menu-item.indicator`   | icon            | Checkbox and radio items only. Shows the checked state.      |
-| every kind of item           | Icon        | `menu-item.icon`        | wrapper         | The `icon`. Decorative.                                      |
-| every kind of item           | Label       | `menu-item.label`       | `<span>`        | The `children` (for `MenuSubmenu`: the `label`).             |
-| every kind of item           | Description | `menu-item.description` | `<span>`        | Only when `description` is given.                            |
-| every kind of item           | Shortcut    | `menu-item.shortcut`    | `<span>`        | Only when `shortcut` is given.                               |
-| every kind of item           | Trailing    | `menu-item.trailing`    | wrapper         | Only when the `trailing` snippet is given.                   |
-| `MenuSubmenu`                | Chevron     | `menu-item.chevron`     | icon            | Decorative.                                                  |
-| `MenuSubmenu`                | Surface     | `menu`                  | `<div>`         | The nested menu. Same parts as the root menu's surface and list. |
-| `MenuGroup`, `MenuRadioGroup` | Root       | `menu-group`            | `<div>`         |                                                              |
-| `MenuGroup`, `MenuRadioGroup` | Label      | `menu-group.label`      | `<div>`         | Only when `label` is given.                                  |
-| `MenuSeparator`              | Root        | `menu-separator`        | `<div>`         |                                                              |
+| Component                     | Part        | `data-ui`               | Element                       | Notes                                                                                                                                          |
+| ----------------------------- | ----------- | ----------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Menu`                        | Trigger     | —                       | the consumer's                | Rendered by the `trigger` snippet. Not wrapped.                                                                                                |
+| `Menu`                        | Surface     | `menu`                  | `<div>`                       | The root and target element. Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added. |
+| `Menu`                        | List        | `menu.list`             | `<div>`                       | Has the menu role. Holds the items.                                                                                                            |
+| `Menu`                        | Back        | `menu.back`             | `<button>`                    | Sheet presentation only, while a submenu is shown. Sits in the sheet's header.                                                                 |
+| every kind of item            | Root        | `menu-item`             | `<div>`, or `<a>` with `href` | The target element of the item component.                                                                                                      |
+| every kind of item            | Indicator   | `menu-item.indicator`   | icon                          | Checkbox and radio items only. Shows the checked state.                                                                                        |
+| every kind of item            | Icon        | `menu-item.icon`        | wrapper                       | The `icon`. Decorative.                                                                                                                        |
+| every kind of item            | Label       | `menu-item.label`       | `<span>`                      | The `children` (for `MenuSubmenu`: the `label`).                                                                                               |
+| every kind of item            | Description | `menu-item.description` | `<span>`                      | Only when `description` is given.                                                                                                              |
+| every kind of item            | Shortcut    | `menu-item.shortcut`    | `<span>`                      | Only when `shortcut` is given.                                                                                                                 |
+| every kind of item            | Trailing    | `menu-item.trailing`    | wrapper                       | Only when the `trailing` snippet is given.                                                                                                     |
+| `MenuSubmenu`                 | Chevron     | `menu-item.chevron`     | icon                          | Decorative.                                                                                                                                    |
+| `MenuSubmenu`                 | Surface     | `menu`                  | `<div>`                       | The nested menu. Same parts as the root menu's surface and list.                                                                               |
+| `MenuGroup`, `MenuRadioGroup` | Root        | `menu-group`            | `<div>`                       |                                                                                                                                                |
+| `MenuGroup`, `MenuRadioGroup` | Label       | `menu-group.label`      | `<div>`                       | Only when `label` is given.                                                                                                                    |
+| `MenuSeparator`               | Root        | `menu-separator`        | `<div>`                       |                                                                                                                                                |
 
 "Every kind of item" is `MenuItem`, `MenuCheckboxItem`, `MenuRadioItem` and
 the row of a `MenuSubmenu`. They share one set of parts and one recipe and
@@ -93,22 +93,22 @@ menu, it is not the HTML tooltip attribute).
 (`"auto"`), `closeOnEscape`, `closeOnOutsidePress`, `closeOnFocusOut`
 (`true`), `closeOnSelect` (`true`), `keepMounted`.
 
-| Prop       | Type                                | Default | Notes                                                                                             |
-| ---------- | ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| `anchor`   | `HTMLElement \| AnchorRect \| null` | —       | What to attach to when there is no `trigger`, as on [`Popover`](./popover.md).                    |
-| `title`    | `string \| Snippet`                 | —       | Names the menu. Shown only in the sheet presentation, as the sheet's heading (`sheet.title`). Without it the menu is named by its trigger. |
-| `class`    | `ClassValue`                        | —       | Surface.                                                                                          |
-| `classes`  | parts: `list`, `back`               | —       |                                                                                                   |
-| `ref`      | `HTMLDivElement \| null`            | `null`  | Bindable. The surface.                                                                            |
+| Prop      | Type                                | Default | Notes                                                                                                                                      |
+| --------- | ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `anchor`  | `HTMLElement \| AnchorRect \| null` | —       | What to attach to when there is no `trigger`, as on [`Popover`](./popover.md).                                                             |
+| `title`   | `string \| Snippet`                 | —       | Names the menu. Shown only in the sheet presentation, as the sheet's heading (`sheet.title`). Without it the menu is named by its trigger. |
+| `class`   | `ClassValue`                        | —       | Surface.                                                                                                                                   |
+| `classes` | parts: `list`, `back`               | —       |                                                                                                                                            |
+| `ref`     | `HTMLDivElement \| null`            | `null`  | Bindable. The surface.                                                                                                                     |
 
 | Snippet    | Argument          | Notes                                                                                             |
 | ---------- | ----------------- | ------------------------------------------------------------------------------------------------- |
 | `trigger`  | `{ props, open }` | The [trigger contract](../../conventions.md#the-trigger-snippet). Optional when `anchor` is used. |
 | `children` | —                 | Required. The item components.                                                                    |
 
-| Callback       | Arguments                               | Notes                     |
-| -------------- | --------------------------------------- | ------------------------- |
-| `onopenchange` | `(open, { reason: MenuCloseReason })`   | User-caused changes only. |
+| Callback       | Arguments                             | Notes                     |
+| -------------- | ------------------------------------- | ------------------------- |
+| `onopenchange` | `(open, { reason: MenuCloseReason })` | User-caused changes only. |
 
 ### `MenuItem`
 
@@ -116,24 +116,24 @@ Rest props go to the item element. Native handlers pass through;
 activation is handled with `onclick`, which fires for pointer and keyboard
 activation alike.
 
-| Prop            | Type                | Default            | Notes                                                                                     |
-| --------------- | ------------------- | ------------------ | ----------------------------------------------------------------------------------------- |
-| `children`      | `Snippet`           | required           | The label.                                                                                |
-| `icon`          | `IconSource`        | —                  | Leading icon.                                                                             |
-| `description`   | `string \| Snippet` | —                  | A second, muted line.                                                                     |
-| `shortcut`      | `string`            | —                  | A keyboard shortcut shown at the end of the row ("⌘K"). A hint only; it binds no key.     |
-| `tone`          | `MenuItemTone`      | `"neutral"`        | `critical` for destructive actions.                                                       |
-| `disabled`      | `boolean`           | `false`            | Skipped by the keyboard, cannot be activated, stays visible.                              |
-| `href`          | `string`            | —                  | Makes the item a link: an `<a>` with the menu item role. `target`, `rel` and `download` pass through. |
-| `closeOnSelect` | `boolean`           | the menu's         | Whether activating this item closes the menu.                                             |
-| `textValue`     | `string`            | the label's text   | The text used for typeahead, when the label is not plain text.                            |
-| `class`         | `ClassValue`        | —                  | Item root.                                                                                |
-| `classes`       | parts: `icon`, `label`, `description`, `shortcut`, `trailing` | — |                                                              |
-| `ref`           | `HTMLElement \| null` | `null`           | Bindable.                                                                                 |
+| Prop            | Type                                                          | Default          | Notes                                                                                                 |
+| --------------- | ------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| `children`      | `Snippet`                                                     | required         | The label.                                                                                            |
+| `icon`          | `IconSource`                                                  | —                | Leading icon.                                                                                         |
+| `description`   | `string \| Snippet`                                           | —                | A second, muted line.                                                                                 |
+| `shortcut`      | `string`                                                      | —                | A keyboard shortcut shown at the end of the row ("⌘K"). A hint only; it binds no key.                 |
+| `tone`          | `MenuItemTone`                                                | `"neutral"`      | `critical` for destructive actions.                                                                   |
+| `disabled`      | `boolean`                                                     | `false`          | Skipped by the keyboard, cannot be activated, stays visible.                                          |
+| `href`          | `string`                                                      | —                | Makes the item a link: an `<a>` with the menu item role. `target`, `rel` and `download` pass through. |
+| `closeOnSelect` | `boolean`                                                     | the menu's       | Whether activating this item closes the menu.                                                         |
+| `textValue`     | `string`                                                      | the label's text | The text used for typeahead, when the label is not plain text.                                        |
+| `class`         | `ClassValue`                                                  | —                | Item root.                                                                                            |
+| `classes`       | parts: `icon`, `label`, `description`, `shortcut`, `trailing` | —                |                                                                                                       |
+| `ref`           | `HTMLElement \| null`                                         | `null`           | Bindable.                                                                                             |
 
-| Snippet    | Argument | Notes                                                        |
-| ---------- | -------- | ------------------------------------------------------------ |
-| `trailing` | —        | Free content at the end of the row: a badge, a count.        |
+| Snippet    | Argument | Notes                                                 |
+| ---------- | -------- | ----------------------------------------------------- |
+| `trailing` | —        | Free content at the end of the row: a badge, a count. |
 
 ### `MenuCheckboxItem`
 
@@ -143,8 +143,8 @@ As `MenuItem` without `href`, plus:
 | --------- | --------- | ------- | --------- |
 | `checked` | `boolean` | `false` | Bindable. |
 
-| Callback          | Arguments   | Notes                     |
-| ----------------- | ----------- | ------------------------- |
+| Callback          | Arguments       | Notes                     |
+| ----------------- | --------------- | ------------------------- |
 | `oncheckedchange` | `(checked, {})` | User-caused changes only. |
 
 `classes` also has `indicator`.
@@ -153,16 +153,16 @@ As `MenuItem` without `href`, plus:
 
 `MenuRadioGroup`, generic over the value type `V extends Key`:
 
-| Prop       | Type                | Default  | Notes                                             |
-| ---------- | ------------------- | -------- | ------------------------------------------------- |
-| `value`    | `V \| null`         | `null`   | Bindable. The `value` of the chosen item.         |
-| `label`    | `string \| Snippet` | —        | A visible group label; also names the group.      |
-| `children` | `Snippet`           | required | `MenuRadioItem`s.                                 |
-| `class`    | `ClassValue`        | —        |                                                   |
-| `classes`  | parts: `label`      | —        |                                                   |
+| Prop       | Type                | Default  | Notes                                        |
+| ---------- | ------------------- | -------- | -------------------------------------------- |
+| `value`    | `V \| null`         | `null`   | Bindable. The `value` of the chosen item.    |
+| `label`    | `string \| Snippet` | —        | A visible group label; also names the group. |
+| `children` | `Snippet`           | required | `MenuRadioItem`s.                            |
+| `class`    | `ClassValue`        | —        |                                              |
+| `classes`  | parts: `label`      | —        |                                              |
 
-| Callback        | Arguments | Notes                     |
-| --------------- | --------- | ------------------------- |
+| Callback        | Arguments     | Notes                     |
+| --------------- | ------------- | ------------------------- |
 | `onvaluechange` | `(value, {})` | User-caused changes only. |
 
 Rest props go to the group's root. `ref` (`HTMLDivElement | null`,
@@ -174,13 +174,13 @@ which identifies the item within its group. `classes` also has
 
 ### `MenuGroup`
 
-| Prop       | Type                | Default  | Notes                                              |
-| ---------- | ------------------- | -------- | -------------------------------------------------- |
-| `label`    | `string \| Snippet` | —        | Visible; names the group. Without it, pass `aria-label`. |
-| `children` | `Snippet`           | required | Items.                                             |
-| `class`    | `ClassValue`        | —        |                                                    |
-| `classes`  | parts: `label`      | —        |                                                    |
-| `ref`      | `HTMLDivElement \| null` | `null` | Bindable. The root.                               |
+| Prop       | Type                     | Default  | Notes                                                    |
+| ---------- | ------------------------ | -------- | -------------------------------------------------------- |
+| `label`    | `string \| Snippet`      | —        | Visible; names the group. Without it, pass `aria-label`. |
+| `children` | `Snippet`                | required | Items.                                                   |
+| `class`    | `ClassValue`             | —        |                                                          |
+| `classes`  | parts: `label`           | —        |                                                          |
+| `ref`      | `HTMLDivElement \| null` | `null`   | Bindable. The root.                                      |
 
 Rest props go to the group's root.
 
@@ -191,18 +191,18 @@ bindable). Rest props go to the root.
 
 ### `MenuSubmenu`
 
-| Prop          | Type                | Default  | Notes                                                    |
-| ------------- | ------------------- | -------- | -------------------------------------------------------- |
-| `label`       | `string \| Snippet` | required | The text of the row that opens the submenu.              |
-| `icon`        | `IconSource`        | —        |                                                          |
-| `description` | `string \| Snippet` | —        |                                                          |
-| `disabled`    | `boolean`           | `false`  |                                                          |
-| `textValue`   | `string`            | the label's text |                                                  |
-| `open`        | `boolean`           | `false`  | Bindable.                                                |
-| `children`    | `Snippet`           | required | The submenu's items.                                     |
-| `class`       | `ClassValue`        | —        | The row.                                                 |
-| `classes`     | parts: `icon`, `label`, `description`, `chevron`, and `menu` for the nested surface | — |      |
-| `ref`         | `HTMLElement \| null` | `null` | Bindable. The row.                                       |
+| Prop          | Type                                                                                | Default          | Notes                                       |
+| ------------- | ----------------------------------------------------------------------------------- | ---------------- | ------------------------------------------- |
+| `label`       | `string \| Snippet`                                                                 | required         | The text of the row that opens the submenu. |
+| `icon`        | `IconSource`                                                                        | —                |                                             |
+| `description` | `string \| Snippet`                                                                 | —                |                                             |
+| `disabled`    | `boolean`                                                                           | `false`          |                                             |
+| `textValue`   | `string`                                                                            | the label's text |                                             |
+| `open`        | `boolean`                                                                           | `false`          | Bindable.                                   |
+| `children`    | `Snippet`                                                                           | required         | The submenu's items.                        |
+| `class`       | `ClassValue`                                                                        | —                | The row.                                    |
+| `classes`     | parts: `icon`, `label`, `description`, `chevron`, and `menu` for the nested surface | —                |                                             |
+| `ref`         | `HTMLElement \| null`                                                               | `null`           | Bindable. The row.                          |
 
 | Callback       | Arguments            | Notes                     |
 | -------------- | -------------------- | ------------------------- |
@@ -304,33 +304,33 @@ items (a roving tab stop); arrow keys wrap
 
 **Trigger focused, menu closed**
 
-| Key                           | Action                                   |
-| ----------------------------- | ---------------------------------------- |
-| `Enter`, `Space`, `ArrowDown` | Opens; focus on the first enabled item.  |
-| `ArrowUp`                     | Opens; focus on the last enabled item.   |
+| Key                           | Action                                  |
+| ----------------------------- | --------------------------------------- |
+| `Enter`, `Space`, `ArrowDown` | Opens; focus on the first enabled item. |
+| `ArrowUp`                     | Opens; focus on the last enabled item.  |
 
 **Menu open**
 
-| Key                    | Action                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `ArrowDown`, `ArrowUp` | Next or previous enabled item. Wraps.                                                      |
-| `Home`, `End`          | First or last enabled item.                                                                |
-| Printable characters   | Typeahead: the next item whose text starts with what was typed.                            |
+| Key                    | Action                                                                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ArrowDown`, `ArrowUp` | Next or previous enabled item. Wraps.                                                                                                                    |
+| `Home`, `End`          | First or last enabled item.                                                                                                                              |
+| Printable characters   | Typeahead: the next item whose text starts with what was typed.                                                                                          |
 | `Enter`, `Space`       | Activates the focused item: runs it, follows its link, toggles it, or opens its submenu. `Space` is part of a typeahead string while one is being typed. |
-| `ArrowRight`           | On a submenu row: opens the submenu and focuses its first item. Otherwise nothing.         |
-| `ArrowLeft`            | In a submenu: closes it and focuses its row. In the root menu: nothing.                    |
-| `Escape`               | Closes the current level. In the root menu, focus returns to the trigger.                  |
-| `Tab`, `Shift+Tab`     | Closes the whole chain and moves focus on from the trigger.                                |
+| `ArrowRight`           | On a submenu row: opens the submenu and focuses its first item. Otherwise nothing.                                                                       |
+| `ArrowLeft`            | In a submenu: closes it and focuses its row. In the root menu: nothing.                                                                                  |
+| `Escape`               | Closes the current level. In the root menu, focus returns to the trigger.                                                                                |
+| `Tab`, `Shift+Tab`     | Closes the whole chain and moves focus on from the trigger.                                                                                              |
 
 **Sheet presentation**
 
-| Key                    | Action                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `ArrowDown`, `ArrowUp`, `Home`, `End`, printable characters, `Enter`, `Space` | As in the open menu.                |
-| `ArrowRight`           | On a submenu row: shows the submenu's items in place and focuses the first.                |
-| `ArrowLeft`            | In a submenu level: back to the parent level, focus on the row it came from.               |
-| `Tab`, `Shift+Tab`     | Cycle through what the sheet holds: the menu (one tab stop), the back control, the close button. They do not close the sheet. |
-| `Escape`               | In a submenu level: back to the parent level. At the top level: closes the sheet and returns focus to the trigger. |
+| Key                                                                           | Action                                                                                                                        |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ArrowDown`, `ArrowUp`, `Home`, `End`, printable characters, `Enter`, `Space` | As in the open menu.                                                                                                          |
+| `ArrowRight`                                                                  | On a submenu row: shows the submenu's items in place and focuses the first.                                                   |
+| `ArrowLeft`                                                                   | In a submenu level: back to the parent level, focus on the row it came from.                                                  |
+| `Tab`, `Shift+Tab`                                                            | Cycle through what the sheet holds: the menu (one tab stop), the back control, the close button. They do not close the sheet. |
+| `Escape`                                                                      | In a submenu level: back to the parent level. At the top level: closes the sheet and returns focus to the trigger.            |
 
 ## Accessibility
 
@@ -379,12 +379,12 @@ state; to submit a choice with a form, use a form control.
 
 **Recipes**:
 
-| Recipe                  | Keys                                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| `recipes.menu`          | `base`; `presentations.popover` / `presentations.sheet`; `parts.list`, `back`                 |
+| Recipe                  | Keys                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `recipes.menu`          | `base`; `presentations.popover` / `presentations.sheet`; `parts.list`, `back`                                  |
 | `recipes.menuItem`      | `base`; `tones.critical`; `parts.indicator`, `icon`, `label`, `description`, `shortcut`, `trailing`, `chevron` |
-| `recipes.menuGroup`     | `base`; `parts.label`                                                                         |
-| `recipes.menuSeparator` | `base`                                                                                        |
+| `recipes.menuGroup`     | `base`; `parts.label`                                                                                          |
+| `recipes.menuSeparator` | `base`                                                                                                         |
 
 Shared recipes: `popup` and `sheet` for the surface, so a menu matches
 `Popover` and the popup of `Select`; `item` for the rows, so menu items
@@ -411,7 +411,9 @@ match options.
 
   <MenuItem icon={PencilIcon} onclick={edit}>Edit</MenuItem>
   <MenuItem icon={CopyIcon} shortcut="⌘D" onclick={duplicate}>Duplicate</MenuItem>
-  <MenuItem icon={ExternalLinkIcon} href="/orders/{order.id}" target="_blank">Open in new tab</MenuItem>
+  <MenuItem icon={ExternalLinkIcon} href="/orders/{order.id}" target="_blank"
+    >Open in new tab</MenuItem
+  >
   <MenuSeparator />
   <MenuItem icon={TrashIcon} tone="critical" onclick={remove}>Delete</MenuItem>
 </Menu>
@@ -525,8 +527,8 @@ one defined elsewhere as an attribute.
 
 ## Open questions
 
-| #   | Question                                                                                                           | Leaning                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| #   | Question                                                                                                                                      | Leaning                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | MN1 | When opened with a pointer, should focus go to the first item (current) or to the menu surface with no item highlighted, as desktop menus do? | First item, as the focus scope engine says. Try the other in the playground; changing it touches the engine's table. |
-| MN2 | Should checkbox and radio items default to keeping the menu open?                                                  | No. One default for every item is easier to predict; set `closeOnSelect={false}` on the menu.            |
-| MN3 | Should a `MenuItem` whose `onclick` returns a promise show a pending state, as `Button` does?                      | Not in 1.0. The menu closes on activation, so there is nothing left to show the state on.                 |
+| MN2 | Should checkbox and radio items default to keeping the menu open?                                                                             | No. One default for every item is easier to predict; set `closeOnSelect={false}` on the menu.                        |
+| MN3 | Should a `MenuItem` whose `onclick` returns a promise show a pending state, as `Button` does?                                                 | Not in 1.0. The menu closes on activation, so there is nothing left to show the state on.                            |

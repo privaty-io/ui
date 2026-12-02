@@ -1,6 +1,6 @@
 # SearchInput
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new
+Status: Approved · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -13,12 +13,12 @@ consumer's.
 
 Use something else when:
 
-| Need                                                  | Use                                |
-| ----------------------------------------------------- | ---------------------------------- |
-| Suggestions under the field to pick from              | `Combobox`                         |
-| Filtering the options of a select                     | `Select` with `searchable`         |
-| A list of commands found by typing                    | `CommandPalette` (later tier)      |
-| Plain text that is not a search                       | [`TextInput`](./text-input.md)     |
+| Need                                     | Use                            |
+| ---------------------------------------- | ------------------------------ |
+| Suggestions under the field to pick from | `Combobox`                     |
+| Filtering the options of a select        | `Select` with `searchable`     |
+| A list of commands found by typing       | `CommandPalette` (later tier)  |
+| Plain text that is not a search          | [`TextInput`](./text-input.md) |
 
 ## Anatomy
 
@@ -26,15 +26,15 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part     | `data-ui`               | Element    | Notes                                                        |
-| -------- | ----------------------- | ---------- | ------------------------------------------------------------ |
-| Root     | `search-input`          | `<div>`    | The field wrapper. Takes `class`.                            |
-| Control  | `search-input.control`  | `<div>`    | The box.                                                     |
-| Leading  | `search-input.leading`  | wrapper    | The search icon, or the `leading` snippet.                   |
-| Spinner  | `search-input.spinner`  | wrapper    | Takes the icon's place while `loading`.                      |
-| Input    | `search-input.input`    | `<input>`  | The target element.                                          |
-| Trailing | `search-input.trailing` | wrapper    | The `trailing` snippet, for example a shortcut hint.         |
-| Clear    | `search-input.clear`    | `<button>` | Only when `clearable` and there is text.                     |
+| Part     | `data-ui`               | Element    | Notes                                                |
+| -------- | ----------------------- | ---------- | ---------------------------------------------------- |
+| Root     | `search-input`          | `<div>`    | The field wrapper. Takes `class`.                    |
+| Control  | `search-input.control`  | `<div>`    | The box.                                             |
+| Leading  | `search-input.leading`  | wrapper    | The search icon, or the `leading` snippet.           |
+| Spinner  | `search-input.spinner`  | wrapper    | Takes the icon's place while `loading`.              |
+| Input    | `search-input.input`    | `<input>`  | The target element.                                  |
+| Trailing | `search-input.trailing` | wrapper    | The `trailing` snippet, for example a shortcut hint. |
+| Clear    | `search-input.clear`    | `<button>` | Only when `clearable` and there is text.             |
 
 ## API
 
@@ -59,35 +59,35 @@ Not taken: `type` (the component sets it).
 
 **Its own, or different here:**
 
-| Prop           | Type                        | Default        | Notes                                                                                     |
-| -------------- | --------------------------- | -------------- | ----------------------------------------------------------------------------------------- |
-| `value`        | `string`                    | `""`           | Bindable. The search text. `undefined` is read as empty; the component writes `""`.       |
-| `defaultValue` | `string`                    | initial value  | Reset target.                                                                             |
-| `icon`         | `IconSource`                | config `search` | The leading icon.                                                                        |
-| `clearable`    | `boolean`                   | `true`         | Shows a clear button while there is text.                                                 |
-| `loading`      | `boolean`                   | `false`        | Results for the current text are being fetched. See [Loading](#loading).                  |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `trailing`, `clear`, `spinner` | — | |
-| `ref`          | `HTMLInputElement \| null`  | `null`         | Bindable.                                                                                 |
+| Prop           | Type                                                                                                                       | Default         | Notes                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| `value`        | `string`                                                                                                                   | `""`            | Bindable. The search text. `undefined` is read as empty; the component writes `""`. |
+| `defaultValue` | `string`                                                                                                                   | initial value   | Reset target.                                                                       |
+| `icon`         | `IconSource`                                                                                                               | config `search` | The leading icon.                                                                   |
+| `clearable`    | `boolean`                                                                                                                  | `true`          | Shows a clear button while there is text.                                           |
+| `loading`      | `boolean`                                                                                                                  | `false`         | Results for the current text are being fetched. See [Loading](#loading).            |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `trailing`, `clear`, `spinner` | —               |                                                                                     |
+| `ref`          | `HTMLInputElement \| null`                                                                                                 | `null`          | Bindable.                                                                           |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                                        |
-| ---------- | -------- | ------------------------------------------------------------ |
-| `leading`  | —        | Replaces the search icon.                                    |
-| `trailing` | —        | Content after the text, before the clear button.             |
+| Snippet    | Argument | Notes                                            |
+| ---------- | -------- | ------------------------------------------------ |
+| `leading`  | —        | Replaces the search icon.                        |
+| `trailing` | —        | Content after the text, before the clear button. |
 
 ### Callbacks
 
-| Callback        | Arguments                                    | Notes                                                    |
-| --------------- | -------------------------------------------- | -------------------------------------------------------- |
-| `onvaluechange` | `(value, { reason: "input" \| "clear" })`    | On every edit. Use it to filter as the user types.       |
-| `onvaluecommit` | `(value, { reason: "enter" \| "clear" })`    | On `Enter` and when cleared. Use it to run a search.     |
+| Callback        | Arguments                                 | Notes                                                |
+| --------------- | ----------------------------------------- | ---------------------------------------------------- |
+| `onvaluechange` | `(value, { reason: "input" \| "clear" })` | On every edit. Use it to filter as the user types.   |
+| `onvaluecommit` | `(value, { reason: "enter" \| "clear" })` | On `Enter` and when cleared. Use it to run a search. |
 
 ### Exported methods
 
-| Method    | Notes               |
-| --------- | ------------------- |
-| `focus()` | Focuses the input.  |
+| Method    | Notes              |
+| --------- | ------------------ |
+| `focus()` | Focuses the input. |
 
 ## Behavior
 
@@ -157,11 +157,11 @@ always floated.
 
 The native single-line text keys, plus:
 
-| Key                | Action                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `Enter`            | Commits. Inside a form it then submits the form, as a native input does.            |
-| `Escape`           | With text: clears and commits `""`. Without text: not handled.                      |
-| `Tab`, `Shift+Tab` | Moves focus on. The clear button is skipped. Does not commit.                       |
+| Key                | Action                                                                   |
+| ------------------ | ------------------------------------------------------------------------ |
+| `Enter`            | Commits. Inside a form it then submits the form, as a native input does. |
+| `Escape`           | With text: clears and commits `""`. Without text: not handled.           |
+| `Tab`, `Shift+Tab` | Moves focus on. The clear button is skipped. Does not commit.            |
 
 ## Accessibility
 
@@ -222,12 +222,7 @@ Shared recipes: `field`, `control`.
 />
 
 <!-- Search a server on Enter -->
-<SearchInput
-  label="Search orders"
-  bind:value={text}
-  loading={searching}
-  onvaluecommit={search}
-/>
+<SearchInput label="Search orders" bind:value={text} loading={searching} onvaluecommit={search} />
 ```
 
 ```svelte
@@ -239,8 +234,8 @@ Shared recipes: `field`, `control`.
 
 ## Decisions
 
-- **The text is `value`, not `query`.** `query` is the search text *of a
-  chooser* (`Select`, `Combobox`), which also has a `value` of its own.
+- **The text is `value`, not `query`.** `query` is the search text _of a
+  chooser_ (`Select`, `Combobox`), which also has a `value` of its own.
   Here the text is the control's value.
 - **Commit on `Enter` and on clear, not on blur.** This departs from the
   typed-input rule in
@@ -287,6 +282,6 @@ Shared recipes: `field`, `control`.
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| SI1 | Should it offer a commit after a pause in typing (a `commitDelay` in milliseconds), so live server search is one prop? | Not in 1.0. Add it if the tables and query packages end up writing the same debounce twice.   |
+| #   | Question                                                                                                               | Leaning                                                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| SI1 | Should it offer a commit after a pause in typing (a `commitDelay` in milliseconds), so live server search is one prop? | Not in 1.0. Add it if the tables and query packages end up writing the same debounce twice. |

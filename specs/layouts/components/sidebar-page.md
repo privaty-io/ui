@@ -1,6 +1,6 @@
 # SidebarPage
 
-Status: In review · Tier 1.0 · Phase L3 · v0: `SidebarPage`, rebuilt
+Status: Approved · Tier 1.0 · Phase L3 · v0: `SidebarPage`, rebuilt
 without the resizable split
 
 ## Purpose
@@ -11,31 +11,31 @@ the sidebar persists while the routes below it change.
 
 The sidebar has three forms and is never simply gone:
 
-| Where                         | Form                                                                  |
-| ----------------------------- | --------------------------------------------------------------------- |
-| Large screen, expanded        | A full-width column beside the content.                               |
-| Large screen, collapsed       | A narrow rail of icons.                                               |
-| Compact viewport              | A core [`Drawer`](../../core/components/drawer.md), opened by a toggle. |
+| Where                   | Form                                                                    |
+| ----------------------- | ----------------------------------------------------------------------- |
+| Large screen, expanded  | A full-width column beside the content.                                 |
+| Large screen, collapsed | A narrow rail of icons.                                                 |
+| Compact viewport        | A core [`Drawer`](../../core/components/drawer.md), opened by a toggle. |
 
 Use something else when:
 
-| Need                                             | Use                                              |
-| ------------------------------------------------ | ------------------------------------------------ |
-| No side navigation                               | [`Page`](page.md)                                |
-| A list of records beside the chosen one          | [`ListDetailPage`](list-detail-page.md)          |
-| A panel that slides over the page on demand      | Core `Drawer`                                    |
-| A sidebar the user can drag to resize            | Not in the default scaffolds (D5); see [LY2](../README.md#open-questions) |
+| Need                                        | Use                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| No side navigation                          | [`Page`](page.md)                                                         |
+| A list of records beside the chosen one     | [`ListDetailPage`](list-detail-page.md)                                   |
+| A panel that slides over the page on demand | Core `Drawer`                                                             |
+| A sidebar the user can drag to resize       | Not in the default scaffolds (D5); see [LY2](../README.md#open-questions) |
 
 ## Anatomy
 
-| Part    | `data-ui`              | Element                            | Notes                                                                 |
-| ------- | ---------------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| Root    | `sidebar-page`         | `<div>`                            | The target element. A row.                                            |
-| Sidebar | `sidebar-page.sidebar` | core `Tile`                        | A column holding the toggle and the `sidebar` snippet. Not on a compact viewport. |
-| Toggle  | `sidebar-page.toggle`  | [`SidebarToggle`](sidebar-toggle.md) | At the top of the sidebar. Only when `collapsible`.                 |
-| Bar     | `sidebar-page.bar`     | core `Tile`                        | Compact viewport only, above the main area. Holds a toggle and the `bar` snippet. Unless `compactBar` is off. |
-| Main    | `sidebar-page.main`    | core `Tile`; a `<div>` with `bare` | Holds `children`. The main landmark, unless `bare`.                   |
-| Drawer  | `sidebar-page.drawer`  | core `Drawer`                      | Compact viewport only. Holds the `sidebar` snippet while open.        |
+| Part    | `data-ui`              | Element                              | Notes                                                                                                         |
+| ------- | ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Root    | `sidebar-page`         | `<div>`                              | The target element. A row.                                                                                    |
+| Sidebar | `sidebar-page.sidebar` | core `Tile`                          | A column holding the toggle and the `sidebar` snippet. Not on a compact viewport.                             |
+| Toggle  | `sidebar-page.toggle`  | [`SidebarToggle`](sidebar-toggle.md) | At the top of the sidebar. Only when `collapsible`.                                                           |
+| Bar     | `sidebar-page.bar`     | core `Tile`                          | Compact viewport only, above the main area. Holds a toggle and the `bar` snippet. Unless `compactBar` is off. |
+| Main    | `sidebar-page.main`    | core `Tile`; a `<div>` with `bare`   | Holds `children`. The main landmark, unless `bare`.                                                           |
+| Drawer  | `sidebar-page.drawer`  | core `Drawer`                        | Compact viewport only. Holds the `sidebar` snippet while open.                                                |
 
 ## API
 
@@ -55,35 +55,35 @@ type SidebarPageCloseReason =
 
 Rest props go to the root.
 
-| Prop          | Type                  | Default  | Notes                                                                                               |
-| ------------- | --------------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `collapsed`   | `boolean`             | `false`  | Bindable. The sidebar is a rail. Applies on large screens only.                                     |
-| `collapsible` | `boolean`             | `true`   | Whether the sidebar can collapse to a rail. Shows the built-in toggle.                              |
-| `open`        | `boolean`             | `false`  | Bindable. The sidebar drawer is open. Applies on a compact viewport only.                           |
-| `side`        | `"left" \| "right"`   | `"left"` | Which edge the sidebar is on. The drawer opens from the same edge.                                  |
-| `compactBar`  | `boolean`             | `true`   | On a compact viewport, shows a bar with the toggle above the main area. See [Behavior](#the-toggle-on-a-compact-viewport). |
-| `bare`        | `boolean`             | `false`  | No main tile: `children` are rendered straight into the main area, for another scaffold placed inside. |
-| `children`    | `Snippet`             | required | The main content.                                                                                   |
-| `class`       | `ClassValue`          | —        | Root.                                                                                               |
-| `classes`     | parts: `sidebar`, `toggle`, `bar`, `main`, `drawer` | — |                                                                            |
-| `ref`         | `HTMLDivElement \| null` | `null` | Bindable.                                                                                           |
+| Prop          | Type                                                | Default  | Notes                                                                                                                      |
+| ------------- | --------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `collapsed`   | `boolean`                                           | `false`  | Bindable. The sidebar is a rail. Applies on large screens only.                                                            |
+| `collapsible` | `boolean`                                           | `true`   | Whether the sidebar can collapse to a rail. Shows the built-in toggle.                                                     |
+| `open`        | `boolean`                                           | `false`  | Bindable. The sidebar drawer is open. Applies on a compact viewport only.                                                  |
+| `side`        | `"left" \| "right"`                                 | `"left"` | Which edge the sidebar is on. The drawer opens from the same edge.                                                         |
+| `compactBar`  | `boolean`                                           | `true`   | On a compact viewport, shows a bar with the toggle above the main area. See [Behavior](#the-toggle-on-a-compact-viewport). |
+| `bare`        | `boolean`                                           | `false`  | No main tile: `children` are rendered straight into the main area, for another scaffold placed inside.                     |
+| `children`    | `Snippet`                                           | required | The main content.                                                                                                          |
+| `class`       | `ClassValue`                                        | —        | Root.                                                                                                                      |
+| `classes`     | parts: `sidebar`, `toggle`, `bar`, `main`, `drawer` | —        |                                                                                                                            |
+| `ref`         | `HTMLDivElement \| null`                            | `null`   | Bindable.                                                                                                                  |
 
 ### Snippets
 
 Each works inline or as an attribute.
 
-| Snippet    | Argument                         | Notes                                                                                                   |
-| ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Snippet    | Argument                         | Notes                                                                                                                                 |
+| ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `sidebar`  | `{ collapsed, inDrawer, close }` | Required. The sidebar's content. `collapsed`: it is a rail. `inDrawer`: it is being shown in the drawer. `close()` closes the drawer. |
-| `children` | —                                | Required. The main content.                                                                             |
-| `bar`      | —                                | Optional. Content of the compact bar after the toggle: a section name, a logo.                          |
+| `children` | —                                | Required. The main content.                                                                                                           |
+| `bar`      | —                                | Optional. Content of the compact bar after the toggle: a section name, a logo.                                                        |
 
 ### Callbacks
 
-| Callback            | Arguments                                    | Notes                                              |
-| ------------------- | -------------------------------------------- | -------------------------------------------------- |
-| `oncollapsedchange` | `(collapsed, {})`                            | The user collapsed or expanded the sidebar.        |
-| `onopenchange`      | `(open, { reason: SidebarPageCloseReason })` | The user opened or closed the drawer.              |
+| Callback            | Arguments                                    | Notes                                       |
+| ------------------- | -------------------------------------------- | ------------------------------------------- |
+| `oncollapsedchange` | `(collapsed, {})`                            | The user collapsed or expanded the sidebar. |
+| `onopenchange`      | `(open, { reason: SidebarPageCloseReason })` | The user opened or closed the drawer.       |
 
 ### Exported methods
 
@@ -158,11 +158,11 @@ rendered inside (a `Page`, a `ListDetailPage`) brings both. Without
 
 ## Keyboard
 
-| Where                    | Key                | Action                                                             |
-| ------------------------ | ------------------ | ------------------------------------------------------------------ |
-| Toggle                   | `Enter`, `Space`   | Collapses or expands the sidebar; on a compact viewport, opens the drawer. |
-| Drawer                   | `Escape`           | Closes it and returns focus to the toggle.                         |
-| Drawer                   | `Tab`, `Shift+Tab` | Cycles within the drawer.                                          |
+| Where  | Key                | Action                                                                     |
+| ------ | ------------------ | -------------------------------------------------------------------------- |
+| Toggle | `Enter`, `Space`   | Collapses or expands the sidebar; on a compact viewport, opens the drawer. |
+| Drawer | `Escape`           | Closes it and returns focus to the toggle.                                 |
+| Drawer | `Tab`, `Shift+Tab` | Cycles within the drawer.                                                  |
 
 Tab order on a large screen follows the visual order: sidebar, then main
 area (reversed for `side="right"`).
@@ -298,8 +298,8 @@ None.
 
 ## Open questions
 
-| #    | Question                                                                                           | Leaning                                                                                             |
-| ---- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| LY17 | Should there be a keyboard shortcut for the toggle?                                                 | Not built in. Application-wide shortcuts belong to the project; it can bind `collapsed` and add one. |
-| LY18 | Should a second sidebar on the opposite edge (v0's cut "rail" region) be supported?                 | Not in 1.0. A `SidebarPage` nested in another's `bare` main area with `side="right"` already allows it. |
-| LY19 | On a large screen, should hovering the rail temporarily expand the sidebar?                         | No. It is a hover-only feature with no touch or keyboard equivalent.                                 |
+| #    | Question                                                                            | Leaning                                                                                                 |
+| ---- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| LY17 | Should there be a keyboard shortcut for the toggle?                                 | Not built in. Application-wide shortcuts belong to the project; it can bind `collapsed` and add one.    |
+| LY18 | Should a second sidebar on the opposite edge (v0's cut "rail" region) be supported? | Not in 1.0. A `SidebarPage` nested in another's `bare` main area with `side="right"` already allows it. |
+| LY19 | On a large screen, should hovering the rail temporarily expand the sidebar?         | No. It is a hover-only feature with no touch or keyboard equivalent.                                    |

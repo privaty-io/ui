@@ -1,6 +1,6 @@
 # PasswordInput
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new (v0: `Input` with
+Status: Approved · Tier 1.0 · Phase 2 · v0: new (v0: `Input` with
 `type="password"`)
 
 ## Purpose
@@ -10,10 +10,10 @@ show what was typed.
 
 Use something else when:
 
-| Need                                         | Use                              |
-| -------------------------------------------- | -------------------------------- |
-| Text that is not secret                      | [`TextInput`](./text-input.md)   |
-| A short numeric code, one box per character  | `PinInput` (later tier)          |
+| Need                                        | Use                            |
+| ------------------------------------------- | ------------------------------ |
+| Text that is not secret                     | [`TextInput`](./text-input.md) |
+| A short numeric code, one box per character | `PinInput` (later tier)        |
 
 ## Anatomy
 
@@ -21,13 +21,13 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part    | `data-ui`                | Element    | Notes                                               |
-| ------- | ------------------------ | ---------- | --------------------------------------------------- |
-| Root    | `password-input`         | `<div>`    | The field wrapper. Takes `class`.                   |
-| Control | `password-input.control` | `<div>`    | The box.                                            |
-| Leading | `password-input.leading` | wrapper    | The `icon`, or the `leading` snippet.               |
-| Input   | `password-input.input`   | `<input>`  | The target element.                                 |
-| Reveal  | `password-input.reveal`  | `<button>` | The show/hide toggle. Only when `revealable`.       |
+| Part    | `data-ui`                | Element    | Notes                                         |
+| ------- | ------------------------ | ---------- | --------------------------------------------- |
+| Root    | `password-input`         | `<div>`    | The field wrapper. Takes `class`.             |
+| Control | `password-input.control` | `<div>`    | The box.                                      |
+| Leading | `password-input.leading` | wrapper    | The `icon`, or the `leading` snippet.         |
+| Input   | `password-input.input`   | `<input>`  | The target element.                           |
+| Reveal  | `password-input.reveal`  | `<button>` | The show/hide toggle. Only when `revealable`. |
 
 ## API
 
@@ -53,36 +53,36 @@ Not taken: `trailing` (the end of the box belongs to the toggle) and
 
 **Its own:**
 
-| Prop           | Type                        | Default       | Notes                                                                                  |
-| -------------- | --------------------------- | ------------- | -------------------------------------------------------------------------------------- |
-| `value`        | `string`                    | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.                     |
-| `defaultValue` | `string`                    | initial value | Reset target.                                                                          |
-| `revealed`     | `boolean`                   | `false`       | Bindable. Whether the text is shown in the clear.                                      |
-| `revealable`   | `boolean`                   | `true`        | Whether the toggle is offered at all.                                                  |
-| `autocomplete` | `"current-password" \| "new-password" \| "one-time-code" \| "off"` | — | The HTML attribute. Should always be given; see [Autofill](#autofill). |
-| `maxlength`    | `number`                    | —             | Enforced by the control, as on [`TextInput`](./text-input.md#length-limit); the native `minlength` is never rendered. |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `reveal` | — | |
-| `ref`          | `HTMLInputElement \| null`  | `null`        | Bindable.                                                                              |
+| Prop           | Type                                                                                                 | Default       | Notes                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `value`        | `string`                                                                                             | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.                                                    |
+| `defaultValue` | `string`                                                                                             | initial value | Reset target.                                                                                                         |
+| `revealed`     | `boolean`                                                                                            | `false`       | Bindable. Whether the text is shown in the clear.                                                                     |
+| `revealable`   | `boolean`                                                                                            | `true`        | Whether the toggle is offered at all.                                                                                 |
+| `autocomplete` | `"current-password" \| "new-password" \| "one-time-code" \| "off"`                                   | —             | The HTML attribute. Should always be given; see [Autofill](#autofill).                                                |
+| `maxlength`    | `number`                                                                                             | —             | Enforced by the control, as on [`TextInput`](./text-input.md#length-limit); the native `minlength` is never rendered. |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `reveal` | —             |                                                                                                                       |
+| `ref`          | `HTMLInputElement \| null`                                                                           | `null`        | Bindable.                                                                                                             |
 
 ### Snippets
 
-| Snippet   | Argument | Notes                          |
-| --------- | -------- | ------------------------------ |
-| `leading` | —        | Content before the text.       |
+| Snippet   | Argument | Notes                    |
+| --------- | -------- | ------------------------ |
+| `leading` | —        | Content before the text. |
 
 ### Callbacks
 
-| Callback           | Arguments                                 | Notes                                                |
-| ------------------ | ----------------------------------------- | ---------------------------------------------------- |
-| `onvaluechange`    | `(value, { reason: "input" })`            | On every edit.                                       |
-| `onvaluecommit`    | `(value, { reason: "blur" \| "enter" })`  | On `Enter` and blur, if changed since the last commit. |
-| `onrevealedchange` | `(revealed, {})`                          | When the user toggles.                               |
+| Callback           | Arguments                                | Notes                                                  |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------ |
+| `onvaluechange`    | `(value, { reason: "input" })`           | On every edit.                                         |
+| `onvaluecommit`    | `(value, { reason: "blur" \| "enter" })` | On `Enter` and blur, if changed since the last commit. |
+| `onrevealedchange` | `(revealed, {})`                         | When the user toggles.                                 |
 
 ### Exported methods
 
-| Method    | Notes               |
-| --------- | ------------------- |
-| `focus()` | Focuses the input.  |
+| Method    | Notes              |
+| --------- | ------------------ |
+| `focus()` | Focuses the input. |
 
 ## Behavior
 
@@ -139,12 +139,12 @@ box.
 
 ## Keyboard
 
-| Where  | Key                | Action                                                                 |
-| ------ | ------------------ | ---------------------------------------------------------------------- |
-| Input  | `Enter`            | Commits. Inside a form it then submits the form.                       |
-| Input  | `Tab`              | Moves to the toggle.                                                   |
-| Toggle | `Enter`, `Space`   | Shows or hides the text.                                               |
-| Toggle | `Tab`              | Moves focus on.                                                        |
+| Where  | Key              | Action                                           |
+| ------ | ---------------- | ------------------------------------------------ |
+| Input  | `Enter`          | Commits. Inside a form it then submits the form. |
+| Input  | `Tab`            | Moves to the toggle.                             |
+| Toggle | `Enter`, `Space` | Shows or hides the text.                         |
+| Toggle | `Tab`            | Moves focus on.                                  |
 
 The toggle is a tab stop: showing a password has no key on the input
 itself ([field engine](../engines/field.md#box-controls)).
@@ -264,7 +264,7 @@ Shared recipes: `field`, `control`.
 
 ## Open questions
 
-| #   | Question                                                                          | Leaning                                                                          |
-| --- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| PW1 | Should it warn when Caps Lock is on?                                              | Yes, as a small hint under the box, but after 1.0. It needs a label and a decision on where it sits next to the error. |
-| PW2 | Should `revealed` also reset to `false` when the field loses focus?               | No. Checking what you typed and then tabbing to "Sign in" is the normal flow; submit already masks it. |
+| #   | Question                                                            | Leaning                                                                                                                |
+| --- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| PW1 | Should it warn when Caps Lock is on?                                | Yes, as a small hint under the box, but after 1.0. It needs a label and a decision on where it sits next to the error. |
+| PW2 | Should `revealed` also reset to `false` when the field loses focus? | No. Checking what you typed and then tabbing to "Sign in" is the normal flow; submit already masks it.                 |

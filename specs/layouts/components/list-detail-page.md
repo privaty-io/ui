@@ -1,6 +1,6 @@
 # ListDetailPage
 
-Status: In review · Tier 1.0 · Phase L3 · v0: `ListDetail`, rebuilt without
+Status: Approved · Tier 1.0 · Phase L3 · v0: `ListDetail`, rebuilt without
 the resizable split
 
 ## Purpose
@@ -15,22 +15,22 @@ is chosen and what the detail shows are the project's.
 
 Use something else when:
 
-| Need                                            | Use                                             |
-| ----------------------------------------------- | ----------------------------------------------- |
-| Navigation beside a page                        | [`SidebarPage`](sidebar-page.md)                |
-| A table whose rows open in place                | The tables package                              |
-| The detail as a temporary panel over the list   | Core [`Drawer`](../../core/components/drawer.md) |
-| Two panes the user can resize                   | Not in the default scaffolds (D5); see [LY2](../README.md#open-questions) |
+| Need                                          | Use                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| Navigation beside a page                      | [`SidebarPage`](sidebar-page.md)                                          |
+| A table whose rows open in place              | The tables package                                                        |
+| The detail as a temporary panel over the list | Core [`Drawer`](../../core/components/drawer.md)                          |
+| Two panes the user can resize                 | Not in the default scaffolds (D5); see [LY2](../README.md#open-questions) |
 
 ## Anatomy
 
-| Part   | `data-ui`                 | Element     | Notes                                                              |
-| ------ | ------------------------- | ----------- | ------------------------------------------------------------------ |
-| Root   | `list-detail-page`        | `<div>`     | The target element. The main landmark. A row.                      |
-| List   | `list-detail-page.list`   | core `Tile` | Holds `listTitle` and the `list` snippet. Scrolls.                 |
-| Detail | `list-detail-page.detail` | core `Tile` | Holds the back control, `detailTitle` and the `detail` snippet. Scrolls. |
-| Back   | `list-detail-page.back`   | core `Link` with `backHref`, else a button; icon only | Compact viewport only, at the top of the detail pane. |
-| Empty  | `list-detail-page.empty`  | `<div>`     | In the detail pane while no detail is open. Large screens only.    |
+| Part   | `data-ui`                 | Element                                               | Notes                                                                    |
+| ------ | ------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Root   | `list-detail-page`        | `<div>`                                               | The target element. The main landmark. A row.                            |
+| List   | `list-detail-page.list`   | core `Tile`                                           | Holds `listTitle` and the `list` snippet. Scrolls.                       |
+| Detail | `list-detail-page.detail` | core `Tile`                                           | Holds the back control, `detailTitle` and the `detail` snippet. Scrolls. |
+| Back   | `list-detail-page.back`   | core `Link` with `backHref`, else a button; icon only | Compact viewport only, at the top of the detail pane.                    |
+| Empty  | `list-detail-page.empty`  | `<div>`                                               | In the detail pane while no detail is open. Large screens only.          |
 
 ## API
 
@@ -44,31 +44,31 @@ type ListDetailPageCloseReason = "back";
 
 Rest props go to the root.
 
-| Prop          | Type                     | Default | Notes                                                                                          |
-| ------------- | ------------------------ | ------- | ---------------------------------------------------------------------------------------------- |
-| `open`        | `boolean`                | `false` | Bindable. A detail is being shown. On a compact viewport it decides which pane is visible.     |
-| `listTitle`   | `string \| Snippet`      | —       | Heading of the list pane, and the page's `<h1>`.                                               |
-| `detailTitle` | `string \| Snippet`      | —       | Heading of the detail pane.                                                                    |
-| `backHref`    | `string`                 | —       | Makes the back control a link to this address. Without it, the back control sets `open` to `false`. |
-| `class`       | `ClassValue`             | —       | Root.                                                                                          |
-| `classes`     | parts: `list`, `detail`, `back`, `empty` | — |                                                                                      |
-| `ref`         | `HTMLDivElement \| null` | `null`  | Bindable.                                                                                      |
+| Prop          | Type                                     | Default | Notes                                                                                               |
+| ------------- | ---------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`                                | `false` | Bindable. A detail is being shown. On a compact viewport it decides which pane is visible.          |
+| `listTitle`   | `string \| Snippet`                      | —       | Heading of the list pane, and the page's `<h1>`.                                                    |
+| `detailTitle` | `string \| Snippet`                      | —       | Heading of the detail pane.                                                                         |
+| `backHref`    | `string`                                 | —       | Makes the back control a link to this address. Without it, the back control sets `open` to `false`. |
+| `class`       | `ClassValue`                             | —       | Root.                                                                                               |
+| `classes`     | parts: `list`, `detail`, `back`, `empty` | —       |                                                                                                     |
+| `ref`         | `HTMLDivElement \| null`                 | `null`  | Bindable.                                                                                           |
 
 ### Snippets
 
 Each works inline or as an attribute.
 
-| Snippet  | Argument    | Notes                                                                                     |
-| -------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `list`   | —           | Required. The entries to pick from.                                                       |
-| `detail` | `{ close }` | Required. The chosen entry. Rendered while `open`. `close()` goes back to the list.       |
+| Snippet  | Argument    | Notes                                                                                                                      |
+| -------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `list`   | —           | Required. The entries to pick from.                                                                                        |
+| `detail` | `{ close }` | Required. The chosen entry. Rendered while `open`. `close()` goes back to the list.                                        |
 | `empty`  | —           | Optional. Shown in the detail pane while nothing is open. Default: a core `EmptyState` with `labels.listDetailPage.empty`. |
 
 ### Callbacks
 
-| Callback       | Arguments                                       | Notes                                                            |
-| -------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
-| `onopenchange` | `(open, { reason: ListDetailPageCloseReason })` | The user went back to the list. Opening is done by the project.  |
+| Callback       | Arguments                                       | Notes                                                           |
+| -------------- | ----------------------------------------------- | --------------------------------------------------------------- |
+| `onopenchange` | `(open, { reason: ListDetailPageCloseReason })` | The user went back to the list. Opening is done by the project. |
 
 ### Exported methods
 
@@ -127,10 +127,10 @@ pane `open` selects. `open` itself is never changed by a resize.
 
 ## Keyboard
 
-| Where                           | Key              | Action                                   |
-| ------------------------------- | ---------------- | ---------------------------------------- |
-| Back control (compact viewport) | `Enter`          | Goes back to the list.                   |
-| Back control, button form       | `Space`          | The same.                                |
+| Where                           | Key     | Action                 |
+| ------------------------------- | ------- | ---------------------- |
+| Back control (compact viewport) | `Enter` | Goes back to the list. |
+| Back control, button form       | `Space` | The same.              |
 
 Everything else belongs to the content. On a large screen, tab order is
 the list, then the detail.
@@ -177,7 +177,13 @@ recipe.
 <ListDetailPage bind:open listTitle="Orders" detailTitle={selected?.id}>
   {#snippet list()}
     {#each orders as order (order.id)}
-      <Button variant="ghost" onclick={() => { selectedId = order.id; open = true; }}>
+      <Button
+        variant="ghost"
+        onclick={() => {
+          selectedId = order.id;
+          open = true;
+        }}
+      >
         {order.id} · {order.customer}
       </Button>
     {/each}
@@ -258,7 +264,7 @@ recipe.
 
 ## Open questions
 
-| #    | Question                                                                                                      | Leaning                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| LY20 | Should `Escape` in the detail pane go back on a compact viewport?                                              | No. It is not a layer; `Escape` belongs to the overlays and fields inside the detail.                 |
-| LY21 | Should the detail pane have a medium-width form (a wide overlay over the list) between the two arrangements?   | No in 1.0. Two arrangements at one breakpoint are predictable; a third is a project's own layout.      |
+| #    | Question                                                                                                     | Leaning                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| LY20 | Should `Escape` in the detail pane go back on a compact viewport?                                            | No. It is not a layer; `Escape` belongs to the overlays and fields inside the detail.             |
+| LY21 | Should the detail pane have a medium-width form (a wide overlay over the list) between the two arrangements? | No in 1.0. Two arrangements at one breakpoint are predictable; a third is a project's own layout. |

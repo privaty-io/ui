@@ -1,11 +1,11 @@
 # Theme switching
 
-Status: In review · Tier 1.0 · Phase 0 · v0: exists; extended to named
+Status: Approved · Tier 1.0 · Phase 0 · v0: exists; extended to named
 themes and nesting
 
 Choosing which theme is active: the user's preference, where it is stored,
 how the page avoids flashing the wrong theme, and how a switch is applied.
-What a theme *is* (a named set of token values) is in
+What a theme _is_ (a named set of token values) is in
 [tokens](tokens.md#themes).
 
 ## Model
@@ -25,29 +25,57 @@ What a theme *is* (a named set of token values) is in
 
 ## API
 
-| Export                  | Kind      | What it is                                                                                           |
-| ----------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
-| `ThemeProvider`         | component | Mounted once in the root layout. Applies the preference to the root element, follows the operating system while on `system`, and stores the preference. |
-| `ThemeToggle`           | component | A ready-made button that cycles through the preferences.                                             |
-| `theme`                 | state     | `theme.preference` (read and write) and `theme.resolved` (read).                                     |
-| `switchTheme`           | function  | Runs a restyle of the whole page as one atomic change.                                               |
-| `themeHtmlAttributes`   | function  | The attribute string a server hook puts on `<html>` for a given preference.                          |
-| `themeInitScript`       | function  | Source of the script that sets the attributes before first paint.                                    |
-| `parseThemePreference`  | function  | Turns a stored string into a valid preference; anything unknown becomes `system`.                    |
-| `readThemeCookie`       | function  | Reads the stored preference in the browser.                                                          |
-| `defaultThemeCookie`    | constant  | `"theme-preference"`.                                                                                |
+| Export                 | Kind      | What it is                                                                                                                                              |
+| ---------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ThemeProvider`        | component | Mounted once in the root layout. Applies the preference to the root element, follows the operating system while on `system`, and stores the preference. |
+| `ThemeToggle`          | component | A ready-made button that cycles through the preferences.                                                                                                |
+| `theme`                | state     | `theme.preference` (read and write) and `theme.resolved` (read).                                                                                        |
+| `switchTheme`          | function  | Runs a restyle of the whole page as one atomic change.                                                                                                  |
+| `themeHtmlAttributes`  | function  | The attribute string a server hook puts on `<html>` for a given preference.                                                                             |
+| `themeInitScript`      | function  | Source of the script that sets the attributes before first paint.                                                                                       |
+| `parseThemePreference` | function  | Turns a stored string into a valid preference; anything unknown becomes `system`.                                                                       |
+| `readThemeCookie`      | function  | Reads the stored preference in the browser.                                                                                                             |
+| `defaultThemeCookie`   | constant  | `"theme-preference"`.                                                                                                                                   |
+
+Signatures the table leaves open:
+
+```ts
+interface ThemeOptions {
+  themes?: readonly string[];
+  systemLight?: string;
+  systemDark?: string;
+  cookie?: string;
+}
+
+function themeHtmlAttributes(preference: ThemePreference): string;
+function themeInitScript(options?: ThemeOptions): string;
+function parseThemePreference(
+  value: string | null | undefined,
+  themes?: readonly string[],
+): ThemePreference;
+function readThemeCookie(cookie?: string, themes?: readonly string[]): ThemePreference;
+```
+
+- A project with themes or a cookie of its own gives `themeInitScript`,
+  `parseThemePreference` and `readThemeCookie` the same values it gives
+  `ThemeProvider`. With none given they know `light` and `dark` and the
+  default cookie.
+- `theme.preferences` lists what a toggle steps through: `system`, then
+  each theme.
+- `theme.resolved` is `undefined` on the server. Setting `theme.preference`
+  on the server does nothing: the state is shared by every request there.
 
 ### `ThemeProvider`
 
 Renders nothing visible. Rest props: none.
 
-| Prop          | Type                | Default               | Notes                                                                                         |
-| ------------- | ------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| `themes`      | `readonly string[]` | `["light", "dark"]`   | The selectable themes, in toggle order.                                                       |
-| `systemLight` | `string`            | `"light"`             | What `system` resolves to when the operating system asks for light.                           |
-| `systemDark`  | `string`            | `"dark"`              | The same for dark.                                                                            |
-| `cookie`      | `string`            | `defaultThemeCookie`  | Name of the cookie. The server hook and the init script must use the same one.                |
-| `headScript`  | `boolean`           | `true`                | Emits the pre-paint script into the document head. Turn off under a strict content security policy and place `themeInitScript()` by hand with a nonce. |
+| Prop          | Type                | Default              | Notes                                                                                                                                                  |
+| ------------- | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `themes`      | `readonly string[]` | `["light", "dark"]`  | The selectable themes, in toggle order.                                                                                                                |
+| `systemLight` | `string`            | `"light"`            | What `system` resolves to when the operating system asks for light.                                                                                    |
+| `systemDark`  | `string`            | `"dark"`             | The same for dark.                                                                                                                                     |
+| `cookie`      | `string`            | `defaultThemeCookie` | Name of the cookie. The server hook and the init script must use the same one.                                                                         |
+| `headScript`  | `boolean`           | `true`               | Emits the pre-paint script into the document head. Turn off under a strict content security policy and place `themeInitScript()` by hand with a nonce. |
 
 ### `ThemeToggle`
 
@@ -55,11 +83,11 @@ An [`IconButton`](../components/icon-button.md) that steps to the next
 preference: `system`, then each theme in order. Rest props go to the
 button.
 
-| Prop      | Type                           | Default                       | Notes                                              |
-| --------- | ------------------------------ | ----------------------------- | -------------------------------------------------- |
-| `label`   | `string`                       | `labels.themeToggle.label`    | Accessible name.                                   |
-| `variant`, `size` | as `IconButton`        | `"ghost"`, from density       |                                                    |
-| `icons`   | `Record<string, IconSource>`   | from config                   | Icon per preference, for project themes.           |
+| Prop              | Type                         | Default                    | Notes                                    |
+| ----------------- | ---------------------------- | -------------------------- | ---------------------------------------- |
+| `label`           | `string`                     | `labels.themeToggle.label` | Accessible name.                         |
+| `variant`, `size` | as `IconButton`              | `"ghost"`, from density    |                                          |
+| `icons`           | `Record<string, IconSource>` | from config                | Icon per preference, for project themes. |
 
 - All icons are rendered and CSS shows the one matching
   `data-theme-preference`, so the server and the client render the same
@@ -77,10 +105,10 @@ button.
   on a local or intranet server). `system` is stored as the absence of the
   cookie.
 - **No flash.** Two mechanisms, either or both:
-  1. *Server*: a hook reads the cookie and writes
+  1. _Server_: a hook reads the cookie and writes
      `themeHtmlAttributes(preference)` onto `<html>`, so the first byte is
      already right.
-  2. *Pre-paint script*: runs in the head before first paint, reads the
+  2. _Pre-paint script_: runs in the head before first paint, reads the
      cookie, resolves `system`, and sets both attributes. It does nothing
      when the server already set them. Covers prerendered and static pages.
 - **Following the system.** While the preference is `system`, a change of
@@ -92,6 +120,11 @@ button.
   instant. Carried over from v0.
 - **Unknown names.** A stored preference that is not in `themes` is treated
   as `system`.
+- **Switching again before a switch has finished** is fine: the first
+  crossfade is skipped and both changes land. The crossfade never takes
+  clicks; the rule for that is in `theme.css`.
+- **The stored value is URL-encoded**, so a theme name may hold any
+  character.
 
 ## Server rendering
 
@@ -119,19 +152,30 @@ button.
 - **Regions are an attribute, not a component.** Nothing needs to run for a
   dark sidebar to be dark, so it also works in server-rendered markup.
 - **`ThemeToggle` is an `IconButton`.** v0 built it from `Button` with
-  hand-written padding and its own `iconClass` prop.
+  hand-written padding and its own `iconClass` prop. It is built with
+  `IconButton`, in phase 1; everything else here is phase 0.
+
+Corrections made while building (D30):
+
+- **The helper signatures are stated**, with the options a project with its
+  own themes passes. The API table named the functions only.
+- **`theme.resolved` on the server and writes on the server** are stated.
+- **A skipped crossfade is not an error.** v0 let the browser report one
+  for every switch that overtook another.
+- **`Secure` is set only over HTTPS**, as the Behavior section already
+  said; v0 always set it.
 
 ## Acceptance checklist
 
-- [ ] First paint is in the right theme with the server hook, with only
+- [x] First paint is in the right theme with the server hook, with only
       the pre-paint script, and with neither (media-query fallback).
-- [ ] No hydration warning for any stored preference.
-- [ ] `system` follows a live change of the operating system preference.
-- [ ] A switch changes every element in the same frame; no element fades
+- [x] No hydration warning for any stored preference.
+- [x] `system` follows a live change of the operating system preference.
+- [x] A switch changes every element in the same frame; no element fades
       on its own.
-- [ ] A project theme added to `themes` can be selected, stored and
+- [x] A project theme added to `themes` can be selected, stored and
       restored.
-- [ ] `data-theme` on a region themes its subtree and popups opened from
+- [x] `data-theme` on a region themes its subtree and popups opened from
       it.
 - [ ] `headScript={false}` plus a hand-placed nonce script works under a
       strict content security policy.
@@ -140,6 +184,6 @@ button.
 
 ## Open questions
 
-| #   | Question                                                                                   | Leaning                                                                     |
-| --- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| TS1 | Should the preference also sync across open tabs?                                          | Yes, cheaply (a storage or broadcast signal), but after 1.0.                |
+| #   | Question                                          | Leaning                                                      |
+| --- | ------------------------------------------------- | ------------------------------------------------------------ |
+| TS1 | Should the preference also sync across open tabs? | Yes, cheaply (a storage or broadcast signal), but after 1.0. |

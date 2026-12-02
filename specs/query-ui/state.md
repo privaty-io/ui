@@ -1,6 +1,6 @@
 # Query state
 
-Status: In review · Tier 1.0 · Phase 1–3 · v0: new. v0 kept a query value
+Status: Approved · Tier 1.0 · Phase 1–3 · v0: new. v0 kept a query value
 in the page, bound it to `Table` and `FilterBar`, and kept chips, search
 text and preset state privately inside the filter bar
 
@@ -14,14 +14,14 @@ definition.
 It is created in the page's script and handed out in pieces, in the same
 spirit as the forms package's controller:
 
-| To                                   | It gives                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| A [`FilterBar`](components/filter-bar.md) | Itself, as the bar's `queryState` prop                                       |
-| A table                              | Its sort, page and total props, as one spread ([Driving a table](#driving-a-table)) |
-| Core's `Pagination` or `SearchInput` | Their props, as one spread each                                                   |
-| The page                             | The validated value to send to its API, and its text form                         |
-| Rows held in the browser             | The rows that match, sorted and paged ([Applying the query in the browser](#applying-the-query-in-the-browser)) |
-| The address bar                      | The value's text, through a two-function binding ([The address bar](#the-address-bar)) |
+| To                                        | It gives                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A [`FilterBar`](components/filter-bar.md) | Itself, as the bar's `queryState` prop                                                                          |
+| A table                                   | Its sort, page and total props, as one spread ([Driving a table](#driving-a-table))                             |
+| Core's `Pagination` or `SearchInput`      | Their props, as one spread each                                                                                 |
+| The page                                  | The validated value to send to its API, and its text form                                                       |
+| Rows held in the browser                  | The rows that match, sorted and paged ([Applying the query in the browser](#applying-the-query-in-the-browser)) |
+| The address bar                           | The value's text, through a two-function binding ([The address bar](#the-address-bar))                          |
 
 The state never fetches. It says what to ask for; the page asks.
 
@@ -136,9 +136,17 @@ type QueryStateEntry =
   | { kind: "custom"; where: AnyWhereInput };
 
 type QueryChangeReason =
-  | "condition" | "search" | "preset" | "clear"
-  | "sort" | "page" | "page-size" | "correction"
-  | "set" | "reset" | "url";
+  | "condition"
+  | "search"
+  | "preset"
+  | "clear"
+  | "sort"
+  | "page"
+  | "page-size"
+  | "correction"
+  | "set"
+  | "reset"
+  | "url";
 
 /** What the page knows about the rows it fetched. */
 interface QueryResultFacts {
@@ -243,7 +251,7 @@ What a view shows before the user has done anything, in this order:
    `offset`, and no `limit` unless `initialValue` carries one.
 
 `reset()` returns to this value, and the address bar is measured against
-it. Its filter, the *starting filter*, is what `filtered` and `clear()`
+it. Its filter, the _starting filter_, is what `filtered` and `clear()`
 are measured against ([Filtered and clear](#filtered-and-clear)).
 
 **Not paginated does not mean unlimited on an API.** A value without a
@@ -275,12 +283,12 @@ between this file and the page.
 
 ### Reading and writing the parts
 
-| Part             | Read                    | Written by                                                            | Effect on the page number      |
-| ---------------- | ----------------------- | --------------------------------------------------------------------- | ------------------------------ |
-| The filter       | `where`, `entries`, `searchText`, `presetState` | Chips, the search, presets, `clear()`, assigning `where` | Returns to page 1         |
-| The order        | `orderBy`               | A table's headers, assigning `orderBy`                                | Returns to page 1              |
-| The page         | `page`                  | A pagination control, assigning `page`                                | —                              |
-| The page size    | `pageSize`              | A pagination control, assigning `pageSize`                            | Recalculated to keep the user's place |
+| Part          | Read                                            | Written by                                               | Effect on the page number             |
+| ------------- | ----------------------------------------------- | -------------------------------------------------------- | ------------------------------------- |
+| The filter    | `where`, `entries`, `searchText`, `presetState` | Chips, the search, presets, `clear()`, assigning `where` | Returns to page 1                     |
+| The order     | `orderBy`                                       | A table's headers, assigning `orderBy`                   | Returns to page 1                     |
+| The page      | `page`                                          | A pagination control, assigning `page`                   | —                                     |
+| The page size | `pageSize`                                      | A pagination control, assigning `pageSize`               | Recalculated to keep the user's place |
 
 - **A changed filter or order returns to the first page.** The engine's
   helpers do this (they drop the offset).
@@ -305,6 +313,7 @@ between this file and the page.
   A correction is the one change no press caused. With a `url` binding it
   is written with `replace`, so the back button does not return to a page
   that does not exist.
+
 - A view that is not `paginated` has `page` 1 always; assigning `page` or
   `pageSize` warns in development and changes nothing.
 
@@ -314,12 +323,12 @@ The filter is a list of entries that must all hold: the top-level `and`
 list of `where` (a filter that is a single node is a list of one). Each
 entry is one of four things:
 
-| Entry               | In the filter                                                                                  | In the state                         |
-| ------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------ |
-| A condition         | One condition node: a field, an operator, an operand.                                          | An entry of kind `condition`.        |
-| The quick search    | One `or` node: `contains` on each search field, all with the same text. An `or` list also when there is one search field. | `searchText`.  |
-| A preset's fragment | The fragment the preset declares for its current state, if any.                                | `presetState`.                       |
-| Anything else       | An `or` or `not` group that is none of the above.                                              | An entry of kind `custom`.           |
+| Entry               | In the filter                                                                                                             | In the state                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| A condition         | One condition node: a field, an operator, an operand.                                                                     | An entry of kind `condition`. |
+| The quick search    | One `or` node: `contains` on each search field, all with the same text. An `or` list also when there is one search field. | `searchText`.                 |
+| A preset's fragment | The fragment the preset declares for its current state, if any.                                                           | `presetState`.                |
+| Anything else       | An `or` or `not` group that is none of the above.                                                                         | An entry of kind `custom`.    |
 
 **Reading.** The state works all of this out from `where`, every time it
 changes:
@@ -356,10 +365,10 @@ condition is added after the existing ones.
 
 - A preset's state is part of the filter and nowhere else:
 
-  | Preset                             | State                                                                             |
-  | ---------------------------------- | --------------------------------------------------------------------------------- |
-  | Toggle with an `on` fragment       | On when that fragment is present.                                                 |
-  | Toggle with only an `off` fragment | Off when that fragment is present; on otherwise.                                  |
+  | Preset                             | State                                                                                                                                              |
+  | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Toggle with an `on` fragment       | On when that fragment is present.                                                                                                                  |
+  | Toggle with only an `off` fragment | Off when that fragment is present; on otherwise.                                                                                                   |
   | Select                             | The option whose fragment is present; the option without a fragment when none is. A select preset must have exactly one option without a fragment. |
 
 - `setPreset(key, state)` replaces that preset's fragment with the one for
@@ -443,18 +452,18 @@ interface QueryTableProps {
 }
 ```
 
-| Table prop           | From                                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------------- |
-| `processing`         | Always `"external"`: the rows the table gets are already ordered and sliced, by the API or by [`apply`](#applying-the-query-in-the-browser). |
-| `sort`               | `orderBy`, term for term. The engine's order term and the table's sort term have the same members; a term without a direction is given `"asc"`. |
-| `onsortchange`       | Writes `orderBy` (`reason: "sort"`).                                                         |
-| `paginated`          | The option.                                                                                  |
-| `page`, `pageSize`   | The state's.                                                                                 |
-| `onpagechange`       | Writes `page` (`reason: "page"`). A table's page correction arrives here too: when the table reports `reason: "correction"`, the state writes with that reason, and the address bar with `replace`. |
-| `onpagesizechange`   | Writes `pageSize` (`reason: "page-size"`) and recalculates the page to keep the user's place. |
-| `pageSizeOptions`    | The option, without any above the definition's `maxLimit`.                                   |
-| `total`, `loading`   | What the page passed in `result`.                                                            |
-| `filtered`           | The state's `filtered`, which chooses the table's empty title.                               |
+| Table prop         | From                                                                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `processing`       | Always `"external"`: the rows the table gets are already ordered and sliced, by the API or by [`apply`](#applying-the-query-in-the-browser).                                                        |
+| `sort`             | `orderBy`, term for term. The engine's order term and the table's sort term have the same members; a term without a direction is given `"asc"`.                                                     |
+| `onsortchange`     | Writes `orderBy` (`reason: "sort"`).                                                                                                                                                                |
+| `paginated`        | The option.                                                                                                                                                                                         |
+| `page`, `pageSize` | The state's.                                                                                                                                                                                        |
+| `onpagechange`     | Writes `page` (`reason: "page"`). A table's page correction arrives here too: when the table reports `reason: "correction"`, the state writes with that reason, and the address bar with `replace`. |
+| `onpagesizechange` | Writes `pageSize` (`reason: "page-size"`) and recalculates the page to keep the user's place.                                                                                                       |
+| `pageSizeOptions`  | The option, without any above the definition's `maxLimit`.                                                                                                                                          |
+| `total`, `loading` | What the page passed in `result`.                                                                                                                                                                   |
+| `filtered`         | The state's `filtered`, which chooses the table's empty title.                                                                                                                                      |
 
 - The props are plain values with their callbacks, with no binding: the
   conventions' [pass and listen](../conventions.md#three-ways-to-hold-state)
@@ -517,8 +526,8 @@ interface QuerySearchProps {
   value: string;
   onvaluechange: (value: string) => void;
   onvaluecommit: (value: string) => void;
-  label: string;        // labels.filterBar.search
-  placeholder: string;  // the same text
+  label: string; // labels.filterBar.search
+  placeholder: string; // the same text
   onkeydown: (event: KeyboardEvent) => void;
 }
 ```
@@ -586,11 +595,11 @@ through it.
 from what the state would write for its current value (the user went back
 or forward, or followed a link to the same page):
 
-| The text is                                  | The state holds                                                               |
-| -------------------------------------------- | ----------------------------------------------------------------------------- |
-| Missing or empty                             | The [starting value](#starting-value).                                        |
-| A valid query for the definition             | That query, as it is. When `paginated` and it has no `limit`, the starting page size is added. Preset fragments are not added: a link says what it says. |
-| Anything else                                | The starting value. `urlIssues` holds the engine's issues, and there is a development warning. |
+| The text is                      | The state holds                                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing or empty                 | The [starting value](#starting-value).                                                                                                                   |
+| A valid query for the definition | That query, as it is. When `paginated` and it has no `limit`, the starting page size is added. Preset fragments are not added: a link says what it says. |
+| Anything else                    | The starting value. `urlIssues` holds the engine's issues, and there is a development warning.                                                           |
 
 - The text is read with the engine's `deserializeQuery`, which always
   validates. Text from a URL is the least trusted input there is; nothing
@@ -634,8 +643,8 @@ and how the navigation is made are the binding's.
 
 ```ts
 function queryParam(
-  name?: string,                                  // default "q"
-  options?: { history?: "replace" | "push" },     // default "replace"
+  name?: string, // default "q"
+  options?: { history?: "replace" | "push" }, // default "replace"
 ): QueryUrlBinding;
 ```
 
@@ -816,9 +825,9 @@ The state has neither. Both are facts about a fetch it did not make:
 
 ## Open questions
 
-| #    | Question                                                                                                          | Leaning                                                                                                                    |
-| ---- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| QU4  | Should `onchange` fire for assignments the page itself makes, or only for changes that came through a control?     | For every change. The state is not a component; a page that listens wants one place to react, and the reason says who did it. |
-| QU5  | Should the state offer a helper for client-side fetching (a resource keyed by `text` that keeps the latest response)? | Not in 1.0. It is a data-layer concern and differs per project; `text` as a key is enough to build one.                 |
-| QU6  | When a URL's value has no `limit` in a paginated view, add the starting page size (this spec) or treat the link as invalid? | Add it. A hand-written link with only a filter should work.                                                       |
-| QU7  | Should a sort press for an unsortable field be turned into a visible state instead of a silently ignored one?       | No. It is a mistake in the page's markup; the development warning names the column. `canSort` prevents it.                 |
+| #   | Question                                                                                                                    | Leaning                                                                                                                       |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| QU4 | Should `onchange` fire for assignments the page itself makes, or only for changes that came through a control?              | For every change. The state is not a component; a page that listens wants one place to react, and the reason says who did it. |
+| QU5 | Should the state offer a helper for client-side fetching (a resource keyed by `text` that keeps the latest response)?       | Not in 1.0. It is a data-layer concern and differs per project; `text` as a key is enough to build one.                       |
+| QU6 | When a URL's value has no `limit` in a paginated view, add the starting page size (this spec) or treat the link as invalid? | Add it. A hand-written link with only a filter should work.                                                                   |
+| QU7 | Should a sort press for an unsortable field be turned into a visible state instead of a silently ignored one?               | No. It is a mistake in the page's markup; the development warning names the column. `canSort` prevents it.                    |

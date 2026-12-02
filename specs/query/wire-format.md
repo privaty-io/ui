@@ -1,6 +1,6 @@
 # Wire format, version 1
 
-Status: In review · Tier 1.0 · v0: described in the README; now a
+Status: Approved · Tier 1.0 · v0: described in the README; now a
 specification of its own
 
 A query as JSON: what to keep, in what order, and which page. This document
@@ -13,8 +13,8 @@ exposes it (types, function signatures) is in
 [user-interface integration](ui-integration.md), which this document does
 not rely on.
 
-"Must" and "must not" mark requirements on an implementation. A *validator*
-checks a document against a definition. A *converter* executes a validated
+"Must" and "must not" mark requirements on an implementation. A _validator_
+checks a document against a definition. A _converter_ executes a validated
 document ([converters](converters.md)).
 
 ## Contents
@@ -33,7 +33,7 @@ document ([converters](converters.md)).
 
 ## The definition a query is checked against
 
-A query means nothing by itself. It is always read against a *definition*,
+A query means nothing by itself. It is always read against a _definition_,
 which in language-neutral terms is this data:
 
 ```jsonc
@@ -44,31 +44,36 @@ which in language-neutral terms is this data:
       "kind": "string",
       "operators": [
         { "name": "contains", "shape": "text" },
-        { "name": "eq", "shape": "value" }
+        { "name": "eq", "shape": "value" },
       ],
-      "sortable": true
+      "sortable": true,
     },
     "price": {
       "kind": "number",
       "operators": [
         { "name": "gte", "shape": "value" },
         { "name": "lte", "shape": "value" },
-        { "name": "isNull", "shape": "flag" }
+        { "name": "isNull", "shape": "flag" },
       ],
-      "sortable": true
+      "sortable": true,
     },
     "category": {
       "kind": "string",
       "operators": [{ "name": "in", "shape": "list" }],
       "sortable": false,
-      "allowedValues": ["cheese", "wine", "bread"]
-    }
+      "allowedValues": ["cheese", "wine", "bread"],
+    },
   },
   "limits": {
-    "maxDepth": 4, "maxConditions": 50, "maxListLength": 100,
-    "maxStringLength": 1000, "maxLimit": 100, "defaultLimit": 50,
-    "maxOffset": 100000, "maxTextLength": 8192
-  }
+    "maxDepth": 4,
+    "maxConditions": 50,
+    "maxListLength": 100,
+    "maxStringLength": 1000,
+    "maxLimit": 100,
+    "defaultLimit": 50,
+    "maxOffset": 100000,
+    "maxTextLength": 8192,
+  },
 }
 ```
 
@@ -97,23 +102,23 @@ data.
 An operator is a wire name and a shape. The shape says what its operand is
 ([Operands](#operands)). These fifteen are all there are in version 1.
 
-| Wire name    | Shape   | Kinds that may grant it    | True when the field's value…              |
-| ------------ | ------- | -------------------------- | ----------------------------------------- |
-| `eq`         | `value` | all                        | equals the operand                        |
-| `ne`         | `value` | all                        | does not equal the operand                |
-| `gt`         | `value` | `string`, `number`, `date` | is greater than the operand               |
-| `gte`        | `value` | `string`, `number`, `date` | is greater than or equal to it            |
-| `lt`         | `value` | `string`, `number`, `date` | is less than it                           |
-| `lte`        | `value` | `string`, `number`, `date` | is less than or equal to it               |
-| `in`         | `list`  | all                        | equals one of the operands                |
-| `notIn`      | `list`  | all                        | equals none of the operands               |
-| `contains`   | `text`  | `string`                   | contains the operand                      |
-| `startsWith` | `text`  | `string`                   | starts with the operand                   |
-| `endsWith`   | `text`  | `string`                   | ends with the operand                     |
-| `like`       | `text`  | `string`                   | matches the operand as a pattern          |
-| `ilike`      | `text`  | `string`                   | matches it as a pattern, ignoring case    |
-| `isNull`     | `flag`  | all                        | is null                                   |
-| `isNotNull`  | `flag`  | all                        | is not null                               |
+| Wire name    | Shape   | Kinds that may grant it    | True when the field's value…           |
+| ------------ | ------- | -------------------------- | -------------------------------------- |
+| `eq`         | `value` | all                        | equals the operand                     |
+| `ne`         | `value` | all                        | does not equal the operand             |
+| `gt`         | `value` | `string`, `number`, `date` | is greater than the operand            |
+| `gte`        | `value` | `string`, `number`, `date` | is greater than or equal to it         |
+| `lt`         | `value` | `string`, `number`, `date` | is less than it                        |
+| `lte`        | `value` | `string`, `number`, `date` | is less than or equal to it            |
+| `in`         | `list`  | all                        | equals one of the operands             |
+| `notIn`      | `list`  | all                        | equals none of the operands            |
+| `contains`   | `text`  | `string`                   | contains the operand                   |
+| `startsWith` | `text`  | `string`                   | starts with the operand                |
+| `endsWith`   | `text`  | `string`                   | ends with the operand                  |
+| `like`       | `text`  | `string`                   | matches the operand as a pattern       |
+| `ilike`      | `text`  | `string`                   | matches it as a pattern, ignoring case |
+| `isNull`     | `flag`  | all                        | is null                                |
+| `isNotNull`  | `flag`  | all                        | is not null                            |
 
 - A definition that grants an operator to a field of a kind outside the
   third column, or with another shape, is not a valid definition.
@@ -134,17 +139,17 @@ Condition = { <operator>: Operand, … }
 OrderTerm = { "field": <field>, "direction"?: "asc" | "desc" }
 ```
 
-| Element     | Rules                                                                                                                             |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Query`     | All four members are optional. `{}` is a valid query. No other member is allowed.                                                 |
+| Element     | Rules                                                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Query`     | All four members are optional. `{}` is a valid query. No other member is allowed.                                                                        |
 | `Node`      | At least one member. A member is `and`, `or`, `not`, or the name of a field of the definition. Group members and field members may be mixed in one node. |
-| `and`, `or` | A list of one or more nodes.                                                                                                      |
-| `not`       | One node.                                                                                                                         |
-| `Condition` | At least one member. Each member's name is the wire name of an operator the field grants; its value is that operator's operand.   |
-| `orderBy`   | A list of one or more terms. No field appears twice.                                                                              |
-| `OrderTerm` | `field` is required and names a sortable field. `direction` is optional. No other member is allowed.                              |
-| `limit`     | An integer from 1 to the definition's `maxLimit`.                                                                                 |
-| `offset`    | An integer from 0 to the definition's `maxOffset`.                                                                                |
+| `and`, `or` | A list of one or more nodes.                                                                                                                             |
+| `not`       | One node.                                                                                                                                                |
+| `Condition` | At least one member. Each member's name is the wire name of an operator the field grants; its value is that operator's operand.                          |
+| `orderBy`   | A list of one or more terms. No field appears twice.                                                                                                     |
+| `OrderTerm` | `field` is required and names a sortable field. `direction` is optional. No other member is allowed.                                                     |
+| `limit`     | An integer from 1 to the definition's `maxLimit`.                                                                                                        |
+| `offset`    | An integer from 0 to the definition's `maxOffset`.                                                                                                       |
 
 General rules:
 
@@ -159,21 +164,21 @@ General rules:
 
 ### Operands
 
-| Shape   | Operand                                                                                         |
-| ------- | ----------------------------------------------------------------------------------------------- |
-| `value` | One [value](#values) of the field's kind. If the field has `allowedValues`, one of them.        |
-| `list`  | A list of one to `maxListLength` such values. Duplicates are allowed and have no effect.        |
+| Shape   | Operand                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `value` | One [value](#values) of the field's kind. If the field has `allowedValues`, one of them.                                                                           |
+| `list`  | A list of one to `maxListLength` such values. Duplicates are allowed and have no effect.                                                                           |
 | `text`  | A JSON string of at most `maxStringLength` code points. For `like` and `ilike` it must also be a well-formed [pattern](#patterns). `allowedValues` does not apply. |
-| `flag`  | The literal `true`.                                                                             |
+| `flag`  | The literal `true`.                                                                                                                                                |
 
 ## Values
 
-| Kind      | A valid value                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `string`  | A JSON string of at most `maxStringLength` Unicode code points. The empty string is valid.                                     |
-| `number`  | A JSON number that is finite as an IEEE 754 double. Whether it must be whole is a matter for the field's own checks.           |
-| `boolean` | `true` or `false`.                                                                                                             |
-| `date`    | A JSON string of the form `YYYY-MM-DD` naming a date that exists in the Gregorian calendar, with a year from 0100 to 9999.     |
+| Kind      | A valid value                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `string`  | A JSON string of at most `maxStringLength` Unicode code points. The empty string is valid.                                 |
+| `number`  | A JSON number that is finite as an IEEE 754 double. Whether it must be whole is a matter for the field's own checks.       |
+| `boolean` | `true` or `false`.                                                                                                         |
+| `date`    | A JSON string of the form `YYYY-MM-DD` naming a date that exists in the Gregorian calendar, with a year from 0100 to 9999. |
 
 - Dates carry no time and no time zone. Their string order is their
   calendar order.
@@ -187,16 +192,16 @@ General rules:
 A definition carries eight limits: seven caps and one default. A validator
 must enforce every cap. The default is applied by converters.
 
-| Limit             | Applies to                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Limit             | Applies to                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `maxDepth`        | The depth of any node. The node in `where` has depth 0; a node inside `and`, `or` or `not` is one deeper than the node that holds it. |
-| `maxConditions`   | The number of operator members in the whole of `where`, summed over every condition in every node.          |
-| `maxListLength`   | The number of entries in a `list` operand.                                                                  |
-| `maxStringLength` | The length, in Unicode code points, of every string value and every `text` operand.                         |
-| `maxLimit`        | `limit`.                                                                                                    |
-| `defaultLimit`    | Not a cap: the page size of a query without `limit`.                                                        |
-| `maxOffset`       | `offset`.                                                                                                   |
-| `maxTextLength`   | The length, in Unicode code points, of a query in its [text form](#text-form), checked before it is parsed. |
+| `maxConditions`   | The number of operator members in the whole of `where`, summed over every condition in every node.                                    |
+| `maxListLength`   | The number of entries in a `list` operand.                                                                                            |
+| `maxStringLength` | The length, in Unicode code points, of every string value and every `text` operand.                                                   |
+| `maxLimit`        | `limit`.                                                                                                                              |
+| `defaultLimit`    | Not a cap: the page size of a query without `limit`.                                                                                  |
+| `maxOffset`       | `offset`.                                                                                                                             |
+| `maxTextLength`   | The length, in Unicode code points, of a query in its [text form](#text-form), checked before it is parsed.                           |
 
 `orderBy` needs no limit of its own: it cannot have more terms than the
 definition has sortable fields.
@@ -210,29 +215,29 @@ exceptions listed under [Left to the engine](#left-to-the-engine).
 
 Each row has, for each field, either a value of the field's kind or null.
 
-Evaluating a node against a row gives one of three results: *true*,
-*false* or *unknown*. A row is in the result when `where` is absent or
-evaluates to *true*.
+Evaluating a node against a row gives one of three results: _true_,
+_false_ or _unknown_. A row is in the result when `where` is absent or
+evaluates to _true_.
 
 **An operator**, for a field whose value in the row is null:
 
-| Operator      | Result    |
-| ------------- | --------- |
-| `isNull`      | true      |
-| `isNotNull`   | false     |
-| every other   | unknown   |
+| Operator    | Result  |
+| ----------- | ------- |
+| `isNull`    | true    |
+| `isNotNull` | false   |
+| every other | unknown |
 
 For a field with a value:
 
-| Operator                     | True when the value…                                              |
-| ---------------------------- | ----------------------------------------------------------------- |
-| `eq` / `ne`                  | equals / does not equal the operand                               |
-| `gt`, `gte`, `lt`, `lte`     | is greater than, at least, less than, at most the operand         |
-| `in` / `notIn`               | equals at least one / none of the operands                        |
-| `contains`                   | has the operand as a contiguous part                              |
-| `startsWith` / `endsWith`    | begins / ends with the operand                                    |
-| `like` / `ilike`             | matches the operand as a [pattern](#patterns), in full            |
-| `isNull` / `isNotNull`       | never / always                                                    |
+| Operator                  | True when the value…                                      |
+| ------------------------- | --------------------------------------------------------- |
+| `eq` / `ne`               | equals / does not equal the operand                       |
+| `gt`, `gte`, `lt`, `lte`  | is greater than, at least, less than, at most the operand |
+| `in` / `notIn`            | equals at least one / none of the operands                |
+| `contains`                | has the operand as a contiguous part                      |
+| `startsWith` / `endsWith` | begins / ends with the operand                            |
+| `like` / `ilike`          | matches the operand as a [pattern](#patterns), in full    |
+| `isNull` / `isNotNull`    | never / always                                            |
 
 Otherwise false.
 
@@ -267,12 +272,12 @@ include it, ask for it: `{ "or": [ … , { "price": { "isNull": true } } ] }`.
 
 The operand of `like` and `ilike` is a pattern over the whole value:
 
-| In the pattern        | Matches                                    |
-| --------------------- | ------------------------------------------ |
-| `%`                   | Any run of characters, including none      |
-| `_`                   | Exactly one character                      |
-| `\` and a character   | That character, literally                  |
-| any other character   | Itself                                     |
+| In the pattern      | Matches                               |
+| ------------------- | ------------------------------------- |
+| `%`                 | Any run of characters, including none |
+| `_`                 | Exactly one character                 |
+| `\` and a character | That character, literally             |
+| any other character | Itself                                |
 
 A pattern that ends in an unescaped `\` is not well formed and is rejected
 by validation. `ilike` ignores case as the engine defines case. Whether
@@ -336,33 +341,33 @@ A validator must:
 
 An issue has three parts:
 
-| Part      | Holds                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------- |
-| `code`    | One of the codes below.                                                                            |
-| `path`    | A list of member names and list indexes, from the root of the query to the offending member.       |
-| `message` | English text for developers.                                                                       |
+| Part      | Holds                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `code`    | One of the codes below.                                                                      |
+| `path`    | A list of member names and list indexes, from the root of the query to the offending member. |
+| `message` | English text for developers.                                                                 |
 
-| Code                    | Raised when                                                                                                      |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `not-an-object`         | The query, a node, a condition or an order term is not a JSON object.                                            |
-| `not-a-list`            | `and`, `or`, `orderBy` or a `list` operand is not a JSON list.                                                   |
-| `unknown-member`        | The query or an order term has a member this format does not define.                                             |
-| `missing-member`        | A required member is absent. In version 1 the only one is an order term's `field`.                               |
-| `unknown-field`         | A node member, or an order term's `field`, is not a field of the definition.                                     |
-| `operator-not-granted`  | A condition names something the field does not grant, whether another operator or not an operator at all.        |
+| Code                    | Raised when                                                                                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `not-an-object`         | The query, a node, a condition or an order term is not a JSON object.                                                                                                                              |
+| `not-a-list`            | `and`, `or`, `orderBy` or a `list` operand is not a JSON list.                                                                                                                                     |
+| `unknown-member`        | The query or an order term has a member this format does not define.                                                                                                                               |
+| `missing-member`        | A required member is absent. In version 1 the only one is an order term's `field`.                                                                                                                 |
+| `unknown-field`         | A node member, or an order term's `field`, is not a field of the definition.                                                                                                                       |
+| `operator-not-granted`  | A condition names something the field does not grant, whether another operator or not an operator at all.                                                                                          |
 | `invalid-value`         | An operand is not a valid value for the field and shape: wrong type, not in `allowedValues`, not a real date, not finite, a flag other than `true`, a malformed pattern, or failing a local check. |
-| `empty`                 | A node or condition without members, or an empty `and`, `or`, `orderBy` or list operand.                         |
-| `too-deep`              | A node is deeper than `maxDepth`.                                                                                |
-| `too-many-conditions`   | `where` holds more operators than `maxConditions`.                                                               |
-| `list-too-long`         | A list operand has more entries than `maxListLength`.                                                            |
-| `string-too-long`       | A string value or text operand is longer than `maxStringLength`.                                                 |
-| `not-sortable`          | An order term names a field that is not sortable.                                                                |
-| `duplicate-order-field` | A field appears in `orderBy` more than once.                                                                     |
-| `invalid-direction`     | `direction` is not `"asc"` or `"desc"`.                                                                          |
-| `invalid-limit`         | `limit` is not an integer from 1 to `maxLimit`.                                                                  |
-| `invalid-offset`        | `offset` is not an integer from 0 to `maxOffset`.                                                                |
-| `text-too-long`         | A query in text form is longer than `maxTextLength`.                                                             |
-| `malformed-text`        | A query in text form is not JSON.                                                                                |
+| `empty`                 | A node or condition without members, or an empty `and`, `or`, `orderBy` or list operand.                                                                                                           |
+| `too-deep`              | A node is deeper than `maxDepth`.                                                                                                                                                                  |
+| `too-many-conditions`   | `where` holds more operators than `maxConditions`.                                                                                                                                                 |
+| `list-too-long`         | A list operand has more entries than `maxListLength`.                                                                                                                                              |
+| `string-too-long`       | A string value or text operand is longer than `maxStringLength`.                                                                                                                                   |
+| `not-sortable`          | An order term names a field that is not sortable.                                                                                                                                                  |
+| `duplicate-order-field` | A field appears in `orderBy` more than once.                                                                                                                                                       |
+| `invalid-direction`     | `direction` is not `"asc"` or `"desc"`.                                                                                                                                                            |
+| `invalid-limit`         | `limit` is not an integer from 1 to `maxLimit`.                                                                                                                                                    |
+| `invalid-offset`        | `offset` is not an integer from 0 to `maxOffset`.                                                                                                                                                  |
+| `text-too-long`         | A query in text form is longer than `maxTextLength`.                                                                                                                                               |
+| `malformed-text`        | A query in text form is not JSON.                                                                                                                                                                  |
 
 - A validator never fails in any other way: for every input, including
   input that is not JSON data at all, the answer is valid or a list of
@@ -413,7 +418,9 @@ Valid:
     "category": { "in": ["cheese", "wine"] },
     "or": [
       { "name": { "contains": "comté" } },
-      { "and": [{ "price": { "gte": 50, "lte": 100 } }, { "not": { "price": { "isNull": true } } }] }
+      {
+        "and": [{ "price": { "gte": 50, "lte": 100 } }, { "not": { "price": { "isNull": true } } }]
+      }
     ]
   },
   "orderBy": [{ "field": "price", "direction": "desc" }, { "field": "name" }],
@@ -424,22 +431,22 @@ Valid:
 
 Not valid:
 
-| Query                                                   | Code                    |
-| ------------------------------------------------------- | ----------------------- |
-| `{ "where": { "stock": { "eq": 1 } } }`                 | `unknown-field`         |
-| `{ "where": { "price": { "contains": "5" } } }`         | `operator-not-granted`  |
-| `{ "where": { "price": { "gte": "10" } } }`             | `invalid-value`         |
-| `{ "where": { "category": { "in": ["meat"] } } }`       | `invalid-value`         |
-| `{ "where": { "price": { "isNull": false } } }`         | `invalid-value`         |
-| `{ "where": {} }`                                       | `empty`                 |
-| `{ "where": { "and": [] } }`                            | `empty`                 |
-| `{ "where": { "name": null } }`                         | `not-an-object`         |
-| `{ "orderBy": [{ "field": "category" }] }`              | `not-sortable`          |
+| Query                                                                            | Code                    |
+| -------------------------------------------------------------------------------- | ----------------------- |
+| `{ "where": { "stock": { "eq": 1 } } }`                                          | `unknown-field`         |
+| `{ "where": { "price": { "contains": "5" } } }`                                  | `operator-not-granted`  |
+| `{ "where": { "price": { "gte": "10" } } }`                                      | `invalid-value`         |
+| `{ "where": { "category": { "in": ["meat"] } } }`                                | `invalid-value`         |
+| `{ "where": { "price": { "isNull": false } } }`                                  | `invalid-value`         |
+| `{ "where": {} }`                                                                | `empty`                 |
+| `{ "where": { "and": [] } }`                                                     | `empty`                 |
+| `{ "where": { "name": null } }`                                                  | `not-an-object`         |
+| `{ "orderBy": [{ "field": "category" }] }`                                       | `not-sortable`          |
 | `{ "orderBy": [{ "field": "name" }, { "field": "name", "direction": "desc" }] }` | `duplicate-order-field` |
-| `{ "orderBy": [{ "field": "name", "dir": "desc" }] }`   | `unknown-member`        |
-| `{ "orderBy": [{ "direction": "desc" }] }`              | `missing-member`        |
-| `{ "limit": 0 }`                                        | `invalid-limit`         |
-| `{ "page": 2 }`                                         | `unknown-member`        |
+| `{ "orderBy": [{ "field": "name", "dir": "desc" }] }`                            | `unknown-member`        |
+| `{ "orderBy": [{ "direction": "desc" }] }`                                       | `missing-member`        |
+| `{ "limit": 0 }`                                                                 | `invalid-limit`         |
+| `{ "page": 2 }`                                                                  | `unknown-member`        |
 
 ## Conformance fixtures
 
@@ -549,8 +556,8 @@ language can run the same ones.
 
 ## Open questions
 
-| #   | Question                                                                                           | Leaning                                                                                                           |
-| --- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| QY7 | Should string length be counted in code points, or in something cheaper for some languages (bytes of UTF-8)? | Code points. It is what a user would call the length, and it is exact in every language at these sizes.  |
-| QY8 | Should a compact, human-readable URL syntax exist next to canonical JSON (`price.gte=50`)?         | No. It cannot express groups without becoming a language, and it would need its own escaping rules.               |
-| QY9 | Should the format fix where nulls sort?                                                            | No. MySQL and SQLite cannot be told cheaply. The array converter documents its choice.                            |
+| #   | Question                                                                                                     | Leaning                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| QY7 | Should string length be counted in code points, or in something cheaper for some languages (bytes of UTF-8)? | Code points. It is what a user would call the length, and it is exact in every language at these sizes. |
+| QY8 | Should a compact, human-readable URL syntax exist next to canonical JSON (`price.gte=50`)?                   | No. It cannot express groups without becoming a language, and it would need its own escaping rules.     |
+| QY9 | Should the format fix where nulls sort?                                                                      | No. MySQL and SQLite cannot be told cheaply. The array converter documents its choice.                  |

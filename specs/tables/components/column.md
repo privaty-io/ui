@@ -1,6 +1,6 @@
 # Column
 
-Status: In review · Tier 1.0 · Phase 1 (display), Phase 2 (sorting),
+Status: Approved · Tier 1.0 · Phase 1 (display), Phase 2 (sorting),
 Phase 4 (editing) · v0: `Column`, reworked
 
 ## Purpose
@@ -18,21 +18,21 @@ consumer authors that structure
 
 Use something else when:
 
-| Need                                           | Use                                                        |
-| ---------------------------------------------- | ---------------------------------------------------------- |
-| Buttons at the end of each row                  | The table's `actions` snippet                              |
-| Content under a row                             | The table's `detail` snippet                               |
-| A checkbox per row to select it                 | The table's `selectionMode` (tier 1.x)                     |
+| Need                            | Use                                    |
+| ------------------------------- | -------------------------------------- |
+| Buttons at the end of each row  | The table's `actions` snippet          |
+| Content under a row             | The table's `detail` snippet           |
+| A checkbox per row to select it | The table's `selectionMode` (tier 1.x) |
 
 ## Anatomy
 
 A `Column` has no element of its own. What the table renders for it:
 
-| Part         | `data-ui`        | Element | Notes                                   |
-| ------------ | ---------------- | ------- | --------------------------------------- |
-| Header       | `table.header`   | `<th>`  | The label, and the sort control.        |
-| Cell         | `table.cell`     | `<td>`  | One per row. `<th scope="row">` with `rowHeader`. |
-| Summary cell | `table.summary`  | `<td>`  | When the table has a summary row.       |
+| Part         | `data-ui`       | Element | Notes                                             |
+| ------------ | --------------- | ------- | ------------------------------------------------- |
+| Header       | `table.header`  | `<th>`  | The label, and the sort control.                  |
+| Cell         | `table.cell`    | `<td>`  | One per row. `<th scope="row">` with `rowHeader`. |
+| Summary cell | `table.summary` | `<td>`  | When the table has a summary row.                 |
 
 Each of them carries `data-column` with the column's `field`.
 
@@ -66,46 +66,46 @@ No rest props: there is no element to receive them.
 
 **Identity and display**
 
-| Prop        | Type                                   | Default              | Notes                                                                                       |
-| ----------- | -------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------- |
-| `field`     | `string`                               | required             | Identifies the column within its table, and names the row property it shows unless `accessor` says otherwise. Unique per table. |
-| `label`     | `string`                               | required             | The header text, and the name of the column's editor control.                               |
-| `accessor`  | `(row: Row) => unknown`                | `(row) => row[field]` | The column's value for a row. Serves display, sorting and editing.                         |
-| `format`    | `(value: unknown, row: Row) => string` | —                    | Turns the value into the cell's text.                                                       |
-| `align`     | `Alignment`                            | `"start"`            | `"end"` for numbers. Applies to header, cells and summary.                                  |
-| `width`     | `string`                               | —                    | A CSS length. Fixes the column's width; its text is then clipped when too long.             |
-| `pin`       | `Alignment`                            | —                    | Keeps the column at that edge under horizontal scroll. See [Pinning](#pinning).             |
-| `group`     | `string`                               | —                    | Group header text. See [Groups](#groups).                                                   |
-| `rowHeader` | `boolean`                              | `false`              | This column identifies the row: its cells are row headers.                                  |
-| `clippedFocusable` | `boolean`                       | `true`               | A cell whose text is clipped is a tab stop, so the full text can be read with the keyboard. Needs `width`. See [The value and the cell](#the-value-and-the-cell). |
-| `classes`   | parts: `header`, `cell`, `summary`     | —                    | Added to this column's parts, after the table's own `classes`.                              |
+| Prop               | Type                                   | Default               | Notes                                                                                                                                                             |
+| ------------------ | -------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field`            | `string`                               | required              | Identifies the column within its table, and names the row property it shows unless `accessor` says otherwise. Unique per table.                                   |
+| `label`            | `string`                               | required              | The header text, and the name of the column's editor control.                                                                                                     |
+| `accessor`         | `(row: Row) => unknown`                | `(row) => row[field]` | The column's value for a row. Serves display, sorting and editing.                                                                                                |
+| `format`           | `(value: unknown, row: Row) => string` | —                     | Turns the value into the cell's text.                                                                                                                             |
+| `align`            | `Alignment`                            | `"start"`             | `"end"` for numbers. Applies to header, cells and summary.                                                                                                        |
+| `width`            | `string`                               | —                     | A CSS length. Fixes the column's width; its text is then clipped when too long.                                                                                   |
+| `pin`              | `Alignment`                            | —                     | Keeps the column at that edge under horizontal scroll. See [Pinning](#pinning).                                                                                   |
+| `group`            | `string`                               | —                     | Group header text. See [Groups](#groups).                                                                                                                         |
+| `rowHeader`        | `boolean`                              | `false`               | This column identifies the row: its cells are row headers.                                                                                                        |
+| `clippedFocusable` | `boolean`                              | `true`                | A cell whose text is clipped is a tab stop, so the full text can be read with the keyboard. Needs `width`. See [The value and the cell](#the-value-and-the-cell). |
+| `classes`          | parts: `header`, `cell`, `summary`     | —                     | Added to this column's parts, after the table's own `classes`.                                                                                                    |
 
 **Sorting** — behavior in the [data model](../data.md#sorting).
 
-| Prop        | Type                         | Default  | Notes                                                                                               |
-| ----------- | ---------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `sortable`  | `boolean`                    | `false`  | The header becomes a sort control.                                                                  |
-| `sortField` | `string`                     | `field`  | The field name written into the table's `sort`, where the rows are ordered under another name than `field` (a joined value the API sorts by). |
-| `compare`   | `(a: Row, b: Row) => number` | —        | Ascending order of two rows. Used when the table sorts itself (internal processing).                |
+| Prop        | Type                         | Default | Notes                                                                                                                                         |
+| ----------- | ---------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sortable`  | `boolean`                    | `false` | The header becomes a sort control.                                                                                                            |
+| `sortField` | `string`                     | `field` | The field name written into the table's `sort`, where the rows are ordered under another name than `field` (a joined value the API sorts by). |
+| `compare`   | `(a: Row, b: Row) => number` | —       | Ascending order of two rows. Used when the table sorts itself (internal processing).                                                          |
 
 **Editing** — behavior in [row editing](../editing.md).
 
-| Prop          | Type                    | Default  | Notes                                                                                           |
-| ------------- | ----------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `required`    | `boolean`               | `false`  | The editor control is required, and the column is marked as required.                           |
-| `createValue` | `unknown`               | —        | What the column's field starts as in the create editor.                                         |
-| `editValue`   | `(row: Row) => unknown` | `accessor` | What the column's field starts as in an edit editor, when the control needs another form of the value than the cell shows. |
-| `editField`   | `string`                | `field`  | The form path the column's editor is wired to.                                                  |
-| `editEndField` | `string`               | —        | Makes the column a range column: the form path of the range's end, with `editField` as its start. See [Range editors](#range-editors). |
-| `editorGroup` | `ColumnEditorGroup`     | —        | See [Grouped editors](#grouped-editors).                                                        |
+| Prop           | Type                    | Default    | Notes                                                                                                                                  |
+| -------------- | ----------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `required`     | `boolean`               | `false`    | The editor control is required, and the column is marked as required.                                                                  |
+| `createValue`  | `unknown`               | —          | What the column's field starts as in the create editor.                                                                                |
+| `editValue`    | `(row: Row) => unknown` | `accessor` | What the column's field starts as in an edit editor, when the control needs another form of the value than the cell shows.             |
+| `editField`    | `string`                | `field`    | The form path the column's editor is wired to.                                                                                         |
+| `editEndField` | `string`                | —          | Makes the column a range column: the form path of the range's end, with `editField` as its start. See [Range editors](#range-editors). |
+| `editorGroup`  | `ColumnEditorGroup`     | —          | See [Grouped editors](#grouped-editors).                                                                                               |
 
 ### Snippets
 
-| Snippet   | Arguments                    | Notes                                                                                             |
-| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `cell`    | `({ row, value, text })`     | Replaces the cell's content. `value` is the accessor's result, `text` what would have been shown. |
-| `editor`  | `ColumnEditorArgs<Row>`      | Its presence makes the column editable. Renders the control for the column's field.               |
-| `summary` | `({ rows, allRows })`        | The column's cell in the summary row. `rows` are the rows shown; `allRows` every row the table holds, before paging (the same as `rows` under external processing). |
+| Snippet   | Arguments                | Notes                                                                                                                                                               |
+| --------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cell`    | `({ row, value, text })` | Replaces the cell's content. `value` is the accessor's result, `text` what would have been shown.                                                                   |
+| `editor`  | `ColumnEditorArgs<Row>`  | Its presence makes the column editable. Renders the control for the column's field.                                                                                 |
+| `summary` | `({ rows, allRows })`    | The column's cell in the summary row. `rows` are the rows shown; `allRows` every row the table holds, before paging (the same as `rows` under external processing). |
 
 ```svelte
 <!-- inline -->
@@ -498,6 +498,6 @@ the editor session's form ([row editing](../editing.md)).
 
 ## Open questions
 
-| #    | Question                                                                                                             | Leaning                                                                                                             |
-| ---- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| TA23 | Should there be a way to type every column of a table at once, instead of annotating a parameter per column?           | Not in 1.0. Most columns need no type now. If it hurts, a typed `Column` returned by a small helper can be added without changing this API. |
+| #    | Question                                                                                                     | Leaning                                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| TA23 | Should there be a way to type every column of a table at once, instead of annotating a parameter per column? | Not in 1.0. Most columns need no type now. If it hurts, a typed `Column` returned by a small helper can be added without changing this API. |

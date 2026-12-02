@@ -1,6 +1,6 @@
 # Tile
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Tile`, reworked
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Tile`, reworked
 
 ## Purpose
 
@@ -12,19 +12,19 @@ moved, resized, collapsed, closed, popped out or docked.
 
 Use something else when:
 
-| Need                                            | Use                                         |
-| ----------------------------------------------- | ------------------------------------------- |
-| The background tiles sit on                     | `Canvas`.                                   |
-| A grouping inside a tile's content              | `Tile variant="inset"` (1.x), or a `Divider`. |
-| A section the user can open and close           | [`Collapsible`](./collapsible.md).          |
-| A surface above the page                        | [`Dialog`](./dialog.md), [`Popover`](./popover.md). |
+| Need                                  | Use                                                 |
+| ------------------------------------- | --------------------------------------------------- |
+| The background tiles sit on           | `Canvas`.                                           |
+| A grouping inside a tile's content    | `Tile variant="inset"` (1.x), or a `Divider`.       |
+| A section the user can open and close | [`Collapsible`](./collapsible.md).                  |
+| A surface above the page              | [`Dialog`](./dialog.md), [`Popover`](./popover.md). |
 
 ## Anatomy
 
-| Part   | `data-ui`     | Element     | Notes                                                              |
-| ------ | ------------- | ----------- | ------------------------------------------------------------------ |
-| Root   | `tile`        | `<section>` | The target element. Content is rendered directly inside it.        |
-| Header | `tile-header` | —           | A [`TileHeader`](./tile-header.md). Only when `title` is given.    |
+| Part   | `data-ui`     | Element     | Notes                                                           |
+| ------ | ------------- | ----------- | --------------------------------------------------------------- |
+| Root   | `tile`        | `<section>` | The target element. Content is rendered directly inside it.     |
+| Header | `tile-header` | —           | A [`TileHeader`](./tile-header.md). Only when `title` is given. |
 
 There is no body wrapper: `children` are direct children of the root, so
 layout utilities on `class` arrange them.
@@ -48,18 +48,18 @@ Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLElement>`, minus `title` (redefined: ours is the
 visible heading, not the HTML tooltip attribute).
 
-| Prop           | Type                  | Default  | Notes                                                                                        |
-| -------------- | --------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `title`        | `string \| Snippet`   | —        | Visible heading. Renders a `TileHeader` as the first child and names the tile.               |
-| `description`  | `string \| Snippet`   | —        | Supporting text under the title. Needs `title`.                                              |
-| `actions`      | `Snippet`             | —        | Controls at the end of the header row. Needs `title`.                                        |
-| `variant`      | `TileVariant`         | `"surface"` | `surface`: a pane of the page. `inset`: a box that groups content inside a tile. See [The inset variant](#the-inset-variant). |
-| `headingLevel` | `HeadingLevel`        | `2`; `3` for `inset` | Heading level of the title.                                                      |
-| `flush`        | `boolean`             | `false`  | Content runs edge to edge: the tile has no padding. See [Behavior](#behavior).               |
-| `children`     | `Snippet`             | required | The content.                                                                                 |
-| `class`        | `ClassValue`          | —        | Root.                                                                                        |
-| `classes`      | parts: `header`       | —        | `header` lands on the `TileHeader` root.                                                     |
-| `ref`          | `HTMLElement \| null` | `null`   | Bindable.                                                                                    |
+| Prop           | Type                  | Default              | Notes                                                                                                                         |
+| -------------- | --------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string \| Snippet`   | —                    | Visible heading. Renders a `TileHeader` as the first child and names the tile.                                                |
+| `description`  | `string \| Snippet`   | —                    | Supporting text under the title. Needs `title`.                                                                               |
+| `actions`      | `Snippet`             | —                    | Controls at the end of the header row. Needs `title`.                                                                         |
+| `variant`      | `TileVariant`         | `"surface"`          | `surface`: a pane of the page. `inset`: a box that groups content inside a tile. See [The inset variant](#the-inset-variant). |
+| `headingLevel` | `HeadingLevel`        | `2`; `3` for `inset` | Heading level of the title.                                                                                                   |
+| `flush`        | `boolean`             | `false`              | Content runs edge to edge: the tile has no padding. See [Behavior](#behavior).                                                |
+| `children`     | `Snippet`             | required             | The content.                                                                                                                  |
+| `class`        | `ClassValue`          | —                    | Root.                                                                                                                         |
+| `classes`      | parts: `header`       | —                    | `header` lands on the `TileHeader` root.                                                                                      |
+| `ref`          | `HTMLElement \| null` | `null`               | Bindable.                                                                                                                     |
 
 `title`, `description`, `actions` and `headingLevel` are passed to the
 `TileHeader` unchanged. For a header that needs more than that, leave them
@@ -67,10 +67,10 @@ out and write a `TileHeader` as the first child.
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                    |
-| ---------- | -------- | ---------------------------------------- |
-| `children` | —        | Required.                                |
-| `actions`  | —        | Optional. Rendered in the header row.    |
+| Snippet    | Argument | Notes                                 |
+| ---------- | -------- | ------------------------------------- |
+| `children` | —        | Required.                             |
+| `actions`  | —        | Optional. Rendered in the header row. |
 
 ### Callbacks
 
@@ -93,10 +93,10 @@ None.
   rounded corners.
 - **State cues.** Two quiet signals, both on the border only; the
   background and the content never change.
-  - *Focus within*: while keyboard focus is inside the tile, its border
+  - _Focus within_: while keyboard focus is inside the tile, its border
     takes the `--ui-line-hover` step. It marks the section the keyboard is
     in; at most one tile on the page shows it.
-  - *Hover*: the same step while the pointer is over the tile, but only if
+  - _Hover_: the same step while the pointer is over the tile, but only if
     the tile contains something focusable. A tile of plain text or numbers
     does not react to the pointer.
 - **Overflow.** A tile grows with its content. Scrolling is a layout
@@ -152,12 +152,12 @@ None.
 
 **Recipe** (`recipes.tile`):
 
-| Key            | Styles                                                                         |
-| -------------- | ------------------------------------------------------------------------------ |
-| `base`         | Layout, padding and the flush rules                                            |
-| `variants.surface` | Surface, border, radius, the hover and focus-within cues                   |
-| `variants.inset`   | The sunken background, the control radius, the tighter padding             |
-| `parts.header` | Additions to the header when it is inside a tile                               |
+| Key                | Styles                                                         |
+| ------------------ | -------------------------------------------------------------- |
+| `base`             | Layout, padding and the flush rules                            |
+| `variants.surface` | Surface, border, radius, the hover and focus-within cues       |
+| `variants.inset`   | The sunken background, the control radius, the tighter padding |
+| `parts.header`     | Additions to the header when it is inside a tile               |
 
 The cues and the flush rules are selectors inside `base`
 ([recipes](../foundations/recipes.md#shape): states are not keys).
@@ -193,7 +193,8 @@ Global tokens used: `--ui-surface`, `--ui-text`, `--ui-line`,
 
 <!-- No visible heading: named for assistive technology only -->
 <Tile aria-label="Key figures" class="flex gap-6">
-  <Stat … /> <Stat … />
+  <Stat … />
+  <Stat … />
 </Tile>
 
 <!-- A custom header, written by hand -->
@@ -265,6 +266,6 @@ and passed as `actions={orderActions}`.
 
 ## Open questions
 
-| #   | Question                                                                                          | Leaning                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| TL1 | Is the automatic hover rule enough, or does a project need to switch the cues off for one tile?   | Automatic is enough. A one-off is a border utility on `class`; add nothing until it is asked for. |
+| #   | Question                                                                                        | Leaning                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| TL1 | Is the automatic hover rule enough, or does a project need to switch the cues off for one tile? | Automatic is enough. A one-off is a border utility on `class`; add nothing until it is asked for. |

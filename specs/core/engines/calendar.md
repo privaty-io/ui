@@ -1,6 +1,6 @@
 # Calendar engine
 
-Status: In review · Tier 1.0 · Phase 5 · v0: exists; extended
+Status: Approved · Tier 1.0 · Phase 5 · v0: exists; extended
 
 Public. Pure date math and ISO string handling: no DOM, no state, no clock
 unless asked. [`Calendar`](../components/calendar.md) and every date and
@@ -13,13 +13,13 @@ These are the only date and time values the library reads or writes. They
 are the strings native inputs submit, they sort lexicographically, and they
 carry no time zone.
 
-| Kind      | Type alias     | Format              | Example              |
-| --------- | -------------- | ------------------- | -------------------- |
-| Date      | `IsoDate`      | `YYYY-MM-DD`        | `2026-03-07`         |
-| Month     | `IsoMonth`     | `YYYY-MM`           | `2026-03`            |
-| Week      | `IsoWeek`      | `YYYY-Www`          | `2026-W10`           |
-| Time      | `IsoTime`      | `HH:mm` or `HH:mm:ss` | `14:30`            |
-| Date-time | `IsoDateTime`  | `YYYY-MM-DDTHH:mm` or with `:ss` | `2026-03-07T14:30` |
+| Kind      | Type alias    | Format                           | Example            |
+| --------- | ------------- | -------------------------------- | ------------------ |
+| Date      | `IsoDate`     | `YYYY-MM-DD`                     | `2026-03-07`       |
+| Month     | `IsoMonth`    | `YYYY-MM`                        | `2026-03`          |
+| Week      | `IsoWeek`     | `YYYY-Www`                       | `2026-W10`         |
+| Time      | `IsoTime`     | `HH:mm` or `HH:mm:ss`            | `14:30`            |
+| Date-time | `IsoDateTime` | `YYYY-MM-DDTHH:mm` or with `:ss` | `2026-03-07T14:30` |
 
 ```ts
 interface DateRange {
@@ -46,47 +46,47 @@ The aliases are `string`; they document intent and are not branded types.
 
 ### Parsing and formatting
 
-| Function                                   | Returns                                      |
-| ------------------------------------------ | -------------------------------------------- |
-| `parseIsoDate(value)`                      | `{ year, month, day } \| null`               |
-| `formatIsoDate(year, month, day)`          | `IsoDate`                                    |
-| `parseIsoMonth(value)`                     | `{ year, month } \| null`                    |
-| `formatIsoMonth(year, month)`              | `IsoMonth`                                   |
-| `parseIsoWeek(value)`                      | `{ weekYear, week } \| null`                 |
-| `formatIsoWeek(weekYear, week)`            | `IsoWeek`                                    |
-| `parseIsoTime(value)`                      | `{ hour, minute, second } \| null`           |
-| `formatIsoTime(hour, minute, second?)`     | `IsoTime`                                    |
-| `parseIsoDateTime(value)`                  | `{ date: IsoDate, time: IsoTime } \| null`   |
-| `formatIsoDateTime(date, time)`            | `IsoDateTime`                                |
+| Function                               | Returns                                    |
+| -------------------------------------- | ------------------------------------------ |
+| `parseIsoDate(value)`                  | `{ year, month, day } \| null`             |
+| `formatIsoDate(year, month, day)`      | `IsoDate`                                  |
+| `parseIsoMonth(value)`                 | `{ year, month } \| null`                  |
+| `formatIsoMonth(year, month)`          | `IsoMonth`                                 |
+| `parseIsoWeek(value)`                  | `{ weekYear, week } \| null`               |
+| `formatIsoWeek(weekYear, week)`        | `IsoWeek`                                  |
+| `parseIsoTime(value)`                  | `{ hour, minute, second } \| null`         |
+| `formatIsoTime(hour, minute, second?)` | `IsoTime`                                  |
+| `parseIsoDateTime(value)`              | `{ date: IsoDate, time: IsoTime } \| null` |
+| `formatIsoDateTime(date, time)`        | `IsoDateTime`                              |
 
 ### Math
 
-| Function                               | Returns                    | Notes                                                        |
-| -------------------------------------- | -------------------------- | ------------------------------------------------------------ |
-| `today(timeZone?)`                     | `IsoDate`                  | The current date in the machine's zone, or the given one. The only function that reads the clock. |
-| `addDays(date, count)`                 | `IsoDate`                  |                                                              |
-| `addMonths(year, month, count)`        | `{ year, month }`          | As in v0.                                                    |
-| `addMonthsToDate(date, count)`         | `IsoDate`                  | Clamps the day to the target month's length.                 |
-| `daysInMonth(year, month)`             | `number`                   |                                                              |
-| `weekday(date)`                        | `number`                   | ISO weekday.                                                 |
-| `isoWeek(year, month, day)`            | `{ weekYear, week }`       | As in v0.                                                    |
-| `weekOf(date)`                         | `IsoWeek`                  |                                                              |
-| `monthOf(date)`                        | `IsoMonth`                 |                                                              |
-| `weekRange(week)`                      | `{ start, end }`           | Monday to Sunday of an ISO week.                             |
-| `monthRange(month)`                    | `{ start, end }`           | First to last day.                                           |
-| `weeksInYear(weekYear)`                | `52 \| 53`                 |                                                              |
-| `compareDates(a, b)`                   | `-1 \| 0 \| 1`             | String comparison, exported for readability.                 |
-| `clampDate(date, min?, max?)`          | `IsoDate`                  |                                                              |
-| `isDateInRange(date, range)`           | `boolean`                  | Inclusive. An open end is unbounded.                         |
-| `normalizeRange(range)`                | `DateRange`                | Swaps the ends if they are out of order.                     |
+| Function                        | Returns              | Notes                                                                                             |
+| ------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| `today(timeZone?)`              | `IsoDate`            | The current date in the machine's zone, or the given one. The only function that reads the clock. |
+| `addDays(date, count)`          | `IsoDate`            |                                                                                                   |
+| `addMonths(year, month, count)` | `{ year, month }`    | As in v0.                                                                                         |
+| `addMonthsToDate(date, count)`  | `IsoDate`            | Clamps the day to the target month's length.                                                      |
+| `daysInMonth(year, month)`      | `number`             |                                                                                                   |
+| `weekday(date)`                 | `number`             | ISO weekday.                                                                                      |
+| `isoWeek(year, month, day)`     | `{ weekYear, week }` | As in v0.                                                                                         |
+| `weekOf(date)`                  | `IsoWeek`            |                                                                                                   |
+| `monthOf(date)`                 | `IsoMonth`           |                                                                                                   |
+| `weekRange(week)`               | `{ start, end }`     | Monday to Sunday of an ISO week.                                                                  |
+| `monthRange(month)`             | `{ start, end }`     | First to last day.                                                                                |
+| `weeksInYear(weekYear)`         | `52 \| 53`           |                                                                                                   |
+| `compareDates(a, b)`            | `-1 \| 0 \| 1`       | String comparison, exported for readability.                                                      |
+| `clampDate(date, min?, max?)`   | `IsoDate`            |                                                                                                   |
+| `isDateInRange(date, range)`    | `boolean`            | Inclusive. An open end is unbounded.                                                              |
+| `normalizeRange(range)`         | `DateRange`          | Swaps the ends if they are out of order.                                                          |
 
 ### Grids
 
 ```ts
 interface CalendarMonthOptions {
-  firstDayOfWeek?: number;      // ISO weekday; default 1
-  fixedWeeks?: boolean;         // always six rows; default false
-  today?: IsoDate;              // passed in, never read from the clock
+  firstDayOfWeek?: number; // ISO weekday; default 1
+  fixedWeeks?: boolean; // always six rows; default false
+  today?: IsoDate; // passed in, never read from the clock
   min?: IsoDate;
   max?: IsoDate;
   isDateDisabled?: (date: IsoDate) => boolean;
@@ -98,9 +98,9 @@ interface CalendarDay {
   month: number;
   day: number;
   weekday: number;
-  outside: boolean;   // belongs to a neighbouring month
+  outside: boolean; // belongs to a neighbouring month
   today: boolean;
-  disabled: boolean;  // outside min/max, or isDateDisabled said so
+  disabled: boolean; // outside min/max, or isDateDisabled said so
 }
 
 interface CalendarWeek {
@@ -118,20 +118,20 @@ interface CalendarMonth {
 }
 ```
 
-| Function                                   | Returns          | Notes                                                    |
-| ------------------------------------------ | ---------------- | -------------------------------------------------------- |
-| `calendarMonth(year, month, options?)`     | `CalendarMonth`  | A month as rows of full weeks. As in v0, plus the `iso` fields. |
+| Function                               | Returns         | Notes                                                           |
+| -------------------------------------- | --------------- | --------------------------------------------------------------- |
+| `calendarMonth(year, month, options?)` | `CalendarMonth` | A month as rows of full weeks. As in v0, plus the `iso` fields. |
 
 A row's week number comes from its Thursday, so it is well defined for any
 first day of the week.
 
 ### Locale helpers
 
-| Function                                    | Returns     | Notes                                                              |
-| ------------------------------------------- | ----------- | ------------------------------------------------------------------ |
-| `firstDayOfWeek(locale?)`                   | `number`    | ISO weekday. Falls back to Monday where the platform cannot say.   |
-| `monthNames(locale?, style?)`               | `string[]`  | Twelve names, January first. `style`: `long`, `short`, `narrow`.   |
-| `weekdayNames(locale?, style?, weekStart?)` | `string[]`  | Seven names in grid order.                                         |
+| Function                                    | Returns    | Notes                                                            |
+| ------------------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `firstDayOfWeek(locale?)`                   | `number`   | ISO weekday. Falls back to Monday where the platform cannot say. |
+| `monthNames(locale?, style?)`               | `string[]` | Twelve names, January first. `style`: `long`, `short`, `narrow`. |
+| `weekdayNames(locale?, style?, weekStart?)` | `string[]` | Seven names in grid order.                                       |
 
 Displaying a date as text is the
 [formatting engine](formatting.md)'s job.
@@ -203,6 +203,6 @@ every date control accepts exactly these three props with these names.
 
 ## Open questions
 
-| #   | Question                                                                    | Leaning                                                                 |
-| --- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| CA1 | Should seconds be supported in time values in 1.0?                          | Parse and format them; the 1.0 time controls show them only when asked (`granularity="second"`). |
+| #   | Question                                           | Leaning                                                                                          |
+| --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| CA1 | Should seconds be supported in time values in 1.0? | Parse and format them; the 1.0 time controls show them only when asked (`granularity="second"`). |

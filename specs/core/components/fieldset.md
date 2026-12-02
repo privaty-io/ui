@@ -1,6 +1,6 @@
 # Fieldset
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new
+Status: Approved · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -10,22 +10,22 @@ size them, place their labels and choose their marker policy.
 
 Use something else when:
 
-| Need                                                     | Use                                              |
-| -------------------------------------------------------- | ------------------------------------------------ |
-| Several checkboxes or radios holding one value           | `CheckboxGroup`, `RadioGroup`                    |
-| One custom control that needs a label                    | [`Field`](./field.md)                            |
-| Tighter spacing for a whole region, buttons included     | [Density](../foundations/density.md)             |
-| A visual surface around content                          | `Tile`                                           |
-| The same defaults for every form in the project          | [Config](../foundations/config.md#field)         |
+| Need                                                 | Use                                      |
+| ---------------------------------------------------- | ---------------------------------------- |
+| Several checkboxes or radios holding one value       | `CheckboxGroup`, `RadioGroup`            |
+| One custom control that needs a label                | [`Field`](./field.md)                    |
+| Tighter spacing for a whole region, buttons included | [Density](../foundations/density.md)     |
+| A visual surface around content                      | `Tile`                                   |
+| The same defaults for every form in the project      | [Config](../foundations/config.md#field) |
 
 ## Anatomy
 
-| Part        | `data-ui`              | Element      | Notes                                             |
-| ----------- | ---------------------- | ------------ | ------------------------------------------------- |
-| Root        | `fieldset`             | `<fieldset>` | The target element.                               |
-| Legend      | `fieldset.legend`      | `<legend>`   | The `label`. Absent when named by `aria-label`.   |
-| Description | `fieldset.description` | `<div>`      | Only when `description` is given.                 |
-| Content     | `fieldset.content`     | `<div>`      | Holds `children`.                                 |
+| Part        | `data-ui`              | Element      | Notes                                           |
+| ----------- | ---------------------- | ------------ | ----------------------------------------------- |
+| Root        | `fieldset`             | `<fieldset>` | The target element.                             |
+| Legend      | `fieldset.legend`      | `<legend>`   | The `label`. Absent when named by `aria-label`. |
+| Description | `fieldset.description` | `<div>`      | Only when `description` is given.               |
+| Content     | `fieldset.content`     | `<div>`      | Holds `children`.                               |
 
 ## API
 
@@ -39,19 +39,19 @@ policy is the one in [config](../foundations/config.md#field).
 Rest props go to the `<fieldset>`. The props type extends
 `HTMLFieldsetAttributes`.
 
-| Prop             | Type                                   | Default   | Notes                                                                                               |
-| ---------------- | -------------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `label`          | `string \| Snippet`                    | required  | The legend; names the group. Required unless `aria-label` or `aria-labelledby` is passed.           |
-| `description`    | `string \| Snippet`                    | —         | Shown under the legend and linked with `aria-describedby`.                                          |
-| `disabled`       | `boolean`                              | `false`   | Disables every control inside. Cannot be undone by a control's own prop.                            |
-| `readonly`       | `boolean`                              | —         | Passed to the fields inside.                                                                        |
-| `size`           | `Size`                                 | —         | Passed to the fields inside.                                                                        |
-| `labelPlacement` | `LabelPlacement`                       | —         | Passed to the fields inside. It does not move the legend, which is always on top.                   |
-| `marker`         | `"required" \| "optional" \| "none"`   | —         | The marker policy for the fields inside.                                                            |
-| `children`       | `Snippet`                              | required  | The fields.                                                                                         |
-| `class`          | `ClassValue`                           | —         | Root.                                                                                               |
-| `classes`        | parts: `legend`, `description`, `content` | —      |                                                                                                     |
-| `ref`            | `HTMLFieldSetElement \| null`          | `null`    | Bindable.                                                                                           |
+| Prop             | Type                                      | Default  | Notes                                                                                     |
+| ---------------- | ----------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `label`          | `string \| Snippet`                       | required | The legend; names the group. Required unless `aria-label` or `aria-labelledby` is passed. |
+| `description`    | `string \| Snippet`                       | —        | Shown under the legend and linked with `aria-describedby`.                                |
+| `disabled`       | `boolean`                                 | `false`  | Disables every control inside. Cannot be undone by a control's own prop.                  |
+| `readonly`       | `boolean`                                 | —        | Passed to the fields inside.                                                              |
+| `size`           | `Size`                                    | —        | Passed to the fields inside.                                                              |
+| `labelPlacement` | `LabelPlacement`                          | —        | Passed to the fields inside. It does not move the legend, which is always on top.         |
+| `marker`         | `"required" \| "optional" \| "none"`      | —        | The marker policy for the fields inside.                                                  |
+| `children`       | `Snippet`                                 | required | The fields.                                                                               |
+| `class`          | `ClassValue`                              | —        | Root.                                                                                     |
+| `classes`        | parts: `legend`, `description`, `content` | —        |                                                                                           |
+| `ref`            | `HTMLFieldSetElement \| null`             | `null`   | Bindable.                                                                                 |
 
 A prop left out passes nothing: the fields inside take the value from the
 next `Fieldset` out, or from config.
@@ -75,12 +75,12 @@ None.
 Through context, to every library form control and every `Field` inside, at
 any depth:
 
-| Value            | A control's own prop                                         |
-| ---------------- | ------------------------------------------------------------ |
-| `disabled`       | Cannot override. A disabled fieldset disables everything.    |
-| `readonly`       | Wins.                                                        |
-| `size`           | Wins.                                                        |
-| `labelPlacement` | Wins.                                                        |
+| Value            | A control's own prop                                                    |
+| ---------------- | ----------------------------------------------------------------------- |
+| `disabled`       | Cannot override. A disabled fieldset disables everything.               |
+| `readonly`       | Wins.                                                                   |
+| `size`           | Wins.                                                                   |
+| `labelPlacement` | Wins.                                                                   |
 | `marker`         | Controls have no such prop; the nearest fieldset that sets one decides. |
 
 The exact order of sources is in the
@@ -152,12 +152,12 @@ None of its own.
 
 **Recipe** (`recipes.fieldset`):
 
-| Key                                              | Styles                                              |
-| ------------------------------------------------ | --------------------------------------------------- |
-| `base`                                           | The reset, and the gap between legend, description and content |
-| `parts.legend`                                   | The group's heading                                 |
-| `parts.description`                              | Muted supporting text                               |
-| `parts.content`                                  | The gap between fields                              |
+| Key                 | Styles                                                         |
+| ------------------- | -------------------------------------------------------------- |
+| `base`              | The reset, and the gap between legend, description and content |
+| `parts.legend`      | The group's heading                                            |
+| `parts.description` | Muted supporting text                                          |
+| `parts.content`     | The gap between fields                                         |
 
 Shared recipes: none. The legend is a group heading, not a field label,
 so it does not take the look of the shared `field` recipe; restyling
@@ -184,14 +184,17 @@ defaults to a multiple of `--ui-field-gap`).
 
 ```svelte
 <!-- Lock a section while it is being saved; mark optional fields instead -->
-<Fieldset label="Profile" readonly={saving} marker="optional" labelPlacement="start">
-  …
-</Fieldset>
+<Fieldset label="Profile" readonly={saving} marker="optional" labelPlacement="start">…</Fieldset>
 ```
 
 ```svelte
 <!-- A dense filter row: floating labels, small controls, no visible legend -->
-<Fieldset aria-label="Filters" size="sm" labelPlacement="floating" classes={{ content: "flex gap-2" }}>
+<Fieldset
+  aria-label="Filters"
+  size="sm"
+  labelPlacement="floating"
+  classes={{ content: "flex gap-2" }}
+>
   …
 </Fieldset>
 ```
@@ -235,7 +238,7 @@ defaults to a multiple of `--ui-field-gap`).
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| #   | Question                                                                                                    | Leaning                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | FS1 | Should `Fieldset` take `error`, for validation that concerns the group as a whole ("fill in at least one")? | Not in 1.0. Decide it with the forms package, which knows how cross-field errors are produced. |
-| FS2 | Should `disabled` also reach non-form components inside (a `Menu` trigger, `Tabs`)?              | No. Native buttons inside are already disabled by the browser; that covers the real cases.   |
+| FS2 | Should `disabled` also reach non-form components inside (a `Menu` trigger, `Tabs`)?                         | No. Native buttons inside are already disabled by the browser; that covers the real cases.     |

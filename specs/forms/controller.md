@@ -1,6 +1,6 @@
 # Form controller
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `FormState`, plus the logic
+Status: Approved · Tier 1.0 · Phase 1 · v0: `FormState`, plus the logic
 inside the `Form` component
 
 ## Purpose
@@ -65,33 +65,33 @@ Common to all three:
 
 All reactive, all read-only.
 
-| Property          | Type                    | Meaning                                                                                       |
-| ----------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| `id`              | `string`                | The id of the form's element. Not reactive.                                                   |
-| `values`          | `Readonly<Values>`      | The current value of every field, by path, in its own type.                                   |
-| `dirty`           | `boolean`               | Some mounted field's value differs from its initial value. Editing a value back makes the form pristine again. |
-| `valid`           | `boolean`               | The rules the form can re-check without submitting report no issue, visible or not. See [Valid](#valid).                |
-| `ready`           | `boolean`               | A submit would be handled now. See [Ready](#ready).                                           |
-| `submitting`      | `boolean`               | A submission is in flight.                                                                    |
-| `submitAttempted` | `boolean`               | A submit was attempted since the last reset, including attempts that validation blocked.      |
-| `submitError`     | `unknown`               | What the last failed submission threw, or `undefined`.                                        |
-| `formErrors`      | `readonly string[]`     | Resolved messages of the issues that are shown by no field, once they are visible ([validation](validation.md#what-is-visible)). |
+| Property          | Type                | Meaning                                                                                                                          |
+| ----------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `id`              | `string`            | The id of the form's element. Not reactive.                                                                                      |
+| `values`          | `Readonly<Values>`  | The current value of every field, by path, in its own type.                                                                      |
+| `dirty`           | `boolean`           | Some mounted field's value differs from its initial value. Editing a value back makes the form pristine again.                   |
+| `valid`           | `boolean`           | The rules the form can re-check without submitting report no issue, visible or not. See [Valid](#valid).                         |
+| `ready`           | `boolean`           | A submit would be handled now. See [Ready](#ready).                                                                              |
+| `submitting`      | `boolean`           | A submission is in flight.                                                                                                       |
+| `submitAttempted` | `boolean`           | A submit was attempted since the last reset, including attempts that validation blocked.                                         |
+| `submitError`     | `unknown`           | What the last failed submission threw, or `undefined`.                                                                           |
+| `formErrors`      | `readonly string[]` | Resolved messages of the issues that are shown by no field, once they are visible ([validation](validation.md#what-is-visible)). |
 
-| Method            | Returns              | Meaning                                                                        |
-| ----------------- | -------------------- | ------------------------------------------------------------------------------ |
-| `errors(name)`    | `readonly string[]`  | The messages currently visible for one field. Empty while its gate is closed.  |
-| `touched(name)`   | `boolean`            | Whether the field's gate has been opened by a commit.                          |
-| `value(name)`     | the field's value    | One field's current value.                                                     |
+| Method          | Returns             | Meaning                                                                       |
+| --------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `errors(name)`  | `readonly string[]` | The messages currently visible for one field. Empty while its gate is closed. |
+| `touched(name)` | `boolean`           | Whether the field's gate has been opened by a commit.                         |
+| `value(name)`   | the field's value   | One field's current value.                                                    |
 
 ### Actions
 
-| Method                    | What it does                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `setValue(name, value)`   | Sets one value, as an edit would: validation runs, the gate does not open. The path need not have a control. |
-| `setValues(values)`       | Sets several at once, with one validation.                                                                 |
-| `validate()`              | Validates now and resolves to `valid`. The scope is `"client"` when rules run in the browser, otherwise `"full"` (which asks the server on a backend that can, and does nothing on one that cannot). Opens no gates. |
-| `submit()`                | Requests a submit of the mounted form, as pressing its submit button would: it is ignored while the form is not ready, while a submission is in flight, and while the submit button's gate is closed ([validation](validation.md#submit-attempt)). |
-| `reset(values?)`          | Returns every field to its initial value. Given `values`, they are merged over the initial values first: a path that is given gets a new initial value, a path that is not keeps the one it had. |
+| Method                  | What it does                                                                                                                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setValue(name, value)` | Sets one value, as an edit would: validation runs, the gate does not open. The path need not have a control.                                                                                                                                       |
+| `setValues(values)`     | Sets several at once, with one validation.                                                                                                                                                                                                         |
+| `validate()`            | Validates now and resolves to `valid`. The scope is `"client"` when rules run in the browser, otherwise `"full"` (which asks the server on a backend that can, and does nothing on one that cannot). Opens no gates.                               |
+| `submit()`              | Requests a submit of the mounted form, as pressing its submit button would: it is ignored while the form is not ready, while a submission is in flight, and while the submit button's gate is closed ([validation](validation.md#submit-attempt)). |
+| `reset(values?)`        | Returns every field to its initial value. Given `values`, they are merged over the initial values first: a path that is given gets a new initial value, a path that is not keeps the one it had.                                                   |
 
 `Values` types the field paths everywhere: `form.field("nmae")` is a
 compile error.
@@ -113,15 +113,15 @@ setUiConfig({
 });
 ```
 
-| Key                                  | Default                                        | Notes                                                                 |
-| ------------------------------------ | ---------------------------------------------- | --------------------------------------------------------------------- |
-| `form.resolveMessage`                | Returns `issue.message` unchanged              | `(issue: FormIssue) => string`. The one place to translate or rewrite messages, whether they come from a schema or from the server. |
-| `form.mapError`                      | [`mapProblemDetails`](submission.md#the-built-in-mapper) | `FormErrorMapper`. How a rejected `submit` is read as issues. Used by forms made with [`createForm`](submission.md); a remote form has its own issues. |
-| `labels.submitButton.label`          | `"Submit"`                                     | `SubmitButton`'s label.                                               |
-| `labels.resetButton.label`           | `"Reset"`                                      | `ResetButton`'s label.                                                |
-| `labels.formError.general`           | `"Something went wrong. Please try again."`    | Shown by `FormError` when a submission failed.                        |
-| `recipes.form`, `recipes.formError`  | —                                              | See [`Form`](components/form.md#styling-hooks) and [`FormError`](components/form-error.md#styling-hooks). |
-| `defaults.Form`, `defaults.SubmitButton`, `defaults.ResetButton`, `defaults.FormError` | — | Default props.                                         |
+| Key                                                                                    | Default                                                  | Notes                                                                                                                                                  |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `form.resolveMessage`                                                                  | Returns `issue.message` unchanged                        | `(issue: FormIssue) => string`. The one place to translate or rewrite messages, whether they come from a schema or from the server.                    |
+| `form.mapError`                                                                        | [`mapProblemDetails`](submission.md#the-built-in-mapper) | `FormErrorMapper`. How a rejected `submit` is read as issues. Used by forms made with [`createForm`](submission.md); a remote form has its own issues. |
+| `labels.submitButton.label`                                                            | `"Submit"`                                               | `SubmitButton`'s label.                                                                                                                                |
+| `labels.resetButton.label`                                                             | `"Reset"`                                                | `ResetButton`'s label.                                                                                                                                 |
+| `labels.formError.general`                                                             | `"Something went wrong. Please try again."`              | Shown by `FormError` when a submission failed.                                                                                                         |
+| `recipes.form`, `recipes.formError`                                                    | —                                                        | See [`Form`](components/form.md#styling-hooks) and [`FormError`](components/form-error.md#styling-hooks).                                              |
+| `defaults.Form`, `defaults.SubmitButton`, `defaults.ResetButton`, `defaults.FormError` | —                                                        | Default props.                                                                                                                                         |
 
 Label keys are named after the component that renders the string, as
 everywhere in the family; there is no shared `labels.form` group. The
@@ -136,7 +136,7 @@ built-in mapper applies.
 ### Fields
 
 - A field exists for the controller from the moment one of the wiring
-  methods is called with its path. It is *mounted* while a control
+  methods is called with its path. It is _mounted_ while a control
   carrying those props is in the document.
 - A path is wired to one control at a time. Wiring the same path to two
   mounted controls is a development warning; the first keeps working.
@@ -182,11 +182,11 @@ built-in mapper applies.
 attempt is blocked. It covers only what the form can check again by
 itself, without sending the data:
 
-| The backend has                                 | `valid` is                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------- |
-| Rules in the browser (a `schema`)               | The backend's [`clientValid`](backend.md#formbackend): the schema passed at the last validation. |
-| No rules in the browser, but server validation  | True while the issue set is empty: the server's validation of the latest edit found nothing. Only a remote form without a schema is in this row. |
-| Neither                                         | Always `true`.                                                      |
+| The backend has                                | `valid` is                                                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rules in the browser (a `schema`)              | The backend's [`clientValid`](backend.md#formbackend): the schema passed at the last validation.                                                 |
+| No rules in the browser, but server validation | True while the issue set is empty: the server's validation of the latest edit found nothing. Only a remote form without a schema is in this row. |
+| Neither                                        | Always `true`.                                                                                                                                   |
 
 Issues that only a new submission can re-judge never count: a server
 issue left by a rejected `submit`, or one a remote form's handler raised.
@@ -302,7 +302,7 @@ be handled?
 
 ## Open questions
 
-| #    | Question                                                                                                    | Leaning                                                                                  |
-| ---- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| FO8  | Should `values` be writable (`form.values.name = "x"`), instead of `setValue`?                              | No. A method makes it explicit that validation runs.                                     |
-| FO9  | Should an unmounted field's value be dropped at once instead of kept until reset?                            | Keep it. Losing what was typed when a section toggles is worse. The cost: a form made with `createForm` sends it unless the project removes it in `submit`. |
+| #   | Question                                                                          | Leaning                                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FO8 | Should `values` be writable (`form.values.name = "x"`), instead of `setValue`?    | No. A method makes it explicit that validation runs.                                                                                                        |
+| FO9 | Should an unmounted field's value be dropped at once instead of kept until reset? | Keep it. Losing what was typed when a section toggles is worse. The cost: a form made with `createForm` sends it unless the project removes it in `submit`. |

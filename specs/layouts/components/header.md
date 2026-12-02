@@ -1,6 +1,6 @@
 # Header
 
-Status: In review · Tier 1.0 · Phase L1 · v0: `Header`, reworked
+Status: Approved · Tier 1.0 · Phase L1 · v0: `Header`, reworked
 
 ## Purpose
 
@@ -12,23 +12,23 @@ page's banner landmark.
 
 Use something else when:
 
-| Need                                            | Use                                                        |
-| ----------------------------------------------- | ---------------------------------------------------------- |
-| The title row of one page                       | [`PageHeader`](page-header.md)                             |
-| The title row of one tile                       | Core [`TileHeader`](../../core/components/tile-header.md)  |
-| A quiet bar at the bottom                       | [`Footer`](footer.md)                                      |
+| Need                      | Use                                                       |
+| ------------------------- | --------------------------------------------------------- |
+| The title row of one page | [`PageHeader`](page-header.md)                            |
+| The title row of one tile | Core [`TileHeader`](../../core/components/tile-header.md) |
+| A quiet bar at the bottom | [`Footer`](footer.md)                                     |
 
 ## Anatomy
 
-| Part         | `data-ui`             | Element            | Notes                                                             |
-| ------------ | --------------------- | ------------------ | ----------------------------------------------------------------- |
-| Root         | `header`              | core `Tile`        | The target element. Carries the banner landmark.                  |
-| Leading      | `header.leading`      | `<div>`            | Only with the `leading` snippet.                                  |
-| Brand        | `header.brand`        | `<div>`, or `<a>` with `homeHref` | Holds title and description, or the `brand` snippet. |
-| Title        | `header.title`        | `<span>`           |                                                                   |
-| Description  | `header.description`  | `<span>`           |                                                                   |
-| Content      | `header.content`      | `<div>`            | Holds `children`. Takes the room between brand and actions.       |
-| Actions      | `header.actions`      | `<div>`            | Docked to the end. Holds `actions` and the theme toggle.          |
+| Part        | `data-ui`            | Element                           | Notes                                                       |
+| ----------- | -------------------- | --------------------------------- | ----------------------------------------------------------- |
+| Root        | `header`             | core `Tile`                       | The target element. Carries the banner landmark.            |
+| Leading     | `header.leading`     | `<div>`                           | Only with the `leading` snippet.                            |
+| Brand       | `header.brand`       | `<div>`, or `<a>` with `homeHref` | Holds title and description, or the `brand` snippet.        |
+| Title       | `header.title`       | `<span>`                          |                                                             |
+| Description | `header.description` | `<span>`                          |                                                             |
+| Content     | `header.content`     | `<div>`                           | Holds `children`. Takes the room between brand and actions. |
+| Actions     | `header.actions`     | `<div>`                           | Docked to the end. Holds `actions` and the theme toggle.    |
 
 ## API
 
@@ -40,27 +40,27 @@ None.
 
 Rest props go to the tile's element.
 
-| Prop          | Type                  | Default | Notes                                                                                   |
-| ------------- | --------------------- | ------- | --------------------------------------------------------------------------------------- |
-| `title`       | `string \| Snippet`   | —       | The product or section name.                                                            |
-| `description` | `string \| Snippet`   | —       | A quiet line beside the title.                                                          |
-| `homeHref`    | `string`              | —       | Makes the brand a link to this address.                                                 |
-| `themeToggle` | `boolean`             | `false` | Adds core's `ThemeToggle` at the end of the actions.                                    |
-| `children`    | `Snippet`             | —       | Free content in the middle: a `NavList`, a search field.                                |
-| `class`       | `ClassValue`          | —       | Root.                                                                                   |
-| `classes`     | parts: `leading`, `brand`, `title`, `description`, `content`, `actions` | — |                                         |
-| `ref`         | `HTMLElement \| null` | `null`  | Bindable.                                                                               |
+| Prop          | Type                                                                    | Default | Notes                                                    |
+| ------------- | ----------------------------------------------------------------------- | ------- | -------------------------------------------------------- |
+| `title`       | `string \| Snippet`                                                     | —       | The product or section name.                             |
+| `description` | `string \| Snippet`                                                     | —       | A quiet line beside the title.                           |
+| `homeHref`    | `string`                                                                | —       | Makes the brand a link to this address.                  |
+| `themeToggle` | `boolean`                                                               | `false` | Adds core's `ThemeToggle` at the end of the actions.     |
+| `children`    | `Snippet`                                                               | —       | Free content in the middle: a `NavList`, a search field. |
+| `class`       | `ClassValue`                                                            | —       | Root.                                                    |
+| `classes`     | parts: `leading`, `brand`, `title`, `description`, `content`, `actions` | —       |                                                          |
+| `ref`         | `HTMLElement \| null`                                                   | `null`  | Bindable.                                                |
 
 ### Snippets
 
 All optional. Each works inline or as an attribute.
 
-| Snippet    | Argument | Notes                                                                                     |
-| ---------- | -------- | ----------------------------------------------------------------------------------------- |
-| `leading`  | —        | Before the brand. The place for a [`SidebarToggle`](sidebar-toggle.md).                   |
-| `brand`    | —        | Replaces the title and description: a logo, a custom home link.                           |
-| `children` | —        | The middle.                                                                               |
-| `actions`  | —        | Controls at the end.                                                                      |
+| Snippet    | Argument | Notes                                                                   |
+| ---------- | -------- | ----------------------------------------------------------------------- |
+| `leading`  | —        | Before the brand. The place for a [`SidebarToggle`](sidebar-toggle.md). |
+| `brand`    | —        | Replaces the title and description: a logo, a custom home link.         |
+| `children` | —        | The middle.                                                             |
+| `actions`  | —        | Controls at the end.                                                    |
 
 ### Callbacks
 
@@ -201,7 +201,7 @@ content is on the second row.
 
 ## Open questions
 
-| #    | Question                                                                                                          | Leaning                                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| LY9  | Should there be a `sticky` prop for headers above a page that scrolls?                                            | No. One utility class does it, and the default scaffolds keep the header in view anyway.             |
-| LY10 | Should a header fold its navigation into a drawer behind a menu button on a compact viewport?                     | In 1.x, together with LY3. For 1.0, sideways scrolling is predictable and needs no script.           |
+| #    | Question                                                                                      | Leaning                                                                                    |
+| ---- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| LY9  | Should there be a `sticky` prop for headers above a page that scrolls?                        | No. One utility class does it, and the default scaffolds keep the header in view anyway.   |
+| LY10 | Should a header fold its navigation into a drawer behind a menu button on a compact viewport? | In 1.x, together with LY3. For 1.0, sideways scrolling is predictable and needs no script. |

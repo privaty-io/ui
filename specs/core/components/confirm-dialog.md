@@ -1,6 +1,6 @@
 # ConfirmDialog
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new
+Status: Approved · Tier 1.0 · Phase 3 · v0: new
 
 ## Purpose
 
@@ -14,32 +14,32 @@ type a phrase before the confirm action becomes available
 
 Use something else when:
 
-| Need                                                  | Use                                   |
-| ----------------------------------------------------- | ------------------------------------- |
-| More than two outcomes, or a form                     | `Dialog`                              |
-| An action that can be undone                          | Do it, and keep it reversible in the page. A `Toast` with an Undo action is the shortcut to that: it stays until dismissed, but it is never the only way back. |
-| Telling the user something happened                   | `Toast`, `Alert`                      |
+| Need                                | Use                                                                                                                                                            |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| More than two outcomes, or a form   | `Dialog`                                                                                                                                                       |
+| An action that can be undone        | Do it, and keep it reversible in the page. A `Toast` with an Undo action is the shortcut to that: it stays until dismissed, but it is never the only way back. |
+| Telling the user something happened | `Toast`, `Alert`                                                                                                                                               |
 
 ## Anatomy
 
 The surface is a `Dialog` and keeps `Dialog`'s part names for everything
 they share.
 
-| Part        | `data-ui`                | Element    | Notes                                                    |
-| ----------- | ------------------------ | ---------- | -------------------------------------------------------- |
-| Trigger     | —                        | the consumer's | Rendered by the `trigger` snippet. Not wrapped.      |
-| Surface     | `confirm-dialog`         | `<dialog>` | The root and target element.                             |
-| Backdrop    | `dialog.backdrop`        | —          |                                                          |
-| Header      | `dialog.header`          | `<div>`    |                                                          |
-| Title       | `dialog.title`           | `<h2>`     | The question.                                            |
-| Description | `dialog.description`     | `<p>`      | Only when `description` is given.                        |
-| Body        | `dialog.body`            | `<div>`    | Only when `children` or `confirmPhrase` is given.        |
-| Phrase      | `confirm-dialog.phrase`  | `<div>`    | Only with `confirmPhrase`. Last in the body; holds the next two parts. |
-| Phrase text | `confirm-dialog.phrase-text` | `<span>` | The phrase itself, as text that can be read, selected and copied. |
-| Phrase field | `confirm-dialog.phrase-field` | a [`TextInput`](./text-input.md) | Where the phrase is typed. Its inner parts keep `TextInput`'s names. |
-| Footer      | `dialog.footer`          | `<div>`    | Holds the two actions.                                   |
-| Cancel      | `confirm-dialog.cancel`  | `<button>` | A `Button`, `variant="secondary"`.                       |
-| Confirm     | `confirm-dialog.confirm` | `<button>` | A `Button`, `variant="primary"`, in the dialog's `tone`. |
+| Part         | `data-ui`                     | Element                          | Notes                                                                  |
+| ------------ | ----------------------------- | -------------------------------- | ---------------------------------------------------------------------- |
+| Trigger      | —                             | the consumer's                   | Rendered by the `trigger` snippet. Not wrapped.                        |
+| Surface      | `confirm-dialog`              | `<dialog>`                       | The root and target element.                                           |
+| Backdrop     | `dialog.backdrop`             | —                                |                                                                        |
+| Header       | `dialog.header`               | `<div>`                          |                                                                        |
+| Title        | `dialog.title`                | `<h2>`                           | The question.                                                          |
+| Description  | `dialog.description`          | `<p>`                            | Only when `description` is given.                                      |
+| Body         | `dialog.body`                 | `<div>`                          | Only when `children` or `confirmPhrase` is given.                      |
+| Phrase       | `confirm-dialog.phrase`       | `<div>`                          | Only with `confirmPhrase`. Last in the body; holds the next two parts. |
+| Phrase text  | `confirm-dialog.phrase-text`  | `<span>`                         | The phrase itself, as text that can be read, selected and copied.      |
+| Phrase field | `confirm-dialog.phrase-field` | a [`TextInput`](./text-input.md) | Where the phrase is typed. Its inner parts keep `TextInput`'s names.   |
+| Footer       | `dialog.footer`               | `<div>`                          | Holds the two actions.                                                 |
+| Cancel       | `confirm-dialog.cancel`       | `<button>`                       | A `Button`, `variant="secondary"`.                                     |
+| Confirm      | `confirm-dialog.confirm`      | `<button>`                       | A `Button`, `variant="primary"`, in the dialog's `tone`.               |
 
 There is no close button: the two actions are the ways out.
 
@@ -55,7 +55,7 @@ type ConfirmDialogCloseReason =
   | "escape"
   | "outside-press"
   | "close-button" // the cancel action
-  | "select";      // the confirm action
+  | "select"; // the confirm action
 ```
 
 ### Props
@@ -64,41 +64,41 @@ Rest props go to the surface. The props type extends
 `HTMLDialogAttributes`; `open`, `oncancel` and `title` (the visible
 heading, not the HTML tooltip attribute) are redefined as below.
 
-| Prop                  | Type                        | Default                        | Notes                                                                                     |
-| --------------------- | --------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `open`                | `boolean`                   | `false`                        | Bindable.                                                                                 |
-| `title`               | `string \| Snippet`         | required                       | The question. Names the dialog.                                                           |
-| `description`         | `string \| Snippet`         | —                              | What will happen. Becomes the dialog's description.                                       |
-| `confirmLabel`        | `string`                    | `labels.confirmDialog.confirm` | Text of the confirm action. Say what it does: "Delete supplier".                          |
-| `cancelLabel`         | `string`                    | `labels.confirmDialog.cancel`  | Text of the cancel action.                                                                |
-| `tone`                | `ConfirmDialogTone`         | `"neutral"`                    | `critical` for destructive actions: the confirm button takes the critical tone.          |
-| `confirmPhrase`       | `string`                    | —                              | Opt-in. The user must type this text before the confirm action becomes available. See [Type to confirm](#type-to-confirm). An empty string is the same as not passing it. |
-| `loading`             | `boolean`                   | `false`                        | Shows the confirm action as busy and holds the dialog open. For work tracked outside `onconfirm`. |
-| `size`                | `Size`                      | `"sm"`                         | Maximum width, as on `Dialog`.                                                            |
-| `closeOnEscape`       | `boolean`                   | `true`                         | `Escape` cancels.                                                                         |
-| `closeOnOutsidePress` | `boolean`                   | `false`                        | When on, a backdrop press cancels. It never confirms.                                     |
-| `returnFocus`         | `boolean`                   | `true`                         | [Focus scope](../engines/focus-scope.md#returning-focus).                                 |
-| `class`               | `ClassValue`                | —                              | Surface.                                                                                  |
-| `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `phrase`, `phraseText`, `phraseField`, `footer`, `cancel`, `confirm` | — |     |
-| `ref`                 | `HTMLDialogElement \| null` | `null`                         | Bindable. `null` while closed.                                                            |
+| Prop                  | Type                                                                                                                              | Default                        | Notes                                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`                | `boolean`                                                                                                                         | `false`                        | Bindable.                                                                                                                                                                 |
+| `title`               | `string \| Snippet`                                                                                                               | required                       | The question. Names the dialog.                                                                                                                                           |
+| `description`         | `string \| Snippet`                                                                                                               | —                              | What will happen. Becomes the dialog's description.                                                                                                                       |
+| `confirmLabel`        | `string`                                                                                                                          | `labels.confirmDialog.confirm` | Text of the confirm action. Say what it does: "Delete supplier".                                                                                                          |
+| `cancelLabel`         | `string`                                                                                                                          | `labels.confirmDialog.cancel`  | Text of the cancel action.                                                                                                                                                |
+| `tone`                | `ConfirmDialogTone`                                                                                                               | `"neutral"`                    | `critical` for destructive actions: the confirm button takes the critical tone.                                                                                           |
+| `confirmPhrase`       | `string`                                                                                                                          | —                              | Opt-in. The user must type this text before the confirm action becomes available. See [Type to confirm](#type-to-confirm). An empty string is the same as not passing it. |
+| `loading`             | `boolean`                                                                                                                         | `false`                        | Shows the confirm action as busy and holds the dialog open. For work tracked outside `onconfirm`.                                                                         |
+| `size`                | `Size`                                                                                                                            | `"sm"`                         | Maximum width, as on `Dialog`.                                                                                                                                            |
+| `closeOnEscape`       | `boolean`                                                                                                                         | `true`                         | `Escape` cancels.                                                                                                                                                         |
+| `closeOnOutsidePress` | `boolean`                                                                                                                         | `false`                        | When on, a backdrop press cancels. It never confirms.                                                                                                                     |
+| `returnFocus`         | `boolean`                                                                                                                         | `true`                         | [Focus scope](../engines/focus-scope.md#returning-focus).                                                                                                                 |
+| `class`               | `ClassValue`                                                                                                                      | —                              | Surface.                                                                                                                                                                  |
+| `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `phrase`, `phraseText`, `phraseField`, `footer`, `cancel`, `confirm` | —                              |                                                                                                                                                                           |
+| `ref`                 | `HTMLDialogElement \| null`                                                                                                       | `null`                         | Bindable. `null` while closed.                                                                                                                                            |
 
 Not available: `closeButton`, `initialFocus`, `keepMounted`, a `footer`
 snippet. A confirmation that needs them is a `Dialog`.
 
 ### Snippets
 
-| Snippet    | Argument          | Notes                                                                                     |
-| ---------- | ----------------- | ----------------------------------------------------------------------------------------- |
-| `trigger`  | `{ props, open }` | Optional. The [trigger contract](../../conventions.md#the-trigger-snippet).               |
+| Snippet    | Argument          | Notes                                                                                        |
+| ---------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| `trigger`  | `{ props, open }` | Optional. The [trigger contract](../../conventions.md#the-trigger-snippet).                  |
 | `children` | —                 | Optional. Extra content between the description and the actions: a list of what is affected. |
 
 ### Callbacks
 
-| Callback       | Arguments                                       | Notes                                                                 |
-| -------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
-| `onconfirm`    | `()`                                            | The confirm action was chosen. May return a promise. See [Confirming](#confirming). |
-| `oncancel`     | `()`                                            | The dialog was dismissed without confirming, by any route.            |
-| `onopenchange` | `(open, { reason: ConfirmDialogCloseReason })`  | User-caused changes only.                                             |
+| Callback       | Arguments                                      | Notes                                                                               |
+| -------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `onconfirm`    | `()`                                           | The confirm action was chosen. May return a promise. See [Confirming](#confirming). |
+| `oncancel`     | `()`                                           | The dialog was dismissed without confirming, by any route.                          |
+| `onopenchange` | `(open, { reason: ConfirmDialogCloseReason })` | User-caused changes only.                                                           |
 
 ### Exported methods
 
@@ -185,14 +185,14 @@ pointers.
 
 ## Keyboard
 
-| Where   | Key                 | Action                                                        |
-| ------- | ------------------- | ------------------------------------------------------------- |
-| Trigger | `Enter`, `Space`    | Opens the dialog.                                             |
-| Dialog  | `Tab`, `Shift+Tab`  | Cycles between the phrase field (when present), cancel, confirm and any content controls. |
-| Dialog  | `Enter`, `Space`    | Activates the focused action. On open that is cancel. A confirm action that is unavailable does nothing. |
-| Phrase field | `Enter`        | Confirms when the phrase matches; otherwise nothing.          |
-| Phrase field | other keys     | Edit the text, as in any [`TextInput`](./text-input.md#keyboard). |
-| Dialog  | `Escape`            | Cancels, unless `closeOnEscape` is off or confirming is in progress. |
+| Where        | Key                | Action                                                                                                   |
+| ------------ | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| Trigger      | `Enter`, `Space`   | Opens the dialog.                                                                                        |
+| Dialog       | `Tab`, `Shift+Tab` | Cycles between the phrase field (when present), cancel, confirm and any content controls.                |
+| Dialog       | `Enter`, `Space`   | Activates the focused action. On open that is cancel. A confirm action that is unavailable does nothing. |
+| Phrase field | `Enter`            | Confirms when the phrase matches; otherwise nothing.                                                     |
+| Phrase field | other keys         | Edit the text, as in any [`TextInput`](./text-input.md#keyboard).                                        |
+| Dialog       | `Escape`           | Cancels, unless `closeOnEscape` is off or confirming is in progress.                                     |
 
 ## Accessibility
 
@@ -290,7 +290,7 @@ actions from `recipes.button`, and the phrase field from
 
 - **Parts keep `Dialog`'s names** (`dialog.title`, `dialog.footer`, …)
   under a `confirm-dialog` root. This bends the rule that parts are
-  prefixed with their own component: the surface *is* a `Dialog`, and one
+  prefixed with their own component: the surface _is_ a `Dialog`, and one
   set of hooks and recipe keys styles both.
 - **Props, not composition.** Every confirmation has the same four pieces.
   Making it one tag with strings keeps a hundred call sites identical;
@@ -372,7 +372,7 @@ actions from `recipes.button`, and the phrase field from
 
 ## Open questions
 
-| #   | Question                                                                                                              | Leaning                                                                                                    |
-| --- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| CD1 | Should there be an imperative form, `await confirm({ title, … })`, so a delete action needs no dialog in its markup?  | Yes, in 1.x. It needs a host mounted once (like `Toaster`) and the same options as these props. The component ships first. |
-| CD2 | With `tone="neutral"`, should initial focus go to confirm, so `Enter` confirms as in a native prompt?                  | No. Keep cancel in every tone.                                                                             |
+| #   | Question                                                                                                             | Leaning                                                                                                                    |
+| --- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| CD1 | Should there be an imperative form, `await confirm({ title, … })`, so a delete action needs no dialog in its markup? | Yes, in 1.x. It needs a host mounted once (like `Toaster`) and the same options as these props. The component ships first. |
+| CD2 | With `tone="neutral"`, should initial focus go to confirm, so `Enter` confirms as in a native prompt?                | No. Keep cancel in every tone.                                                                                             |

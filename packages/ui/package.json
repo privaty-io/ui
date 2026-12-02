@@ -1,0 +1,67 @@
+{
+  "name": "@privaty/ui",
+  "version": "1.0.0-alpha.0",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/privaty-io/ui.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist",
+    "NOTICE",
+    "!dist/**/*.test.*",
+    "!dist/**/*.fixture.*",
+    "!dist/testing"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "svelte": "./src/lib/index.js",
+      "default": "./src/lib/index.js"
+    },
+    "./theme.css": "./src/lib/theme.css"
+  },
+  "publishConfig": {
+    "types": "./dist/index.d.ts",
+    "exports": {
+      "./package.json": "./package.json",
+      ".": {
+        "types": "./dist/index.d.ts",
+        "svelte": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./theme.css": "./dist/theme.css"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "svelte-package && publint",
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@lucide/svelte": "catalog:",
+    "clsx": "catalog:",
+    "esm-env": "^1.2.2",
+    "tailwind-merge": "catalog:"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "catalog:",
+    "@types/node": "^24.19.1",
+    "publint": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "svelte": "^5.57.0",
+    "tailwindcss": "^4.3.0"
+  }
+}

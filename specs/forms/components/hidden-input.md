@@ -1,6 +1,6 @@
 # HiddenInput
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `HiddenInput`, with a name in
+Status: Approved · Tier 1.0 · Phase 3 · v0: `HiddenInput`, with a name in
 place of a field object
 
 ## Purpose
@@ -23,17 +23,17 @@ component: written once in markup, it does whatever the form's
 
 Use something else when:
 
-| Need                                             | Use                                                        |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| A value the user can see or change               | A core control, connected with the [wiring](../wiring.md)  |
-| A value that should be shown but not changed     | A core control with `readonly`                             |
-| A constant on a form made with `createForm`      | An entry in `initialValues`; this component is optional there |
-| Data that never needs to reach the server        | Nothing. Keep it in the page's state.                      |
+| Need                                         | Use                                                           |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| A value the user can see or change           | A core control, connected with the [wiring](../wiring.md)     |
+| A value that should be shown but not changed | A core control with `readonly`                                |
+| A constant on a form made with `createForm`  | An entry in `initialValues`; this component is optional there |
+| Data that never needs to reach the server    | Nothing. Keep it in the page's state.                         |
 
 ## Anatomy
 
-| Part | `data-ui` | Element                 | Notes                          |
-| ---- | --------- | ----------------------- | ------------------------------ |
+| Part | `data-ui` | Element                 | Notes                           |
+| ---- | --------- | ----------------------- | ------------------------------- |
 | Root | —         | `<input type="hidden">` | The target element. Not styled. |
 
 ## API
@@ -46,11 +46,11 @@ None.
 
 Rest props go to the `<input>`.
 
-| Prop    | Type               | Default              | Notes                                                                                   |
-| ------- | ------------------ | -------------------- | --------------------------------------------------------------------------------------- |
-| `name`  | `string`           | required             | The field's path in the form's value type, as in the wiring. Not the raw attribute: the backend decides how it is spelled in the document. |
-| `value` | `string \| number` | required             | What is sent. On a remote form a number is sent in the same plain format as core's `NumberInput`; with `createForm` it stays a number. |
-| `form`  | `FormController \| null` | the surrounding form | Needed only when rendered outside its `Form`. `null`: no form at the moment; nothing is rendered, without a warning. |
+| Prop    | Type                     | Default              | Notes                                                                                                                                      |
+| ------- | ------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`  | `string`                 | required             | The field's path in the form's value type, as in the wiring. Not the raw attribute: the backend decides how it is spelled in the document. |
+| `value` | `string \| number`       | required             | What is sent. On a remote form a number is sent in the same plain format as core's `NumberInput`; with `createForm` it stays a number.     |
+| `form`  | `FormController \| null` | the surrounding form | Needed only when rendered outside its `Form`. `null`: no form at the moment; nothing is rendered, without a warning.                       |
 
 ### Snippets
 

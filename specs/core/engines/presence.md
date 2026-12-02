@@ -1,6 +1,6 @@
 # Presence engine
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new
+Status: Approved · Tier 1.0 · Phase 3 · v0: new
 
 Internal. Keeps content in the DOM for exactly as long as it is visible,
 including the time its exit transition takes, and gives recipes the hooks
@@ -12,13 +12,13 @@ also used by non-overlay content that appears and disappears
 
 ## Lifecycle
 
-| Step | State               | DOM                                                            |
-| ---- | ------------------- | -------------------------------------------------------------- |
-| 1    | Closed              | Content absent (or hidden and inert with `keepMounted`).       |
-| 2    | Opening             | Content mounted with `data-state="open"`; the enter transition runs. |
-| 3    | Open                | At rest.                                                       |
-| 4    | Closing             | `data-state="closed"`; the exit transition runs; content is still mounted but inert. |
-| 5    | Closed              | Content removed when the exit transition ends.                 |
+| Step | State   | DOM                                                                                  |
+| ---- | ------- | ------------------------------------------------------------------------------------ |
+| 1    | Closed  | Content absent (or hidden and inert with `keepMounted`).                             |
+| 2    | Opening | Content mounted with `data-state="open"`; the enter transition runs.                 |
+| 3    | Open    | At rest.                                                                             |
+| 4    | Closing | `data-state="closed"`; the exit transition runs; content is still mounted but inert. |
+| 5    | Closed  | Content removed when the exit transition ends.                                       |
 
 - `open` (the bindable prop) changes at the start of steps 2 and 4. It is
   never delayed by a transition.
@@ -39,29 +39,29 @@ also used by non-overlay content that appears and disappears
 
 ## Hooks for recipes
 
-| Hook                          | Meaning                                                           |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `data-state="open"` / `"closed"` | On the surface, for the whole lifecycle above.                 |
-| Starting style                | The style content has in the instant it is mounted, so the enter transition has something to start from. It applies only under an attribute the engine sets for openings that happen in the browser; content that is already open in server-rendered markup must not animate on page load. |
-| `data-placement`, `--ui-transform-origin` | From [positioning](positioning.md), so a popup grows from its anchor. |
-| `--ui-content-height`         | The natural height of collapsing content, so height can be transitioned between zero and a real number. |
-| `--ui-drag-offset`            | From [gestures](gestures.md), so a dragged sheet and its exit transition share one transform. |
+| Hook                                      | Meaning                                                                                                                                                                                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-state="open"` / `"closed"`          | On the surface, for the whole lifecycle above.                                                                                                                                                                                                                                             |
+| Starting style                            | The style content has in the instant it is mounted, so the enter transition has something to start from. It applies only under an attribute the engine sets for openings that happen in the browser; content that is already open in server-rendered markup must not animate on page load. |
+| `data-placement`, `--ui-transform-origin` | From [positioning](positioning.md), so a popup grows from its anchor.                                                                                                                                                                                                                      |
+| `--ui-content-height`                     | The natural height of collapsing content, so height can be transitioned between zero and a real number.                                                                                                                                                                                    |
+| `--ui-drag-offset`                        | From [gestures](gestures.md), so a dragged sheet and its exit transition share one transform.                                                                                                                                                                                              |
 
 All motion is written in recipes with motion tokens. Components contain no
 durations or easings.
 
 ## Default motion
 
-| Surface                         | Enter                                                   | Exit                 |
-| ------------------------------- | ------------------------------------------------------- | -------------------- |
-| Popups, menus                   | Fade in and move a few pixels from the anchor's side    | Fade out             |
-| Tooltips                        | Fade in                                                 | Fade out             |
-| Dialogs                         | Fade and scale up slightly                              | Fade out             |
-| Drawers                         | Slide in from their side                                | Slide out            |
-| Sheets                          | Slide up from the bottom edge                           | Slide down           |
-| Backdrops                       | Fade in                                                 | Fade out             |
-| Toasts                          | Slide in from the region's edge                         | Fade and collapse    |
-| Collapsing content              | Height from zero                                        | Height to zero       |
+| Surface            | Enter                                                | Exit              |
+| ------------------ | ---------------------------------------------------- | ----------------- |
+| Popups, menus      | Fade in and move a few pixels from the anchor's side | Fade out          |
+| Tooltips           | Fade in                                              | Fade out          |
+| Dialogs            | Fade and scale up slightly                           | Fade out          |
+| Drawers            | Slide in from their side                             | Slide out         |
+| Sheets             | Slide up from the bottom edge                        | Slide down        |
+| Backdrops          | Fade in                                              | Fade out          |
+| Toasts             | Slide in from the region's edge                      | Fade and collapse |
+| Collapsing content | Height from zero                                     | Height to zero    |
 
 Enter uses `--ui-ease-out`, exit `--ui-ease-in`; durations are
 `--ui-duration-normal` for popups and `--ui-duration-slow` for large

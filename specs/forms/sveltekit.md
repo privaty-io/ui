@@ -1,6 +1,6 @@
 # Submitting through SvelteKit: `remoteForm`
 
-Status: In review · Tier 1.0 · Phase 1 · v0: the only way; built into the
+Status: Approved · Tier 1.0 · Phase 1 · v0: the only way; built into the
 `Form` component
 
 ## Purpose
@@ -107,26 +107,26 @@ function remoteForm<Input, Output>(
 The remote-form API is experimental. Every row is re-verified against the
 installed SvelteKit when this is built, and never taken from memory.
 
-| `FormBackend`                  | SvelteKit remote form                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| With a `schema`                | The preflighted instance is used for everything.                                                          |
-| `clientValidation`             | `true` when a `schema` was given.                                                                         |
-| `serverValidation`             | `true`.                                                                                                   |
-| `keepsServerIssues`            | `true`.                                                                                                   |
-| `submitsNatively`              | `true`.                                                                                                   |
-| `formAttributes`               | The attributes from enhancing the form; the enhance callback calls `onsubmit`.                            |
-| `fieldName(path, kind)`        | The `name` the matching field reports for that kind of input. An index segment addresses the matching entry of the framework's list field, and the name is the framework's own spelling for it. A list kind names its element type (`"number-list"`), so the entries of a list of numbers get the framework's name for a number and come back as numbers. |
-| The default form `id`          | Derived from the remote form's own identity and, for a keyed instance, its key, so it matches across server and browser and differs between instances. |
-| `setValue`                     | Sets the matching field, so the framework's own field state stays in step with controls that fire no DOM events (hidden inputs). |
-| `validate("client")`           | Validation of all fields, preflight schema only.                                                          |
-| `validate("full")`             | Validation of all fields, preflight schema and then the server.                                           |
-| `issues()`                     | All issues of the form, with dotted paths.                                                                |
-| `clientValid`                  | The framework does not say which of its issues came from the server, so the backend cannot read this off the issue set. It checks the same `schema` against the form's current input itself, each time it validates, and reports whether that found nothing. `true` without a schema. |
-| `dismissServerIssues`          | Nothing. The server is asked again instead.                                                               |
-| `submit(values)`               | The enhanced submit: `success` with the form's result, or `rejected`. `values` is ignored.                |
-| `submitting`                   | Pending submissions greater than zero.                                                                    |
-| `readInput()`                  | The framework's current value of every wired field, read back by kind.                                    |
-| `reset()`                      | The framework's own reset handling, which clears the whole issue set.                                     |
+| `FormBackend`           | SvelteKit remote form                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| With a `schema`         | The preflighted instance is used for everything.                                                                                                                                                                                                                                                                                                          |
+| `clientValidation`      | `true` when a `schema` was given.                                                                                                                                                                                                                                                                                                                         |
+| `serverValidation`      | `true`.                                                                                                                                                                                                                                                                                                                                                   |
+| `keepsServerIssues`     | `true`.                                                                                                                                                                                                                                                                                                                                                   |
+| `submitsNatively`       | `true`.                                                                                                                                                                                                                                                                                                                                                   |
+| `formAttributes`        | The attributes from enhancing the form; the enhance callback calls `onsubmit`.                                                                                                                                                                                                                                                                            |
+| `fieldName(path, kind)` | The `name` the matching field reports for that kind of input. An index segment addresses the matching entry of the framework's list field, and the name is the framework's own spelling for it. A list kind names its element type (`"number-list"`), so the entries of a list of numbers get the framework's name for a number and come back as numbers. |
+| The default form `id`   | Derived from the remote form's own identity and, for a keyed instance, its key, so it matches across server and browser and differs between instances.                                                                                                                                                                                                    |
+| `setValue`              | Sets the matching field, so the framework's own field state stays in step with controls that fire no DOM events (hidden inputs).                                                                                                                                                                                                                          |
+| `validate("client")`    | Validation of all fields, preflight schema only.                                                                                                                                                                                                                                                                                                          |
+| `validate("full")`      | Validation of all fields, preflight schema and then the server.                                                                                                                                                                                                                                                                                           |
+| `issues()`              | All issues of the form, with dotted paths.                                                                                                                                                                                                                                                                                                                |
+| `clientValid`           | The framework does not say which of its issues came from the server, so the backend cannot read this off the issue set. It checks the same `schema` against the form's current input itself, each time it validates, and reports whether that found nothing. `true` without a schema.                                                                     |
+| `dismissServerIssues`   | Nothing. The server is asked again instead.                                                                                                                                                                                                                                                                                                               |
+| `submit(values)`        | The enhanced submit: `success` with the form's result, or `rejected`. `values` is ignored.                                                                                                                                                                                                                                                                |
+| `submitting`            | Pending submissions greater than zero.                                                                                                                                                                                                                                                                                                                    |
+| `readInput()`           | The framework's current value of every wired field, read back by kind.                                                                                                                                                                                                                                                                                    |
+| `reset()`               | The framework's own reset handling, which clears the whole issue set.                                                                                                                                                                                                                                                                                     |
 
 Facts about the framework that shaped this design, established against
 its source during v0 and to be re-verified:
@@ -264,6 +264,6 @@ the [tracker](../README.md#decisions-so-far) as D26 and D27.
 
 ## Open questions
 
-| #    | Question                                                                                                   | Leaning                                                                                         |
-| ---- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| FO7  | How are list values named in the form data (`tags`, `tags[]`, `tags[0]`)?                                  | Whatever the framework's field reports for a list; core renders one hidden input per value under that one name. Verify against the installed version. |
+| #   | Question                                                                  | Leaning                                                                                                                                               |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FO7 | How are list values named in the form data (`tags`, `tags[]`, `tags[0]`)? | Whatever the framework's field reports for a list; core renders one hidden input per value under that one name. Verify against the installed version. |

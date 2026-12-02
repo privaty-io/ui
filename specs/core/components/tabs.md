@@ -1,6 +1,6 @@
 # Tabs
 
-Status: In review · Tier 1.0 · Phase 4 · v0: new
+Status: Approved · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -13,23 +13,23 @@ label and its panel, so the two cannot get out of step.
 
 Use something else when:
 
-| Need                                                   | Use                                             |
-| ------------------------------------------------------ | ----------------------------------------------- |
-| Moving between pages or routes                         | Navigation in `@privaty/ui-layouts`. Tabs that change the URL are links in a navigation landmark, not this component. |
-| Choosing a value (a period, a view mode)               | `SegmentedControl`                              |
-| Sections that can all be open at once                  | `Collapsible`, `Accordion`                      |
-| Steps that must be done in order                       | `Stepper`                                       |
+| Need                                     | Use                                                                                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Moving between pages or routes           | Navigation in `@privaty/ui-layouts`. Tabs that change the URL are links in a navigation landmark, not this component. |
+| Choosing a value (a period, a view mode) | `SegmentedControl`                                                                                                    |
+| Sections that can all be open at once    | `Collapsible`, `Accordion`                                                                                            |
+| Steps that must be done in order         | `Stepper`                                                                                                             |
 
 ## Anatomy
 
-| Component | Part      | `data-ui`        | Element    | Notes                                                              |
-| --------- | --------- | ---------------- | ---------- | ------------------------------------------------------------------ |
-| `Tabs`    | Root      | `tabs`           | `<div>`    | Wraps the list and the panels. Takes `class`.                      |
-| `Tabs`    | List      | `tabs.list`      | `<div>`    | The row (or column) of tabs. The target element of `Tabs`.         |
-| `Tabs`    | Indicator | `tabs.indicator` | `<span>`   | Marks the selected tab. Decorative.                                |
-| `Tab`     | Root      | `tab`            | `<button>` | The tab in the list. The target element of `Tab`.                  |
-| `Tab`     | Icon      | `tab.icon`       | wrapper    | The `icon`. Decorative.                                            |
-| `Tab`     | Label     | `tab.label`      | `<span>`   | The `label`.                                                       |
+| Component | Part      | `data-ui`        | Element    | Notes                                                               |
+| --------- | --------- | ---------------- | ---------- | ------------------------------------------------------------------- |
+| `Tabs`    | Root      | `tabs`           | `<div>`    | Wraps the list and the panels. Takes `class`.                       |
+| `Tabs`    | List      | `tabs.list`      | `<div>`    | The row (or column) of tabs. The target element of `Tabs`.          |
+| `Tabs`    | Indicator | `tabs.indicator` | `<span>`   | Marks the selected tab. Decorative.                                 |
+| `Tab`     | Root      | `tab`            | `<button>` | The tab in the list. The target element of `Tab`.                   |
+| `Tab`     | Icon      | `tab.icon`       | wrapper    | The `icon`. Decorative.                                             |
+| `Tab`     | Label     | `tab.label`      | `<span>`   | The `label`.                                                        |
 | `Tab`     | Panel     | `tab.panel`      | `<div>`    | Holds the tab's `children`. Rendered after the list, not inside it. |
 
 ## API
@@ -49,22 +49,22 @@ type TabsActivation = "automatic" | "manual";
 Rest props go to the list, so `aria-label` and `aria-labelledby` name the
 tab list.
 
-| Prop          | Type             | Default        | Notes                                                                                           |
-| ------------- | ---------------- | -------------- | ----------------------------------------------------------------------------------------------- |
-| `value`       | `Key \| null`    | `null`         | Bindable. The `value` of the selected tab. `null` means the first enabled tab.                  |
-| `orientation` | `Orientation`    | `"horizontal"` | `vertical` puts the list beside the panels.                                                     |
-| `variant`     | `TabsVariant`    | `"line"`       | `line`: text with an underline on the selected tab. `pill`: the selected tab is filled.         |
-| `activation`  | `TabsActivation` | `"automatic"`  | `automatic`: arrowing to a tab selects it. `manual`: arrowing moves focus; `Enter` or `Space` selects. |
-| `size`        | `Size`           | from density   | Height of the tabs.                                                                             |
-| `keepMounted` | `boolean`        | `false`        | Keep every panel mounted, hiding the inactive ones.                                             |
-| `children`    | `Snippet`        | required       | The `Tab` components.                                                                           |
-| `class`       | `ClassValue`     | —              | Root.                                                                                           |
-| `classes`     | parts: `list`, `indicator` | —    |                                                                                                 |
-| `ref`         | `HTMLDivElement \| null` | `null` | Bindable. The list.                                                                             |
+| Prop          | Type                       | Default        | Notes                                                                                                  |
+| ------------- | -------------------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
+| `value`       | `Key \| null`              | `null`         | Bindable. The `value` of the selected tab. `null` means the first enabled tab.                         |
+| `orientation` | `Orientation`              | `"horizontal"` | `vertical` puts the list beside the panels.                                                            |
+| `variant`     | `TabsVariant`              | `"line"`       | `line`: text with an underline on the selected tab. `pill`: the selected tab is filled.                |
+| `activation`  | `TabsActivation`           | `"automatic"`  | `automatic`: arrowing to a tab selects it. `manual`: arrowing moves focus; `Enter` or `Space` selects. |
+| `size`        | `Size`                     | from density   | Height of the tabs.                                                                                    |
+| `keepMounted` | `boolean`                  | `false`        | Keep every panel mounted, hiding the inactive ones.                                                    |
+| `children`    | `Snippet`                  | required       | The `Tab` components.                                                                                  |
+| `class`       | `ClassValue`               | —              | Root.                                                                                                  |
+| `classes`     | parts: `list`, `indicator` | —              |                                                                                                        |
+| `ref`         | `HTMLDivElement \| null`   | `null`         | Bindable. The list.                                                                                    |
 
-| Callback        | Arguments        | Notes                     |
-| --------------- | ---------------- | ------------------------- |
-| `onvaluechange` | `(value, {})`    | User-caused changes only. |
+| Callback        | Arguments     | Notes                     |
+| --------------- | ------------- | ------------------------- |
+| `onvaluechange` | `(value, {})` | User-caused changes only. |
 
 `Tabs` is not a form control, so it has no `onvaluecommit`, `name` or
 `defaultValue`.
@@ -75,16 +75,16 @@ Rest props go to the tab `<button>`. The props type extends
 `HTMLButtonAttributes`, minus `value` (redefined: ours identifies the tab;
 it is not the button's form value).
 
-| Prop       | Type                        | Default  | Notes                                                             |
-| ---------- | --------------------------- | -------- | ----------------------------------------------------------------- |
-| `value`    | `Key`                       | required | Identifies the tab within its `Tabs`. Unique.                     |
-| `label`    | `string \| Snippet`         | required | The tab's text.                                                   |
-| `icon`     | `IconSource`                | —        | Leading icon.                                                     |
-| `disabled` | `boolean`                   | `false`  | Cannot be selected; skipped by the arrow keys.                    |
-| `children` | `Snippet`                   | required | The panel's content.                                              |
-| `class`    | `ClassValue`                | —        | The tab button.                                                   |
-| `classes`  | parts: `icon`, `label`, `panel` | —    |                                                                   |
-| `ref`      | `HTMLButtonElement \| null` | `null`   | Bindable. The tab button.                                         |
+| Prop       | Type                            | Default  | Notes                                          |
+| ---------- | ------------------------------- | -------- | ---------------------------------------------- |
+| `value`    | `Key`                           | required | Identifies the tab within its `Tabs`. Unique.  |
+| `label`    | `string \| Snippet`             | required | The tab's text.                                |
+| `icon`     | `IconSource`                    | —        | Leading icon.                                  |
+| `disabled` | `boolean`                       | `false`  | Cannot be selected; skipped by the arrow keys. |
+| `children` | `Snippet`                       | required | The panel's content.                           |
+| `class`    | `ClassValue`                    | —        | The tab button.                                |
+| `classes`  | parts: `icon`, `label`, `panel` | —        |                                                |
+| `ref`      | `HTMLButtonElement \| null`     | `null`   | Bindable. The tab button.                      |
 
 ### Snippets
 
@@ -178,22 +178,22 @@ Follows the ARIA "tabs" pattern. The list is one tab stop; arrow keys wrap
 
 **Focus on a tab**
 
-| Key                                              | Action                                                                                  |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `ArrowRight`, `ArrowLeft` (horizontal)           | Next or previous enabled tab. Wraps. Selects it when `activation="automatic"`.          |
-| `ArrowDown`, `ArrowUp` (vertical)                | The same, for a vertical list.                                                          |
-| `Home`, `End`                                    | First or last enabled tab. Selects it when `activation="automatic"`.                    |
-| `Enter`, `Space`                                 | Selects the focused tab (`manual`). Nothing to do in `automatic`.                       |
-| `Tab`                                            | Moves into the panel: to its first focusable element, or to the panel itself when it has none. |
-| `Shift+Tab`                                      | Leaves the tab list backward.                                                           |
+| Key                                    | Action                                                                                         |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `ArrowRight`, `ArrowLeft` (horizontal) | Next or previous enabled tab. Wraps. Selects it when `activation="automatic"`.                 |
+| `ArrowDown`, `ArrowUp` (vertical)      | The same, for a vertical list.                                                                 |
+| `Home`, `End`                          | First or last enabled tab. Selects it when `activation="automatic"`.                           |
+| `Enter`, `Space`                       | Selects the focused tab (`manual`). Nothing to do in `automatic`.                              |
+| `Tab`                                  | Moves into the panel: to its first focusable element, or to the panel itself when it has none. |
+| `Shift+Tab`                            | Leaves the tab list backward.                                                                  |
 
 In a horizontal list the up and down arrows do nothing, so the page can
 still be scrolled with them; in a vertical list left and right do nothing.
 
 **Focus in the panel**
 
-| Key         | Action                                                           |
-| ----------- | ---------------------------------------------------------------- |
+| Key         | Action                                                            |
+| ----------- | ----------------------------------------------------------------- |
 | `Shift+Tab` | From the first element in the panel, returns to the selected tab. |
 
 ## Accessibility
@@ -229,10 +229,10 @@ a form spread over several tabs needs `keepMounted`.
 
 **Recipes**:
 
-| Recipe         | Keys                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------- |
+| Recipe         | Keys                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `recipes.tabs` | `base`; `sizes.sm` / `md` / `lg`; `variants.line` / `pill`; `orientations.horizontal` / `vertical`; `parts.list`, `indicator` |
-| `recipes.tab`  | `base`; `parts.icon`, `label`, `panel`                                                            |
+| `recipes.tab`  | `base`; `parts.icon`, `label`, `panel`                                                                                        |
 
 Shared recipes: `pressable` for the tabs' hover, pressed and focus-ring
 behavior.
@@ -347,8 +347,8 @@ behavior.
 
 ## Open questions
 
-| #   | Question                                                                                                   | Leaning                                                                                           |
-| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| TB1 | Should the list row take extra content at its end (an "Add" button, a filter)?                             | Not in 1.0. Put it beside the `Tabs` in the layout; add a `trailing` snippet if that proves awkward. |
-| TB2 | Closable and reorderable tabs?                                                                             | No. That is document-tab behavior, close to the window management D5 rules out.                   |
-| TB3 | Does rendering `children` in several passes hold up in phase 4 (server markup, hydration, tabs added at runtime)?            | It is the plan: see [How one `Tab` renders in two places](#how-one-tab-renders-in-two-places). A simple registration approach was tried and produced wrong server markup. If the multi-pass approach fails too, fall back to a `tabs` data prop with a panel snippet. |
+| #   | Question                                                                                                          | Leaning                                                                                                                                                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TB1 | Should the list row take extra content at its end (an "Add" button, a filter)?                                    | Not in 1.0. Put it beside the `Tabs` in the layout; add a `trailing` snippet if that proves awkward.                                                                                                                                                                  |
+| TB2 | Closable and reorderable tabs?                                                                                    | No. That is document-tab behavior, close to the window management D5 rules out.                                                                                                                                                                                       |
+| TB3 | Does rendering `children` in several passes hold up in phase 4 (server markup, hydration, tabs added at runtime)? | It is the plan: see [How one `Tab` renders in two places](#how-one-tab-renders-in-two-places). A simple registration approach was tried and produced wrong server markup. If the multi-pass approach fails too, fall back to a `tabs` data prop with a panel snippet. |

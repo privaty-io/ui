@@ -1,0 +1,552 @@
+/*
+ * The Privaty UI theme. Import it once, after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@privaty/ui/theme.css";
+ *
+ * It declares the design tokens (CSS custom properties named --ui-…) for the light and dark
+ * themes, registers them with Tailwind as ui- utilities, and lets Tailwind find the classes the
+ * library's recipes use. Override a token below the import, on :root or on any element.
+ *
+ * Rule for editing this file: a token is never declared as var(--another-token). A custom
+ * property declared that way is resolved where it is declared, so overriding the other token on
+ * a nested element would not reach it. The current-size tokens are the one exception, and that is
+ * why every density scope declares them again.
+ */
+
+/* The library's own files, relative to this one, in src/lib and in dist alike. */
+@source "./";
+
+@layer theme {
+  /* Type, space, shape and motion: shared by every theme. */
+  :root {
+    --ui-font-sans:
+      ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --ui-font-mono:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+      monospace;
+
+    --ui-font-size-xs: 0.75rem;
+    --ui-font-size-sm: 0.875rem;
+    --ui-font-size-md: 1rem;
+    --ui-font-size-lg: 1.125rem;
+    --ui-font-size-xl: 1.25rem;
+    --ui-line-height-xs: 1rem;
+    --ui-line-height-sm: 1.25rem;
+    --ui-line-height-md: 1.5rem;
+    --ui-line-height-lg: 1.75rem;
+    --ui-line-height-xl: 1.75rem;
+    --ui-font-weight-normal: 400;
+    --ui-font-weight-medium: 500;
+    --ui-font-weight-strong: 600;
+
+    --ui-control-height-sm: 1.75rem;
+    --ui-control-height-md: 2.25rem;
+    --ui-control-height-lg: 2.75rem;
+    --ui-control-padding-sm: 0.5rem;
+    --ui-control-padding-md: 0.625rem;
+    --ui-control-padding-lg: 0.75rem;
+    --ui-control-font-size-sm: 0.875rem;
+    --ui-control-font-size-md: 1rem;
+    --ui-control-font-size-lg: 1.125rem;
+    --ui-control-icon-sm: 0.875rem;
+    --ui-control-icon-md: 1rem;
+    --ui-control-icon-lg: 1.25rem;
+    --ui-control-floating-height-sm: 2.5rem;
+    --ui-control-floating-height-md: 3rem;
+    --ui-control-floating-height-lg: 3.5rem;
+    --ui-control-gap: 0.375rem;
+    --ui-item-height-sm: 1.75rem;
+    --ui-item-height-md: 2rem;
+    --ui-item-height-lg: 2.5rem;
+    --ui-item-padding: 0.5rem;
+
+    --ui-gutter: 0.375rem;
+    --ui-popup-offset: 0.25rem;
+    --ui-modal-padding: 1rem;
+    --ui-hit-target: 44px;
+    --ui-hit-target-min: 24px;
+    --ui-sheet-max-height: 85dvh;
+
+    --ui-radius-control: 0.375rem;
+    --ui-radius-surface: 0.5rem;
+    --ui-radius-popup: 0.5rem;
+    --ui-radius-pill: 9999px;
+    --ui-line-width: 1px;
+
+    --ui-focus-width: 2px;
+    --ui-focus-offset: 2px;
+
+    --ui-duration-fast: 100ms;
+    --ui-duration-normal: 160ms;
+    --ui-duration-slow: 280ms;
+    --ui-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ui-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ui-delay-spinner: 150ms;
+
+    /* Read by script (the presentation engine). Change the breakpoint through @theme, not here. */
+    --ui-compact-breakpoint: --theme(--breakpoint-ui-compact);
+  }
+
+  /*
+   * The size in effect: what a component without a `size` uses. Density re-points it. The three
+   * spacing values below have one value per density, so a project that changes one declares it
+   * for these same selectors, not on :root alone.
+   */
+  :root,
+  [data-ui-density="comfortable"] {
+    --ui-control-height: var(--ui-control-height-md);
+    --ui-control-padding: var(--ui-control-padding-md);
+    --ui-control-font-size: var(--ui-control-font-size-md);
+    --ui-control-icon: var(--ui-control-icon-md);
+    --ui-control-floating-height: var(--ui-control-floating-height-md);
+    --ui-item-height: var(--ui-item-height-md);
+    --ui-field-gap: 0.25rem;
+    --ui-tile-padding: 0.375rem;
+    --ui-popup-padding: 0.75rem;
+  }
+
+  [data-ui-density="compact"] {
+    --ui-control-height: var(--ui-control-height-sm);
+    --ui-control-padding: var(--ui-control-padding-sm);
+    --ui-control-font-size: var(--ui-control-font-size-sm);
+    --ui-control-icon: var(--ui-control-icon-sm);
+    --ui-control-floating-height: var(--ui-control-floating-height-sm);
+    --ui-item-height: var(--ui-item-height-sm);
+    --ui-field-gap: 0.125rem;
+    --ui-tile-padding: 0.25rem;
+    --ui-popup-padding: 0.5rem;
+  }
+
+  /* Light. Also what a page gets before any theme is chosen and the system asks for light. */
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    --ui-canvas: oklch(94.6% 0.002 48.7);
+    --ui-surface: oklch(98.5% 0.001 106.423);
+    --ui-raised: oklch(98.5% 0.001 106.423);
+    --ui-sunken: oklch(96% 0.002 67.4);
+    --ui-inverse: oklch(26.8% 0.007 34.298);
+    --ui-backdrop: oklch(14.7% 0.004 49.25 / 0.4);
+
+    --ui-hover: oklch(21.6% 0.006 56.043 / 0.06);
+    --ui-active: oklch(21.6% 0.006 56.043 / 0.1);
+    --ui-selected: oklch(21.6% 0.006 56.043 / 0.08);
+
+    --ui-text: oklch(26.8% 0.007 34.298);
+    --ui-muted: oklch(44.4% 0.011 73.639);
+    --ui-subtle: oklch(53% 0.013 58);
+    --ui-disabled: oklch(70.9% 0.01 56.259);
+    --ui-on-inverse: oklch(98.5% 0.001 106.423);
+
+    --ui-line: oklch(90.4% 0.004 60.1);
+    --ui-line-hover: oklch(79.4% 0.007 58.3);
+    --ui-line-strong: oklch(86.9% 0.005 56.366);
+    --ui-line-control: oklch(62% 0.012 58);
+    --ui-line-control-hover: oklch(55.3% 0.013 58.071);
+
+    --ui-focus: oklch(26.8% 0.007 34.298);
+
+    --ui-neutral: oklch(26.8% 0.007 34.298);
+    --ui-neutral-hover: oklch(37.4% 0.01 67.558);
+    --ui-neutral-active: oklch(21.6% 0.006 56.043);
+    --ui-on-neutral: oklch(98.5% 0.001 106.423);
+    --ui-neutral-soft: oklch(92.3% 0.003 48.717);
+    --ui-on-neutral-soft: oklch(37.4% 0.01 67.558);
+    --ui-neutral-line: oklch(62% 0.012 58);
+
+    /* The accent starts out as the neutral ink. A brand color is an override of these seven. */
+    --ui-accent: oklch(26.8% 0.007 34.298);
+    --ui-accent-hover: oklch(37.4% 0.01 67.558);
+    --ui-accent-active: oklch(21.6% 0.006 56.043);
+    --ui-on-accent: oklch(98.5% 0.001 106.423);
+    --ui-accent-soft: oklch(92.3% 0.003 48.717);
+    --ui-on-accent-soft: oklch(37.4% 0.01 67.558);
+    --ui-accent-line: oklch(62% 0.012 58);
+
+    --ui-info: oklch(48.8% 0.243 264.376);
+    --ui-info-hover: oklch(42.4% 0.199 265.638);
+    --ui-info-active: oklch(37.9% 0.146 265.522);
+    --ui-on-info: oklch(97% 0.014 254.604);
+    --ui-info-soft: oklch(93.2% 0.032 255.585);
+    --ui-on-info-soft: oklch(42.4% 0.199 265.638);
+    --ui-info-line: oklch(54.6% 0.245 262.881);
+
+    --ui-positive: oklch(50.8% 0.118 165.612);
+    --ui-positive-hover: oklch(43.2% 0.095 166.913);
+    --ui-positive-active: oklch(37.8% 0.077 168.94);
+    --ui-on-positive: oklch(97.9% 0.021 166.113);
+    --ui-positive-soft: oklch(95% 0.052 163.051);
+    --ui-on-positive-soft: oklch(43.2% 0.095 166.913);
+    --ui-positive-line: oklch(59.6% 0.145 163.225);
+
+    --ui-warning: oklch(55.5% 0.163 48.998);
+    --ui-warning-hover: oklch(47.3% 0.137 46.201);
+    --ui-warning-active: oklch(41.4% 0.112 45.904);
+    --ui-on-warning: oklch(98.7% 0.022 95.277);
+    --ui-warning-soft: oklch(96.2% 0.059 95.617);
+    --ui-on-warning-soft: oklch(47.3% 0.137 46.201);
+    --ui-warning-line: oklch(55.5% 0.163 48.998);
+
+    --ui-critical: oklch(50.5% 0.213 27.518);
+    --ui-critical-hover: oklch(44.4% 0.177 26.899);
+    --ui-critical-active: oklch(39.6% 0.141 25.723);
+    --ui-on-critical: oklch(97.1% 0.013 17.38);
+    --ui-critical-soft: oklch(93.6% 0.032 17.717);
+    --ui-on-critical-soft: oklch(44.4% 0.177 26.899);
+    --ui-critical-line: oklch(57.7% 0.245 27.325);
+
+    --ui-shadow-popup: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --ui-shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  }
+
+  /* Dark. This block and the one in the media query below must stay identical; a test checks it. */
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --ui-canvas: oklch(14.7% 0.004 49.25);
+    --ui-surface: oklch(21.6% 0.006 56.043);
+    --ui-raised: oklch(21.6% 0.006 56.043);
+    --ui-sunken: oklch(23.7% 0.006 46.3);
+    --ui-inverse: oklch(92.3% 0.003 48.717);
+    --ui-backdrop: oklch(14.7% 0.004 49.25 / 0.6);
+
+    --ui-hover: oklch(98.5% 0.001 106.423 / 0.06);
+    --ui-active: oklch(98.5% 0.001 106.423 / 0.1);
+    --ui-selected: oklch(98.5% 0.001 106.423 / 0.08);
+
+    --ui-text: oklch(92.3% 0.003 48.717);
+    --ui-muted: oklch(70.9% 0.01 56.259);
+    --ui-subtle: oklch(63% 0.012 58);
+    --ui-disabled: oklch(44.4% 0.011 73.639);
+    --ui-on-inverse: oklch(21.6% 0.006 56.043);
+
+    --ui-line: oklch(26.8% 0.007 34.298);
+    --ui-line-hover: oklch(37.4% 0.01 67.558);
+    --ui-line-strong: oklch(37.4% 0.01 67.558);
+    --ui-line-control: oklch(55.3% 0.013 58.071);
+    --ui-line-control-hover: oklch(70.9% 0.01 56.259);
+
+    --ui-focus: oklch(92.3% 0.003 48.717);
+
+    --ui-neutral: oklch(92.3% 0.003 48.717);
+    --ui-neutral-hover: oklch(86.9% 0.005 56.366);
+    --ui-neutral-active: oklch(97% 0.001 106.424);
+    --ui-on-neutral: oklch(21.6% 0.006 56.043);
+    --ui-neutral-soft: oklch(26.8% 0.007 34.298);
+    --ui-on-neutral-soft: oklch(86.9% 0.005 56.366);
+    --ui-neutral-line: oklch(55.3% 0.013 58.071);
+
+    --ui-accent: oklch(92.3% 0.003 48.717);
+    --ui-accent-hover: oklch(86.9% 0.005 56.366);
+    --ui-accent-active: oklch(97% 0.001 106.424);
+    --ui-on-accent: oklch(21.6% 0.006 56.043);
+    --ui-accent-soft: oklch(26.8% 0.007 34.298);
+    --ui-on-accent-soft: oklch(86.9% 0.005 56.366);
+    --ui-accent-line: oklch(55.3% 0.013 58.071);
+
+    --ui-info: oklch(70.7% 0.165 254.624);
+    --ui-info-hover: oklch(80.9% 0.105 251.813);
+    --ui-info-active: oklch(66.5% 0.19 257);
+    --ui-on-info: oklch(28.2% 0.091 267.935);
+    --ui-info-soft: oklch(25.2% 0.055 271.1);
+    --ui-on-info-soft: oklch(80.9% 0.105 251.813);
+    --ui-info-line: oklch(62.3% 0.214 259.815);
+
+    --ui-positive: oklch(76.5% 0.177 163.223);
+    --ui-positive-hover: oklch(84.5% 0.143 164.978);
+    --ui-positive-active: oklch(69.6% 0.17 162.48);
+    --ui-on-positive: oklch(26.2% 0.051 172.552);
+    --ui-positive-soft: oklch(24% 0.035 172.7);
+    --ui-on-positive-soft: oklch(84.5% 0.143 164.978);
+    --ui-positive-line: oklch(69.6% 0.17 162.48);
+
+    --ui-warning: oklch(82.8% 0.189 84.429);
+    --ui-warning-hover: oklch(87.9% 0.169 91.605);
+    --ui-warning-active: oklch(76.9% 0.188 70.08);
+    --ui-on-warning: oklch(27.9% 0.077 45.635);
+    --ui-warning-soft: oklch(25% 0.051 47.4);
+    --ui-on-warning-soft: oklch(87.9% 0.169 91.605);
+    --ui-warning-line: oklch(76.9% 0.188 70.08);
+
+    --ui-critical: oklch(70.4% 0.191 22.216);
+    --ui-critical-hover: oklch(80.8% 0.114 19.571);
+    --ui-critical-active: oklch(66.5% 0.215 24);
+    --ui-on-critical: oklch(25.8% 0.092 26.042);
+    --ui-critical-soft: oklch(23.2% 0.062 23.7);
+    --ui-on-critical-soft: oklch(80.8% 0.114 19.571);
+    --ui-critical-line: oklch(63.7% 0.237 25.331);
+
+    --ui-shadow-popup: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+    --ui-shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+  }
+
+  /* No theme chosen and the system asks for dark: the same values as the block above. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+
+      --ui-canvas: oklch(14.7% 0.004 49.25);
+      --ui-surface: oklch(21.6% 0.006 56.043);
+      --ui-raised: oklch(21.6% 0.006 56.043);
+      --ui-sunken: oklch(23.7% 0.006 46.3);
+      --ui-inverse: oklch(92.3% 0.003 48.717);
+      --ui-backdrop: oklch(14.7% 0.004 49.25 / 0.6);
+
+      --ui-hover: oklch(98.5% 0.001 106.423 / 0.06);
+      --ui-active: oklch(98.5% 0.001 106.423 / 0.1);
+      --ui-selected: oklch(98.5% 0.001 106.423 / 0.08);
+
+      --ui-text: oklch(92.3% 0.003 48.717);
+      --ui-muted: oklch(70.9% 0.01 56.259);
+      --ui-subtle: oklch(63% 0.012 58);
+      --ui-disabled: oklch(44.4% 0.011 73.639);
+      --ui-on-inverse: oklch(21.6% 0.006 56.043);
+
+      --ui-line: oklch(26.8% 0.007 34.298);
+      --ui-line-hover: oklch(37.4% 0.01 67.558);
+      --ui-line-strong: oklch(37.4% 0.01 67.558);
+      --ui-line-control: oklch(55.3% 0.013 58.071);
+      --ui-line-control-hover: oklch(70.9% 0.01 56.259);
+
+      --ui-focus: oklch(92.3% 0.003 48.717);
+
+      --ui-neutral: oklch(92.3% 0.003 48.717);
+      --ui-neutral-hover: oklch(86.9% 0.005 56.366);
+      --ui-neutral-active: oklch(97% 0.001 106.424);
+      --ui-on-neutral: oklch(21.6% 0.006 56.043);
+      --ui-neutral-soft: oklch(26.8% 0.007 34.298);
+      --ui-on-neutral-soft: oklch(86.9% 0.005 56.366);
+      --ui-neutral-line: oklch(55.3% 0.013 58.071);
+
+      --ui-accent: oklch(92.3% 0.003 48.717);
+      --ui-accent-hover: oklch(86.9% 0.005 56.366);
+      --ui-accent-active: oklch(97% 0.001 106.424);
+      --ui-on-accent: oklch(21.6% 0.006 56.043);
+      --ui-accent-soft: oklch(26.8% 0.007 34.298);
+      --ui-on-accent-soft: oklch(86.9% 0.005 56.366);
+      --ui-accent-line: oklch(55.3% 0.013 58.071);
+
+      --ui-info: oklch(70.7% 0.165 254.624);
+      --ui-info-hover: oklch(80.9% 0.105 251.813);
+      --ui-info-active: oklch(66.5% 0.19 257);
+      --ui-on-info: oklch(28.2% 0.091 267.935);
+      --ui-info-soft: oklch(25.2% 0.055 271.1);
+      --ui-on-info-soft: oklch(80.9% 0.105 251.813);
+      --ui-info-line: oklch(62.3% 0.214 259.815);
+
+      --ui-positive: oklch(76.5% 0.177 163.223);
+      --ui-positive-hover: oklch(84.5% 0.143 164.978);
+      --ui-positive-active: oklch(69.6% 0.17 162.48);
+      --ui-on-positive: oklch(26.2% 0.051 172.552);
+      --ui-positive-soft: oklch(24% 0.035 172.7);
+      --ui-on-positive-soft: oklch(84.5% 0.143 164.978);
+      --ui-positive-line: oklch(69.6% 0.17 162.48);
+
+      --ui-warning: oklch(82.8% 0.189 84.429);
+      --ui-warning-hover: oklch(87.9% 0.169 91.605);
+      --ui-warning-active: oklch(76.9% 0.188 70.08);
+      --ui-on-warning: oklch(27.9% 0.077 45.635);
+      --ui-warning-soft: oklch(25% 0.051 47.4);
+      --ui-on-warning-soft: oklch(87.9% 0.169 91.605);
+      --ui-warning-line: oklch(76.9% 0.188 70.08);
+
+      --ui-critical: oklch(70.4% 0.191 22.216);
+      --ui-critical-hover: oklch(80.8% 0.114 19.571);
+      --ui-critical-active: oklch(66.5% 0.215 24);
+      --ui-on-critical: oklch(25.8% 0.092 26.042);
+      --ui-critical-soft: oklch(23.2% 0.062 23.7);
+      --ui-on-critical-soft: oklch(80.8% 0.114 19.571);
+      --ui-critical-line: oklch(63.7% 0.237 25.331);
+
+      --ui-shadow-popup: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+      --ui-shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+    }
+  }
+
+  /* Movement stops; what it would have animated simply changes. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --ui-duration-fast: 0s;
+      --ui-duration-normal: 0s;
+      --ui-duration-slow: 0s;
+    }
+  }
+}
+
+@layer base {
+  /* The page behind every tile, and the defaults everything inherits. Low specificity on purpose. */
+  :where(html) {
+    background-color: var(--ui-canvas);
+    color: var(--ui-text);
+    scrollbar-color: var(--ui-line-control) transparent;
+  }
+
+  /* A themed region restates what it inherits, so its text and scrollbars follow its theme. */
+  :where([data-theme]) {
+    color: var(--ui-text);
+    scrollbar-color: var(--ui-line-control) transparent;
+  }
+
+  /* The crossfade of a theme switch lies over the page; without this it swallows clicks. */
+  ::view-transition {
+    pointer-events: none;
+  }
+}
+
+/*
+ * The one breakpoint: below it a viewport, or a container, is compact. A project changes it with
+ * its own @theme { --breakpoint-ui-compact: … } below the import, which moves the max-ui-compact:
+ * and ui-compact: variants, their container forms (@max-ui-compact:, @ui-compact:) and the value
+ * script reads, together.
+ */
+@theme {
+  --breakpoint-ui-compact: 40rem;
+  --container-ui-compact: --theme(--breakpoint-ui-compact);
+}
+
+/*
+ * The utilities. `inline` makes each one read its --ui-… variable where it is used, with no
+ * intermediate variable on :root, so a token overridden on a nested element reaches them.
+ */
+@theme inline {
+  /* Tailwind's base styles set the page's fonts from these two. */
+  --default-font-family: var(--ui-font-sans);
+  --default-mono-font-family: var(--ui-font-mono);
+
+  --color-ui-canvas: var(--ui-canvas);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-raised: var(--ui-raised);
+  --color-ui-sunken: var(--ui-sunken);
+  --color-ui-inverse: var(--ui-inverse);
+  --color-ui-backdrop: var(--ui-backdrop);
+  --color-ui-hover: var(--ui-hover);
+  --color-ui-active: var(--ui-active);
+  --color-ui-selected: var(--ui-selected);
+  --color-ui-text: var(--ui-text);
+  --color-ui-muted: var(--ui-muted);
+  --color-ui-subtle: var(--ui-subtle);
+  --color-ui-disabled: var(--ui-disabled);
+  --color-ui-on-inverse: var(--ui-on-inverse);
+  --color-ui-line: var(--ui-line);
+  --color-ui-line-hover: var(--ui-line-hover);
+  --color-ui-line-strong: var(--ui-line-strong);
+  --color-ui-line-control: var(--ui-line-control);
+  --color-ui-line-control-hover: var(--ui-line-control-hover);
+  --color-ui-focus: var(--ui-focus);
+
+  --color-ui-neutral: var(--ui-neutral);
+  --color-ui-neutral-hover: var(--ui-neutral-hover);
+  --color-ui-neutral-active: var(--ui-neutral-active);
+  --color-ui-on-neutral: var(--ui-on-neutral);
+  --color-ui-neutral-soft: var(--ui-neutral-soft);
+  --color-ui-on-neutral-soft: var(--ui-on-neutral-soft);
+  --color-ui-neutral-line: var(--ui-neutral-line);
+  --color-ui-accent: var(--ui-accent);
+  --color-ui-accent-hover: var(--ui-accent-hover);
+  --color-ui-accent-active: var(--ui-accent-active);
+  --color-ui-on-accent: var(--ui-on-accent);
+  --color-ui-accent-soft: var(--ui-accent-soft);
+  --color-ui-on-accent-soft: var(--ui-on-accent-soft);
+  --color-ui-accent-line: var(--ui-accent-line);
+  --color-ui-info: var(--ui-info);
+  --color-ui-info-hover: var(--ui-info-hover);
+  --color-ui-info-active: var(--ui-info-active);
+  --color-ui-on-info: var(--ui-on-info);
+  --color-ui-info-soft: var(--ui-info-soft);
+  --color-ui-on-info-soft: var(--ui-on-info-soft);
+  --color-ui-info-line: var(--ui-info-line);
+  --color-ui-positive: var(--ui-positive);
+  --color-ui-positive-hover: var(--ui-positive-hover);
+  --color-ui-positive-active: var(--ui-positive-active);
+  --color-ui-on-positive: var(--ui-on-positive);
+  --color-ui-positive-soft: var(--ui-positive-soft);
+  --color-ui-on-positive-soft: var(--ui-on-positive-soft);
+  --color-ui-positive-line: var(--ui-positive-line);
+  --color-ui-warning: var(--ui-warning);
+  --color-ui-warning-hover: var(--ui-warning-hover);
+  --color-ui-warning-active: var(--ui-warning-active);
+  --color-ui-on-warning: var(--ui-on-warning);
+  --color-ui-warning-soft: var(--ui-warning-soft);
+  --color-ui-on-warning-soft: var(--ui-on-warning-soft);
+  --color-ui-warning-line: var(--ui-warning-line);
+  --color-ui-critical: var(--ui-critical);
+  --color-ui-critical-hover: var(--ui-critical-hover);
+  --color-ui-critical-active: var(--ui-critical-active);
+  --color-ui-on-critical: var(--ui-on-critical);
+  --color-ui-critical-soft: var(--ui-critical-soft);
+  --color-ui-on-critical-soft: var(--ui-on-critical-soft);
+  --color-ui-critical-line: var(--ui-critical-line);
+
+  --font-ui-sans: var(--ui-font-sans);
+  --font-ui-mono: var(--ui-font-mono);
+  --text-ui-xs: var(--ui-font-size-xs);
+  --text-ui-xs--line-height: var(--ui-line-height-xs);
+  --text-ui-sm: var(--ui-font-size-sm);
+  --text-ui-sm--line-height: var(--ui-line-height-sm);
+  --text-ui-md: var(--ui-font-size-md);
+  --text-ui-md--line-height: var(--ui-line-height-md);
+  --text-ui-lg: var(--ui-font-size-lg);
+  --text-ui-lg--line-height: var(--ui-line-height-lg);
+  --text-ui-xl: var(--ui-font-size-xl);
+  --text-ui-xl--line-height: var(--ui-line-height-xl);
+  --text-ui-control: var(--ui-control-font-size);
+  --text-ui-control-sm: var(--ui-control-font-size-sm);
+  --text-ui-control-md: var(--ui-control-font-size-md);
+  --text-ui-control-lg: var(--ui-control-font-size-lg);
+  --font-weight-ui-normal: var(--ui-font-weight-normal);
+  --font-weight-ui-medium: var(--ui-font-weight-medium);
+  --font-weight-ui-strong: var(--ui-font-weight-strong);
+
+  --height-ui-control: var(--ui-control-height);
+  --height-ui-control-sm: var(--ui-control-height-sm);
+  --height-ui-control-md: var(--ui-control-height-md);
+  --height-ui-control-lg: var(--ui-control-height-lg);
+  --height-ui-control-floating: var(--ui-control-floating-height);
+  --height-ui-control-floating-sm: var(--ui-control-floating-height-sm);
+  --height-ui-control-floating-md: var(--ui-control-floating-height-md);
+  --height-ui-control-floating-lg: var(--ui-control-floating-height-lg);
+  --height-ui-item: var(--ui-item-height);
+  --height-ui-item-sm: var(--ui-item-height-sm);
+  --height-ui-item-md: var(--ui-item-height-md);
+  --height-ui-item-lg: var(--ui-item-height-lg);
+  --height-ui-sheet: var(--ui-sheet-max-height);
+  --padding-ui-control: var(--ui-control-padding);
+  --padding-ui-control-sm: var(--ui-control-padding-sm);
+  --padding-ui-control-md: var(--ui-control-padding-md);
+  --padding-ui-control-lg: var(--ui-control-padding-lg);
+  --padding-ui-item: var(--ui-item-padding);
+  --gap-ui-control: var(--ui-control-gap);
+  --size-ui-icon: var(--ui-control-icon);
+  --size-ui-icon-sm: var(--ui-control-icon-sm);
+  --size-ui-icon-md: var(--ui-control-icon-md);
+  --size-ui-icon-lg: var(--ui-control-icon-lg);
+
+  /* Spacing names work with every spacing utility: p-ui-tile, gap-ui-gutter, min-h-ui-hit. */
+  --spacing-ui-tile: var(--ui-tile-padding);
+  --spacing-ui-gutter: var(--ui-gutter);
+  --spacing-ui-field: var(--ui-field-gap);
+  --spacing-ui-popup: var(--ui-popup-padding);
+  --spacing-ui-modal: var(--ui-modal-padding);
+  --spacing-ui-hit: var(--ui-hit-target);
+  --spacing-ui-hit-min: var(--ui-hit-target-min);
+
+  --radius-ui-control: var(--ui-radius-control);
+  --radius-ui-surface: var(--ui-radius-surface);
+  --radius-ui-popup: var(--ui-radius-popup);
+  --radius-ui-pill: var(--ui-radius-pill);
+  --border-width-ui: var(--ui-line-width);
+
+  --shadow-ui-popup: var(--ui-shadow-popup);
+  --shadow-ui-modal: var(--ui-shadow-modal);
+
+  --transition-duration-ui-fast: var(--ui-duration-fast);
+  --transition-duration-ui-normal: var(--ui-duration-normal);
+  --transition-duration-ui-slow: var(--ui-duration-slow);
+  --ease-ui-out: var(--ui-ease-out);
+  --ease-ui-in: var(--ui-ease-in);
+  --ease-ui-in-out: var(--ui-ease-in-out);
+}

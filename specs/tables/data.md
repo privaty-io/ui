@@ -1,6 +1,6 @@
 # Data model
 
-Status: In review · Tier 1.0 · Phase 1–2 · v0: `rows`, `RowsSource`,
+Status: Approved · Tier 1.0 · Phase 1–2 · v0: `rows`, `RowsSource`,
 `rowKey`, the loading veil and the empty row inside `Table`; client
 sorting inside `Table`; server sorting through a query definition
 
@@ -68,19 +68,19 @@ type TablePageChangeReason = "page" | "page-size" | "sort" | "correction";
 The data-related props, specified here and listed again in
 [`Table`](components/table.md#props).
 
-| Prop              | Type                    | Default           | Notes                                                                                          |
-| ----------------- | ----------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| `rows`            | `TableRows<Row>`        | required          | An array or a source.                                                                          |
-| `rowKey`          | `(row: Row) => Key`     | `(row) => row.id` | A stable, unique identity per row.                                                             |
-| `loading`         | `boolean`               | `false`           | Rows are being reloaded. A source reports this itself; the prop is for arrays.                 |
-| `processing`      | `TableProcessing`       | `"internal"`      | Who sorts and pages. See [Processing](#processing).                                            |
-| `sort`            | `readonly TableSortTerm[]` | `[]`           | Bindable. The order. One term in 1.0. The table never mutates the list; it writes a new one.   |
-| `paginated`       | `boolean`               | `false`           | Show the rows one page at a time, with a pagination control under the table.                   |
-| `page`            | `number`                | `1`               | Bindable. The current page, counted from 1.                                                    |
-| `pageSize`        | `number`                | `25`              | Bindable. Rows per page.                                                                       |
-| `pageSizeOptions` | `readonly number[]`     | —                 | Offers a page-size choice, as on core's [`Pagination`](../core/components/pagination.md).      |
-| `total`           | `number`                | —                 | How many rows there are in all, before paging. Needed under external processing; ignored under internal, where the table counts its rows. |
-| `filtered`        | `boolean`               | `false`           | The rows are a filtered subset. Changes the empty title, nothing else. See [Empty](#empty).    |
+| Prop              | Type                       | Default           | Notes                                                                                                                                     |
+| ----------------- | -------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `rows`            | `TableRows<Row>`           | required          | An array or a source.                                                                                                                     |
+| `rowKey`          | `(row: Row) => Key`        | `(row) => row.id` | A stable, unique identity per row.                                                                                                        |
+| `loading`         | `boolean`                  | `false`           | Rows are being reloaded. A source reports this itself; the prop is for arrays.                                                            |
+| `processing`      | `TableProcessing`          | `"internal"`      | Who sorts and pages. See [Processing](#processing).                                                                                       |
+| `sort`            | `readonly TableSortTerm[]` | `[]`              | Bindable. The order. One term in 1.0. The table never mutates the list; it writes a new one.                                              |
+| `paginated`       | `boolean`                  | `false`           | Show the rows one page at a time, with a pagination control under the table.                                                              |
+| `page`            | `number`                   | `1`               | Bindable. The current page, counted from 1.                                                                                               |
+| `pageSize`        | `number`                   | `25`              | Bindable. Rows per page.                                                                                                                  |
+| `pageSizeOptions` | `readonly number[]`        | —                 | Offers a page-size choice, as on core's [`Pagination`](../core/components/pagination.md).                                                 |
+| `total`           | `number`                   | —                 | How many rows there are in all, before paging. Needed under external processing; ignored under internal, where the table counts its rows. |
+| `filtered`        | `boolean`                  | `false`           | The rows are a filtered subset. Changes the empty title, nothing else. See [Empty](#empty).                                               |
 
 `sort`, `page` and `pageSize` accept `undefined`, read as the value in the
 Default column. None has a declared fallback
@@ -88,11 +88,11 @@ Default column. None has a declared fallback
 
 ### Callbacks on `Table`
 
-| Callback           | Arguments                                         | Notes                                                                                   |
-| ------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `onsortchange`     | `(sort, { field, direction })`                    | A header was pressed. `direction` is `null` when the press removed the order.           |
-| `onpagechange`     | `(page, { reason: TablePageChangeReason })`       | The table wrote `page`.                                                                 |
-| `onpagesizechange` | `(pageSize, {})`                                  | A page size was chosen.                                                                 |
+| Callback           | Arguments                                   | Notes                                                                         |
+| ------------------ | ------------------------------------------- | ----------------------------------------------------------------------------- |
+| `onsortchange`     | `(sort, { field, direction })`              | A header was pressed. `direction` is `null` when the press removed the order. |
+| `onpagechange`     | `(page, { reason: TablePageChangeReason })` | The table wrote `page`.                                                       |
+| `onpagesizechange` | `(pageSize, {})`                            | A page size was chosen.                                                       |
 
 These three bindable props, their callbacks, `total`, `filtered`,
 `loading`, `paginated`, `pageSizeOptions` and `processing` are the whole
@@ -105,10 +105,10 @@ mode.
 
 ### Rows
 
-| `rows` is  | Rows shown                                             | Loading                                       |
-| ---------- | ------------------------------------------------------ | --------------------------------------------- |
-| An array   | The array                                              | The `loading` prop                            |
-| A source   | Its `current`; none until the first load finishes      | The source's `loading`, or the `loading` prop |
+| `rows` is | Rows shown                                        | Loading                                       |
+| --------- | ------------------------------------------------- | --------------------------------------------- |
+| An array  | The array                                         | The `loading` prop                            |
+| A source  | Its `current`; none until the first load finishes | The source's `loading`, or the `loading` prop |
 
 - Rows are never mutated. Sorting and paging work on copies.
 - A source that has not loaded yet renders the table with its header and
@@ -133,10 +133,10 @@ One prop says who turns the sort and page state into the rows on screen.
 Everything else about the table (its props, its headers, its pagination)
 is identical in both modes.
 
-| `processing`  | The table                                                                                       | `rows` holds                                  |
-| ------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `"internal"`  | Sorts the rows by `sort`, using each column's own comparison, and shows the slice for `page`.   | Every row.                                    |
-| `"external"`  | Shows the rows as given, in the order given, and only reports what the user asked for.          | The rows for the current sort and page.       |
+| `processing` | The table                                                                                     | `rows` holds                            |
+| ------------ | --------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `"internal"` | Sorts the rows by `sort`, using each column's own comparison, and shows the slice for `page`. | Every row.                              |
+| `"external"` | Shows the rows as given, in the order given, and only reports what the user asked for.        | The rows for the current sort and page. |
 
 - **Internal** is for rows the page holds in full. The total is the number
   of rows given.
@@ -157,11 +157,11 @@ is identical in both modes.
 - One column is sorted at a time in 1.0. Pressing another column's header
   starts that column at ascending.
 
-  | Press                                  | `sort` becomes                                             |
-  | -------------------------------------- | ---------------------------------------------------------- |
-  | An unsorted sortable header            | One term: the column's sort field, `direction: "asc"`.     |
-  | The same header again                  | The same term with `direction: "desc"`.                    |
-  | A third time                           | `[]`.                                                      |
+  | Press                       | `sort` becomes                                         |
+  | --------------------------- | ------------------------------------------------------ |
+  | An unsorted sortable header | One term: the column's sort field, `direction: "asc"`. |
+  | The same header again       | The same term with `direction: "desc"`.                |
+  | A third time                | `[]`.                                                  |
 
 - A column's sort field is its `sortField`, else its `field`
   ([`Column`](components/column.md#props)). `sortField` lets a column that
@@ -205,10 +205,10 @@ region, outside it, so it stays in place while rows scroll.
 
 - The control shows `page` and `pageSize` and writes them:
 
-  | Action                 | Written                                                                   |
-  | ---------------------- | ------------------------------------------------------------------------- |
-  | Choose a page          | `page` (`reason: "page"`).                                                |
-  | Choose a page size     | `pageSize`, then `page`, recalculated to keep the user's place (`reason: "page-size"`). |
+  | Action             | Written                                                                                 |
+  | ------------------ | --------------------------------------------------------------------------------------- |
+  | Choose a page      | `page` (`reason: "page"`).                                                              |
+  | Choose a page size | `pageSize`, then `page`, recalculated to keep the user's place (`reason: "page-size"`). |
 
 - **A page-size change keeps the user's place.** The page becomes
   `floor((page − 1) × oldSize / newSize) + 1`, so the first row that was
@@ -264,10 +264,10 @@ mounted, the spinner stays in view, and focus is kept.
 When there are no rows to show and nothing is loading, the body holds
 core's [`EmptyState`](../core/components/empty-state.md) in place of rows.
 
-| Situation                         | Title                          |
-| --------------------------------- | ------------------------------ |
-| No rows, `filtered` not set       | `labels.table.empty`           |
-| No rows, `filtered` set           | `labels.table.emptyFiltered`   |
+| Situation                   | Title                        |
+| --------------------------- | ---------------------------- |
+| No rows, `filtered` not set | `labels.table.empty`         |
+| No rows, `filtered` set     | `labels.table.emptyFiltered` |
 
 - `filtered` is a plain fact the page states about the rows it passes. It
   exists because "No rows" is misleading when rows exist and a filter
@@ -291,11 +291,11 @@ Announced politely through core's
 [announcer](../core/engines/announcer.md). The table renders no live
 region of its own.
 
-| When                                         | Text                                                                 |
-| -------------------------------------------- | -------------------------------------------------------------------- |
-| The order changes through a header            | `labels.table.sorted(label, direction)`, or `labels.table.unsorted` |
-| A reload finishes                             | `labels.table.rowCount(total)`: the total when known, else the number of rows shown |
-| Rows start loading                            | `labels.table.loading`, by the [`LoadingOverlay`](../core/components/loading-overlay.md), once the spinner delay has passed |
+| When                               | Text                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| The order changes through a header | `labels.table.sorted(label, direction)`, or `labels.table.unsorted`                                                         |
+| A reload finishes                  | `labels.table.rowCount(total)`: the total when known, else the number of rows shown                                         |
+| Rows start loading                 | `labels.table.loading`, by the [`LoadingOverlay`](../core/components/loading-overlay.md), once the spinner delay has passed |
 
 Not announced: the first render, and a page change (the pagination control
 announces its own page).
@@ -405,8 +405,8 @@ props. Nothing is written during rendering.
 
 ## Open questions
 
-| #    | Question                                                                                                   | Leaning                                                                                                    |
-| ---- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| TA6  | Should `rowKey` default to `row.id`, or stay required as in v0?                                             | Default to `id`, with a development warning when a row has none.                                           |
-| TA8  | Should pagination work without a total (previous and next only), for APIs that do not count?                | Not in 1.0. It needs a mode core's `Pagination` does not have. Add both together when a project needs it.  |
-| TA29 | Should `sort` under internal processing accept a term for a field no column shows, with a `compare` given some other way? | No. Internal sorting is by a column. A page that needs more sorts its array and passes it.     |
+| #    | Question                                                                                                                  | Leaning                                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| TA6  | Should `rowKey` default to `row.id`, or stay required as in v0?                                                           | Default to `id`, with a development warning when a row has none.                                          |
+| TA8  | Should pagination work without a total (previous and next only), for APIs that do not count?                              | Not in 1.0. It needs a mode core's `Pagination` does not have. Add both together when a project needs it. |
+| TA29 | Should `sort` under internal processing accept a term for a field no column shows, with a `compare` given some other way? | No. Internal sorting is by a column. A page that needs more sorts its array and passes it.                |

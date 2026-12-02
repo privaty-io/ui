@@ -1,6 +1,6 @@
 # Layouts foundations
 
-Status: In review · Tier 1.0 · Phase L0 · v0: `layoutsTheme` and the nav
+Status: Approved · Tier 1.0 · Phase L0 · v0: `layoutsTheme` and the nav
 context, reworked
 
 What every component in `@privaty/ui-layouts` shares. A component spec
@@ -23,12 +23,12 @@ states only what it adds.
 A page built from these components has a complete set of landmarks without
 the project adding any.
 
-| Landmark      | Rendered by                                                                 | Name                                                            |
-| ------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Banner        | `Header`                                                                    | None needed for the first; `aria-label` on any further one       |
-| Navigation    | Every `NavList`                                                             | `aria-label`, required when a page has more than one             |
-| Main          | The scaffold that owns the content: `Page`, `CenteredPage`, `ListDetailPage`, and `SidebarPage` unless `bare` | None needed       |
-| Content info  | `Footer`                                                                    | None needed for the first; `aria-label` on any further one       |
+| Landmark     | Rendered by                                                                                                   | Name                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Banner       | `Header`                                                                                                      | None needed for the first; `aria-label` on any further one |
+| Navigation   | Every `NavList`                                                                                               | `aria-label`, required when a page has more than one       |
+| Main         | The scaffold that owns the content: `Page`, `CenteredPage`, `ListDetailPage`, and `SidebarPage` unless `bare` | None needed                                                |
+| Content info | `Footer`                                                                                                      | None needed for the first; `aria-label` on any further one |
 
 The sidebar of a `SidebarPage` is not a landmark of its own. The `NavList`
 inside it is the landmark; wrapping it in a second one only adds a level
@@ -104,10 +104,10 @@ where they are, without this package depending on a router.
 - Each [`NavItem`](components/nav-item.md) with an `href` compares it with
   the current path, by its `match` prop:
 
-  | `match`              | Current when                                                                                   |
-  | -------------------- | ---------------------------------------------------------------------------------------------- |
+  | `match`              | Current when                                                                                              |
+  | -------------------- | --------------------------------------------------------------------------------------------------------- |
   | `"prefix"` (default) | The path is the `href`, or continues it at a segment boundary: `/app` matches `/app/stock`, not `/apple`. |
-  | `"exact"`            | The path is the `href`.                                                                         |
+  | `"exact"`            | The path is the `href`.                                                                                   |
 
 - Query strings and fragments are ignored on both sides. A trailing slash
   makes no difference.
@@ -126,12 +126,12 @@ where they are, without this package depending on a router.
 
 ### What else the context carries
 
-| Value         | Set by                                             | Read by                                                             |
-| ------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
-| `currentPath` | `Frame`, `NavList`                                 | `NavItem`                                                           |
-| `orientation` | `NavList` (its prop, else `horizontal` inside a `Header`, else `vertical`) | `NavItem`, `NavGroup`                       |
-| `collapsed`   | `SidebarPage`, for its sidebar only                | `NavItem`, `NavGroup` (icon-only items, hidden group labels)        |
-| Closing the sidebar drawer | `SidebarPage`                         | `NavItem` (activating an item closes the drawer)                    |
+| Value                      | Set by                                                                     | Read by                                                      |
+| -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `currentPath`              | `Frame`, `NavList`                                                         | `NavItem`                                                    |
+| `orientation`              | `NavList` (its prop, else `horizontal` inside a `Header`, else `vertical`) | `NavItem`, `NavGroup`                                        |
+| `collapsed`                | `SidebarPage`, for its sidebar only                                        | `NavItem`, `NavGroup` (icon-only items, hidden group labels) |
+| Closing the sidebar drawer | `SidebarPage`                                                              | `NavItem` (activating an item closes the drawer)             |
 
 ### `getNavContext`
 
@@ -170,12 +170,12 @@ is cut and can still be read
 ([`Truncate`](../core/components/truncate.md)). This package uses them
 where they fit and does not describe their behavior again.
 
-| Where                                                            | What it is                                                                                         |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| The list of a `NavList`, in a sidebar and in a horizontal bar    | A core `ScrollArea` around the list; with `shadows` when horizontal ([`NavList`](components/nav-list.md)). |
-| The label of a `NavItem` that is too long for a vertical list    | A core `Truncate` ([`NavItem`](components/nav-item.md)).                                           |
-| A scaffold surface that scrolls its content: the tile of a `Page`, the main area of a `SidebarPage`, the panes of a `ListDetailPage`, the root of a `CenteredPage` | A plain scrolling element: the surface itself scrolls. See below. |
-| A title in a bar that has no room (`Header`)                     | Plain clipping with an ellipsis and no tooltip; the title is not information the user loses.       |
+| Where                                                                                                                                                              | What it is                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| The list of a `NavList`, in a sidebar and in a horizontal bar                                                                                                      | A core `ScrollArea` around the list; with `shadows` when horizontal ([`NavList`](components/nav-list.md)). |
+| The label of a `NavItem` that is too long for a vertical list                                                                                                      | A core `Truncate` ([`NavItem`](components/nav-item.md)).                                                   |
+| A scaffold surface that scrolls its content: the tile of a `Page`, the main area of a `SidebarPage`, the panes of a `ListDetailPage`, the root of a `CenteredPage` | A plain scrolling element: the surface itself scrolls. See below.                                          |
+| A title in a bar that has no room (`Header`)                                                                                                                       | Plain clipping with an ellipsis and no tooltip; the title is not information the user loses.               |
 
 The scaffold surfaces are not `ScrollArea`s on purpose. A `ScrollArea` is
 an element of its own, and here the thing that scrolls is the tile or
@@ -213,14 +213,14 @@ to the literal in the table. As core requires of every component token,
 it is never declared: the recipe reads it with the default as its
 fallback, and it only has a value where a project sets one.
 
-| Token                                    | Default      | Meaning                                              |
-| ---------------------------------------- | ------------ | ---------------------------------------------------- |
-| `--ui-sidebar-page-sidebar-width`        | `15rem`      | Width of the sidebar when expanded.                  |
-| `--ui-sidebar-page-rail-width`           | fits one control plus the tile's padding | Width of the sidebar when collapsed. |
-| `--ui-list-detail-page-list-width`       | `18rem`      | Width of the list pane.                              |
-| `--ui-centered-page-width-sm` / `-md` / `-lg` | `20rem` / `24rem` / `32rem` | Width of the card at each size.          |
-| `--ui-centered-page-padding`             | larger than `--ui-tile-padding` | Inset of the centered card.            |
-| `--ui-page-content-width`                | none         | Maximum width of a page's content column.            |
+| Token                                         | Default                                  | Meaning                                   |
+| --------------------------------------------- | ---------------------------------------- | ----------------------------------------- |
+| `--ui-sidebar-page-sidebar-width`             | `15rem`                                  | Width of the sidebar when expanded.       |
+| `--ui-sidebar-page-rail-width`                | fits one control plus the tile's padding | Width of the sidebar when collapsed.      |
+| `--ui-list-detail-page-list-width`            | `18rem`                                  | Width of the list pane.                   |
+| `--ui-centered-page-width-sm` / `-md` / `-lg` | `20rem` / `24rem` / `32rem`              | Width of the card at each size.           |
+| `--ui-centered-page-padding`                  | larger than `--ui-tile-padding`          | Inset of the centered card.               |
+| `--ui-page-content-width`                     | none                                     | Maximum width of a page's content column. |
 
 Density works as in core: the frame, bars and scaffolds read
 `--ui-tile-padding`, `--ui-gutter` and the current control size, so a
@@ -247,19 +247,19 @@ Added to the shared config by declaration merging
 
 Labels, with English defaults; each spec lists its own:
 
-| Group                     | Keys                                                                 |
-| ------------------------- | -------------------------------------------------------------------- |
-| `labels.sidebarPage`      | `sidebar` ("Navigation")                                             |
-| `labels.sidebarToggle`    | `collapse` ("Collapse navigation"), `expand` ("Expand navigation"), `open` ("Open navigation") |
-| `labels.pageHeader`       | `back` ("Back")                                                      |
-| `labels.listDetailPage`   | `list` ("List"), `detail` ("Details"), `back` ("Back to list"), `empty` ("Nothing selected") |
+| Group                   | Keys                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `labels.sidebarPage`    | `sidebar` ("Navigation")                                                                       |
+| `labels.sidebarToggle`  | `collapse` ("Collapse navigation"), `expand` ("Expand navigation"), `open` ("Open navigation") |
+| `labels.pageHeader`     | `back` ("Back")                                                                                |
+| `labels.listDetailPage` | `list` ("List"), `detail` ("Details"), `back` ("Back to list"), `empty` ("Nothing selected")   |
 
 Icons added to `UiIcons`:
 
-| Name      | Used for                                                    |
-| --------- | ----------------------------------------------------------- |
-| `sidebar` | The sidebar toggle on a large screen                        |
-| `menu`    | The sidebar toggle on a compact viewport                    |
+| Name      | Used for                                 |
+| --------- | ---------------------------------------- |
+| `sidebar` | The sidebar toggle on a large screen     |
+| `menu`    | The sidebar toggle on a compact viewport |
 
 `chevronLeft` (back controls) comes from core.
 
@@ -339,6 +339,6 @@ is confirmed with core
 
 ## Open questions
 
-| #   | Question                                                                                                                             | Leaning                                                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| LY7 | Should landmarks be native elements (`<main>`, `<header>`) around the tiles instead of roles on them?                                 | Roles on the tiles. A wrapper element adds a box between the frame and the tile that every layout rule has to see through. |
+| #   | Question                                                                                              | Leaning                                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| LY7 | Should landmarks be native elements (`<main>`, `<header>`) around the tiles instead of roles on them? | Roles on the tiles. A wrapper element adds a box between the frame and the tile that every layout rule has to see through. |

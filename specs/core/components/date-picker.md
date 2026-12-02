@@ -1,6 +1,6 @@
 # DatePicker
 
-Status: In review · Tier 1.0 · Phase 5 · v0: forms `DatePickerInput`, moved
+Status: Approved · Tier 1.0 · Phase 5 · v0: forms `DatePickerInput`, moved
 to core and rebuilt without a native input
 
 ## Purpose
@@ -16,13 +16,13 @@ and everything about the grid is in the `Calendar` spec.
 
 Use something else when:
 
-| Need                                          | Use                                         |
-| --------------------------------------------- | ------------------------------------------- |
-| Typed entry only (a date the user knows by heart) | [`DateInput`](./date-input.md)          |
-| A calendar that is always visible             | [`Calendar`](./calendar.md)                 |
-| A start and an end date                       | [`DateRangePicker`](./date-range-picker.md) |
-| A month or an ISO week                        | [`MonthPicker`](./month-picker.md), [`WeekPicker`](./week-picker.md) |
-| A date and a time                             | `DateTimePicker` (tier 1.x); until then a `DatePicker` and a `TimePicker` side by side |
+| Need                                              | Use                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Typed entry only (a date the user knows by heart) | [`DateInput`](./date-input.md)                                                         |
+| A calendar that is always visible                 | [`Calendar`](./calendar.md)                                                            |
+| A start and an end date                           | [`DateRangePicker`](./date-range-picker.md)                                            |
+| A month or an ISO week                            | [`MonthPicker`](./month-picker.md), [`WeekPicker`](./week-picker.md)                   |
+| A date and a time                                 | `DateTimePicker` (tier 1.x); until then a `DatePicker` and a `TimePicker` side by side |
 
 ## Anatomy
 
@@ -32,14 +32,14 @@ of [`DateInput`](./date-input.md#anatomy) under this component's name
 (`date-picker.control`, `.leading`, `.input`, `.segment`, `.literal`,
 `.trailing`, `.clear`), plus:
 
-| Part     | `data-ui`            | Element    | Notes                                                                    |
-| -------- | -------------------- | ---------- | ------------------------------------------------------------------------ |
-| Root     | `date-picker`        | `<div>`    | The field wrapper. Takes `class`.                                        |
-| Button   | `date-picker.button` | `<button>` | The calendar button at the end of the box. Opens and closes the popup. A tab stop. |
-| Popup    | `date-picker.popup`  | `<div>`    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar`. |
-| Footer   | `date-picker.footer` | `<div>`    | Only with `todayButton`, the `footer` snippet, or in the sheet when clearable. |
-| Today    | `date-picker.today`  | `<button>` | Only with `todayButton`.                                                 |
-| Clear action | `date-picker.clear-action` | `<button>` | Sheet presentation only, when clearable and a value is set. In the footer. |
+| Part         | `data-ui`                  | Element    | Notes                                                                              |
+| ------------ | -------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| Root         | `date-picker`              | `<div>`    | The field wrapper. Takes `class`.                                                  |
+| Button       | `date-picker.button`       | `<button>` | The calendar button at the end of the box. Opens and closes the popup. A tab stop. |
+| Popup        | `date-picker.popup`        | `<div>`    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar`.   |
+| Footer       | `date-picker.footer`       | `<div>`    | Only with `todayButton`, the `footer` snippet, or in the sheet when clearable.     |
+| Today        | `date-picker.today`        | `<button>` | Only with `todayButton`.                                                           |
+| Clear action | `date-picker.clear-action` | `<button>` | Sheet presentation only, when clearable and a value is set. In the footer.         |
 
 The calendar inside the popup is a real `Calendar` and keeps its own
 `calendar.…` parts.
@@ -93,33 +93,33 @@ Rest props go to the input group (`date-picker.input`).
 
 **Its own:**
 
-| Prop          | Type      | Default | Notes                                                   |
-| ------------- | --------- | ------- | ------------------------------------------------------- |
-| `todayButton` | `boolean` | `false` | Adds a "Today" action under the calendar.               |
+| Prop          | Type      | Default | Notes                                     |
+| ------------- | --------- | ------- | ----------------------------------------- |
+| `todayButton` | `boolean` | `false` | Adds a "Today" action under the calendar. |
 
 ### Snippets
 
-| Snippet    | Argument                                                   | Notes                                                        |
-| ---------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
-| `leading`  | —                                                          | Field contract.                                              |
-| `trailing` | —                                                          | Field contract. Sits before the clear and calendar buttons.  |
-| `day`      | as [`Calendar`](./calendar.md#snippets)                    | Passed to the calendar.                                      |
-| `footer`   | `{ close }`                                                | Content under the calendar, after the "Today" action if any. |
+| Snippet    | Argument                                | Notes                                                        |
+| ---------- | --------------------------------------- | ------------------------------------------------------------ |
+| `leading`  | —                                       | Field contract.                                              |
+| `trailing` | —                                       | Field contract. Sits before the clear and calendar buttons.  |
+| `day`      | as [`Calendar`](./calendar.md#snippets) | Passed to the calendar.                                      |
+| `footer`   | `{ close }`                             | Content under the calendar, after the "Today" action if any. |
 
 ### Callbacks
 
-| Callback               | Arguments                                   | Notes                                                              |
-| ---------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| `onvaluechange`        | `(value, DateInputDetail)`                  | From typing and from picking.                                      |
-| `onvaluecommit`        | `(value, DateInputDetail)`                  | As `DateInput`, and immediately for a pick in the calendar.        |
-| `onopenchange`         | `(open, { reason: DatePickerCloseReason })` |                                                                    |
-| `onvisiblemonthchange` | `(month, {})`                               | From the calendar.                                                 |
+| Callback               | Arguments                                   | Notes                                                       |
+| ---------------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| `onvaluechange`        | `(value, DateInputDetail)`                  | From typing and from picking.                               |
+| `onvaluecommit`        | `(value, DateInputDetail)`                  | As `DateInput`, and immediately for a pick in the calendar. |
+| `onopenchange`         | `(open, { reason: DatePickerCloseReason })` |                                                             |
+| `onvisiblemonthchange` | `(month, {})`                               | From the calendar.                                          |
 
 ### Exported methods
 
-| Method    | Notes                                   |
-| --------- | --------------------------------------- |
-| `focus()` | As `DateInput`: focuses a segment.      |
+| Method    | Notes                              |
+| --------- | ---------------------------------- |
+| `focus()` | As `DateInput`: focuses a segment. |
 
 ## Behavior
 
@@ -190,25 +190,25 @@ On a compact viewport the popup is a bottom sheet
 **In the field**: every key of [`DateInput`](./date-input.md#keyboard),
 plus:
 
-| Key                 | Action                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `Alt+ArrowDown`     | Opens the popup and moves focus to the active day.                                      |
-| `Tab`, `Shift+Tab`  | The segments are one tab stop and the calendar button is the next. From the segments `Tab` goes to the button; from the button it leaves the control. |
+| Key                | Action                                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Alt+ArrowDown`    | Opens the popup and moves focus to the active day.                                                                                                    |
+| `Tab`, `Shift+Tab` | The segments are one tab stop and the calendar button is the next. From the segments `Tab` goes to the button; from the button it leaves the control. |
 
 **On the calendar button**
 
-| Key                 | Action                                                                 |
-| ------------------- | ---------------------------------------------------------------------- |
-| `Enter`, `Space`    | Opens the popup and moves focus to the active day; closes it when open. |
+| Key              | Action                                                                  |
+| ---------------- | ----------------------------------------------------------------------- |
+| `Enter`, `Space` | Opens the popup and moves focus to the active day; closes it when open. |
 
 **In the popup**: every key of [`Calendar`](./calendar.md#keyboard), plus:
 
-| Key                 | Action                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| `Enter`, `Space`    | On a day: chooses it and, with `closeOnSelect`, closes.                                        |
-| `Escape`            | Closes without changing the value; focus returns to the field.                                 |
-| `Alt+ArrowUp`       | The same as `Escape`.                                                                          |
-| `Tab`, `Shift+Tab`  | Through the header controls, the grid and the footer. In the popover presentation, moving past either end leaves the popup and closes it; in the sheet it cycles. |
+| Key                | Action                                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Enter`, `Space`   | On a day: chooses it and, with `closeOnSelect`, closes.                                                                                                           |
+| `Escape`           | Closes without changing the value; focus returns to the field.                                                                                                    |
+| `Alt+ArrowUp`      | The same as `Escape`.                                                                                                                                             |
+| `Tab`, `Shift+Tab` | Through the header controls, the grid and the footer. In the popover presentation, moving past either end leaves the popup and closes it; in the sheet it cycles. |
 
 ## Accessibility
 
@@ -363,7 +363,7 @@ styled by the shared `sheet` recipe. The calendar inside is styled by
 
 ## Open questions
 
-| #   | Question                                                                                                       | Leaning                                                                                         |
-| --- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| DP1 | On a coarse pointer, should a tap anywhere on the field open the sheet, as native mobile date inputs do?       | No in 1.0: one behavior everywhere, and the button has a 44 px hit area. Revisit on real devices. |
-| DP2 | Should the calendar button's name include the current value ("Change date, 7 March 2026"), as the ARIA example does? | No. The segments next to it already announce the value.                                    |
+| #   | Question                                                                                                             | Leaning                                                                                           |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| DP1 | On a coarse pointer, should a tap anywhere on the field open the sheet, as native mobile date inputs do?             | No in 1.0: one behavior everywhere, and the button has a 44 px hit area. Revisit on real devices. |
+| DP2 | Should the calendar button's name include the current value ("Change date, 7 March 2026"), as the ARIA example does? | No. The segments next to it already announce the value.                                           |

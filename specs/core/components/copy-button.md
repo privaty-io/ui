@@ -1,6 +1,6 @@
 # CopyButton
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -12,20 +12,20 @@ handling built in.
 
 Use something else when:
 
-| Need                                              | Use                                                        |
-| ------------------------------------------------- | ---------------------------------------------------------- |
-| Copying is one step of a larger action            | `Button`, with the project's own handler.                  |
-| Showing code with a copy action                   | `CodeBlock` ([later](./later.md#codeblock)), which uses this. |
-| Copying something other than text (an image, a file) | `Button`, with the project's own handler.               |
+| Need                                                 | Use                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| Copying is one step of a larger action               | `Button`, with the project's own handler.                     |
+| Showing code with a copy action                      | `CodeBlock` ([later](./later.md#codeblock)), which uses this. |
+| Copying something other than text (an image, a file) | `Button`, with the project's own handler.                     |
 
 ## Anatomy
 
-| Part    | `data-ui`             | Element    | Notes                                                        |
-| ------- | --------------------- | ---------- | ------------------------------------------------------------ |
-| Root    | `copy-button`         | `<button>` | The target element. Square in the icon-only form.            |
+| Part    | `data-ui`             | Element    | Notes                                                           |
+| ------- | --------------------- | ---------- | --------------------------------------------------------------- |
+| Root    | `copy-button`         | `<button>` | The target element. Square in the icon-only form.               |
 | Icon    | `copy-button.icon`    | wrapper    | The `copy` icon; the `check` icon while confirming. Decorative. |
-| Label   | `copy-button.label`   | `<span>`   | The `children`. Absent in the icon-only form.                |
-| Spinner | `copy-button.spinner` | wrapper    | Replaces the icon while the text is being fetched.           |
+| Label   | `copy-button.label`   | `<span>`   | The `children`. Absent in the icon-only form.                   |
+| Spinner | `copy-button.spinner` | wrapper    | Replaces the icon while the text is being fetched.              |
 
 In the icon-only form the tooltip is a [`Tooltip`](./tooltip.md) and
 carries that component's hooks, not parts of this one.
@@ -42,20 +42,20 @@ The icon-only form does not take the `text` variant, as on `IconButton`.
 Rest props go to the `<button>`. The props type extends
 `HTMLButtonAttributes`, minus `type` (always `"button"`).
 
-| Prop       | Type                                           | Default                    | Notes                                                                                             |
-| ---------- | ---------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `text`     | `string \| (() => string \| Promise<string>)`  | required                   | What is copied. A function is called when the button is pressed, for text that is costly or must be fresh. |
-| `label`    | `string`                                       | `labels.copyButton.label`  | The accessible name in the icon-only form, and its tooltip's text.                                |
-| `children` | `Snippet`                                      | —                          | Visible text. Without it the button is icon-only.                                                 |
-| `tooltip`  | `boolean`                                      | `true`                     | Icon-only form: shows `label` in a tooltip, as `IconButton` does.                                 |
-| `duration` | `number`                                       | `2000`                     | How long the confirmation (or the failure notice) stays, in milliseconds.                         |
-| `variant`  | `ButtonVariant`                                | `"ghost"`                  | As `Button`.                                                                                      |
-| `tone`     | `ButtonTone`                                   | `"neutral"`                | As `Button`.                                                                                      |
-| `size`     | `Size`                                         | from density               | As `Button`; the icon-only form is square.                                                        |
-| `disabled` | `boolean`                                      | `false`                    | Native `disabled`.                                                                                |
-| `class`    | `ClassValue`                                   | —                          | Root.                                                                                             |
-| `classes`  | parts: `icon`, `label`, `spinner`              | —                          |                                                                                                   |
-| `ref`      | `HTMLButtonElement \| null`                    | `null`                     | Bindable.                                                                                         |
+| Prop       | Type                                          | Default                   | Notes                                                                                                      |
+| ---------- | --------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `text`     | `string \| (() => string \| Promise<string>)` | required                  | What is copied. A function is called when the button is pressed, for text that is costly or must be fresh. |
+| `label`    | `string`                                      | `labels.copyButton.label` | The accessible name in the icon-only form, and its tooltip's text.                                         |
+| `children` | `Snippet`                                     | —                         | Visible text. Without it the button is icon-only.                                                          |
+| `tooltip`  | `boolean`                                     | `true`                    | Icon-only form: shows `label` in a tooltip, as `IconButton` does.                                          |
+| `duration` | `number`                                      | `2000`                    | How long the confirmation (or the failure notice) stays, in milliseconds.                                  |
+| `variant`  | `ButtonVariant`                               | `"ghost"`                 | As `Button`.                                                                                               |
+| `tone`     | `ButtonTone`                                  | `"neutral"`               | As `Button`.                                                                                               |
+| `size`     | `Size`                                        | from density              | As `Button`; the icon-only form is square.                                                                 |
+| `disabled` | `boolean`                                     | `false`                   | Native `disabled`.                                                                                         |
+| `class`    | `ClassValue`                                  | —                         | Root.                                                                                                      |
+| `classes`  | parts: `icon`, `label`, `spinner`             | —                         |                                                                                                            |
+| `ref`      | `HTMLButtonElement \| null`                   | `null`                    | Bindable.                                                                                                  |
 
 There is no `icon` prop: the icon is the component's own and comes from
 config. There is no `loading` prop: the button is busy by itself while a
@@ -67,10 +67,10 @@ Only `children`.
 
 ### Callbacks
 
-| Callback    | Arguments                    | Notes                                                                           |
-| ----------- | ---------------------------- | ------------------------------------------------------------------------------- |
-| `oncopied`  | `(text: string, {})`         | The text is on the clipboard.                                                   |
-| `onfailure` | `(error: unknown, {})`       | Copying failed, or the `text` function threw or rejected. See [Failure](#failure). |
+| Callback    | Arguments              | Notes                                                                              |
+| ----------- | ---------------------- | ---------------------------------------------------------------------------------- |
+| `oncopied`  | `(text: string, {})`   | The text is on the clipboard.                                                      |
+| `onfailure` | `(error: unknown, {})` | Copying failed, or the `text` function threw or rejected. See [Failure](#failure). |
 
 Native handlers pass through to the `<button>`. A consumer's `onclick` runs
 as well as the copying.
@@ -133,11 +133,11 @@ tooltip on touch.
 
 ## Keyboard
 
-| Key                | Action                                                |
-| ------------------ | ----------------------------------------------------- |
-| `Enter`, `Space`   | Copies.                                               |
-| `Tab`, `Shift+Tab` | Moves focus to and from the button.                   |
-| `Escape`           | Icon-only form: hides the tooltip, if it is showing.  |
+| Key                | Action                                               |
+| ------------------ | ---------------------------------------------------- |
+| `Enter`, `Space`   | Copies.                                              |
+| `Tab`, `Shift+Tab` | Moves focus to and from the button.                  |
+| `Escape`           | Icon-only form: hides the tooltip, if it is showing. |
 
 While the text is being fetched, `Enter` and `Space` do nothing.
 
@@ -179,10 +179,10 @@ shared `pressable` recipe; the icon-only form takes its shape from
 [`recipes.iconButton`](./icon-button.md#styling-hooks). This recipe adds
 only what differs:
 
-| Key                                             | Styles                                         |
-| ----------------------------------------------- | ---------------------------------------------- |
-| `base`                                          | The change between the two icons               |
-| `parts.icon`, `parts.label`, `parts.spinner`    | The parts                                      |
+| Key                                          | Styles                           |
+| -------------------------------------------- | -------------------------------- |
+| `base`                                       | The change between the two icons |
+| `parts.icon`, `parts.label`, `parts.spinner` | The parts                        |
 
 **Component tokens**: none of its own. It reads `--ui-button-radius`.
 
@@ -263,7 +263,7 @@ only what differs:
 
 ## Open questions
 
-| #    | Question                                                                                              | Leaning                                                                                         |
-| ---- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| CPB1 | Should the text form show the confirmation in words too ("Copied" replacing the label for a moment)?  | No. Replacing the text changes the button's width and its name. The icon and the announcement are enough. |
-| CPB2 | Where the asynchronous clipboard interface is unavailable, should there be a fallback?                | Verify when building. If every supported browser has it in a secure context, the failure path covers the rest. |
+| #    | Question                                                                                             | Leaning                                                                                                        |
+| ---- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| CPB1 | Should the text form show the confirmation in words too ("Copied" replacing the label for a moment)? | No. Replacing the text changes the button's width and its name. The icon and the announcement are enough.      |
+| CPB2 | Where the asynchronous clipboard interface is unavailable, should there be a fallback?               | Verify when building. If every supported browser has it in a secure context, the failure path covers the rest. |

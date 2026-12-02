@@ -1,6 +1,6 @@
 # Tag
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new
+Status: Approved · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -8,28 +8,28 @@ A small token that stands for one piece of the user's data: a selected
 option in a [`MultiSelect`](./multi-select.md), an entry in a `TagsInput`,
 an applied filter, a recipient, a keyword. It can be removed.
 
-**Tag or Badge.** A tag is something the *user* chose or typed, and they
+**Tag or Badge.** A tag is something the _user_ chose or typed, and they
 can take it away again. A [`Badge`](./badge.md) is something the
-*application* says about a thing, with a tone that carries meaning, and it
+_application_ says about a thing, with a tone that carries meaning, and it
 cannot be operated.
 
 Use something else when:
 
-| Need                                         | Use                                             |
-| -------------------------------------------- | ----------------------------------------------- |
-| A status label                               | `Badge`.                                        |
-| Choosing several values from a list          | `MultiSelect`; it renders the tags itself.      |
-| Typing a free list of values                 | `TagsInput`; it renders the tags itself.        |
-| A chip that toggles a filter on and off      | `ToggleButton`.                                 |
+| Need                                    | Use                                        |
+| --------------------------------------- | ------------------------------------------ |
+| A status label                          | `Badge`.                                   |
+| Choosing several values from a list     | `MultiSelect`; it renders the tags itself. |
+| Typing a free list of values            | `TagsInput`; it renders the tags itself.   |
+| A chip that toggles a filter on and off | `ToggleButton`.                            |
 
 ## Anatomy
 
-| Part   | `data-ui`    | Element    | Notes                                          |
-| ------ | ------------ | ---------- | ---------------------------------------------- |
-| Root   | `tag`        | `<span>`   | The target element of a plain tag.             |
-| Icon   | `tag.icon`   | wrapper    | Optional. Decorative.                          |
-| Label  | `tag.label`  | `<span>`; a `<button>` with `onclick`, an `<a>` with `href` | The `children`. |
-| Remove | `tag.remove` | `<button>` | Only when `onremove` is given.                 |
+| Part   | `data-ui`    | Element                                                     | Notes                              |
+| ------ | ------------ | ----------------------------------------------------------- | ---------------------------------- |
+| Root   | `tag`        | `<span>`                                                    | The target element of a plain tag. |
+| Icon   | `tag.icon`   | wrapper                                                     | Optional. Decorative.              |
+| Label  | `tag.label`  | `<span>`; a `<button>` with `onclick`, an `<a>` with `href` | The `children`.                    |
+| Remove | `tag.remove` | `<button>`                                                  | Only when `onremove` is given.     |
 
 ## API
 
@@ -45,16 +45,16 @@ that a trigger's props can be spread on a pressable tag and land on the
 element that is pressed. The props type extends
 `HTMLAttributes<HTMLElement>`.
 
-| Prop       | Type                              | Default      | Notes                                                                 |
-| ---------- | --------------------------------- | ------------ | --------------------------------------------------------------------- |
-| `children` | `Snippet`                         | required     | The text.                                                             |
-| `icon`     | `IconSource`                      | —            | Leading icon.                                                         |
-| `href`     | `string`                          | —            | Makes the label a link, for a tag that leads to what it stands for.   |
-| `size`     | `Size`                            | from density | A tag of a given size fits inside a box control of the same size.     |
-| `disabled` | `boolean`                         | `false`      | Dimmed; the remove button and a pressable label are disabled.         |
-| `class`    | `ClassValue`                      | —            | Root.                                                                 |
-| `classes`  | parts: `icon`, `label`, `remove`  | —            |                                                                       |
-| `ref`      | `HTMLElement \| null`             | `null`       | Bindable. The target element.                                         |
+| Prop       | Type                             | Default      | Notes                                                               |
+| ---------- | -------------------------------- | ------------ | ------------------------------------------------------------------- |
+| `children` | `Snippet`                        | required     | The text.                                                           |
+| `icon`     | `IconSource`                     | —            | Leading icon.                                                       |
+| `href`     | `string`                         | —            | Makes the label a link, for a tag that leads to what it stands for. |
+| `size`     | `Size`                           | from density | A tag of a given size fits inside a box control of the same size.   |
+| `disabled` | `boolean`                        | `false`      | Dimmed; the remove button and a pressable label are disabled.       |
+| `class`    | `ClassValue`                     | —            | Root.                                                               |
+| `classes`  | parts: `icon`, `label`, `remove` | —            |                                                                     |
+| `ref`      | `HTMLElement \| null`            | `null`       | Bindable. The target element.                                       |
 
 ### Snippets
 
@@ -62,9 +62,9 @@ Only `children`.
 
 ### Callbacks
 
-| Callback   | Arguments | Notes                                                                                      |
-| ---------- | --------- | ------------------------------------------------------------------------------------------ |
-| `onremove` | `()`      | Passing it makes the tag removable: the remove button is rendered and calls this.          |
+| Callback   | Arguments | Notes                                                                             |
+| ---------- | --------- | --------------------------------------------------------------------------------- |
+| `onremove` | `()`      | Passing it makes the tag removable: the remove button is rendered and calls this. |
 
 The tag does not remove itself. The consumer removes the value from its
 data and the tag goes with it.
@@ -110,11 +110,11 @@ None.
 
 For a standalone, removable tag:
 
-| Where         | Key                               | Action                          |
-| ------------- | --------------------------------- | ------------------------------- |
-| Remove button | `Enter`, `Space`                  | Removes the tag.                |
-| Remove button | `Backspace`, `Delete`             | Removes the tag.                |
-| Remove button | `Tab`, `Shift+Tab`                | Moves focus on.                 |
+| Where         | Key                   | Action           |
+| ------------- | --------------------- | ---------------- |
+| Remove button | `Enter`, `Space`      | Removes the tag. |
+| Remove button | `Backspace`, `Delete` | Removes the tag. |
+| Remove button | `Tab`, `Shift+Tab`    | Moves focus on.  |
 
 A pressable label takes `Enter` and `Space` as any button or link does. A
 tag with neither `onremove`, `onclick` nor `href` has no keys and is not
@@ -147,22 +147,22 @@ set), `data-disabled`, `data-removable` (when `onremove` is given).
 
 **Recipe** (`recipes.tag`):
 
-| Key                                           | Styles                                         |
-| --------------------------------------------- | ---------------------------------------------- |
-| `base`                                        | Layout, background, border, pill radius, truncation |
-| `sizes.sm` / `md` / `lg`                      | Height, padding, text size, icon size          |
-| `parts.icon`, `parts.label`, `parts.remove`   | The parts                                      |
+| Key                                         | Styles                                              |
+| ------------------------------------------- | --------------------------------------------------- |
+| `base`                                      | Layout, background, border, pill radius, truncation |
+| `sizes.sm` / `md` / `lg`                    | Height, padding, text size, icon size               |
+| `parts.icon`, `parts.label`, `parts.remove` | The parts                                           |
 
 The remove button draws on the shared `pressable` recipe.
 
 **Component tokens**:
 
-| Token                 | Default                | Notes                                         |
-| --------------------- | ---------------------- | --------------------------------------------- |
-| `--ui-tag-background` | `--ui-neutral-soft`    | Set it per tag to color-code categories.      |
-| `--ui-tag-text`       | `--ui-on-neutral-soft` |                                               |
-| `--ui-tag-radius`     | `--ui-radius-pill`     |                                               |
-| `--ui-tag-max-width`  | `100%`                 |                                               |
+| Token                 | Default                | Notes                                    |
+| --------------------- | ---------------------- | ---------------------------------------- |
+| `--ui-tag-background` | `--ui-neutral-soft`    | Set it per tag to color-code categories. |
+| `--ui-tag-text`       | `--ui-on-neutral-soft` |                                          |
+| `--ui-tag-radius`     | `--ui-radius-pill`     |                                          |
+| `--ui-tag-max-width`  | `100%`                 |                                          |
 
 A tag's height is derived from the current control height, so it sits
 inside a box control of the same size with even space above and below.
@@ -236,6 +236,6 @@ inside a box control of the same size with even space above and below.
 
 ## Open questions
 
-| #   | Question                                                                                    | Leaning                                                                                     |
-| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| TG2 | Should the full text of a truncated tag be offered in a tooltip?                            | Yes, through `Truncate`, from phase 3 when it is built. Until then the label is clipped without a tooltip. |
+| #   | Question                                                         | Leaning                                                                                                    |
+| --- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| TG2 | Should the full text of a truncated tag be offered in a tooltip? | Yes, through `Truncate`, from phase 3 when it is built. Until then the label is clipped without a tooltip. |

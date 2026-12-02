@@ -1,6 +1,6 @@
 # Calendar
 
-Status: In review · Tier 1.0 · Phase 5 · v0: the `DatePicker`, `WeekPicker`
+Status: Approved · Tier 1.0 · Phase 5 · v0: the `DatePicker`, `WeekPicker`
 and `MonthPicker` panels, merged into one component
 
 ## Purpose
@@ -11,13 +11,13 @@ the popup of every date picker.
 
 Use something else when:
 
-| Need                                              | Use                                  |
-| ------------------------------------------------- | ------------------------------------ |
-| A date field in a form, with the grid on demand   | [`DatePicker`](./date-picker.md)     |
-| A range field                                     | [`DateRangePicker`](./date-range-picker.md) |
-| A month or week field                             | [`MonthPicker`](./month-picker.md), [`WeekPicker`](./week-picker.md) |
-| Typed entry with no grid                          | [`DateInput`](./date-input.md)       |
-| Showing events or a schedule                      | Not this. `Calendar` chooses dates; it is not an agenda view. |
+| Need                                            | Use                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------- |
+| A date field in a form, with the grid on demand | [`DatePicker`](./date-picker.md)                                     |
+| A range field                                   | [`DateRangePicker`](./date-range-picker.md)                          |
+| A month or week field                           | [`MonthPicker`](./month-picker.md), [`WeekPicker`](./week-picker.md) |
+| Typed entry with no grid                        | [`DateInput`](./date-input.md)                                       |
+| Showing events or a schedule                    | Not this. `Calendar` chooses dates; it is not an agenda view.        |
 
 ## Anatomy
 
@@ -25,26 +25,26 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`               | Element              | Notes                                                               |
-| ------------ | ----------------------- | -------------------- | ------------------------------------------------------------------- |
-| Root         | `calendar`              | `<div>`              | The field wrapper. Takes `class`.                                   |
-| Control      | `calendar.control`      | `<div role="group">` | The panel: header and grids. The target element.                    |
-| Header       | `calendar.header`       | `<div>`              | Navigation row.                                                     |
-| Previous     | `calendar.previous`     | `<button>`           | Previous month; previous year in `month` mode.                      |
-| Next         | `calendar.next`         | `<button>`           | The opposite.                                                       |
-| Month select | `calendar.month-select` | a `Select`           | Jumps to a month. Absent in `month` mode.                           |
-| Year select  | `calendar.year-select`  | a `Select`           | Jumps to a year.                                                    |
-| Months       | `calendar.months`       | `<div>`              | Holds one or two month panels.                                      |
-| Month        | `calendar.month`        | `<div>`              | One month panel.                                                    |
-| Title        | `calendar.title`        | `<div>`              | The month's name and year as text. Shown for the second month; visually hidden for the first, where the selects say it. |
-| Grid         | `calendar.grid`         | `<div>`              | The grid of things to choose; a list of weeks in `week` mode.       |
-| Weekdays     | `calendar.weekdays`     | `<div>`              | The header row. Absent in `month` mode.                             |
-| Weekday      | `calendar.weekday`      | `<div>`              | One weekday name: a column header. The week-number column has one too. |
-| Week         | `calendar.week`         | `<div>`              | One row of days. The thing chosen in `week` mode.                   |
-| Row          | `calendar.row`          | `<div>`              | `month` mode only: one row of three months.                         |
-| Week number  | `calendar.week-number`  | `<div>`              | Only with `weekNumbers`. The row's header.                          |
+| Part         | `data-ui`               | Element              | Notes                                                                                                                    |
+| ------------ | ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Root         | `calendar`              | `<div>`              | The field wrapper. Takes `class`.                                                                                        |
+| Control      | `calendar.control`      | `<div role="group">` | The panel: header and grids. The target element.                                                                         |
+| Header       | `calendar.header`       | `<div>`              | Navigation row.                                                                                                          |
+| Previous     | `calendar.previous`     | `<button>`           | Previous month; previous year in `month` mode.                                                                           |
+| Next         | `calendar.next`         | `<button>`           | The opposite.                                                                                                            |
+| Month select | `calendar.month-select` | a `Select`           | Jumps to a month. Absent in `month` mode.                                                                                |
+| Year select  | `calendar.year-select`  | a `Select`           | Jumps to a year.                                                                                                         |
+| Months       | `calendar.months`       | `<div>`              | Holds one or two month panels.                                                                                           |
+| Month        | `calendar.month`        | `<div>`              | One month panel.                                                                                                         |
+| Title        | `calendar.title`        | `<div>`              | The month's name and year as text. Shown for the second month; visually hidden for the first, where the selects say it.  |
+| Grid         | `calendar.grid`         | `<div>`              | The grid of things to choose; a list of weeks in `week` mode.                                                            |
+| Weekdays     | `calendar.weekdays`     | `<div>`              | The header row. Absent in `month` mode.                                                                                  |
+| Weekday      | `calendar.weekday`      | `<div>`              | One weekday name: a column header. The week-number column has one too.                                                   |
+| Week         | `calendar.week`         | `<div>`              | One row of days. The thing chosen in `week` mode.                                                                        |
+| Row          | `calendar.row`          | `<div>`              | `month` mode only: one row of three months.                                                                              |
+| Week number  | `calendar.week-number`  | `<div>`              | Only with `weekNumbers`. The row's header.                                                                               |
 | Cell         | `calendar.cell`         | `<div>`              | A day; a month in `month` mode. It takes focus itself; there is no button inside it. In `week` mode days are plain text. |
-| Form input   | —                       | `<input hidden>`     | Only when `name` (or `startName` / `endName`) is given.             |
+| Form input   | —                       | `<input hidden>`     | Only when `name` (or `startName` / `endName`) is given.                                                                  |
 
 The roles these parts carry in each mode are under
 [Accessibility](#accessibility).
@@ -90,42 +90,42 @@ Rest props go to the control (`calendar.control`).
 
 **Its own:**
 
-| Prop             | Type                              | Default                     | Notes                                                                                             |
-| ---------------- | --------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `mode`           | `CalendarMode`                    | `"date"`                    | What is being chosen. Fixed for the lifetime of the instance.                                     |
-| `value`          | `CalendarValues[M]`               | empty                       | Bindable. Empty is `null`; in `range` mode `{ start: null, end: null }`.                          |
-| `defaultValue`   | `CalendarValues[M]`               | initial value               | Reset target.                                                                                     |
-| `visibleMonth`   | `IsoMonth`                        | month of the value, else of today | Bindable. The month on display; with two months, the first. In `month` mode its year is the year on display. |
-| `months`         | `1 \| 2`                          | `1`                         | Month panels side by side. Ignored in `month` mode.                                               |
-| `min`            | `CalendarBounds[M]`               | —                           | Inclusive lower bound. Calendar engine.                                                           |
-| `max`            | `CalendarBounds[M]`               | —                           | Inclusive upper bound.                                                                            |
-| `isDateDisabled` | `(date: IsoDate) => boolean`      | —                           | Rules out further days. In `week` mode it is asked about the week's Monday and in `month` mode about the first day of the month, and rules out the whole unit ([calendar engine](../engines/calendar.md#disabled-dates)). |
-| `weekNumbers`    | `boolean`                         | `false`; `true` in `week` mode | Adds the ISO week-number column.                                                               |
-| `fixedWeeks`     | `boolean`                         | `true`                      | Always six rows, so the height does not change between months.                                    |
-| `firstDayOfWeek` | `number`                          | from the locale             | ISO weekday the rows start on. Ignored in `week` mode, which always starts on Monday.             |
-| `today`          | `IsoDate`                         | the current date            | Which day is marked as today. For tests and for server rendering.                                 |
-| `startName`      | `string`                          | —                           | `range` mode: form name of the start date.                                                        |
-| `endName`        | `string`                          | —                           | `range` mode: form name of the end date.                                                          |
+| Prop             | Type                         | Default                           | Notes                                                                                                                                                                                                                     |
+| ---------------- | ---------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`           | `CalendarMode`               | `"date"`                          | What is being chosen. Fixed for the lifetime of the instance.                                                                                                                                                             |
+| `value`          | `CalendarValues[M]`          | empty                             | Bindable. Empty is `null`; in `range` mode `{ start: null, end: null }`.                                                                                                                                                  |
+| `defaultValue`   | `CalendarValues[M]`          | initial value                     | Reset target.                                                                                                                                                                                                             |
+| `visibleMonth`   | `IsoMonth`                   | month of the value, else of today | Bindable. The month on display; with two months, the first. In `month` mode its year is the year on display.                                                                                                              |
+| `months`         | `1 \| 2`                     | `1`                               | Month panels side by side. Ignored in `month` mode.                                                                                                                                                                       |
+| `min`            | `CalendarBounds[M]`          | —                                 | Inclusive lower bound. Calendar engine.                                                                                                                                                                                   |
+| `max`            | `CalendarBounds[M]`          | —                                 | Inclusive upper bound.                                                                                                                                                                                                    |
+| `isDateDisabled` | `(date: IsoDate) => boolean` | —                                 | Rules out further days. In `week` mode it is asked about the week's Monday and in `month` mode about the first day of the month, and rules out the whole unit ([calendar engine](../engines/calendar.md#disabled-dates)). |
+| `weekNumbers`    | `boolean`                    | `false`; `true` in `week` mode    | Adds the ISO week-number column.                                                                                                                                                                                          |
+| `fixedWeeks`     | `boolean`                    | `true`                            | Always six rows, so the height does not change between months.                                                                                                                                                            |
+| `firstDayOfWeek` | `number`                     | from the locale                   | ISO weekday the rows start on. Ignored in `week` mode, which always starts on Monday.                                                                                                                                     |
+| `today`          | `IsoDate`                    | the current date                  | Which day is marked as today. For tests and for server rendering.                                                                                                                                                         |
+| `startName`      | `string`                     | —                                 | `range` mode: form name of the start date.                                                                                                                                                                                |
+| `endName`        | `string`                     | —                                 | `range` mode: form name of the end date.                                                                                                                                                                                  |
 
 ### Snippets
 
-| Snippet | Argument                                                         | Replaces                                                                  |
-| ------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `day`   | `{ day, selected, active, inRange, rangeStart, rangeEnd }`       | The content of one day cell (`day` is a `CalendarDay`). The cell, its role and its states stay. Not used in `month` mode. |
+| Snippet | Argument                                                   | Replaces                                                                                                                  |
+| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `day`   | `{ day, selected, active, inRange, rangeStart, rangeEnd }` | The content of one day cell (`day` is a `CalendarDay`). The cell, its role and its states stay. Not used in `month` mode. |
 
 ### Callbacks
 
-| Callback               | Arguments         | Notes                                                                                           |
-| ---------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
-| `onvaluechange`        | `(value, {})`     | Every pick. In `range` mode also for the first pick, with `end: null`.                          |
-| `onvaluecommit`        | `(value, {})`     | With the change in `date`, `week` and `month` mode. In `range` mode only when the range is complete. |
-| `onvisiblemonthchange` | `(month, {})`     | The user navigated to another month.                                                            |
+| Callback               | Arguments     | Notes                                                                                                |
+| ---------------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
+| `onvaluechange`        | `(value, {})` | Every pick. In `range` mode also for the first pick, with `end: null`.                               |
+| `onvaluecommit`        | `(value, {})` | With the change in `date`, `week` and `month` mode. In `range` mode only when the range is complete. |
+| `onvisiblemonthchange` | `(month, {})` | The user navigated to another month.                                                                 |
 
 ### Exported methods
 
-| Method    | Notes                                       |
-| --------- | ------------------------------------------- |
-| `focus()` | Focuses the active cell of the grid.        |
+| Method    | Notes                                |
+| --------- | ------------------------------------ |
+| `focus()` | Focuses the active cell of the grid. |
 
 ## Behavior
 
@@ -154,7 +154,7 @@ Rest props go to the control (`calendar.control`).
 
 ### The active cell
 
-One cell is *active*: it is the grid's single tab stop and where the arrow
+One cell is _active_: it is the grid's single tab stop and where the arrow
 keys start from.
 
 - It is the selected date (a range's start), else today, clamped into
@@ -166,12 +166,12 @@ keys start from.
 
 ### Choosing
 
-| Mode    | A pick                                                                                          |
-| ------- | ----------------------------------------------------------------------------------------------- |
-| `date`  | Sets the value to that day. Picking the selected day again keeps it.                            |
-| `week`  | Pressing anywhere on a row sets the value to that ISO week.                                     |
-| `month` | Sets the value to that month.                                                                   |
-| `range` | See below.                                                                                      |
+| Mode    | A pick                                                               |
+| ------- | -------------------------------------------------------------------- |
+| `date`  | Sets the value to that day. Picking the selected day again keeps it. |
+| `week`  | Pressing anywhere on a row sets the value to that ISO week.          |
+| `month` | Sets the value to that month.                                        |
+| `range` | See below.                                                           |
 
 Range mode:
 
@@ -232,38 +232,38 @@ into the grid. Each behaves as the control it is.
 
 **Grid, `date` and `range` mode**
 
-| Key                                | Action                                                         |
-| ---------------------------------- | -------------------------------------------------------------- |
-| `ArrowLeft`, `ArrowRight`          | Previous or next day.                                          |
-| `ArrowUp`, `ArrowDown`             | Same weekday in the previous or next week.                     |
-| `Home`, `End`                      | First or last day of the row.                                  |
-| `PageUp`, `PageDown`               | Same day in the previous or next month.                        |
-| `Shift+PageUp`, `Shift+PageDown`   | Same day in the previous or next year.                         |
-| `Enter`, `Space`                   | Chooses the active day.                                        |
-| `Tab`, `Shift+Tab`                 | Leaves the grid.                                               |
+| Key                              | Action                                     |
+| -------------------------------- | ------------------------------------------ |
+| `ArrowLeft`, `ArrowRight`        | Previous or next day.                      |
+| `ArrowUp`, `ArrowDown`           | Same weekday in the previous or next week. |
+| `Home`, `End`                    | First or last day of the row.              |
+| `PageUp`, `PageDown`             | Same day in the previous or next month.    |
+| `Shift+PageUp`, `Shift+PageDown` | Same day in the previous or next year.     |
+| `Enter`, `Space`                 | Chooses the active day.                    |
+| `Tab`, `Shift+Tab`               | Leaves the grid.                           |
 
 A move that lands on a day that does not exist (31 February) lands on the
 last day of that month. A move past `min` or `max` lands on the bound.
 
 **Grid, `week` mode**
 
-| Key                                | Action                                         |
-| ---------------------------------- | ---------------------------------------------- |
-| `ArrowUp`, `ArrowDown`             | Previous or next week.                         |
-| `Home`, `End`                      | First or last week of the month on display.    |
-| `PageUp`, `PageDown`               | Previous or next month.                        |
-| `Shift+PageUp`, `Shift+PageDown`   | Previous or next year.                         |
-| `Enter`, `Space`                   | Chooses the active week.                       |
+| Key                              | Action                                      |
+| -------------------------------- | ------------------------------------------- |
+| `ArrowUp`, `ArrowDown`           | Previous or next week.                      |
+| `Home`, `End`                    | First or last week of the month on display. |
+| `PageUp`, `PageDown`             | Previous or next month.                     |
+| `Shift+PageUp`, `Shift+PageDown` | Previous or next year.                      |
+| `Enter`, `Space`                 | Chooses the active week.                    |
 
 **Grid, `month` mode**
 
-| Key                                | Action                                         |
-| ---------------------------------- | ---------------------------------------------- |
-| `ArrowLeft`, `ArrowRight`          | Previous or next month.                        |
-| `ArrowUp`, `ArrowDown`             | Three months back or forward (one row).        |
-| `Home`, `End`                      | January or December of the year on display.    |
-| `PageUp`, `PageDown`               | Same month in the previous or next year.       |
-| `Enter`, `Space`                   | Chooses the active month.                      |
+| Key                       | Action                                      |
+| ------------------------- | ------------------------------------------- |
+| `ArrowLeft`, `ArrowRight` | Previous or next month.                     |
+| `ArrowUp`, `ArrowDown`    | Three months back or forward (one row).     |
+| `Home`, `End`             | January or December of the year on display. |
+| `PageUp`, `PageDown`      | Same month in the previous or next year.    |
+| `Enter`, `Space`          | Chooses the active month.                   |
 
 ## Accessibility
 
@@ -274,18 +274,19 @@ last day of that month. A move past `min` or `max` lands on the bound.
   ([field engine](../engines/field.md#groups)).
 - **`date` and `range` mode**, the structure of each month:
 
-  | Part                    | Role             | Notes                                                        |
-  | ----------------------- | ---------------- | ------------------------------------------------------------ |
-  | `calendar.grid`         | `grid`           | Named by its month and year.                                 |
-  | `calendar.weekdays`     | `row`            |                                                              |
-  | `calendar.weekday`      | `columnheader`   | Its accessible name is the full weekday name.                |
-  | `calendar.week`         | `row`            |                                                              |
-  | `calendar.week-number`  | `rowheader`      | Named by `labels.calendar.weekOf`.                           |
-  | `calendar.cell`         | `gridcell`       | Focusable itself (the roving tab stop), not a button inside a cell. Named by its full date ("Saturday 7 March 2026"). |
+  | Part                   | Role           | Notes                                                                                                                 |
+  | ---------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------- |
+  | `calendar.grid`        | `grid`         | Named by its month and year.                                                                                          |
+  | `calendar.weekdays`    | `row`          |                                                                                                                       |
+  | `calendar.weekday`     | `columnheader` | Its accessible name is the full weekday name.                                                                         |
+  | `calendar.week`        | `row`          |                                                                                                                       |
+  | `calendar.week-number` | `rowheader`    | Named by `labels.calendar.weekOf`.                                                                                    |
+  | `calendar.cell`        | `gridcell`     | Focusable itself (the roving tab stop), not a button inside a cell. Named by its full date ("Saturday 7 March 2026"). |
 
   A cell has `aria-selected="true"` when it is the selected day, and
   `aria-selected="false"` otherwise. Today has `aria-current="date"`. A day
   ruled out by `isDateDisabled` has `aria-disabled="true"`.
+
 - **Range**: the grid has `aria-multiselectable="true"`. The start, the
   end and every day between them have `aria-selected="true"`; while the end
   is open, only the start has. The name of a range's start and end cells
@@ -485,8 +486,8 @@ control height), `--ui-calendar-gap`.
 
 ## Open questions
 
-| #    | Question                                                                                             | Leaning                                                                                   |
-| ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| CAL1 | Should the year select be replaced by a year grid for long ranges (a birth date, 120 years)?         | Not in 1.0. The select supports typeahead, so typing "1987" finds it.                     |
-| CAL2 | Should a range be refused when it spans days ruled out by `isDateDisabled` (bookings)?               | No by default; ends only. Add an opt-in prop when a booking screen needs it.              |
-| CAL3 | Multiple separate dates (`value: IsoDate[]`) as a fifth mode?                                        | Later. Nothing in the catalogue needs it.                                                 |
+| #    | Question                                                                                     | Leaning                                                                      |
+| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| CAL1 | Should the year select be replaced by a year grid for long ranges (a birth date, 120 years)? | Not in 1.0. The select supports typeahead, so typing "1987" finds it.        |
+| CAL2 | Should a range be refused when it spans days ruled out by `isDateDisabled` (bookings)?       | No by default; ends only. Add an opt-in prop when a booking screen needs it. |
+| CAL3 | Multiple separate dates (`value: IsoDate[]`) as a fifth mode?                                | Later. Nothing in the catalogue needs it.                                    |

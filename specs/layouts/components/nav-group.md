@@ -1,6 +1,6 @@
 # NavGroup
 
-Status: In review · Tier 1.0 · Phase L2 · v0: new (dividers and headings
+Status: Approved · Tier 1.0 · Phase L2 · v0: new (dividers and headings
 were placed by hand)
 
 ## Purpose
@@ -11,19 +11,19 @@ structure, for the eye and for assistive technology.
 
 Use something else when:
 
-| Need                                           | Use                                               |
-| ---------------------------------------------- | ------------------------------------------------- |
-| A plain line between items, with no name       | Two `NavList`s with a core [`Divider`](../../core/components/divider.md) between them |
-| A group that opens and closes                  | Planned for 1.x; see Open questions               |
-| A dropdown in a header                         | Core [`Menu`](../../core/components/menu.md)      |
+| Need                                     | Use                                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| A plain line between items, with no name | Two `NavList`s with a core [`Divider`](../../core/components/divider.md) between them |
+| A group that opens and closes            | Planned for 1.x; see Open questions                                                   |
+| A dropdown in a header                   | Core [`Menu`](../../core/components/menu.md)                                          |
 
 ## Anatomy
 
-| Part  | `data-ui`         | Element | Notes                                                    |
-| ----- | ----------------- | ------- | -------------------------------------------------------- |
-| Root  | `nav-group`       | `<li>`  | The target element. An entry of the surrounding list.    |
-| Label | `nav-group.label` | `<div>` | The group's name. Not interactive.                       |
-| List  | `nav-group.list`  | `<ul>`  | Holds the group's items.                                 |
+| Part  | `data-ui`         | Element | Notes                                                 |
+| ----- | ----------------- | ------- | ----------------------------------------------------- |
+| Root  | `nav-group`       | `<li>`  | The target element. An entry of the surrounding list. |
+| Label | `nav-group.label` | `<div>` | The group's name. Not interactive.                    |
+| List  | `nav-group.list`  | `<ul>`  | Holds the group's items.                              |
 
 ## API
 
@@ -35,13 +35,13 @@ None.
 
 Rest props go to the root.
 
-| Prop       | Type                | Default  | Notes                               |
-| ---------- | ------------------- | -------- | ----------------------------------- |
-| `label`    | `string \| Snippet` | required | The group's name, shown above its items. |
-| `children` | `Snippet`           | required | The `NavItem`s.                     |
-| `class`    | `ClassValue`        | —        | Root.                               |
-| `classes`  | parts: `label`, `list` | —     |                                     |
-| `ref`      | `HTMLLIElement \| null` | `null` | Bindable.                         |
+| Prop       | Type                    | Default  | Notes                                    |
+| ---------- | ----------------------- | -------- | ---------------------------------------- |
+| `label`    | `string \| Snippet`     | required | The group's name, shown above its items. |
+| `children` | `Snippet`               | required | The `NavItem`s.                          |
+| `class`    | `ClassValue`            | —        | Root.                                    |
+| `classes`  | parts: `label`, `list`  | —        |                                          |
+| `ref`      | `HTMLLIElement \| null` | `null`   | Bindable.                                |
 
 ### Snippets
 
@@ -146,6 +146,6 @@ collapsed sidebar.
 
 ## Open questions
 
-| #    | Question                                                                              | Leaning                                                                                         |
-| ---- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| LY14 | Should groups be able to open and close, and hold a second level of items?            | In 1.x, built on core's `Collapsible`, with the open groups as a bindable `expanded` on the list. |
+| #    | Question                                                                   | Leaning                                                                                           |
+| ---- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| LY14 | Should groups be able to open and close, and hold a second level of items? | In 1.x, built on core's `Collapsible`, with the open groups as a bindable `expanded` on the list. |

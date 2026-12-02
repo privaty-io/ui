@@ -1,6 +1,6 @@
 # Field engine
 
-Status: In review · Tier 1.0 · Phase 2 · v0: `FieldFrame` plus code repeated
+Status: Approved · Tier 1.0 · Phase 2 · v0: `FieldFrame` plus code repeated
 in each control
 
 Internal, except `setFieldContext` and `getFieldContext`. The machinery
@@ -16,15 +16,15 @@ controls.
 
 A field renders in this order:
 
-| Part        | `data-ui`             | Element                         | Present                        |
-| ----------- | --------------------- | ------------------------------- | ------------------------------ |
-| Root        | `<component>`         | `<div>`                         | Always. Takes `class`.         |
-| Label       | `field.label`         | `<label>` (group: see [Groups](#groups)) | Always; visually hidden for `hidden`. |
-| Marker      | `field.marker`        | `<span>` inside the label       | When the marker policy says so. |
-| Control     | `<component>.control` | `<div>`                         | Always. Contains the target element. |
-| Error       | `field.error`         | `<div>`; a `<ul>` for several messages | When there is an error. |
-| Description | `field.description`   | `<div>`                         | When `description` is given.   |
-| Form input  | —                     | `<input type="hidden">`         | When the control needs one. See [Form participation](#form-participation). |
+| Part        | `data-ui`             | Element                                  | Present                                                                    |
+| ----------- | --------------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
+| Root        | `<component>`         | `<div>`                                  | Always. Takes `class`.                                                     |
+| Label       | `field.label`         | `<label>` (group: see [Groups](#groups)) | Always; visually hidden for `hidden`.                                      |
+| Marker      | `field.marker`        | `<span>` inside the label                | When the marker policy says so.                                            |
+| Control     | `<component>.control` | `<div>`                                  | Always. Contains the target element.                                       |
+| Error       | `field.error`         | `<div>`; a `<ul>` for several messages   | When there is an error.                                                    |
+| Description | `field.description`   | `<div>`                                  | When `description` is given.                                               |
+| Form input  | —                     | `<input type="hidden">`                  | When the control needs one. See [Form participation](#form-participation). |
 
 The error sits directly under the control and the description after it, so
 the message that needs action is nearest to where it applies and the
@@ -37,12 +37,12 @@ On every form control, `classes` addresses the shared parts as `label`,
 
 A box control's `control` part is the visible box. Inside it, in order:
 
-| Part     | `data-ui`              | Notes                                                                        |
-| -------- | ---------------------- | ---------------------------------------------------------------------------- |
-| Leading  | `<component>.leading`  | The `icon`, or the `leading` snippet. Not interactive unless the snippet makes it so. |
-| Target   | per component          | The `<input>` or trigger. Fills the remaining width.                         |
-| Trailing | `<component>.trailing` | The `trailing` snippet.                                                      |
-| Built-in buttons | per component  | Clear, reveal, steppers, chevron, picker button, as the component defines.   |
+| Part             | `data-ui`              | Notes                                                                                 |
+| ---------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| Leading          | `<component>.leading`  | The `icon`, or the `leading` snippet. Not interactive unless the snippet makes it so. |
+| Target           | per component          | The `<input>` or trigger. Fills the remaining width.                                  |
+| Trailing         | `<component>.trailing` | The `trailing` snippet.                                                               |
+| Built-in buttons | per component          | Clear, reveal, steppers, chevron, picker button, as the component defines.            |
 
 - The border, background and focus ring belong to the box, not to the
   input inside it. The ring shows while the target has keyboard focus.
@@ -61,16 +61,16 @@ A box control's `control` part is the visible box. Inside it, in order:
 
 On the root, for styling:
 
-| Attribute              | Present when                                              |
-| ---------------------- | --------------------------------------------------------- |
-| `data-field`           | Always.                                                   |
-| `data-label-placement` | Always; the placement actually used after fallback.       |
-| `data-filled`          | The control holds a value.                                |
-| `data-invalid`         | `invalid`.                                                |
-| `data-disabled`        | `disabled`.                                               |
-| `data-readonly`        | `readonly`.                                               |
-| `data-required`        | `required`.                                               |
-| `data-size`            | `size` is set.                                            |
+| Attribute              | Present when                                        |
+| ---------------------- | --------------------------------------------------- |
+| `data-field`           | Always.                                             |
+| `data-label-placement` | Always; the placement actually used after fallback. |
+| `data-filled`          | The control holds a value.                          |
+| `data-invalid`         | `invalid`.                                          |
+| `data-disabled`        | `disabled`.                                         |
+| `data-readonly`        | `readonly`.                                         |
+| `data-required`        | `required`.                                         |
+| `data-size`            | `size` is set.                                      |
 
 On the target element, for assistive technology: `aria-invalid`,
 `aria-required`, `aria-readonly` where the role allows it,
@@ -113,13 +113,13 @@ config `defaults`, config `field.labelPlacement`. Inline controls
 `defaults`, and otherwise use `end`. Then the fallback for controls without
 a box is applied ([conventions §8](../../conventions.md#label-placement)).
 
-| Placement  | Layout                                                                                          |
-| ---------- | ----------------------------------------------------------------------------------------------- |
-| `top`      | Label above the control.                                                                        |
-| `start`    | Label and control in a row, label first. Messages align with the control, not the label.        |
-| `end`      | The same, control first.                                                                        |
-| `floating` | Label inside the box. See below.                                                                |
-| `hidden`   | Label rendered for assistive technology only. No marker is visible.                             |
+| Placement  | Layout                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `top`      | Label above the control.                                                                 |
+| `start`    | Label and control in a row, label first. Messages align with the control, not the label. |
+| `end`      | The same, control first.                                                                 |
+| `floating` | Label inside the box. See below.                                                         |
+| `hidden`   | Label rendered for assistive technology only. No marker is visible.                      |
 
 With `start`, the label column's width is the token
 `--ui-field-label-width` (default: fits the content), so a form can align
@@ -127,8 +127,8 @@ its labels by setting one variable on an ancestor.
 
 ### Floating labels
 
-- **Two positions.** *Resting*: in the value's place, at the value's size,
-  in the placeholder color. *Floated*: small, at the top inside edge of the
+- **Two positions.** _Resting_: in the value's place, at the value's size,
+  in the placeholder color. _Floated_: small, at the top inside edge of the
   box, with the value below it.
 - **Floated when** the control has focus, has an open popup, or holds a
   value (including text typed so far and partially filled segments).
@@ -154,11 +154,11 @@ its labels by setting one variable on an ancestor.
 The policy comes from the nearest `Fieldset` that sets one, else config
 `field.marker`:
 
-| Policy     | Required field                       | Other fields                          |
-| ---------- | ------------------------------------ | ------------------------------------- |
-| `required` | Shows `labels.field.required` (`*`)  | Nothing                               |
-| `optional` | Nothing                              | Shows `labels.field.optional`         |
-| `none`     | Nothing                              | Nothing                               |
+| Policy     | Required field                      | Other fields                  |
+| ---------- | ----------------------------------- | ----------------------------- |
+| `required` | Shows `labels.field.required` (`*`) | Nothing                       |
+| `optional` | Nothing                             | Shows `labels.field.optional` |
+| `none`     | Nothing                             | Nothing                       |
 
 - The required marker is hidden from assistive technology; `aria-required`
   already says it. The optional marker is read as part of the label.
@@ -373,6 +373,6 @@ to it):
 
 ## Open questions
 
-| #   | Question                                                                                                              | Leaning                                                                                         |
-| --- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| F2  | Should a field be able to reserve space for one line of error, to avoid layout shift in dense forms?                  | Not as a prop. A project can set a minimum height on `field.error` through the recipe.          |
+| #   | Question                                                                                             | Leaning                                                                                |
+| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| F2  | Should a field be able to reserve space for one line of error, to avoid layout shift in dense forms? | Not as a prop. A project can set a minimum height on `field.error` through the recipe. |

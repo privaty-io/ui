@@ -1,6 +1,6 @@
 # Frame
 
-Status: In review · Tier 1.0 · Phase L1 · v0: `Frame`, extended
+Status: Approved · Tier 1.0 · Phase L1 · v0: `Frame`, extended
 
 ## Purpose
 
@@ -14,17 +14,17 @@ and it tells every navigation item inside it what the current path is.
 
 Use something else when:
 
-| Need                                               | Use                                                  |
-| -------------------------------------------------- | ---------------------------------------------------- |
-| A canvas for a few tiles inside a page             | Core `Canvas`                                        |
-| A surface for content                              | A scaffold: [`Page`](page.md) and its siblings       |
+| Need                                   | Use                                            |
+| -------------------------------------- | ---------------------------------------------- |
+| A canvas for a few tiles inside a page | Core `Canvas`                                  |
+| A surface for content                  | A scaffold: [`Page`](page.md) and its siblings |
 
 ## Anatomy
 
-| Part      | `data-ui`         | Element       | Notes                                                              |
-| --------- | ----------------- | ------------- | ------------------------------------------------------------------ |
-| Root      | `frame`           | core `Canvas` | The target element. A column.                                      |
-| Skip link | `frame.skip-link` | core `SkipLink` | First element inside the root. Unless `skipLink` is off.         |
+| Part      | `data-ui`         | Element         | Notes                                                    |
+| --------- | ----------------- | --------------- | -------------------------------------------------------- |
+| Root      | `frame`           | core `Canvas`   | The target element. A column.                            |
+| Skip link | `frame.skip-link` | core `SkipLink` | First element inside the root. Unless `skipLink` is off. |
 
 ## API
 
@@ -36,15 +36,15 @@ None.
 
 Rest props go to the canvas element.
 
-| Prop          | Type         | Default  | Notes                                                                                                    |
-| ------------- | ------------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `currentPath` | `string`     | —        | The path of the page being shown. See [navigation context](../foundations.md#navigation-context).        |
-| `mainId`      | `string`     | `"main"` | The id scaffolds put on their main area, and the skip link's target.                                     |
-| `skipLink`    | `boolean`    | `true`   | Renders the skip link.                                                                                   |
-| `children`    | `Snippet`    | required | Bars and the scaffold.                                                                                   |
-| `class`       | `ClassValue` | —        | Root.                                                                                                    |
-| `classes`     | parts: `skipLink` | —   |                                                                                                          |
-| `ref`         | `HTMLElement \| null` | `null` | Bindable.                                                                                         |
+| Prop          | Type                  | Default  | Notes                                                                                             |
+| ------------- | --------------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `currentPath` | `string`              | —        | The path of the page being shown. See [navigation context](../foundations.md#navigation-context). |
+| `mainId`      | `string`              | `"main"` | The id scaffolds put on their main area, and the skip link's target.                              |
+| `skipLink`    | `boolean`             | `true`   | Renders the skip link.                                                                            |
+| `children`    | `Snippet`             | required | Bars and the scaffold.                                                                            |
+| `class`       | `ClassValue`          | —        | Root.                                                                                             |
+| `classes`     | parts: `skipLink`     | —        |                                                                                                   |
+| `ref`         | `HTMLElement \| null` | `null`   | Bindable.                                                                                         |
 
 ### Snippets
 
@@ -81,10 +81,10 @@ None.
 
 ## Keyboard
 
-| Key   | Action                                                                                   |
-| ----- | ---------------------------------------------------------------------------------------- |
-| `Tab` | From the top of the page, the first stop is the skip link, which becomes visible.        |
-| `Enter` on the skip link | Moves focus to the main area.                                         |
+| Key                      | Action                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `Tab`                    | From the top of the page, the first stop is the skip link, which becomes visible. |
+| `Enter` on the skip link | Moves focus to the main area.                                                     |
 
 ## Accessibility
 
@@ -168,6 +168,6 @@ None.
 
 ## Open questions
 
-| #   | Question                                                                                      | Leaning                                                                                 |
-| --- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| LY8 | Should the frame's default height be the small viewport height or the dynamic one on phones?  | The small one, as v0 used: the layout does not jump when the browser's bars slide away. |
+| #   | Question                                                                                     | Leaning                                                                                 |
+| --- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| LY8 | Should the frame's default height be the small viewport height or the dynamic one on phones? | The small one, as v0 used: the layout does not jump when the browser's bars slide away. |

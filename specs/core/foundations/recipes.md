@@ -1,6 +1,6 @@
 # Theme recipes
 
-Status: In review · Tier 1.0 · Phase 0 · v0: `coreTheme`, reworked
+Status: Approved · Tier 1.0 · Phase 0 · v0: `coreTheme`, reworked
 
 A recipe is the complete skin of one component: every class it puts on
 every part, for every variant, tone and size. Recipes are data. Components
@@ -12,19 +12,28 @@ Every recipe has the same shape. A component uses the keys that apply to it
 and its spec lists them under Styling hooks.
 
 ```ts
+/** A class list: static strings, which is how Tailwind finds them. */
+type RecipeClasses = string | readonly string[];
+
 interface Recipe {
   /** Classes the root always has. */
-  base?: ClassValue;
+  base?: RecipeClasses;
   /** One entry per value of an axis. */
-  sizes?: Record<string, ClassValue>;
-  variants?: Record<string, ClassValue>;
-  tones?: Record<string, ClassValue | Record<string, ClassValue>>;
-  orientations?: Record<string, ClassValue>;
-  presentations?: Record<string, ClassValue>;
+  sizes?: Record<string, RecipeClasses>;
+  variants?: Record<string, RecipeClasses>;
+  tones?: Record<string, RecipeClasses | Record<string, RecipeClasses>>;
+  orientations?: Record<string, RecipeClasses>;
+  presentations?: Record<string, RecipeClasses>;
   /** One entry per named part other than the root. */
-  parts?: Record<string, ClassValue>;
+  parts?: Record<string, RecipeClasses>;
 }
 ```
+
+- **Class lists are strings.** A recipe value is a string or an array of
+  strings. Objects of conditions, which a `class` attribute accepts, have no
+  place in a recipe: states are selectors inside the class list. That also
+  keeps a tone entry unambiguous: an object there is always one entry per
+  variant.
 
 - **Axes.** `sizes`, `variants`, `tones`, `orientations` and
   `presentations` are keyed by the values of the prop of the same name
@@ -57,6 +66,17 @@ For the root, in this order, later entries winning conflicts:
 For a part: `parts.<part>`, then the project's override, then the
 instance's `classes.<part>`.
 
+The project's overrides are applied as a whole, after all of the library's
+entries. So an override of `base` wins over a library `variants` entry that
+sets the same property, which is what "my override wins" should mean. Where
+config is nested, each level is applied in turn, the innermost last. With
+shared recipes the same holds across recipes: the library's shared recipe,
+the library's own recipe, then the project's override of the shared recipe,
+then its override of the component's own.
+
+`replace` drops what the library and any outer config gave for that one
+key. It does not touch other keys or other recipes.
+
 Conflicts are resolved by class merging ([`cn`](utilities.md#cn)): a later
 `px-4` replaces an earlier `px-3` instead of both being emitted.
 
@@ -72,15 +92,15 @@ so a project restyles them once. The "Used by" column names the main users;
 each component's spec is the authority on which shared recipes it draws
 on.
 
-| Recipe     | What it styles                                                                                  | Used by                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `control`  | The box of a box control: border, background, radius, padding, focus ring, sizes, invalid, disabled and read-only appearance | Every text input, `Textarea`, the triggers of `Select`, `MultiSelect`, `Combobox`, the date and time controls |
-| `field`    | Label, marker, description, error, and the layout of each label placement                       | Every form control and `Field`. `Fieldset` has a recipe of its own: its legend is a group heading, not a field label. |
-| `popup`    | The raised, anchored surface: background, border, radius, shadow, entry and exit                | `Popover`, `Menu`, and the popup of every chooser and picker |
-| `sheet`    | The bottom-sheet surface, its handle, heading and close button                                  | `Sheet`, and every popup in its sheet presentation          |
-| `backdrop` | The veil behind modal surfaces                                                                  | `Dialog`, `Drawer`, `Sheet`                                 |
-| `item`     | A row in a list: layout, icon, label, description, trailing area, active, selected and disabled appearance | Options of `Select`, `MultiSelect`, `Combobox`, `Listbox`; items of `Menu` and `ContextMenu` |
-| `pressable`| Hover, pressed and focus-ring behavior shared by things that are pressed                        | `Button`, `IconButton`, `Link`, `ToggleButton`, tabs, segments |
+| Recipe      | What it styles                                                                                                               | Used by                                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `control`   | The box of a box control: border, background, radius, padding, focus ring, sizes, invalid, disabled and read-only appearance | Every text input, `Textarea`, the triggers of `Select`, `MultiSelect`, `Combobox`, the date and time controls         |
+| `field`     | Label, marker, description, error, and the layout of each label placement                                                    | Every form control and `Field`. `Fieldset` has a recipe of its own: its legend is a group heading, not a field label. |
+| `popup`     | The raised, anchored surface: background, border, radius, shadow, entry and exit                                             | `Popover`, `Menu`, and the popup of every chooser and picker                                                          |
+| `sheet`     | The bottom-sheet surface, its handle, heading and close button                                                               | `Sheet`, and every popup in its sheet presentation                                                                    |
+| `backdrop`  | The veil behind modal surfaces                                                                                               | `Dialog`, `Drawer`, `Sheet`                                                                                           |
+| `item`      | A row in a list: layout, icon, label, description, trailing area, active, selected and disabled appearance                   | Options of `Select`, `MultiSelect`, `Combobox`, `Listbox`; items of `Menu` and `ContextMenu`                          |
+| `pressable` | Hover, pressed and focus-ring behavior shared by things that are pressed                                                     | `Button`, `IconButton`, `Link`, `ToggleButton`, tabs, segments                                                        |
 
 A component that uses a shared recipe applies it first and its own recipe
 after, so the component's own entries win. A component spec says which
@@ -88,15 +108,15 @@ shared recipes it draws on.
 
 Their keys:
 
-| Recipe      | Keys                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------ |
+| Recipe      | Keys                                                                                                                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `control`   | `base` (the box and its states); `sizes.sm` / `md` / `lg`; `parts.leading`, `parts.trailing`, `parts.button` (the built-in buttons inside a box: clear, reveal, steppers, picker button) |
-| `field`     | `base`; `placements.top` / `start` / `end` / `floating` / `hidden`; `parts.label`, `parts.marker`, `parts.control`, `parts.error`, `parts.description` |
-| `popup`     | `base`                                                                                                 |
-| `sheet`     | `base`; `parts.handle`, `parts.header`, `parts.title`, `parts.description`, `parts.close`, `parts.body`, `parts.footer` |
-| `backdrop`  | `base`                                                                                                 |
-| `item`      | `base` (the row and its active, selected and disabled states); `sizes.sm` / `md` / `lg`; `parts.indicator`, `parts.icon`, `parts.label`, `parts.description`, `parts.trailing` |
-| `pressable` | `base`                                                                                                 |
+| `field`     | `base`; `placements.top` / `start` / `end` / `floating` / `hidden`; `parts.label`, `parts.marker`, `parts.control`, `parts.error`, `parts.description`                                   |
+| `popup`     | `base`                                                                                                                                                                                   |
+| `sheet`     | `base`; `parts.handle`, `parts.header`, `parts.title`, `parts.description`, `parts.close`, `parts.body`, `parts.footer`                                                                  |
+| `backdrop`  | `base`                                                                                                                                                                                   |
+| `item`      | `base` (the row and its active, selected and disabled states); `sizes.sm` / `md` / `lg`; `parts.indicator`, `parts.icon`, `parts.label`, `parts.description`, `parts.trailing`           |
+| `pressable` | `base`                                                                                                                                                                                   |
 
 `field.parts.control` is the wrapper slot in the field's layout; the look
 of a box is the separate `control` recipe.
@@ -117,7 +137,7 @@ name.
 ```ts
 setUiConfig({
   recipes: {
-    control: { base: "rounded-none" },                 // every box control
+    control: { base: "rounded-none" }, // every box control
     button: {
       variants: { brand: "bg-fuchsia-600 text-white hover:bg-fuchsia-500" },
       parts: { label: "tracking-wide" },
@@ -163,12 +183,22 @@ library itself is an edit to those files and nothing else. Recipes are
 static class strings so Tailwind can find them by scanning the package
 ([theming](theming.md#delivery)).
 
+In core that file is `theme/recipes.ts`. Each recipe is a named export of
+its own, made with `defineRecipe("<name>", { … })`, where the name is the
+key a project overrides it by. A component imports its recipe and asks for
+its classes through `useRecipe`, which adds the project's overrides from
+config and the instance's classes. Because a recipe is imported by the
+component that uses it, an application bundles only the recipes of the
+components it uses.
+
 ## To verify when building
 
 - That Tailwind's source scanning picks up class strings in the published
-  recipe files through the directive in `theme.css`.
-- That class merging handles every `ui-` utility group (shared with
-  [tokens](tokens.md#to-verify-when-building)).
+  recipe files through the directive in `theme.css`. Verified inside the
+  workspace, where the tests and the playground get the icon recipe's
+  classes this way. Still to see with a published package.
+- That class merging handles every `ui-` utility group. Verified with the
+  theme file ([tokens](tokens.md#verified-when-building)).
 - Whether module augmentation is the least-friction way to type an
   extension, or whether a typed config helper can do it without a
   declaration.
@@ -189,6 +219,16 @@ static class strings so Tailwind can find them by scanning the package
 - **Extension is typed by declaration merging.** It is the one mechanism
   that reaches a component's prop types from outside the package.
 
+Corrections made while building (D30):
+
+- **Recipe values are class strings, not every `ClassValue`.** See
+  [Shape](#shape).
+- **The order across levels of config and across shared recipes is
+  stated.** The first version gave the order for one recipe and one level.
+- **Where recipes live says how a component reaches its recipe**, and that
+  config does not hold the library's recipes
+  ([config](config.md#recipes)).
+
 ## Acceptance checklist
 
 - [ ] Every component's skin comes from its recipe; no class strings in
@@ -196,17 +236,17 @@ static class strings so Tailwind can find them by scanning the package
       overlays, measurement wrappers).
 - [ ] Every recipe conforms to the shape above; every part in a spec's
       Anatomy has a `parts` entry or is documented as unstyled.
-- [ ] An override merges after library classes; `replace` drops them.
+- [x] An override merges after library classes; `replace` drops them.
 - [ ] A project-added variant renders and, with the declaration,
       type-checks.
 - [ ] Overriding a shared recipe changes every component listed as using
       it.
-- [ ] Recipes set in a nested `setUiConfig` apply to that subtree only.
-- [ ] `class` and `classes` on an instance still win over a project
+- [x] Recipes set in a nested `setUiConfig` apply to that subtree only.
+- [x] `class` and `classes` on an instance still win over a project
       override.
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                  |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| #   | Question                                                                                                        | Leaning                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | R1  | Should a recipe entry be allowed to be a function of the component's props, for cases selectors cannot express? | No. It makes recipes code instead of data. Add a `data-…` hook to the component instead. |

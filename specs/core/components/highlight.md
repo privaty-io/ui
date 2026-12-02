@@ -1,6 +1,6 @@
 # Highlight
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -10,10 +10,10 @@ mark matches in their options, exported for results rendered elsewhere.
 
 Use something else when:
 
-| Need                                      | Use                              |
-| ----------------------------------------- | -------------------------------- |
-| Emphasis that is not a search match       | `<strong>`, `<em>`               |
-| A status                                  | [`Badge`](./badge.md)            |
+| Need                                       | Use                                                          |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| Emphasis that is not a search match        | `<strong>`, `<em>`                                           |
+| A status                                   | [`Badge`](./badge.md)                                        |
 | Highlighting inside rich or formatted text | The project's own rendering; this component takes plain text |
 
 ## Anatomy
@@ -37,14 +37,14 @@ type HighlightRange = readonly [start: number, end: number];
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLSpanElement>`.
 
-| Prop      | Type                         | Default  | Notes                                                                      |
-| --------- | ---------------------------- | -------- | -------------------------------------------------------------------------- |
-| `text`    | `string`                     | required | The text to show.                                                          |
-| `query`   | `string`                     | `""`     | What to mark. Empty marks nothing.                                         |
-| `ranges`  | `readonly HighlightRange[]`  | —        | Stretches to mark, already computed. When given, `query` is not used.      |
-| `class`   | `ClassValue`                 | —        | Root.                                                                      |
-| `classes` | parts: `mark`                | —        |                                                                            |
-| `ref`     | `HTMLSpanElement \| null`    | `null`   | Bindable.                                                                  |
+| Prop      | Type                        | Default  | Notes                                                                 |
+| --------- | --------------------------- | -------- | --------------------------------------------------------------------- |
+| `text`    | `string`                    | required | The text to show.                                                     |
+| `query`   | `string`                    | `""`     | What to mark. Empty marks nothing.                                    |
+| `ranges`  | `readonly HighlightRange[]` | —        | Stretches to mark, already computed. When given, `query` is not used. |
+| `class`   | `ClassValue`                | —        | Root.                                                                 |
+| `classes` | parts: `mark`               | —        |                                                                       |
+| `ref`     | `HTMLSpanElement \| null`   | `null`   | Bindable.                                                             |
 
 ### Snippets
 
@@ -169,7 +169,7 @@ defaults to `--ui-on-accent-soft`).
 
 ## Open questions
 
-| #   | Question                                                                                     | Leaning                                                                       |
-| --- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| #   | Question                                                                                     | Leaning                                                                                                     |
+| --- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | HL1 | Should the matching function be exported too (text and query in, ranges out)?                | Yes, once a second consumer needs ranges without rendering. It already exists inside the collection engine. |
-| HL2 | Should `query` accept a list of terms, for searches that are not whitespace-separated words? | Not in 1.x. `ranges` covers it.                                               |
+| HL2 | Should `query` accept a list of terms, for searches that are not whitespace-separated words? | Not in 1.x. `ranges` covers it.                                                                             |

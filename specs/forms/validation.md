@@ -1,6 +1,6 @@
 # Validation model
 
-Status: In review · Tier 1.0 · Phase 1 · v0: exists; kept, with "touched"
+Status: Approved · Tier 1.0 · Phase 1 · v0: exists; kept, with "touched"
 redefined through `onvaluecommit`, and extended to forms that submit to an
 API
 
@@ -17,16 +17,16 @@ has; it reads the backend's
 [flags](backend.md#what-the-four-flags-decide), and the two shipped
 backends are two combinations of them:
 
-| | Made with `createForm` | Made with `remoteForm` |
-| --- | --- | --- |
-| Rules in the browser | With a `schema` | With a `schema` |
-| The server can be asked without submitting | No | Yes |
+|                                            | Made with `createForm` | Made with `remoteForm` |
+| ------------------------------------------ | ---------------------- | ---------------------- |
+| Rules in the browser                       | With a `schema`        | With a `schema`        |
+| The server can be asked without submitting | No                     | Yes                    |
 
 Three ideas carry the whole model:
 
 1. **Validity is always known; visibility is earned.** The form validates
    on every edit, so `valid` is current. A field's messages are shown only
-   once its *gate* is open.
+   once its _gate_ is open.
 2. **A gate only opens onto fresh results.** Validation always finishes
    before a gate opens, so a field never flashes a message left over from
    an earlier state.
@@ -41,13 +41,13 @@ The model has no API of its own. It is driven by three callbacks from the
 [wiring](wiring.md) and two form events, and read through the
 [controller](controller.md#state):
 
-| Input                                       | Source                                              |
-| ------------------------------------------- | --------------------------------------------------- |
-| Edit                                        | A control's `onvaluechange` (`oncheckedchange`)     |
-| Commit                                      | A control's `onvaluecommit`                         |
-| Submit attempt                              | The `<form>`'s submit event                         |
-| Reset                                       | The `<form>`'s reset event, or `form.reset()`       |
-| Programmatic change                         | `form.setValue`, `form.setValues`                   |
+| Input               | Source                                          |
+| ------------------- | ----------------------------------------------- |
+| Edit                | A control's `onvaluechange` (`oncheckedchange`) |
+| Commit              | A control's `onvaluecommit`                     |
+| Submit attempt      | The `<form>`'s submit event                     |
+| Reset               | The `<form>`'s reset event, or `form.reset()`   |
+| Programmatic change | `form.setValue`, `form.setValues`               |
 
 Three props on [`Form`](components/form.md) tune it: `validationDebounce`,
 `resetOnSuccess`, `focusOnError`.
@@ -56,25 +56,25 @@ Three props on [`Form`](components/form.md) tune it: `validationDebounce`,
 
 ### What is validated while editing
 
-| The backend has                              | While the user edits                                                    | Which forms                                   |
-| -------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
-| Rules in the browser                         | Checked at once, scope `"client"`                                       | Any form with a `schema`                      |
-| No rules in the browser, but server validation | A request to the server, scope `"full"`, debounced by `validationDebounce` (default 400 ms) | A remote form without a `schema` |
-| Neither                                      | Nothing. The first verdict is the server's answer to a submit.          | A `createForm` form without a `schema`        |
+| The backend has                                | While the user edits                                                                        | Which forms                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Rules in the browser                           | Checked at once, scope `"client"`                                                           | Any form with a `schema`               |
+| No rules in the browser, but server validation | A request to the server, scope `"full"`, debounced by `validationDebounce` (default 400 ms) | A remote form without a `schema`       |
+| Neither                                        | Nothing. The first verdict is the server's answer to a submit.                              | A `createForm` form without a `schema` |
 
 In every case a submission is judged by the server. The browser's rules
 are a convenience, never the authority.
 
 ### State
 
-| State              | Scope     | Starts as | Meaning                                                             |
-| ------------------ | --------- | --------- | ------------------------------------------------------------------- |
-| Issues             | form      | whatever the backend holds at mount | The backend's current issue set.          |
-| Touched            | per field | no        | The field's gate is open.                                           |
-| Submit attempted   | form      | no        | Every gate is open.                                                 |
-| Server issues present | form   | see [Server issues](#server-issues) | Issues the browser cannot refresh are in the set. |
-| Submitting         | form      | no        | A submission is in flight.                                          |
-| Submit error       | form      | none      | The last submission failed for a reason that is not about the data. |
+| State                 | Scope     | Starts as                           | Meaning                                                             |
+| --------------------- | --------- | ----------------------------------- | ------------------------------------------------------------------- |
+| Issues                | form      | whatever the backend holds at mount | The backend's current issue set.                                    |
+| Touched               | per field | no                                  | The field's gate is open.                                           |
+| Submit attempted      | form      | no                                  | Every gate is open.                                                 |
+| Server issues present | form      | see [Server issues](#server-issues) | Issues the browser cannot refresh are in the set.                   |
+| Submitting            | form      | no                                  | A submission is in flight.                                          |
+| Submit error          | form      | none                                | The last submission failed for a reason that is not about the data. |
 
 ### What is visible
 
@@ -164,16 +164,17 @@ The form's submit event fires: a submit button, Enter in a field, or
    an earlier rejection stay where they are. With `focusOnError`, focus
    moves to the first field with a visible message
    ([`Form`](components/form.md#after-a-failed-submit)).
+
 6. Otherwise the backend submits. Server issues from an earlier attempt
    are cleared at this moment, when the submission is actually sent, and
    not before. Submitting is true until it finishes.
 7. The outcome:
 
-   | Outcome   | What happens                                                                                                  |
-   | --------- | ------------------------------------------------------------------------------------------------------------- |
-   | Success   | Server issues present becomes false. `onsuccess(result)` is called and awaited. Then, with `resetOnSuccess` (default), the form resets. |
-   | Rejected  | The server's issues are in the issue set. Server issues present becomes true. Gates stay open. With `focusOnError`, focus moves to the first field with a message. Values are kept. |
-   | Failure   | The thrown error becomes the submit error and `onfailure(error)` is called. Values and issues are kept. `FormError` shows the general message. |
+   | Outcome  | What happens                                                                                                                                                                        |
+   | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Success  | Server issues present becomes false. `onsuccess(result)` is called and awaited. Then, with `resetOnSuccess` (default), the form resets.                                             |
+   | Rejected | The server's issues are in the issue set. Server issues present becomes true. Gates stay open. With `focusOnError`, focus moves to the first field with a message. Values are kept. |
+   | Failure  | The thrown error becomes the submit error and `onfailure(error)` is called. Values and issues are kept. `FormError` shows the general message.                                      |
 
    An error thrown by `onsuccess` is treated as a failure. Because
    `onsuccess` runs before the reset, the values are still there, as for
@@ -201,12 +202,12 @@ backend keeps them in the issue set
   routes, depending on whether the server can be asked without
   submitting:
 
-| | The server can be asked (`remoteForm`) | It cannot (`createForm`) |
-| --- | --- | --- |
+|                                          | The server can be asked (`remoteForm`)                                                                                                                               | It cannot (`createForm`)                                                                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | While server issues are present, an edit | Validates with scope `"full"`, debounced, so the server re-judges them. A rule only the server knows then updates live as the user changes the fields it depends on. | Dismisses the server issues of the field that changed. The form cannot know whether the new value is acceptable, only that the complaint was about the old one. |
-| A server issue on another field | Stays until the server's answer says otherwise | Stays until that field changes |
-| A server issue on the form | Stays until the server's answer says otherwise | Stays until the next submission is sent |
-| Editing returns to browser-only checks | Once a `"full"` validation comes back with no issues at all | At once; it never left them |
+| A server issue on another field          | Stays until the server's answer says otherwise                                                                                                                       | Stays until that field changes                                                                                                                                  |
+| A server issue on the form               | Stays until the server's answer says otherwise                                                                                                                       | Stays until the next submission is sent                                                                                                                         |
+| Editing returns to browser-only checks   | Once a `"full"` validation comes back with no issues at all                                                                                                          | At once; it never left them                                                                                                                                     |
 
 A change to either end of a range counts as a change to both of its
 paths. Dismissing a field's server issues covers every path under the
@@ -270,7 +271,7 @@ opens.
 A submission can still be in flight when its `Form` unmounts (a dialog
 closes, a table row leaves edit mode) or when the controller is reset with
 `form.reset()`. The controller may already be serving something else by
-the time the answer arrives, so the submission is *detached* at that
+the time the answer arrives, so the submission is _detached_ at that
 moment:
 
 - `submitting` becomes false at once.
@@ -415,7 +416,7 @@ Every item is tested against a controller from `createForm` and one from
 
 ## Open questions
 
-| #     | Question                                                                                                         | Leaning                                                                                              |
-| ----- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| FO10  | Should a field also become touched on its first edit when the rules run in the browser, as in v0?                | No. One rule for every form and every control. Revisit if forms feel slow to respond in the playground. |
-| FO11  | Should the debounce also apply to commits when validation is a request to the server?                            | No. A commit is one discrete event; waiting makes the message arrive after the user has moved on.    |
+| #    | Question                                                                                          | Leaning                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| FO10 | Should a field also become touched on its first edit when the rules run in the browser, as in v0? | No. One rule for every form and every control. Revisit if forms feel slow to respond in the playground. |
+| FO11 | Should the debounce also apply to commits when validation is a request to the server?             | No. A commit is one discrete event; waiting makes the message arrive after the user has moved on.       |

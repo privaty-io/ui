@@ -1,6 +1,6 @@
 # Testing entry
 
-Status: In review · Tier 1.0 · Phase 4 · v0: seven structural fakes
+Status: Approved · Tier 1.0 · Phase 4 · v0: seven structural fakes
 (`fakeForm`, `fakeTextField`, `fakeNumberField`, `fakeSelectField`,
 `fakeCheckboxField`, `fakeDateField`, `fakeRemoteForm`)
 

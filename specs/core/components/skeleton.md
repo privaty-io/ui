@@ -1,6 +1,6 @@
 # Skeleton
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Skeleton`, extended
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Skeleton`, extended
 
 ## Purpose
 
@@ -11,19 +11,19 @@ arrives.
 
 Use something else when:
 
-| Need                                          | Use                                  |
-| --------------------------------------------- | ------------------------------------ |
-| A small "busy" signal with no known shape     | [`Spinner`](./spinner.md).           |
-| Progress that can be measured                 | [`Progress`](./progress.md).         |
-| Nothing to show, and nothing is loading       | [`EmptyState`](./empty-state.md).    |
-| Reloading content that is already on screen   | `LoadingOverlay`.                    |
+| Need                                        | Use                               |
+| ------------------------------------------- | --------------------------------- |
+| A small "busy" signal with no known shape   | [`Spinner`](./spinner.md).        |
+| Progress that can be measured               | [`Progress`](./progress.md).      |
+| Nothing to show, and nothing is loading     | [`EmptyState`](./empty-state.md). |
+| Reloading content that is already on screen | `LoadingOverlay`.                 |
 
 ## Anatomy
 
-| Part | `data-ui`       | Element  | Notes                                                                 |
-| ---- | --------------- | -------- | --------------------------------------------------------------------- |
-| Root | `skeleton`      | `<div>`  | The target element. For `block` and `circle` it is the shape itself.  |
-| Line | `skeleton.line` | `<div>`  | `text` variant only: one per line.                                    |
+| Part | `data-ui`       | Element | Notes                                                                |
+| ---- | --------------- | ------- | -------------------------------------------------------------------- |
+| Root | `skeleton`      | `<div>` | The target element. For `block` and `circle` it is the shape itself. |
+| Line | `skeleton.line` | `<div>` | `text` variant only: one per line.                                   |
 
 ## API
 
@@ -37,24 +37,24 @@ Extendable: `SkeletonVariants`.
 
 ### Variants
 
-| Variant  | Shape                                                    | Sized by                                                   |
-| -------- | -------------------------------------------------------- | ---------------------------------------------------------- |
-| `block`  | A rounded rectangle                                      | `class`. Defaults to full width and the current control height. |
-| `text`   | One or more bars the height of a line of text            | The surrounding font size and line height; width by `class`. |
-| `circle` | A circle                                                 | `class` (a size utility). Defaults to the current control height. |
+| Variant  | Shape                                         | Sized by                                                          |
+| -------- | --------------------------------------------- | ----------------------------------------------------------------- |
+| `block`  | A rounded rectangle                           | `class`. Defaults to full width and the current control height.   |
+| `text`   | One or more bars the height of a line of text | The surrounding font size and line height; width by `class`.      |
+| `circle` | A circle                                      | `class` (a size utility). Defaults to the current control height. |
 
 ### Props
 
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop      | Type                     | Default   | Notes                                                          |
-| --------- | ------------------------ | --------- | -------------------------------------------------------------- |
-| `variant` | `SkeletonVariant`        | `"block"` |                                                                |
-| `lines`   | `number`                 | `1`       | `text` variant only: how many bars.                            |
-| `class`   | `ClassValue`             | —         | Root: the shape's size, or the width of the text stack.        |
-| `classes` | parts: `line`            | —         |                                                                |
-| `ref`     | `HTMLDivElement \| null` | `null`    | Bindable.                                                      |
+| Prop      | Type                     | Default   | Notes                                                   |
+| --------- | ------------------------ | --------- | ------------------------------------------------------- |
+| `variant` | `SkeletonVariant`        | `"block"` |                                                         |
+| `lines`   | `number`                 | `1`       | `text` variant only: how many bars.                     |
+| `class`   | `ClassValue`             | —         | Root: the shape's size, or the width of the text stack. |
+| `classes` | parts: `line`            | —         |                                                         |
+| `ref`     | `HTMLDivElement \| null` | `null`    | Bindable.                                               |
 
 ### Snippets
 
@@ -108,11 +108,11 @@ None.
 
 **Recipe** (`recipes.skeleton`):
 
-| Key                                              | Styles                                         |
-| ------------------------------------------------ | ---------------------------------------------- |
-| `base`                                           | Color, the pulse, its reduced-motion fallback  |
-| `variants.block` / `variants.text` / `variants.circle` | Shape, radius, default size              |
-| `parts.line`                                     | One text bar                                   |
+| Key                                                    | Styles                                        |
+| ------------------------------------------------------ | --------------------------------------------- |
+| `base`                                                 | Color, the pulse, its reduced-motion fallback |
+| `variants.block` / `variants.text` / `variants.circle` | Shape, radius, default size                   |
+| `parts.line`                                           | One text bar                                  |
 
 **Component tokens**: none.
 
@@ -179,6 +179,6 @@ Global tokens used: `--ui-sunken`, `--ui-radius-control`,
 
 ## Open questions
 
-| #   | Question                                                                          | Leaning                                                                            |
-| --- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| SK1 | Should components ship ready-made skeletons of themselves (a table, a form)?      | Not in core 1.0. The tables package may offer one; core supplies the three shapes. |
+| #   | Question                                                                     | Leaning                                                                            |
+| --- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| SK1 | Should components ship ready-made skeletons of themselves (a table, a form)? | Not in core 1.0. The tables package may offer one; core supplies the three shapes. |

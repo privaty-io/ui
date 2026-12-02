@@ -1,6 +1,6 @@
 # Focus scope engine
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new
+Status: Approved · Tier 1.0 · Phase 3 · v0: new
 
 Internal. Where focus goes when a layer opens, where it may go while the
 layer is open, and where it returns when the layer closes. It implements
@@ -18,19 +18,19 @@ When a layer opens, focus moves into it, to the first of:
 
 Exceptions, each stated in the component's spec:
 
-| Component                                   | Focus on open                                              |
-| ------------------------------------------- | ---------------------------------------------------------- |
-| `Select`, `Combobox`, `MultiSelect` as a popover | Stays on the trigger or input; the list uses an active descendant. |
-| The same, in the sheet presentation         | Moves into the sheet, because the trigger outside it is inert: to the search or text field when there is one, else to the list, which then owns the active descendant. Returns to the trigger on close. |
-| `Select` with `searchable`                  | The search field.                                          |
-| `Menu`                                      | The first item, or the last when opened with `ArrowUp`.    |
-| A submenu inside a sheet-presented `Menu`   | Entering it focuses its first item. The back control returns focus to the row it was opened from. |
-| `Tooltip`                                   | Never moves.                                               |
-| `Toast`                                     | Never moves.                                               |
-| `ConfirmDialog`                             | The least destructive action.                              |
-| Date pickers                                | The selected day in the grid, else today, else the first enabled day. Pickers open from their button or a key, never from focusing the field. |
-| `TimePicker`                                | The selected time in its list, else the nearest one.       |
-| Anything with `initialFocus="none"`         | Stays where it was.                                        |
+| Component                                        | Focus on open                                                                                                                                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Select`, `Combobox`, `MultiSelect` as a popover | Stays on the trigger or input; the list uses an active descendant.                                                                                                                                      |
+| The same, in the sheet presentation              | Moves into the sheet, because the trigger outside it is inert: to the search or text field when there is one, else to the list, which then owns the active descendant. Returns to the trigger on close. |
+| `Select` with `searchable`                       | The search field.                                                                                                                                                                                       |
+| `Menu`                                           | The first item, or the last when opened with `ArrowUp`.                                                                                                                                                 |
+| A submenu inside a sheet-presented `Menu`        | Entering it focuses its first item. The back control returns focus to the row it was opened from.                                                                                                       |
+| `Tooltip`                                        | Never moves.                                                                                                                                                                                            |
+| `Toast`                                          | Never moves.                                                                                                                                                                                            |
+| `ConfirmDialog`                                  | The least destructive action.                                                                                                                                                                           |
+| Date pickers                                     | The selected day in the grid, else today, else the first enabled day. Pickers open from their button or a key, never from focusing the field.                                                           |
+| `TimePicker`                                     | The selected time in its list, else the nearest one.                                                                                                                                                    |
+| Anything with `initialFocus="none"`              | Stays where it was.                                                                                                                                                                                     |
 
 - Focus moved by the engine after a keyboard action shows the focus ring;
   after a pointer action it does not, except on text inputs.
@@ -45,11 +45,11 @@ Exceptions, each stated in the component's spec:
 
 ## Containment
 
-| Layer kind | `Tab` and `Shift+Tab`                                                                           |
-| ---------- | ----------------------------------------------------------------------------------------------- |
-| Modal      | Cycle within the layer. Focus cannot reach the page behind by any means.                        |
-| Popup      | Move through the layer's content in order. Past the last element, focus continues to the element after the trigger in page order; before the first, it returns to the trigger. Leaving closes the popup when `closeOnFocusOut` is on. |
-| Hint, notice | Not involved.                                                                                 |
+| Layer kind   | `Tab` and `Shift+Tab`                                                                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modal        | Cycle within the layer. Focus cannot reach the page behind by any means.                                                                                                                                                              |
+| Popup        | Move through the layer's content in order. Past the last element, focus continues to the element after the trigger in page order; before the first, it returns to the trigger. Leaving closes the popup when `closeOnFocusOut` is on. |
+| Hint, notice | Not involved.                                                                                                                                                                                                                         |
 
 - A modal with nothing focusable inside keeps focus on its surface.
 - Content that is added to or removed from an open layer is picked up; the

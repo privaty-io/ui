@@ -1,6 +1,6 @@
 # NavList
 
-Status: In review · Tier 1.0 · Phase L2 · v0: `NavList` and `HeaderNav`,
+Status: Approved · Tier 1.0 · Phase L2 · v0: `NavList` and `HeaderNav`,
 merged
 
 ## Purpose
@@ -11,23 +11,23 @@ horizontal in a header or at the top of a page. It holds
 
 Use something else when:
 
-| Need                                                   | Use                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------ |
-| Switching panels on the same page, without a new URL   | Core [`Tabs`](../../core/components/tabs.md)           |
-| A dropdown of actions                                  | Core [`Menu`](../../core/components/menu.md)           |
-| The trail of pages above the current one               | Core `Breadcrumbs`                                     |
-| A list of records to pick from                         | Core `Listbox`, or rows in a [`ListDetailPage`](list-detail-page.md) |
+| Need                                                 | Use                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| Switching panels on the same page, without a new URL | Core [`Tabs`](../../core/components/tabs.md)                         |
+| A dropdown of actions                                | Core [`Menu`](../../core/components/menu.md)                         |
+| The trail of pages above the current one             | Core `Breadcrumbs`                                                   |
+| A list of records to pick from                       | Core `Listbox`, or rows in a [`ListDetailPage`](list-detail-page.md) |
 
-Navigation between routes that should *look* like tabs is this component
+Navigation between routes that should _look_ like tabs is this component
 with `variant="underline"`, not `Tabs`.
 
 ## Anatomy
 
-| Part | `data-ui`       | Element | Notes                                         |
-| ---- | --------------- | ------- | --------------------------------------------- |
-| Root | `nav-list`      | `<nav>` | The target element. The landmark.             |
+| Part     | `data-ui`           | Element                                                   | Notes                                  |
+| -------- | ------------------- | --------------------------------------------------------- | -------------------------------------- |
+| Root     | `nav-list`          | `<nav>`                                                   | The target element. The landmark.      |
 | Scroller | `nav-list.scroller` | core [`ScrollArea`](../../core/components/scroll-area.md) | Holds the list. The part that scrolls. |
-| List | `nav-list.list` | `<ul>`  | Holds the items and groups.                   |
+| List     | `nav-list.list`     | `<ul>`                                                    | Holds the items and groups.            |
 
 ## API
 
@@ -45,16 +45,16 @@ type NavListVariant = "ghost" | "underline";
 Rest props go to the `<nav>`. The props type extends the attributes of a
 `<nav>` element.
 
-| Prop          | Type             | Default                                         | Notes                                                                                           |
-| ------------- | ---------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `orientation` | `Orientation`    | `"horizontal"` inside a `Header`, else `"vertical"` |                                                                                             |
-| `variant`     | `NavListVariant` | `"ghost"`                                       | How items look. See [Variants](#variants).                                                      |
-| `size`        | `Size`           | from density                                    | Height of the items.                                                                            |
-| `currentPath` | `string`         | from the `Frame`                                | Overrides the frame's value for this list. See [navigation context](../foundations.md#navigation-context). |
-| `children`    | `Snippet`        | required                                        | `NavItem`s and `NavGroup`s.                                                                     |
-| `class`       | `ClassValue`     | —                                               | Root.                                                                                           |
-| `classes`     | parts: `list`    | —                                               |                                                                                                 |
-| `ref`         | `HTMLElement \| null` | `null`                                     | Bindable.                                                                                       |
+| Prop          | Type                  | Default                                             | Notes                                                                                                      |
+| ------------- | --------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `orientation` | `Orientation`         | `"horizontal"` inside a `Header`, else `"vertical"` |                                                                                                            |
+| `variant`     | `NavListVariant`      | `"ghost"`                                           | How items look. See [Variants](#variants).                                                                 |
+| `size`        | `Size`                | from density                                        | Height of the items.                                                                                       |
+| `currentPath` | `string`              | from the `Frame`                                    | Overrides the frame's value for this list. See [navigation context](../foundations.md#navigation-context). |
+| `children`    | `Snippet`             | required                                            | `NavItem`s and `NavGroup`s.                                                                                |
+| `class`       | `ClassValue`          | —                                                   | Root.                                                                                                      |
+| `classes`     | parts: `list`         | —                                                   |                                                                                                            |
+| `ref`         | `HTMLElement \| null` | `null`                                              | Bindable.                                                                                                  |
 
 ### Snippets
 
@@ -70,9 +70,9 @@ None.
 
 ### Variants
 
-| Variant     | Looks like                                                                 | Use for                                              |
-| ----------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `ghost`     | Items blend into the surface until hovered; the current one keeps the wash | Sidebars and headers. The default.                   |
+| Variant     | Looks like                                                                        | Use for                                                             |
+| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `ghost`     | Items blend into the surface until hovered; the current one keeps the wash        | Sidebars and headers. The default.                                  |
 | `underline` | A line marks the current item (under it when horizontal, beside it when vertical) | Sub-navigation at the top of a page: the routes of a settings area. |
 
 ## Behavior
@@ -105,11 +105,11 @@ None.
 A navigation list is a set of links, not a composite widget: every item is
 its own tab stop and there are no arrow keys.
 
-| Key                | Action                                              |
-| ------------------ | --------------------------------------------------- |
-| `Tab`, `Shift+Tab` | Next or previous item, then out of the list.        |
-| `Enter`            | Follows the focused link.                           |
-| `Enter`, `Space`   | Activates the focused item when it is a button.     |
+| Key                | Action                                          |
+| ------------------ | ----------------------------------------------- |
+| `Tab`, `Shift+Tab` | Next or previous item, then out of the list.    |
+| `Enter`            | Follows the focused link.                       |
+| `Enter`, `Space`   | Activates the focused item when it is a button. |
 
 Focusing an item in a scrolled list scrolls it into view.
 
@@ -211,6 +211,6 @@ attributes above.
 
 ## Open questions
 
-| #    | Question                                                                                         | Leaning                                                                                      |
-| ---- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| LY11 | Should a horizontal list fold items that do not fit into a "More" menu instead of scrolling?     | As an option in 1.x, once core's `Menu` is built. Scrolling stays the default.               |
+| #    | Question                                                                                     | Leaning                                                                        |
+| ---- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| LY11 | Should a horizontal list fold items that do not fit into a "More" menu instead of scrolling? | As an option in 1.x, once core's `Menu` is built. Scrolling stays the default. |

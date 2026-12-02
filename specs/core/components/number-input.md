@@ -1,6 +1,6 @@
 # NumberInput
 
-Status: In review · Tier 1.0 · Phase 2 · v0: forms `NumberInput` over a
+Status: Approved · Tier 1.0 · Phase 2 · v0: forms `NumberInput` over a
 native `type="number"` input; rebuilt in core
 
 ## Purpose
@@ -12,12 +12,12 @@ browser's spinner.
 
 Use something else when:
 
-| Need                                                    | Use                              |
-| ------------------------------------------------------- | -------------------------------- |
+| Need                                                                  | Use                            |
+| --------------------------------------------------------------------- | ------------------------------ |
 | Digits that are not a quantity (a phone number, an id, a postal code) | [`TextInput`](./text-input.md) |
-| Choosing a number roughly, by dragging                  | `Slider` (1.x)                   |
-| One of a few fixed numbers                              | `Select`, `SegmentedControl`     |
-| A code, one box per digit                               | `PinInput` (later tier)          |
+| Choosing a number roughly, by dragging                                | `Slider` (1.x)                 |
+| One of a few fixed numbers                                            | `Select`, `SegmentedControl`   |
+| A code, one box per digit                                             | `PinInput` (later tier)        |
 
 ## Anatomy
 
@@ -25,17 +25,17 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part       | `data-ui`                | Element          | Notes                                                    |
-| ---------- | ------------------------ | ---------------- | -------------------------------------------------------- |
-| Root       | `number-input`           | `<div>`          | The field wrapper. Takes `class`.                        |
-| Control    | `number-input.control`   | `<div>`          | The box.                                                 |
-| Leading    | `number-input.leading`   | wrapper          | The `icon`, or the `leading` snippet.                    |
-| Input      | `number-input.input`     | `<input>`        | A text input. The target element.                        |
-| Trailing   | `number-input.trailing`  | wrapper          | The `trailing` snippet, for example a unit.              |
-| Steppers   | `number-input.steppers`  | `<div>`          | Holds the two buttons. Only when `steppers`.             |
-| Increment  | `number-input.increment` | `<button>`       |                                                          |
-| Decrement  | `number-input.decrement` | `<button>`       |                                                          |
-| Form input | —                        | `<input hidden>` | Only when `name` is given.                               |
+| Part       | `data-ui`                | Element          | Notes                                        |
+| ---------- | ------------------------ | ---------------- | -------------------------------------------- |
+| Root       | `number-input`           | `<div>`          | The field wrapper. Takes `class`.            |
+| Control    | `number-input.control`   | `<div>`          | The box.                                     |
+| Leading    | `number-input.leading`   | wrapper          | The `icon`, or the `leading` snippet.        |
+| Input      | `number-input.input`     | `<input>`        | A text input. The target element.            |
+| Trailing   | `number-input.trailing`  | wrapper          | The `trailing` snippet, for example a unit.  |
+| Steppers   | `number-input.steppers`  | `<div>`          | Holds the two buttons. Only when `steppers`. |
+| Increment  | `number-input.increment` | `<button>`       |                                              |
+| Decrement  | `number-input.decrement` | `<button>`       |                                              |
+| Form input | —                        | `<input hidden>` | Only when `name` is given.                   |
 
 ## API
 
@@ -60,38 +60,38 @@ attributes); `size` (the shared `Size`); `type` (not accepted).
 
 **Its own:**
 
-| Prop            | Type                        | Default        | Notes                                                                                         |
-| --------------- | --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
-| `value`         | `number \| null`            | `null`         | Bindable. `null` is "no number". `undefined` is read as `null`.                               |
-| `defaultValue`  | `number \| null`            | initial value  | Reset target.                                                                                 |
-| `min`           | `number`                    | —              | Smallest allowed value.                                                                       |
-| `max`           | `number`                    | —              | Largest allowed value.                                                                        |
-| `step`          | `number`                    | `1`            | How far one arrow key or stepper press moves the value.                                       |
-| `largeStep`     | `number`                    | `step × 10`    | How far `PageUp` and `PageDown` move it.                                                      |
-| `formatOptions` | `Intl.NumberFormatOptions`  | —              | How the number is displayed and parsed: fraction digits, grouping, percent, currency, unit.   |
-| `steppers`      | `boolean`                   | `true`         | Shows the increment and decrement buttons.                                                    |
-| `classes`       | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `trailing`, `steppers`, `increment`, `decrement` | — | |
-| `ref`           | `HTMLInputElement \| null`  | `null`         | Bindable. The visible input.                                                                  |
+| Prop            | Type                                                                                                                                         | Default       | Notes                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| `value`         | `number \| null`                                                                                                                             | `null`        | Bindable. `null` is "no number". `undefined` is read as `null`.                             |
+| `defaultValue`  | `number \| null`                                                                                                                             | initial value | Reset target.                                                                               |
+| `min`           | `number`                                                                                                                                     | —             | Smallest allowed value.                                                                     |
+| `max`           | `number`                                                                                                                                     | —             | Largest allowed value.                                                                      |
+| `step`          | `number`                                                                                                                                     | `1`           | How far one arrow key or stepper press moves the value.                                     |
+| `largeStep`     | `number`                                                                                                                                     | `step × 10`   | How far `PageUp` and `PageDown` move it.                                                    |
+| `formatOptions` | `Intl.NumberFormatOptions`                                                                                                                   | —             | How the number is displayed and parsed: fraction digits, grouping, percent, currency, unit. |
+| `steppers`      | `boolean`                                                                                                                                    | `true`        | Shows the increment and decrement buttons.                                                  |
+| `classes`       | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `input`, `trailing`, `steppers`, `increment`, `decrement` | —             |                                                                                             |
+| `ref`           | `HTMLInputElement \| null`                                                                                                                   | `null`        | Bindable. The visible input.                                                                |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                       |
-| ---------- | -------- | ------------------------------------------- |
-| `leading`  | —        | Content before the number.                  |
+| Snippet    | Argument | Notes                                          |
+| ---------- | -------- | ---------------------------------------------- |
+| `leading`  | —        | Content before the number.                     |
 | `trailing` | —        | Content after the number, before the steppers. |
 
 ### Callbacks
 
-| Callback        | Arguments                                              | Notes                                              |
-| --------------- | ------------------------------------------------------ | -------------------------------------------------- |
-| `onvaluechange` | `(value, { reason: "input" \| "step" \| "commit" })`   | Every change. See [Change and commit](#change-and-commit). |
-| `onvaluecommit` | `(value, { reason: "blur" \| "enter" \| "step" })`     | The settled, clamped and rounded value.            |
+| Callback        | Arguments                                            | Notes                                                      |
+| --------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| `onvaluechange` | `(value, { reason: "input" \| "step" \| "commit" })` | Every change. See [Change and commit](#change-and-commit). |
+| `onvaluecommit` | `(value, { reason: "blur" \| "enter" \| "step" })`   | The settled, clamped and rounded value.                    |
 
 ### Exported methods
 
-| Method    | Notes               |
-| --------- | ------------------- |
-| `focus()` | Focuses the input.  |
+| Method    | Notes              |
+| --------- | ------------------ |
+| `focus()` | Focuses the input. |
 
 ## Behavior
 
@@ -132,6 +132,7 @@ attributes); `size` (the shared `Size`); `type` (not accepted).
 
   and the box shows it fully formatted. Text that is not a number at
   commit is replaced by the last valid `value` (which may be empty).
+
 - If committing changed the number (clamped or rounded), `onvaluechange`
   fires with `reason: "commit"`, then `onvaluecommit`.
 - `onvaluecommit` fires only if the value differs from the last committed
@@ -209,13 +210,13 @@ With a `leading` or `trailing` snippet it is always floated.
 
 The native single-line text keys, plus:
 
-| Key                    | Action                                                            |
-| ---------------------- | ----------------------------------------------------------------- |
-| `ArrowUp`, `ArrowDown` | One `step` up or down.                                            |
-| `PageUp`, `PageDown`   | One `largeStep` up or down.                                       |
+| Key                    | Action                                                                   |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `ArrowUp`, `ArrowDown` | One `step` up or down.                                                   |
+| `PageUp`, `PageDown`   | One `largeStep` up or down.                                              |
 | `Home`, `End`          | Move the text cursor, as in any text field. They never change the value. |
-| `Enter`                | Commits. Inside a form it then submits the form.                  |
-| `Tab`, `Shift+Tab`     | Moves focus on; leaving commits. The steppers are skipped.        |
+| `Enter`                | Commits. Inside a form it then submits the form.                         |
+| `Tab`, `Shift+Tab`     | Moves focus on; leaving commits. The steppers are skipped.               |
 
 The stepper buttons are not tab stops: the arrow keys do the same from the
 input ([field engine](../engines/field.md#box-controls)). The input
@@ -373,8 +374,8 @@ Shared recipes: `field`, `control`.
 
 ## Open questions
 
-| #   | Question                                                                                             | Leaning                                                                                 |
-| --- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| NI1 | Should a typed value be snapped to the `step` grid at commit (so `step={5}` turns `12` into `10`)?   | No. It silently changes what the user typed. Make it an opt-in prop if a project needs it. |
-| NI2 | Should numbers be right-aligned by default?                                                          | No. Start-aligned matches every other field in a form; tables right-align their cells.  |
-| NI3 | Values beyond the safe integer range, or needing exact decimals (money in minor units)?              | Out of scope. `value` is a JavaScript number; projects with such needs store minor units as integers. |
+| #   | Question                                                                                           | Leaning                                                                                               |
+| --- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| NI1 | Should a typed value be snapped to the `step` grid at commit (so `step={5}` turns `12` into `10`)? | No. It silently changes what the user typed. Make it an opt-in prop if a project needs it.            |
+| NI2 | Should numbers be right-aligned by default?                                                        | No. Start-aligned matches every other field in a form; tables right-align their cells.                |
+| NI3 | Values beyond the safe integer range, or needing exact decimals (money in minor units)?            | Out of scope. `value` is a JavaScript number; projects with such needs store minor units as integers. |

@@ -1,6 +1,6 @@
 # Popover
 
-Status: Approved 2026-12-01, amended by the review (in review) · Tier 1.0 ·
+Status: Approved · Tier 1.0 ·
 Phase 3 · v0: `Popover`, reworked
 
 ## Purpose
@@ -16,22 +16,22 @@ through the same engines.
 
 Use something else when:
 
-| Need                                             | Use                          |
-| ------------------------------------------------ | ---------------------------- |
-| A short, non-interactive hint                    | `Tooltip`                    |
-| A list of actions                                | `Menu`                       |
-| Choosing a value                                 | `Select`, `Combobox`, a picker |
-| Content the user must deal with before continuing | `Dialog`                    |
-| A large secondary panel                          | `Drawer`                     |
+| Need                                              | Use                            |
+| ------------------------------------------------- | ------------------------------ |
+| A short, non-interactive hint                     | `Tooltip`                      |
+| A list of actions                                 | `Menu`                         |
+| Choosing a value                                  | `Select`, `Combobox`, a picker |
+| Content the user must deal with before continuing | `Dialog`                       |
+| A large secondary panel                           | `Drawer`                       |
 
 ## Anatomy
 
-| Part     | `data-ui`          | Element         | Notes                                                             |
-| -------- | ------------------ | --------------- | ----------------------------------------------------------------- |
-| Trigger  | —                  | the consumer's  | Rendered by the `trigger` snippet. Not wrapped.                   |
-| Panel    | `popover`          | `<div>`         | The root and target element. Lives in the top layer.              |
-| Title    | `popover.title`    | heading         | Only when `title` is given, in the popover presentation.          |
-| Body     | `popover.body`     | `<div>`         | Holds `children`.                                                 |
+| Part    | `data-ui`       | Element        | Notes                                                    |
+| ------- | --------------- | -------------- | -------------------------------------------------------- |
+| Trigger | —               | the consumer's | Rendered by the `trigger` snippet. Not wrapped.          |
+| Panel   | `popover`       | `<div>`        | The root and target element. Lives in the top layer.     |
+| Title   | `popover.title` | heading        | Only when `title` is given, in the popover presentation. |
+| Body    | `popover.body`  | `<div>`        | Holds `children`.                                        |
 
 In the sheet presentation the panel is rendered inside a
 [`Sheet`](./sheet.md). The backdrop, handle, heading, close button and
@@ -72,40 +72,40 @@ Rest props go to the panel. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined: ours is the
 visible heading, not the HTML tooltip attribute).
 
-| Prop                  | Type                                              | Default     | Notes                                                                                              |
-| --------------------- | ------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
-| `open`                | `boolean`                                         | `false`     | Bindable.                                                                                          |
-| `anchor`              | `HTMLElement \| AnchorRect \| null`               | —           | What to attach to when there is no `trigger`. With a `trigger`, the trigger is the anchor.         |
-| `title`               | `string \| Snippet`                               | —           | Visible heading; names the popover. Without it, pass `aria-label` or `aria-labelledby`.            |
-| `placement`           | `Placement`                                       | `"bottom"`  | Overlay contract.                                                                                  |
-| `offset`              | `number`                                          | from theme  | Overlay contract.                                                                                  |
-| `flip`                | `boolean`                                         | `true`      | Overlay contract.                                                                                  |
-| `shift`               | `boolean`                                         | `true`      | Overlay contract.                                                                                  |
-| `viewportPadding`     | `number`                                          | `8`         | Overlay contract.                                                                                  |
-| `matchAnchorWidth`    | `boolean`                                         | `false`     | Overlay contract.                                                                                  |
-| `presentation`        | `Presentation`                                    | `"auto"`    | Overlay contract.                                                                                  |
-| `closeOnEscape`       | `boolean`                                         | `true`      | Overlay contract.                                                                                  |
-| `closeOnOutsidePress` | `boolean`                                         | `true`      | Overlay contract.                                                                                  |
-| `closeOnFocusOut`     | `boolean`                                         | `true`      | Closes when keyboard focus leaves both the panel and the trigger.                                  |
-| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)` | `"auto"`    | `auto`: the element marked `autofocus`, else the first focusable element, else the panel.          |
-| `returnFocus`         | `boolean`                                         | `true`      | On close, focus goes back to the trigger, unless the user moved focus elsewhere.                   |
-| `keepMounted`         | `boolean`                                         | `false`     | Overlay contract.                                                                                  |
-| `class`               | `ClassValue`                                      | —           | Panel.                                                                                             |
-| `classes`             | parts: `title`, `body`                            | —           | The sheet's chrome is styled through the shared `sheet` recipe.                                    |
-| `ref`                 | `HTMLDivElement \| null`                          | `null`      | Bindable. The panel.                                                                               |
+| Prop                  | Type                                              | Default    | Notes                                                                                      |
+| --------------------- | ------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| `open`                | `boolean`                                         | `false`    | Bindable.                                                                                  |
+| `anchor`              | `HTMLElement \| AnchorRect \| null`               | —          | What to attach to when there is no `trigger`. With a `trigger`, the trigger is the anchor. |
+| `title`               | `string \| Snippet`                               | —          | Visible heading; names the popover. Without it, pass `aria-label` or `aria-labelledby`.    |
+| `placement`           | `Placement`                                       | `"bottom"` | Overlay contract.                                                                          |
+| `offset`              | `number`                                          | from theme | Overlay contract.                                                                          |
+| `flip`                | `boolean`                                         | `true`     | Overlay contract.                                                                          |
+| `shift`               | `boolean`                                         | `true`     | Overlay contract.                                                                          |
+| `viewportPadding`     | `number`                                          | `8`        | Overlay contract.                                                                          |
+| `matchAnchorWidth`    | `boolean`                                         | `false`    | Overlay contract.                                                                          |
+| `presentation`        | `Presentation`                                    | `"auto"`   | Overlay contract.                                                                          |
+| `closeOnEscape`       | `boolean`                                         | `true`     | Overlay contract.                                                                          |
+| `closeOnOutsidePress` | `boolean`                                         | `true`     | Overlay contract.                                                                          |
+| `closeOnFocusOut`     | `boolean`                                         | `true`     | Closes when keyboard focus leaves both the panel and the trigger.                          |
+| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)` | `"auto"`   | `auto`: the element marked `autofocus`, else the first focusable element, else the panel.  |
+| `returnFocus`         | `boolean`                                         | `true`     | On close, focus goes back to the trigger, unless the user moved focus elsewhere.           |
+| `keepMounted`         | `boolean`                                         | `false`    | Overlay contract.                                                                          |
+| `class`               | `ClassValue`                                      | —          | Panel.                                                                                     |
+| `classes`             | parts: `title`, `body`                            | —          | The sheet's chrome is styled through the shared `sheet` recipe.                            |
+| `ref`                 | `HTMLDivElement \| null`                          | `null`     | Bindable. The panel.                                                                       |
 
 ### Snippets
 
-| Snippet    | Argument                                         | Notes                                                                                                                  |
-| ---------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `trigger`  | `{ props, open }`                                | Optional. The [trigger contract](../../conventions.md#the-trigger-snippet). Omit it and use `anchor` with `bind:open`. |
-| `children` | `{ close }`                                      | Required. `close()` closes the popover, for a Done or Cancel button inside.                                            |
+| Snippet    | Argument          | Notes                                                                                                                  |
+| ---------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `trigger`  | `{ props, open }` | Optional. The [trigger contract](../../conventions.md#the-trigger-snippet). Omit it and use `anchor` with `bind:open`. |
+| `children` | `{ close }`       | Required. `close()` closes the popover, for a Done or Cancel button inside.                                            |
 
 ### Callbacks
 
-| Callback       | Arguments                                        | Notes                         |
-| -------------- | ------------------------------------------------ | ----------------------------- |
-| `onopenchange` | `(open, { reason: PopoverCloseReason })`         | User-caused changes only.     |
+| Callback       | Arguments                                | Notes                     |
+| -------------- | ---------------------------------------- | ------------------------- |
+| `onopenchange` | `(open, { reason: PopoverCloseReason })` | User-caused changes only. |
 
 ### Exported methods
 
@@ -177,12 +177,12 @@ tokens. With reduced motion requested there is no movement.
 
 ## Keyboard
 
-| Where             | Key                  | Action                                                                                                |
-| ----------------- | -------------------- | ----------------------------------------------------------------------------------------------------- |
-| Trigger           | `Enter`, `Space`     | Toggles the popover.                                                                                  |
-| Panel             | `Escape`             | Closes this popover and returns focus to its trigger.                                                 |
-| Panel (popover)   | `Tab`, `Shift+Tab`   | Moves through the panel's content in order. Moving past either end leaves the panel and closes it.    |
-| Panel (sheet)     | `Tab`, `Shift+Tab`   | Cycles within the sheet.                                                                              |
+| Where           | Key                | Action                                                                                             |
+| --------------- | ------------------ | -------------------------------------------------------------------------------------------------- |
+| Trigger         | `Enter`, `Space`   | Toggles the popover.                                                                               |
+| Panel           | `Escape`           | Closes this popover and returns focus to its trigger.                                              |
+| Panel (popover) | `Tab`, `Shift+Tab` | Moves through the panel's content in order. Moving past either end leaves the panel and closes it. |
+| Panel (sheet)   | `Tab`, `Shift+Tab` | Cycles within the sheet.                                                                           |
 
 ## Accessibility
 
@@ -211,11 +211,11 @@ belong to; the popover does not affect that.
 
 **Recipe** (`recipes.popover`):
 
-| Key                                                              | Styles                                              |
-| ---------------------------------------------------------------- | --------------------------------------------------- |
-| `base`                                                           | Additions to the raised surface: padding, maximum width |
-| `presentations.popover` / `presentations.sheet`                  | What differs between the two                        |
-| `parts.title`, `parts.body`                                      | The parts                                           |
+| Key                                             | Styles                                                  |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| `base`                                          | Additions to the raised surface: padding, maximum width |
+| `presentations.popover` / `presentations.sheet` | What differs between the two                            |
+| `parts.title`, `parts.body`                     | The parts                                               |
 
 Shared recipes: [`popup`](../foundations/recipes.md#shared-recipes) for the
 raised surface in the popover presentation; `sheet` and `backdrop` for the
@@ -309,7 +309,7 @@ bottom sheet in a project looks the same.
 
 ## Open questions
 
-| #  | Question                                                                                               | Leaning                                              |
-| -- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| P1 | Should the sheet always show a close button, or only when there is no other way out inside the content? | Always. Predictable, and required without gestures.  |
-| P2 | Default `placement`: `bottom` (centered, as in v0) or `bottom-start`?                                   | `bottom`. `Select` and `Menu` set their own default. |
+| #   | Question                                                                                                | Leaning                                              |
+| --- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| P1  | Should the sheet always show a close button, or only when there is no other way out inside the content? | Always. Predictable, and required without gestures.  |
+| P2  | Default `placement`: `bottom` (centered, as in v0) or `bottom-start`?                                   | `bottom`. `Select` and `Menu` set their own default. |

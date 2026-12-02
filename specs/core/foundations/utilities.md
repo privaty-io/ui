@@ -1,6 +1,6 @@
 # Utilities: `cn`, `Icon`, `VisuallyHidden`
 
-Status: In review · Tier 1.0 · Phase 0 · v0: `cn` exists; `Icon` and
+Status: Approved · Tier 1.0 · Phase 0 · v0: `cn` exists; `Icon` and
 `VisuallyHidden` are new
 
 Three small public pieces that every component uses.
@@ -19,16 +19,20 @@ function cn(...inputs: ClassValue[]): string;
 - Later arguments win: `cn("px-3", "px-4")` is `"px-4"`.
 - Knows the library's `ui-` utilities, so a project's `bg-red-500`
   replaces a recipe's `bg-ui-surface`
-  ([tokens](tokens.md#to-verify-when-building)).
+  ([tokens](tokens.md#verified-when-building)).
 - Does not know utilities that come from a project's own theme
   (`rounded-brand`, `text-display`): against a recipe class of the same
-  group both are kept, and stylesheet order decides. A project registers
-  its theme names through config (`classGroups`, in the merging library's
-  extension format) so that `cn` treats them as members of their groups.
-  Without that, an arbitrary value or the important modifier is the way to
-  be sure a class wins.
-- This is the one merging function. Recipes, `class` and `classes` all go
-  through it ([recipes](recipes.md#how-classes-are-resolved)).
+  group both are kept, and stylesheet order decides. A project lists its
+  theme names in config ([`classGroups`](config.md#classgroups)), and the
+  library's components then merge with them: a `class="rounded-brand"` on
+  a component replaces the recipe's `rounded-ui-control`. Without that, an
+  arbitrary value or the important modifier is the way to be sure a class
+  wins.
+- The exported function itself never knows a project's names. It is called
+  outside of any component, so it cannot see config. A project that wants
+  them in its own merging builds its own function with the merging library.
+- Recipes, `class` and `classes` all go through the same merging
+  ([recipes](recipes.md#how-classes-are-resolved)).
 
 ## `Icon`
 
@@ -37,20 +41,20 @@ use it for every icon they draw; projects may use it for their own.
 
 ### Anatomy
 
-| Part | `data-ui` | Element | Notes                                |
-| ---- | --------- | ------- | ------------------------------------ |
+| Part | `data-ui` | Element | Notes                                                     |
+| ---- | --------- | ------- | --------------------------------------------------------- |
 | Root | `icon`    | `<svg>` | Rendered by the icon component given. The target element. |
 
 ### Props
 
 Rest props go to the icon component.
 
-| Prop    | Type                               | Default  | Notes                                                                                   |
-| ------- | ---------------------------------- | -------- | --------------------------------------------------------------------------------------- |
-| `icon`  | `IconSource \| IconName`           | required | A component, or the name of an icon in [config](config.md#icons).                       |
-| `size`  | `Size`                             | —        | Without it the icon takes the current control icon size (`--ui-control-icon`).          |
-| `label` | `string`                           | —        | Given: the icon is an image with this name. Omitted: the icon is hidden from assistive technology. |
-| `class` | `ClassValue`                       | —        |                                                                                         |
+| Prop    | Type                     | Default  | Notes                                                                                              |
+| ------- | ------------------------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `icon`  | `IconSource \| IconName` | required | A component, or the name of an icon in [config](config.md#icons).                                  |
+| `size`  | `Size`                   | —        | Without it the icon takes the current control icon size (`--ui-control-icon`).                     |
+| `label` | `string`                 | —        | Given: the icon is an image with this name. Omitted: the icon is hidden from assistive technology. |
+| `class` | `ClassValue`             | —        |                                                                                                    |
 
 `IconName` is the union of the names in the config's icon table.
 
@@ -78,14 +82,20 @@ Content that is read by assistive technology and not shown.
 
 Rest props go to the element.
 
-| Prop       | Type      | Default  | Notes                                             |
-| ---------- | --------- | -------- | ------------------------------------------------- |
-| `children` | `Snippet` | required |                                                   |
-| `as`       | `string`  | `"span"` | The element to render.                            |
-| `class`    | `ClassValue` | —     |                                                   |
+| Prop       | Type         | Default  | Notes                  |
+| ---------- | ------------ | -------- | ---------------------- |
+| `children` | `Snippet`    | required |                        |
+| `as`       | `string`     | `"span"` | The element to render. |
+| `class`    | `ClassValue` | —        |                        |
 
 - Removed from layout and sight, kept in the accessibility tree and
   reachable by a screen reader's reading cursor.
+- It reads as a word of its own. It is taken out of the text's flow, so
+  there is always a break between it and the text next to it: write
+  `Report <VisuallyHidden>(PDF)</VisuallyHidden>`, not a hidden suffix that
+  is meant to join the word before it.
+- The hiding is not part of a recipe and cannot be restyled away. `class`
+  adds to it.
 - Used for the `hidden` label placement, live-region text and names of
   icon-only controls.
 - Carries `data-ui="visually-hidden"`.
@@ -99,17 +109,27 @@ Rest props go to the element.
 - **`as` exists on `VisuallyHidden` only.** It is the one component with no
   semantics of its own. No general polymorphism elsewhere.
 
+Corrections made while building (D30):
+
+- **The exported `cn` and the library's own merging are told apart.** The
+  first version said a project's names reach `cn` through config, which a
+  plain function cannot do.
+- **`VisuallyHidden` reads as a separate word.** Found in the browsers'
+  accessibility trees; the spec did not say it.
+
 ## Acceptance checklist
 
-- [ ] `cn` resolves conflicts between `ui-` utilities and standard ones in
+- [x] `cn` resolves conflicts between `ui-` utilities and standard ones in
       both directions.
-- [ ] `Icon` renders by component and by name; an unknown name warns in
+- [x] `Icon` renders by component and by name; an unknown name warns in
       development and renders nothing.
-- [ ] `Icon` without `label` is hidden from assistive technology; with
+- [x] `Icon` without `label` is hidden from assistive technology; with
       `label` it is announced as an image.
-- [ ] Icon size follows density when `size` is omitted.
+- [x] Icon size follows density when `size` is omitted.
 - [ ] `VisuallyHidden` content is read by screen readers in each supported
-      browser and takes no space.
+      browser and takes no space. (It takes no space and is in the
+      accessibility tree in Chromium, Firefox and WebKit. Not yet heard
+      with a screen reader.)
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # ToggleButton
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new
+Status: Approved · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -10,23 +10,23 @@ list, a filter chip, pinning a panel. It looks like a
 
 Use something else when:
 
-| Need                                                | Use                                              |
-| --------------------------------------------------- | ------------------------------------------------ |
-| A setting in a form, with a label beside it         | [`Switch`](./switch.md) or [`Checkbox`](./checkbox.md) |
-| Exactly one of several options                      | [`SegmentedControl`](./segmented-control.md)     |
-| Several independent toggles side by side            | `ToggleButton`s in a [`ButtonGroup`](./button-group.md) |
-| An action that happens once                         | `Button`, `IconButton`                           |
-| A value that must submit with a form                | `Checkbox`, `Switch`                             |
+| Need                                        | Use                                                     |
+| ------------------------------------------- | ------------------------------------------------------- |
+| A setting in a form, with a label beside it | [`Switch`](./switch.md) or [`Checkbox`](./checkbox.md)  |
+| Exactly one of several options              | [`SegmentedControl`](./segmented-control.md)            |
+| Several independent toggles side by side    | `ToggleButton`s in a [`ButtonGroup`](./button-group.md) |
+| An action that happens once                 | `Button`, `IconButton`                                  |
+| A value that must submit with a form        | `Checkbox`, `Switch`                                    |
 
 ## Anatomy
 
-| Part          | `data-ui`                     | Element    | Notes                                 |
-| ------------- | ----------------------------- | ---------- | ------------------------------------- |
-| Root          | `toggle-button`               | `<button>` | The target element.                   |
-| Icon          | `toggle-button.icon`          | wrapper    | Leading icon. Decorative.             |
+| Part          | `data-ui`                     | Element    | Notes                                         |
+| ------------- | ----------------------------- | ---------- | --------------------------------------------- |
+| Root          | `toggle-button`               | `<button>` | The target element.                           |
+| Icon          | `toggle-button.icon`          | wrapper    | Leading icon. Decorative.                     |
 | Label         | `toggle-button.label`         | `<span>`   | The `children`. Absent in the icon-only form. |
-| Trailing icon | `toggle-button.trailing-icon` | wrapper    | Decorative.                           |
-| Spinner       | `toggle-button.spinner`       | wrapper    | Present only while loading.           |
+| Trailing icon | `toggle-button.trailing-icon` | wrapper    | Decorative.                                   |
+| Spinner       | `toggle-button.spinner`       | wrapper    | Present only while loading.                   |
 
 ## API
 
@@ -44,22 +44,22 @@ type ToggleButtonVariant = Exclude<ButtonVariant, "text">;
 Rest props go to the `<button>`. The props type extends
 `HTMLButtonAttributes`.
 
-| Prop           | Type                        | Default       | Notes                                                                                     |
-| -------------- | --------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
-| `pressed`      | `boolean`                   | `false`       | Bindable. `undefined` is read as `false`.                                                 |
-| `children`     | `Snippet`                   | —             | The visible text. Required unless this is the icon-only form.                             |
-| `icon`         | `IconSource`                | —             | Leading icon. With no `children`, the button is icon-only.                                |
-| `trailingIcon` | `IconSource`                | —             | Trailing icon. Not in the icon-only form.                                                 |
-| `label`        | `string`                    | —             | The accessible name of the icon-only form, where it is required. Ignored with `children`. |
-| `tooltip`      | `boolean`                   | `true`        | Icon-only form: shows `label` in a tooltip, as [`IconButton`](./icon-button.md) does.     |
-| `variant`      | `ToggleButtonVariant`       | `"secondary"` | As `Button`.                                                                              |
-| `tone`         | `ButtonTone`                | `"neutral"`   | As `Button`.                                                                              |
-| `size`         | `Size`                      | from density  | As `Button`. The icon-only form is square.                                                |
-| `disabled`     | `boolean`                   | `false`       | Native `disabled`.                                                                        |
-| `loading`      | `boolean`                   | `false`       | As `Button`: spinner, activation ignored, stays focusable.                                |
-| `class`        | `ClassValue`                | —             | Root.                                                                                     |
-| `classes`      | parts: `icon`, `label`, `trailingIcon`, `spinner` | — |                                                                                 |
-| `ref`          | `HTMLButtonElement \| null` | `null`        | Bindable.                                                                                 |
+| Prop           | Type                                              | Default       | Notes                                                                                     |
+| -------------- | ------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| `pressed`      | `boolean`                                         | `false`       | Bindable. `undefined` is read as `false`.                                                 |
+| `children`     | `Snippet`                                         | —             | The visible text. Required unless this is the icon-only form.                             |
+| `icon`         | `IconSource`                                      | —             | Leading icon. With no `children`, the button is icon-only.                                |
+| `trailingIcon` | `IconSource`                                      | —             | Trailing icon. Not in the icon-only form.                                                 |
+| `label`        | `string`                                          | —             | The accessible name of the icon-only form, where it is required. Ignored with `children`. |
+| `tooltip`      | `boolean`                                         | `true`        | Icon-only form: shows `label` in a tooltip, as [`IconButton`](./icon-button.md) does.     |
+| `variant`      | `ToggleButtonVariant`                             | `"secondary"` | As `Button`.                                                                              |
+| `tone`         | `ButtonTone`                                      | `"neutral"`   | As `Button`.                                                                              |
+| `size`         | `Size`                                            | from density  | As `Button`. The icon-only form is square.                                                |
+| `disabled`     | `boolean`                                         | `false`       | Native `disabled`.                                                                        |
+| `loading`      | `boolean`                                         | `false`       | As `Button`: spinner, activation ignored, stays focusable.                                |
+| `class`        | `ClassValue`                                      | —             | Root.                                                                                     |
+| `classes`      | parts: `icon`, `label`, `trailingIcon`, `spinner` | —             |                                                                                           |
+| `ref`          | `HTMLButtonElement \| null`                       | `null`        | Bindable.                                                                                 |
 
 `type` is not a prop: a toggle button is always `type="button"`.
 
@@ -71,8 +71,8 @@ Only `children`.
 
 ### Callbacks
 
-| Callback          | Arguments           | Notes                                                 |
-| ----------------- | ------------------- | ----------------------------------------------------- |
+| Callback          | Arguments           | Notes                                                          |
+| ----------------- | ------------------- | -------------------------------------------------------------- |
 | `onpressedchange` | `(pressed, detail)` | User-caused changes only. `detail` is an empty object for now. |
 
 Native handlers pass through to the `<button>`.
@@ -108,11 +108,11 @@ None. Focus it through `ref`.
 
 ## Keyboard
 
-| Key                | Action                                   |
-| ------------------ | ---------------------------------------- |
-| `Enter`, `Space`   | Toggles.                                 |
-| `Tab`, `Shift+Tab` | Moves focus to and from the button.      |
-| `Escape`           | Icon-only form: hides the tooltip.       |
+| Key                | Action                              |
+| ------------------ | ----------------------------------- |
+| `Enter`, `Space`   | Toggles.                            |
+| `Tab`, `Shift+Tab` | Moves focus to and from the button. |
+| `Escape`           | Icon-only form: hides the tooltip.  |
 
 Inside a `Toolbar` it is one of the toolbar's items, and when disabled it
 is marked `aria-disabled` and stays focusable, as `Button` is there.
@@ -147,12 +147,12 @@ of each variant and tone come from
 [`recipes.button`](./button.md#styling-hooks) and the shared `pressable`
 recipe. This recipe adds:
 
-| Key                  | Styles                                                    |
-| -------------------- | --------------------------------------------------------- |
-| `base`               | The icon-only shape                                       |
-| `variants.<variant>` | The pressed style of each variant                         |
-| `tones.critical.<variant>` | The same for the critical tone                      |
-| `parts.icon`, `parts.label`, `parts.trailingIcon`, `parts.spinner` | The parts   |
+| Key                                                                | Styles                            |
+| ------------------------------------------------------------------ | --------------------------------- |
+| `base`                                                             | The icon-only shape               |
+| `variants.<variant>`                                               | The pressed style of each variant |
+| `tones.critical.<variant>`                                         | The same for the critical tone    |
+| `parts.icon`, `parts.label`, `parts.trailingIcon`, `parts.spinner` | The parts                         |
 
 **Component tokens**: none of its own. It reads `--ui-button-radius` and
 `--ui-selected`.
@@ -166,9 +166,7 @@ recipe. This recipe adds:
 ## Usage sketches
 
 ```svelte
-<ToggleButton bind:pressed={showArchived} icon={ArchiveIcon}>
-  Show archived
-</ToggleButton>
+<ToggleButton bind:pressed={showArchived} icon={ArchiveIcon}>Show archived</ToggleButton>
 
 <!-- Icon-only, in a group -->
 <ButtonGroup aria-label="Text style" variant="ghost">
@@ -227,7 +225,7 @@ recipe. This recipe adds:
 
 ## Open questions
 
-| #    | Question                                                                                                  | Leaning                                                                               |
-| ---- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| TGB1 | Should a promise returned from `onpressedchange` show the loading state and revert on rejection?          | Do whatever is settled for `Switch` (its SW1), so the two toggles behave alike. Not before. |
-| TGB2 | Should a filter chip (a small, pill-shaped toggle) be a `size` or variant here, or its own component?     | A project-added variant through the recipe. No new component.                         |
+| #    | Question                                                                                              | Leaning                                                                                     |
+| ---- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| TGB1 | Should a promise returned from `onpressedchange` show the loading state and revert on rejection?      | Do whatever is settled for `Switch` (its SW1), so the two toggles behave alike. Not before. |
+| TGB2 | Should a filter chip (a small, pill-shaped toggle) be a `size` or variant here, or its own component? | A project-added variant through the recipe. No new component.                               |

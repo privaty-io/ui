@@ -1,6 +1,6 @@
 # Listbox
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -11,13 +11,13 @@ permissions list. It is a form control. It is what the popup of a
 
 Use something else when:
 
-| Need                                              | Use                                |
-| ------------------------------------------------- | ---------------------------------- |
-| Little room: the list should open on demand       | `Select`, `MultiSelect`            |
-| A few options, each with a visible box or dot     | `RadioGroup`, `CheckboxGroup`      |
-| Rows of data with columns                         | A table (`@privaty/ui-tables`)     |
-| A hierarchy                                       | `Tree`                             |
-| A list of actions                                 | `Menu`                             |
+| Need                                          | Use                            |
+| --------------------------------------------- | ------------------------------ |
+| Little room: the list should open on demand   | `Select`, `MultiSelect`        |
+| A few options, each with a visible box or dot | `RadioGroup`, `CheckboxGroup`  |
+| Rows of data with columns                     | A table (`@privaty/ui-tables`) |
+| A hierarchy                                   | `Tree`                         |
+| A list of actions                             | `Menu`                         |
 
 ## Anatomy
 
@@ -25,16 +25,16 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part         | `data-ui`              | Element          | Notes                                                             |
-| ------------ | ---------------------- | ---------------- | ----------------------------------------------------------------- |
-| Root         | `listbox`              | `<div>`          | The field wrapper. Takes `class`.                                 |
-| Control      | `listbox.control`      | `<div>`          | The bordered, scrolling list. The target element.                 |
-| Group        | `listbox.group`        | `<div>`          | One per option group.                                             |
-| Group label  | `listbox.group-label`  | `<div>`          |                                                                   |
-| Option       | `listbox.option`       | `<div>`          |                                                                   |
+| Part         | `data-ui`              | Element          | Notes                                                                                         |
+| ------------ | ---------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| Root         | `listbox`              | `<div>`          | The field wrapper. Takes `class`.                                                             |
+| Control      | `listbox.control`      | `<div>`          | The bordered, scrolling list. The target element.                                             |
+| Group        | `listbox.group`        | `<div>`          | One per option group.                                                                         |
+| Group label  | `listbox.group-label`  | `<div>`          |                                                                                               |
+| Option       | `listbox.option`       | `<div>`          |                                                                                               |
 | Option check | `listbox.option-check` | icon             | A check mark on the selected option; a checkbox-style indicator on every row with `multiple`. |
-| Empty        | `listbox.empty`        | `<div>`          | Shown when there are no options.                                  |
-| Form inputs  | —                      | `<input hidden>` | When `name` is given.                                             |
+| Empty        | `listbox.empty`        | `<div>`          | Shown when there are no options.                                                              |
+| Form inputs  | —                      | `<input hidden>` | When `name` is given.                                                                         |
 
 ## API
 
@@ -58,36 +58,36 @@ Rest props go to the control, the list element.
 
 **Its own:**
 
-| Prop           | Type                                         | Default               | Notes                                                                                   |
-| -------------- | -------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------- |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]` | required              | Option contract.                                                                        |
-| `multiple`     | `boolean`                                    | `false`               | Several options can be selected. Changes the type of `value`.                           |
-| `value`        | `V \| null`, or `V[]` with `multiple`        | `null` / `[]`         | Bindable. `undefined` is read as empty.                                                 |
-| `defaultValue` | same as `value`                              | initial value         | Reset target.                                                                           |
-| `clearable`    | `boolean`                                    | `!required`           | Single selection only: whether the user can go back to nothing selected.                |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `option`, `optionCheck`, `empty` | — | |
-| `ref`          | `HTMLDivElement \| null`                     | `null`                | Bindable. The list element.                                                             |
+| Prop           | Type                                                                                                                            | Default       | Notes                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------ |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`                                                                                    | required      | Option contract.                                                         |
+| `multiple`     | `boolean`                                                                                                                       | `false`       | Several options can be selected. Changes the type of `value`.            |
+| `value`        | `V \| null`, or `V[]` with `multiple`                                                                                           | `null` / `[]` | Bindable. `undefined` is read as empty.                                  |
+| `defaultValue` | same as `value`                                                                                                                 | initial value | Reset target.                                                            |
+| `clearable`    | `boolean`                                                                                                                       | `!required`   | Single selection only: whether the user can go back to nothing selected. |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `option`, `optionCheck`, `empty` | —             |                                                                          |
+| `ref`          | `HTMLDivElement \| null`                                                                                                        | `null`        | Bindable. The list element.                                              |
 
 ### Snippets
 
-| Snippet  | Argument                                  | Replaces                                                              |
-| -------- | ----------------------------------------- | --------------------------------------------------------------------- |
-| `option` | `{ option, selected, active, disabled }`  | The content of one row. The row, its role and its indicator stay.     |
-| `empty`  | —                                         | The message when there are no options.                                |
+| Snippet  | Argument                                 | Replaces                                                          |
+| -------- | ---------------------------------------- | ----------------------------------------------------------------- |
+| `option` | `{ option, selected, active, disabled }` | The content of one row. The row, its role and its indicator stay. |
+| `empty`  | —                                        | The message when there are no options.                            |
 
 An option's `icon` and `description` are rendered by default.
 
 ### Callbacks
 
-| Callback        | Arguments                      | Notes                                                                                     |
-| --------------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `onvaluechange` | `(value, { option, action })`  | `action` is `"select"`, `"deselect"` or `"clear"`. `option` is the row acted on, or `null` for a range, select-all or clear. |
-| `onvaluecommit` | `(value, { option, action })`  | Fires together with each change.                                                          |
+| Callback        | Arguments                     | Notes                                                                                                                        |
+| --------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `onvaluechange` | `(value, { option, action })` | `action` is `"select"`, `"deselect"` or `"clear"`. `option` is the row acted on, or `null` for a range, select-all or clear. |
+| `onvaluecommit` | `(value, { option, action })` | Fires together with each change.                                                                                             |
 
 ### Exported methods
 
-| Method    | Notes                                                                  |
-| --------- | ---------------------------------------------------------------------- |
+| Method    | Notes                                                                               |
+| --------- | ----------------------------------------------------------------------------------- |
 | `focus()` | Focuses the list's tab stop: the first selected option, else the first enabled one. |
 
 ## Behavior
@@ -161,19 +161,19 @@ Follows the ARIA "listbox" pattern. Focus moves to the rows (a roving tab
 stop); the arrow keys stop at the ends
 ([collection engine](../engines/collection.md#navigation)).
 
-| Key                                   | Action                                                                         |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| `Tab`, `Shift+Tab`                    | Into the list: to the first selected row, else the first enabled one. Then out. |
-| `ArrowDown`, `ArrowUp`                | Next or previous enabled row. Stops at the ends.                               |
-| `Home`, `End`                         | First or last enabled row.                                                     |
-| `PageDown`, `PageUp`                  | Ten rows down or up.                                                           |
-| Printable characters                  | Typeahead. Repeating one character cycles.                                     |
-| `Space`                               | Selects the focused row; with `multiple`, toggles it. Part of the search while a typeahead is in progress. |
-| `Enter`                               | Single selection: selects the focused row. With `multiple`: nothing.           |
-| `Backspace`, `Delete`                 | Single selection with `clearable`: clears.                                     |
-| `Shift+ArrowDown`, `Shift+ArrowUp`    | With `multiple`: moves and toggles the row moved onto.                         |
-| `Shift+Space`                         | With `multiple`: selects from the last row acted on to the focused row.        |
-| `Ctrl+A` / `Cmd+A`                    | With `multiple`: selects all, or deselects all when all are selected.          |
+| Key                                | Action                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `Tab`, `Shift+Tab`                 | Into the list: to the first selected row, else the first enabled one. Then out.                            |
+| `ArrowDown`, `ArrowUp`             | Next or previous enabled row. Stops at the ends.                                                           |
+| `Home`, `End`                      | First or last enabled row.                                                                                 |
+| `PageDown`, `PageUp`               | Ten rows down or up.                                                                                       |
+| Printable characters               | Typeahead. Repeating one character cycles.                                                                 |
+| `Space`                            | Selects the focused row; with `multiple`, toggles it. Part of the search while a typeahead is in progress. |
+| `Enter`                            | Single selection: selects the focused row. With `multiple`: nothing.                                       |
+| `Backspace`, `Delete`              | Single selection with `clearable`: clears.                                                                 |
+| `Shift+ArrowDown`, `Shift+ArrowUp` | With `multiple`: moves and toggles the row moved onto.                                                     |
+| `Shift+Space`                      | With `multiple`: selects from the last row acted on to the focused row.                                    |
+| `Ctrl+A` / `Cmd+A`                 | With `multiple`: selects all, or deselects all when all are selected.                                      |
 
 ## Accessibility
 
@@ -315,7 +315,7 @@ rows of a `Select` popup and a `Menu`.
 
 ## Open questions
 
-| #   | Question                                                                              | Leaning                                                                                   |
-| --- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| LB1 | Should the listbox have a built-in search field (`searchable`), as `Select` does?     | Not in 1.x. In the page there is room for a separate `SearchInput`, and it keeps this spec small. |
-| LB2 | Should single selection be able to follow focus, for lists that drive a detail pane?  | Not as a prop yet. A list that switches a pane is closer to vertical `Tabs`; see which the first project needs. |
+| #   | Question                                                                             | Leaning                                                                                                         |
+| --- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| LB1 | Should the listbox have a built-in search field (`searchable`), as `Select` does?    | Not in 1.x. In the page there is room for a separate `SearchInput`, and it keeps this spec small.               |
+| LB2 | Should single selection be able to follow focus, for lists that drive a detail pane? | Not as a prop yet. A list that switches a pane is closer to vertical `Tabs`; see which the first project needs. |

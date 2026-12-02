@@ -1,6 +1,6 @@
 # `@privaty/ui-forms`
 
-Status: In review
+Status: Approved
 
 Form state, validation, submission, and the wiring that connects a form to
 the controls in core. It adds no controls of its own: every form control is
@@ -24,16 +24,16 @@ Everything here follows [the conventions](../conventions.md) and builds on
 
 ## Scope
 
-| Concern                                                                                   | Owner                |
-| ----------------------------------------------------------------------------------------- | -------------------- |
-| Every form control, its label, marker, description and error display                      | Core                 |
-| The marker policy as a concept; the ambient values a group passes to its fields           | Core                 |
-| Which field holds which value; dirty, touched and submit state                            | This package         |
-| When validation runs, and when its messages become visible                                | This package         |
-| Submitting, pending state, success, rejection and failure                                 | This package         |
-| Turning an issue into the text shown; turning an API's error response into issues         | This package (config) |
-| The rules themselves: what is valid                                                       | The API, or the SvelteKit server. Never this package. |
-| A schema for instant checks in the browser                                                | The project (optional) |
+| Concern                                                                           | Owner                                                 |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Every form control, its label, marker, description and error display              | Core                                                  |
+| The marker policy as a concept; the ambient values a group passes to its fields   | Core                                                  |
+| Which field holds which value; dirty, touched and submit state                    | This package                                          |
+| When validation runs, and when its messages become visible                        | This package                                          |
+| Submitting, pending state, success, rejection and failure                         | This package                                          |
+| Turning an issue into the text shown; turning an API's error response into issues | This package (config)                                 |
+| The rules themselves: what is valid                                               | The API, or the SvelteKit server. Never this package. |
+| A schema for instant checks in the browser                                        | The project (optional)                                |
 
 **Not goals:**
 
@@ -53,13 +53,13 @@ Everything here follows [the conventions](../conventions.md) and builds on
 
 **Public surface.** Four entry points in 1.0, and a fifth after it:
 
-| Entry                          | Holds                                                                   |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| `@privaty/ui-forms`            | `createForm`, the components, `FormController`, `getForm`, `mapProblemDetails`, and the types. Imports nothing from any framework but Svelte. |
-| `@privaty/ui-forms/sveltekit`  | `remoteForm`: the same controller on top of a SvelteKit remote form     |
-| `@privaty/ui-forms/testing`    | `fakeForm`: a controller on an in-memory backend, for tests; and `testFormBackend`, the contract tests a backend must pass |
-| `@privaty/ui-forms/theme.css`  | The package's stylesheet: it tells Tailwind to scan the package's recipe classes. It declares no tokens; the package's component tokens are read with fallbacks. Imported once per project, after core's ([theming](../core/foundations/theming.md#delivery)) |
-| `@privaty/ui-forms/locales/*`  | This package's own strings in other languages, Danish first: the three labels in [config](controller.md#configuration). Optional imports, after 1.0, alongside core's (D25). Core's label sets hold no other package's strings, so each package ships its own. |
+| Entry                         | Holds                                                                                                                                                                                                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@privaty/ui-forms`           | `createForm`, the components, `FormController`, `getForm`, `mapProblemDetails`, and the types. Imports nothing from any framework but Svelte.                                                                                                                  |
+| `@privaty/ui-forms/sveltekit` | `remoteForm`: the same controller on top of a SvelteKit remote form                                                                                                                                                                                            |
+| `@privaty/ui-forms/testing`   | `fakeForm`: a controller on an in-memory backend, for tests; and `testFormBackend`, the contract tests a backend must pass                                                                                                                                     |
+| `@privaty/ui-forms/theme.css` | The package's stylesheet: it tells Tailwind to scan the package's recipe classes. It declares no tokens; the package's component tokens are read with fallbacks. Imported once per project, after core's ([theming](../core/foundations/theming.md#delivery))  |
+| `@privaty/ui-forms/locales/*` | This package's own strings in other languages, Danish first: the three labels in [config](controller.md#configuration). Optional imports, after 1.0, alongside core's (D25). Core's label sets hold no other package's strings, so each package ships its own. |
 
 ## Two ways to make a form
 
@@ -67,13 +67,13 @@ Both give the same [`FormController`](controller.md), and everything built
 on a controller (the wiring, the components, the tables package's row
 editors) works with either.
 
-| | `createForm` | `remoteForm` |
-| --- | --- | --- |
-| Entry | `@privaty/ui-forms` | `@privaty/ui-forms/sveltekit` |
-| For | An application with its own API: the browser calls the API directly | A pure SvelteKit application |
-| Submits through | Any async function: a generated API client call, a plain `fetch` | A SvelteKit remote `form` function |
-| The authority on what is valid | The API | The remote function's schema and handler |
-| Specified in | [submission.md](submission.md) | [sveltekit.md](sveltekit.md) |
+|                                | `createForm`                                                        | `remoteForm`                             |
+| ------------------------------ | ------------------------------------------------------------------- | ---------------------------------------- |
+| Entry                          | `@privaty/ui-forms`                                                 | `@privaty/ui-forms/sveltekit`            |
+| For                            | An application with its own API: the browser calls the API directly | A pure SvelteKit application             |
+| Submits through                | Any async function: a generated API client call, a plain `fetch`    | A SvelteKit remote `form` function       |
+| The authority on what is valid | The API                                                             | The remote function's schema and handler |
+| Specified in                   | [submission.md](submission.md)                                      | [sveltekit.md](sveltekit.md)             |
 
 `createForm` is the default and the one most projects will use, because
 most projects will have a separate API that integrations also call. That
@@ -182,34 +182,34 @@ connection to the form.
 
 ### Machinery
 
-| Name                | What it is                                                                         | In v0                                             | Tier | Phase | Spec                               |
-| ------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- | ---- | ----- | ---------------------------------- |
-| `FormBackend`       | The interface a backend implements                                                 | `ValidatableForm`, a partial slice                | 1.0  | 1     | [In review](backend.md)            |
-| `createForm`        | Creates a controller that submits through a function                               | New                                               | 1.0  | 1     | [In review](submission.md)         |
-| `mapProblemDetails` | The built-in mapper from an API's error response to issues                         | New                                               | 1.0  | 1     | [In review](submission.md#the-built-in-mapper) |
-| `remoteForm`        | Creates a controller from a SvelteKit remote form                                  | Built into `Form`                                 | 1.0  | 1     | [In review](sveltekit.md)          |
-| `FormController`    | Values, display state and actions of one form                                      | `FormState` plus logic inside `Form`              | 1.0  | 1     | [In review](controller.md)         |
-| Validation model    | When validation runs and when issues show                                          | Exists; kept, with "touched" redefined            | 1.0  | 1     | [In review](validation.md)         |
-| Wiring              | `form.field`, `form.number`, `form.checked`, `form.list`, `form.range`             | `wireField` plus one wrapper component per control | 1.0  | 2     | [In review](wiring.md)             |
-| `getForm`           | Returns the controller of the surrounding `Form`, for custom pieces                | `getFormContext`                                  | 1.0  | 3     | [In review](components/form.md#context) |
-| Config: `form`      | `resolveMessage`, `mapError`, labels, recipes, default props                       | In core's config                                  | 1.0  | 1     | [In review](controller.md#configuration) |
-| `fakeForm`          | A controller on an in-memory backend, for tests                                    | Seven structural fakes                            | 1.0  | 4     | [In review](testing.md)            |
-| `testFormBackend`   | The contract tests every backend must pass, runnable against a custom one          | New                                               | 1.0  | 4     | [In review](testing.md)            |
+| Name                | What it is                                                                | In v0                                              | Tier | Phase | Spec                                          |
+| ------------------- | ------------------------------------------------------------------------- | -------------------------------------------------- | ---- | ----- | --------------------------------------------- |
+| `FormBackend`       | The interface a backend implements                                        | `ValidatableForm`, a partial slice                 | 1.0  | 1     | [Approved](backend.md)                        |
+| `createForm`        | Creates a controller that submits through a function                      | New                                                | 1.0  | 1     | [Approved](submission.md)                     |
+| `mapProblemDetails` | The built-in mapper from an API's error response to issues                | New                                                | 1.0  | 1     | [Approved](submission.md#the-built-in-mapper) |
+| `remoteForm`        | Creates a controller from a SvelteKit remote form                         | Built into `Form`                                  | 1.0  | 1     | [Approved](sveltekit.md)                      |
+| `FormController`    | Values, display state and actions of one form                             | `FormState` plus logic inside `Form`               | 1.0  | 1     | [Approved](controller.md)                     |
+| Validation model    | When validation runs and when issues show                                 | Exists; kept, with "touched" redefined             | 1.0  | 1     | [Approved](validation.md)                     |
+| Wiring              | `form.field`, `form.number`, `form.checked`, `form.list`, `form.range`    | `wireField` plus one wrapper component per control | 1.0  | 2     | [Approved](wiring.md)                         |
+| `getForm`           | Returns the controller of the surrounding `Form`, for custom pieces       | `getFormContext`                                   | 1.0  | 3     | [Approved](components/form.md#context)        |
+| Config: `form`      | `resolveMessage`, `mapError`, labels, recipes, default props              | In core's config                                   | 1.0  | 1     | [Approved](controller.md#configuration)       |
+| `fakeForm`          | A controller on an in-memory backend, for tests                           | Seven structural fakes                             | 1.0  | 4     | [Approved](testing.md)                        |
+| `testFormBackend`   | The contract tests every backend must pass, runnable against a custom one | New                                                | 1.0  | 4     | [Approved](testing.md)                        |
 
 ### Components
 
-| Name                | What it is                                                                         | In v0          | Tier  | Phase | Spec                                        |
-| ------------------- | ---------------------------------------------------------------------------------- | -------------- | ----- | ----- | ------------------------------------------- |
-| `Form`              | The `<form>` element, connected to a controller                                    | Exists         | 1.0   | 3     | [In review](components/form.md)             |
-| `SubmitButton`      | Submits; busy while submitting                                                     | `Submit`       | 1.0   | 3     | [In review](components/submit-button.md)    |
-| `ResetButton`       | Returns the form to its initial values                                             | `Reset`        | 1.0   | 3     | [In review](components/reset-button.md)     |
-| `FormError`         | The message for errors that belong to no field                                     | Exists         | 1.0   | 3     | [In review](components/form-error.md)       |
-| `HiddenInput`       | A value that rides along with the submission                                       | Exists         | 1.0   | 3     | [In review](components/hidden-input.md)     |
-| `FormErrorSummary`  | A list of every visible field error, each linking to its field                     | New            | 1.x   | 5     | [Outline](#later)                           |
-| `UnsavedChanges`    | Asks before leaving a form with unsaved edits                                      | New            | 1.x   | 5     | [Outline](#later)                           |
-| File fields         | `form.files` for core's `FileInput`                                                | New            | 1.x   | 5     | [Outline](#later)                           |
-| Asynchronous field checks | Asking the server about one field while the user edits (is this name taken?) | New            | Later | 6     | [Outline](#later)                           |
-| Field lists         | Add and remove repeated groups of fields                                           | New            | Later | 6     | [Outline](#later)                           |
+| Name                      | What it is                                                                   | In v0    | Tier  | Phase | Spec                                    |
+| ------------------------- | ---------------------------------------------------------------------------- | -------- | ----- | ----- | --------------------------------------- |
+| `Form`                    | The `<form>` element, connected to a controller                              | Exists   | 1.0   | 3     | [Approved](components/form.md)          |
+| `SubmitButton`            | Submits; busy while submitting                                               | `Submit` | 1.0   | 3     | [Approved](components/submit-button.md) |
+| `ResetButton`             | Returns the form to its initial values                                       | `Reset`  | 1.0   | 3     | [Approved](components/reset-button.md)  |
+| `FormError`               | The message for errors that belong to no field                               | Exists   | 1.0   | 3     | [Approved](components/form-error.md)    |
+| `HiddenInput`             | A value that rides along with the submission                                 | Exists   | 1.0   | 3     | [Approved](components/hidden-input.md)  |
+| `FormErrorSummary`        | A list of every visible field error, each linking to its field               | New      | 1.x   | 5     | [Outline](#later)                       |
+| `UnsavedChanges`          | Asks before leaving a form with unsaved edits                                | New      | 1.x   | 5     | [Outline](#later)                       |
+| File fields               | `form.files` for core's `FileInput`                                          | New      | 1.x   | 5     | [Outline](#later)                       |
+| Asynchronous field checks | Asking the server about one field while the user edits (is this name taken?) | New      | Later | 6     | [Outline](#later)                       |
+| Field lists               | Add and remove repeated groups of fields                                     | New      | Later | 6     | [Outline](#later)                       |
 
 ### Later
 
@@ -243,14 +243,14 @@ Outlines, to be turned into full specs before they are built.
 
 ## Build phases
 
-| Phase | Builds                    | Contents                                                                 | Needs from core                                  |
-| ----- | ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------ |
-| 1     | Backends and controller   | `FormBackend`, `createForm` with `mapProblemDetails`, `remoteForm`, `FormController`, the validation model, config | Config (phase 0) |
-| 2     | Wiring                    | The five wiring methods, verified against every core form control, with both backends | Field engine and typed controls (phase 2) |
-| 3     | Components                | `Form`, `SubmitButton`, `ResetButton`, `FormError`, `HiddenInput`, `getForm`, `theme.css` | `Button`, `Alert` (phase 1)     |
-| 4     | Testing entry             | `fakeForm`, `testFormBackend`                                            | —                                                |
-| 5     | 1.x                       | `FormErrorSummary`, `UnsavedChanges`, file fields                        | `ConfirmDialog` (phase 3), `FileInput` (phase 6) |
-| 6     | Later                     | Asynchronous field checks, field lists                                   | —                                                |
+| Phase | Builds                  | Contents                                                                                                           | Needs from core                                  |
+| ----- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| 1     | Backends and controller | `FormBackend`, `createForm` with `mapProblemDetails`, `remoteForm`, `FormController`, the validation model, config | Config (phase 0)                                 |
+| 2     | Wiring                  | The five wiring methods, verified against every core form control, with both backends                              | Field engine and typed controls (phase 2)        |
+| 3     | Components              | `Form`, `SubmitButton`, `ResetButton`, `FormError`, `HiddenInput`, `getForm`, `theme.css`                          | `Button`, `Alert` (phase 1)                      |
+| 4     | Testing entry           | `fakeForm`, `testFormBackend`                                                                                      | —                                                |
+| 5     | 1.x                     | `FormErrorSummary`, `UnsavedChanges`, file fields                                                                  | `ConfirmDialog` (phase 3), `FileInput` (phase 6) |
+| 6     | Later                   | Asynchronous field checks, field lists                                                                             | —                                                |
 
 Phases 1 to 3 can start as soon as core's phase 2 is built. `createForm`
 is built first within phase 1; it has no dependency outside the package,
@@ -261,32 +261,32 @@ gets a wiring test per backend and nothing else.
 
 ## Changes from v0
 
-| v0                                                                 | v1                                                    | Why                                                                                                   |
-| ------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Only SvelteKit remote forms                                        | `createForm` for any API, and `remoteForm` for SvelteKit | Most projects will have a separate API that the browser calls directly. SvelteKit stays first-class. |
-| `TextInput`, `TextareaInput`, `NumberInput`, `SelectInput`, `CheckboxInput`, `DateInput`, `DatePickerInput`, `MonthPickerInput`, `WeekPickerInput` | Removed. Core's controls plus a spread of wiring props | Every core control is a complete field with one contract, so one mechanism drives them all. The names belong to core now (D9). |
-| `wireField`, `WiredField`, `WireFieldOptions`                      | The wiring methods on the controller                  | Wrapper components were the only callers.                                                             |
-| `TextField`, `NumberField`, `SelectField`, `CheckboxField`, `DateField`, `HiddenField` and their attribute types | Removed | They typed the wrappers against SvelteKit's field objects. Field paths are typed from the form's value type instead. |
-| `field={form.fields.name}` on each input                           | `{...form.field("name")}`                             | A field is identified by its path; the backend turns it into whatever it needs.                       |
-| `initialValue` on each input                                       | `initialValues` on the controller                     | The form knows its starting data in one place; reset and dirty tracking read the same source.          |
-| `<Form form={remote} schema={…}>`                                  | `const form = remoteForm(remote, { schema })` or `createForm({ … })`, then `<Form {form}>` | The wiring needs the controller in the page's script. |
-| `FormState` (`isDirty`, `isValid`, `isSubmitting`)                 | `FormController` (`dirty`, `valid`, `submitting`)     | State and logic in one object instead of split between a class and the `Form` component.               |
-| `getFormContext`, `setFormContext`                                 | `getForm`                                             | There is one thing in the context: the controller.                                                    |
-| `ValidatableForm`                                                  | `FormBackend`                                         | The slice grew into the full boundary, with two implementations.                                      |
-| `Submit`, `Reset`                                                  | `SubmitButton`, `ResetButton`                         | The `…Button` suffix ([conventions §2](../conventions.md#2-naming)).                                   |
-| `onerror` on `Form`                                                | `onfailure`                                           | `onerror` is a native handler name; the model calls the outcome a failure. A rejection is not one.     |
-| `disabledUntil` (`"dirty-and-valid"`, `"valid"`, `"none"`)         | `enabledWhen` (`"dirty-and-valid"`, `"valid"`, `"always"`) | Names what turns the button on.                                                                  |
-| `submittingLabel`, the hand-built spinner                          | Core `Button`'s `loading`                             | The button keeps its width and name while busy; no second label needed.                               |
-| Touched when the field received input (after validation)           | Touched when the control commits (after validation)   | Every core control reports a commit the same way; errors no longer appear on the first keystroke.     |
-| Controls locked with CSS and swallowed keys while submitting       | `readonly` from the wiring                            | `readonly` works on every core control.                                                               |
-| Majority rule for markers, computed from registered fields          | `marker` on `Form`: an explicit policy, or `"auto"` for the majority rule | The policy is ambient in core; a form sets it for its fields.                       |
-| `labels.form.required`, `labels.form.optional`                     | Core's `labels.field.required`, `labels.field.optional` | The marker is core's.                                                                               |
-| `labels.form.submit`, `labels.form.reset`, `labels.form.generalError` | `labels.submitButton.label`, `labels.resetButton.label`, `labels.formError.general` | Label keys are named after the component that renders them ([conventions §2](../conventions.md#2-naming)). |
-| Controls had to be inside the `<form>` element                     | Controls may be anywhere; the wiring associates them with the form | A form that cannot wrap its controls (a table row) is a normal case, not a workaround. |
-| `resolveMessage` in core's config                                  | `form.resolveMessage`, added to the config by this package | Core has no validation issues.                                                                   |
-| `FormError` as a bare list                                         | `FormError` as a core `Alert`                         | One look for messages.                                                                                |
-| `HiddenInput field={…} value={…}`                                  | `HiddenInput name="…" value={…}`                      | Same change as every other field.                                                                     |
-| Seven fakes (`fakeTextField`, …, `fakeRemoteForm`)                 | `fakeForm`                                            | There is one thing to fake: the backend.                                                              |
+| v0                                                                                                                                                 | v1                                                                                         | Why                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Only SvelteKit remote forms                                                                                                                        | `createForm` for any API, and `remoteForm` for SvelteKit                                   | Most projects will have a separate API that the browser calls directly. SvelteKit stays first-class.                           |
+| `TextInput`, `TextareaInput`, `NumberInput`, `SelectInput`, `CheckboxInput`, `DateInput`, `DatePickerInput`, `MonthPickerInput`, `WeekPickerInput` | Removed. Core's controls plus a spread of wiring props                                     | Every core control is a complete field with one contract, so one mechanism drives them all. The names belong to core now (D9). |
+| `wireField`, `WiredField`, `WireFieldOptions`                                                                                                      | The wiring methods on the controller                                                       | Wrapper components were the only callers.                                                                                      |
+| `TextField`, `NumberField`, `SelectField`, `CheckboxField`, `DateField`, `HiddenField` and their attribute types                                   | Removed                                                                                    | They typed the wrappers against SvelteKit's field objects. Field paths are typed from the form's value type instead.           |
+| `field={form.fields.name}` on each input                                                                                                           | `{...form.field("name")}`                                                                  | A field is identified by its path; the backend turns it into whatever it needs.                                                |
+| `initialValue` on each input                                                                                                                       | `initialValues` on the controller                                                          | The form knows its starting data in one place; reset and dirty tracking read the same source.                                  |
+| `<Form form={remote} schema={…}>`                                                                                                                  | `const form = remoteForm(remote, { schema })` or `createForm({ … })`, then `<Form {form}>` | The wiring needs the controller in the page's script.                                                                          |
+| `FormState` (`isDirty`, `isValid`, `isSubmitting`)                                                                                                 | `FormController` (`dirty`, `valid`, `submitting`)                                          | State and logic in one object instead of split between a class and the `Form` component.                                       |
+| `getFormContext`, `setFormContext`                                                                                                                 | `getForm`                                                                                  | There is one thing in the context: the controller.                                                                             |
+| `ValidatableForm`                                                                                                                                  | `FormBackend`                                                                              | The slice grew into the full boundary, with two implementations.                                                               |
+| `Submit`, `Reset`                                                                                                                                  | `SubmitButton`, `ResetButton`                                                              | The `…Button` suffix ([conventions §2](../conventions.md#2-naming)).                                                           |
+| `onerror` on `Form`                                                                                                                                | `onfailure`                                                                                | `onerror` is a native handler name; the model calls the outcome a failure. A rejection is not one.                             |
+| `disabledUntil` (`"dirty-and-valid"`, `"valid"`, `"none"`)                                                                                         | `enabledWhen` (`"dirty-and-valid"`, `"valid"`, `"always"`)                                 | Names what turns the button on.                                                                                                |
+| `submittingLabel`, the hand-built spinner                                                                                                          | Core `Button`'s `loading`                                                                  | The button keeps its width and name while busy; no second label needed.                                                        |
+| Touched when the field received input (after validation)                                                                                           | Touched when the control commits (after validation)                                        | Every core control reports a commit the same way; errors no longer appear on the first keystroke.                              |
+| Controls locked with CSS and swallowed keys while submitting                                                                                       | `readonly` from the wiring                                                                 | `readonly` works on every core control.                                                                                        |
+| Majority rule for markers, computed from registered fields                                                                                         | `marker` on `Form`: an explicit policy, or `"auto"` for the majority rule                  | The policy is ambient in core; a form sets it for its fields.                                                                  |
+| `labels.form.required`, `labels.form.optional`                                                                                                     | Core's `labels.field.required`, `labels.field.optional`                                    | The marker is core's.                                                                                                          |
+| `labels.form.submit`, `labels.form.reset`, `labels.form.generalError`                                                                              | `labels.submitButton.label`, `labels.resetButton.label`, `labels.formError.general`        | Label keys are named after the component that renders them ([conventions §2](../conventions.md#2-naming)).                     |
+| Controls had to be inside the `<form>` element                                                                                                     | Controls may be anywhere; the wiring associates them with the form                         | A form that cannot wrap its controls (a table row) is a normal case, not a workaround.                                         |
+| `resolveMessage` in core's config                                                                                                                  | `form.resolveMessage`, added to the config by this package                                 | Core has no validation issues.                                                                                                 |
+| `FormError` as a bare list                                                                                                                         | `FormError` as a core `Alert`                                                              | One look for messages.                                                                                                         |
+| `HiddenInput field={…} value={…}`                                                                                                                  | `HiddenInput name="…" value={…}`                                                           | Same change as every other field.                                                                                              |
+| Seven fakes (`fakeTextField`, …, `fakeRemoteForm`)                                                                                                 | `fakeForm`                                                                                 | There is one thing to fake: the backend.                                                                                       |
 
 Kept from v0 unchanged in behavior: issues hidden until a field is touched
 or a submit is attempted; validating before any gate opens; immediate
@@ -302,14 +302,14 @@ submits.
 Things this package relies on that core's specs did not state when this
 spec was first written. Each was a request to core; all are now provided.
 
-| #   | Need                                                                                          | Where core provides it                                                                                     |
-| --- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 1   | A public way to provide ambient field values without a `<fieldset>`, so `Form` can set the marker policy for its fields | `setFieldContext`, exported by the [field engine](../core/engines/field.md#fieldset). [`Form`](components/form.md#markers) calls it. |
-| 2   | Plain controlled use: a control given `value` and `onvaluechange`, with no binding, shows what it is given, reports edits and follows the prop | The "pass and listen" mode in [conventions §4](../conventions.md#three-ways-to-hold-state). The [wiring](wiring.md#how-the-value-flows) is built on it. |
-| 3   | The reset target follows the current `defaultValue`, not the one from mount, so `form.reset(newValues)` and a later native reset agree | [Field engine, form participation](../core/engines/field.md#form-participation). |
-| 4   | A top-level package key in the shared config (`form.resolveMessage`, `form.mapError`)          | [Config, other packages](../core/foundations/config.md#other-packages): `UiConfig` is open to extension.   |
-| 5   | The element that carries a field's `id` can be focused from script and passes focus on as the control's own `focus()` would, so a form can focus any kind of field, a group included, without calling a method | [Field engine](../core/engines/field.md#ids-and-names). Used for [focus after a failed submit](components/form.md#after-a-failed-submit). |
-| 6   | `Enter` in a typed-entry control that submits from script follows the native rules: it submits the control's owning form, and does nothing while that form's default submit button is disabled | [Field engine, form participation](../core/engines/field.md#form-participation). |
+| #   | Need                                                                                                                                                                                                           | Where core provides it                                                                                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | A public way to provide ambient field values without a `<fieldset>`, so `Form` can set the marker policy for its fields                                                                                        | `setFieldContext`, exported by the [field engine](../core/engines/field.md#fieldset). [`Form`](components/form.md#markers) calls it.                    |
+| 2   | Plain controlled use: a control given `value` and `onvaluechange`, with no binding, shows what it is given, reports edits and follows the prop                                                                 | The "pass and listen" mode in [conventions §4](../conventions.md#three-ways-to-hold-state). The [wiring](wiring.md#how-the-value-flows) is built on it. |
+| 3   | The reset target follows the current `defaultValue`, not the one from mount, so `form.reset(newValues)` and a later native reset agree                                                                         | [Field engine, form participation](../core/engines/field.md#form-participation).                                                                        |
+| 4   | A top-level package key in the shared config (`form.resolveMessage`, `form.mapError`)                                                                                                                          | [Config, other packages](../core/foundations/config.md#other-packages): `UiConfig` is open to extension.                                                |
+| 5   | The element that carries a field's `id` can be focused from script and passes focus on as the control's own `focus()` would, so a form can focus any kind of field, a group included, without calling a method | [Field engine](../core/engines/field.md#ids-and-names). Used for [focus after a failed submit](components/form.md#after-a-failed-submit).               |
+| 6   | `Enter` in a typed-entry control that submits from script follows the native rules: it submits the control's owning form, and does nothing while that form's default submit button is disabled                 | [Field engine, form participation](../core/engines/field.md#form-participation).                                                                        |
 
 One core open question is answered from this side:
 [`Fieldset`](../core/components/fieldset.md) does not need an `error` prop
@@ -341,7 +341,7 @@ promise about working without JavaScript).
   pure SvelteKit application everything it had: nothing is lost by
   choosing SvelteKit. Passing a remote `command` to `createForm` as
   `submit` also works, but a command that fails validation answers with a
-  bare error and no field issues, which is why remote *forms* have a
+  bare error and no field issues, which is why remote _forms_ have a
   backend of their own.
 - **One controller, two backends.** Everything above the
   [backend boundary](backend.md) is identical for both. A component, a
@@ -382,10 +382,10 @@ promise about working without JavaScript).
 
 ## Open questions
 
-| #   | Question                                                                                                                                  | Leaning                                                                                                                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| FO1 | Default of `Form`'s `marker`: inherit core's configured policy, or `"auto"` (the v0 majority rule)?                                         | Inherit. `auto` can only be decided after the fields have mounted, so server markup has no markers. A project that prefers it sets `defaults.Form.marker`. |
-| FO5 | Should a schema library adapter be able to supply `required` for each field, so it need not be repeated on the control?                     | Later, as an optional helper per validator. Standard Schema has no way to ask. A schema generated from an API document could carry it; revisit with the validator framework. |
+| #   | Question                                                                                                                | Leaning                                                                                                                                                                      |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FO1 | Default of `Form`'s `marker`: inherit core's configured policy, or `"auto"` (the v0 majority rule)?                     | Inherit. `auto` can only be decided after the fields have mounted, so server markup has no markers. A project that prefers it sets `defaults.Form.marker`.                   |
+| FO5 | Should a schema library adapter be able to supply `required` for each field, so it need not be repeated on the control? | Later, as an optional helper per validator. Standard Schema has no way to ask. A schema generated from an API document could carry it; revisit with the validator framework. |
 
 FO2 (the default of `SubmitButton`'s `enabledWhen`) is tracked in
 [its spec](components/submit-button.md#open-questions). FO3 (a separate

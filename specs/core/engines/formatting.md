@@ -1,6 +1,6 @@
 # Formatting engine
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new
+Status: Approved · Tier 1.0 · Phase 2 · v0: new
 
 Turns locale-independent values into what the user sees, and what the user
 types back into values. Everything goes through the platform's `Intl` APIs;
@@ -12,16 +12,16 @@ function also accepts an explicit locale.
 
 ## Public functions
 
-| Function                                   | Returns          | Notes                                                                       |
-| ------------------------------------------ | ---------------- | --------------------------------------------------------------------------- |
-| `formatNumber(value, options?)`            | `string`         | `options` are `Intl.NumberFormatOptions` plus `locale`.                     |
-| `parseNumber(text, options?)`              | `number \| null` | The inverse of `formatNumber` for the same options, for decimal, percent and currency styles in standard notation. `null` when not a number. |
-| `formatDate(isoDate, options?)`            | `string`         | `options.dateStyle` and friends, plus `locale`. Default: the locale's short numeric date. |
-| `formatTime(isoTime, options?)`            | `string`         | Honors `hourCycle`.                                                         |
-| `formatDateTime(isoDateTime, options?)`    | `string`         |                                                                             |
-| `formatMonth(isoMonth, options?)`          | `string`         | "March 2026".                                                               |
-| `formatWeek(isoWeek, options?)`            | `string`         | Uses `labels.calendar.weekOf` ("Week 12, 2026").                            |
-| `formatDateRange(start, end, options?)`    | `string`         | Collapses shared parts ("3–7 Mar 2026") where `Intl` supports it.           |
+| Function                                | Returns          | Notes                                                                                                                                        |
+| --------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatNumber(value, options?)`         | `string`         | `options` are `Intl.NumberFormatOptions` plus `locale`.                                                                                      |
+| `parseNumber(text, options?)`           | `number \| null` | The inverse of `formatNumber` for the same options, for decimal, percent and currency styles in standard notation. `null` when not a number. |
+| `formatDate(isoDate, options?)`         | `string`         | `options.dateStyle` and friends, plus `locale`. Default: the locale's short numeric date.                                                    |
+| `formatTime(isoTime, options?)`         | `string`         | Honors `hourCycle`.                                                                                                                          |
+| `formatDateTime(isoDateTime, options?)` | `string`         |                                                                                                                                              |
+| `formatMonth(isoMonth, options?)`       | `string`         | "March 2026".                                                                                                                                |
+| `formatWeek(isoWeek, options?)`         | `string`         | Uses `labels.calendar.weekOf` ("Week 12, 2026").                                                                                             |
+| `formatDateRange(start, end, options?)` | `string`         | Collapses shared parts ("3–7 Mar 2026") where `Intl` supports it.                                                                            |
 
 Inputs are the ISO strings from
 [the calendar engine](calendar.md#value-formats). An empty or malformed
@@ -161,6 +161,6 @@ server's on hydration instead of raising a mismatch.
 
 ## Open questions
 
-| #   | Question                                                                                    | Leaning                                                                            |
-| --- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| FM1 | Should relative time ("3 minutes ago") be added, for timestamps in tables and toasts?       | Not in 1.0. It needs a ticking clock and server/client agreement; add it on demand. |
+| #   | Question                                                                              | Leaning                                                                             |
+| --- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| FM1 | Should relative time ("3 minutes ago") be added, for timestamps in tables and toasts? | Not in 1.0. It needs a ticking clock and server/client agreement; add it on demand. |

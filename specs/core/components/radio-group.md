@@ -1,6 +1,6 @@
 # RadioGroup
 
-Status: In review · Tier 1.0 · Phase 2 · v0: new
+Status: Approved · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -9,13 +9,13 @@ alternatives can be compared before choosing.
 
 Use something else when:
 
-| Need                                                   | Use                                    |
-| ------------------------------------------------------ | -------------------------------------- |
-| More than about five options, or little room           | `Select`                               |
-| Two to five short options shown as one joined control  | `SegmentedControl`                     |
-| Any number of options                                  | [`CheckboxGroup`](./checkbox-group.md) |
-| One yes-or-no choice                                   | [`Checkbox`](./checkbox.md), [`Switch`](./switch.md) |
-| Switching between views                                | `Tabs`                                 |
+| Need                                                  | Use                                                  |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| More than about five options, or little room          | `Select`                                             |
+| Two to five short options shown as one joined control | `SegmentedControl`                                   |
+| Any number of options                                 | [`CheckboxGroup`](./checkbox-group.md)               |
+| One yes-or-no choice                                  | [`Checkbox`](./checkbox.md), [`Switch`](./switch.md) |
+| Switching between views                               | `Tabs`                                               |
 
 ## Anatomy
 
@@ -24,20 +24,20 @@ Use something else when:
 element and the label names the group. It has the field parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part             | `data-ui`                      | Element                | Notes                                                  |
-| ---------------- | ------------------------------ | ---------------------- | ------------------------------------------------------ |
-| Root             | `radio-group`                  | group element          | The target element. Takes `class`.                     |
-| Control          | `radio-group.control`          | `<div>`                | Holds the items.                                       |
-| Group            | `radio-group.group`            | `<div>`                | One per option group.                                  |
-| Group label      | `radio-group.group-label`      | `<div>`                |                                                        |
+| Part             | `data-ui`                      | Element                | Notes                                                    |
+| ---------------- | ------------------------------ | ---------------------- | -------------------------------------------------------- |
+| Root             | `radio-group`                  | group element          | The target element. Takes `class`.                       |
+| Control          | `radio-group.control`          | `<div>`                | Holds the items.                                         |
+| Group            | `radio-group.group`            | `<div>`                | One per option group.                                    |
+| Group label      | `radio-group.group-label`      | `<div>`                |                                                          |
 | Item             | `radio-group.item`             | `<label>`              | One option: radio and text. The whole item is pressable. |
-| Input            | `radio-group.input`            | `<input type="radio">` | Invisible, one per item.                               |
-| Radio            | `radio-group.radio`            | `<span>`               | The drawn circle.                                      |
-| Indicator        | `radio-group.indicator`        | `<span>`               | The dot of the chosen option.                          |
-| Item icon        | `radio-group.item-icon`        | icon                   | The option's `icon`, between the radio and the label.  |
-| Item label       | `radio-group.item-label`       | `<span>`               | The option's `label`.                                  |
-| Item description | `radio-group.item-description` | `<span>`               | The option's `description`.                            |
-| Form input       | —                              | `<input hidden>`       | Only with a `name`. Carries the value.                 |
+| Input            | `radio-group.input`            | `<input type="radio">` | Invisible, one per item.                                 |
+| Radio            | `radio-group.radio`            | `<span>`               | The drawn circle.                                        |
+| Indicator        | `radio-group.indicator`        | `<span>`               | The dot of the chosen option.                            |
+| Item icon        | `radio-group.item-icon`        | icon                   | The option's `icon`, between the radio and the label.    |
+| Item label       | `radio-group.item-label`       | `<span>`               | The option's `label`.                                    |
+| Item description | `radio-group.item-description` | `<span>`               | The option's `description`.                              |
+| Form input       | —                              | `<input hidden>`       | Only with a `name`. Carries the value.                   |
 
 There is no standalone `Radio` component: one radio button on its own has
 no use.
@@ -65,36 +65,36 @@ Not taken: `placeholder`, `icon`, `leading`, `trailing`.
 
 **Its own:**
 
-| Prop           | Type                                         | Default        | Notes                                                            |
-| -------------- | -------------------------------------------- | -------------- | ---------------------------------------------------------------- |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]` | required       | Option contract.                                                 |
-| `value`        | `V \| null`                                  | `null`         | Bindable. `null` is "nothing chosen". `undefined` is read as `null`. |
-| `defaultValue` | `V \| null`                                  | initial value  | Reset target.                                                    |
-| `orientation`  | `Orientation`                                | `"vertical"`   | A column, or a row that wraps.                                   |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `item`, `input`, `radio`, `indicator`, `itemIcon`, `itemLabel`, `itemDescription` | — | |
-| `ref`          | `HTMLElement \| null`                        | `null`         | Bindable. The group element.                                     |
+| Prop           | Type                                                                                                                                                                             | Default       | Notes                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`                                                                                                                                     | required      | Option contract.                                                     |
+| `value`        | `V \| null`                                                                                                                                                                      | `null`        | Bindable. `null` is "nothing chosen". `undefined` is read as `null`. |
+| `defaultValue` | `V \| null`                                                                                                                                                                      | initial value | Reset target.                                                        |
+| `orientation`  | `Orientation`                                                                                                                                                                    | `"vertical"`  | A column, or a row that wraps.                                       |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `item`, `input`, `radio`, `indicator`, `itemIcon`, `itemLabel`, `itemDescription` | —             |                                                                      |
+| `ref`          | `HTMLElement \| null`                                                                                                                                                            | `null`        | Bindable. The group element.                                         |
 
 ### Snippets
 
-| Snippet  | Argument                          | Replaces                                                              |
-| -------- | --------------------------------- | --------------------------------------------------------------------- |
-| `option` | `{ option, selected, disabled }`  | The content beside the radio. The item, its input and its radio stay. |
+| Snippet  | Argument                         | Replaces                                                              |
+| -------- | -------------------------------- | --------------------------------------------------------------------- |
+| `option` | `{ option, selected, disabled }` | The content beside the radio. The item, its input and its radio stay. |
 
 Most groups need no snippet: an option's `label`, `description` and `icon`
 are rendered by default.
 
 ### Callbacks
 
-| Callback        | Arguments              | Notes                                                    |
-| --------------- | ---------------------- | -------------------------------------------------------- |
-| `onvaluechange` | `(value, { option })`  | `option` is the one chosen.                              |
-| `onvaluecommit` | `(value, { option })`  | Fires together with the change.                          |
+| Callback        | Arguments             | Notes                           |
+| --------------- | --------------------- | ------------------------------- |
+| `onvaluechange` | `(value, { option })` | `option` is the one chosen.     |
+| `onvaluecommit` | `(value, { option })` | Fires together with the change. |
 
 ### Exported methods
 
-| Method    | Notes                                                             |
-| --------- | ----------------------------------------------------------------- |
-| `focus()` | Focuses the chosen option, or else the first enabled one.         |
+| Method    | Notes                                                     |
+| --------- | --------------------------------------------------------- |
+| `focus()` | Focuses the chosen option, or else the first enabled one. |
 
 ## Behavior
 
@@ -146,14 +146,14 @@ Follows the ARIA radio group pattern. The group is one tab stop
 ([collection engine](../engines/collection.md#navigation): roving tab stop,
 selection follows focus, wraps).
 
-| Key                         | Action                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `Tab`                       | Into the group: to the chosen option, or the first enabled one when none is chosen. Then out.  |
-| `Shift+Tab`                 | Into the group: to the chosen option, or the last enabled one when none is chosen. Then out.   |
-| `ArrowDown`, `ArrowRight`   | Moves to the next enabled option and chooses it. Wraps from last to first.                     |
-| `ArrowUp`, `ArrowLeft`      | Moves to the previous enabled option and chooses it. Wraps from first to last.                 |
-| `Home`, `End`               | Moves to the first or last enabled option and chooses it.                                      |
-| `Space`                     | Chooses the focused option, if it is not already chosen.                                       |
+| Key                       | Action                                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `Tab`                     | Into the group: to the chosen option, or the first enabled one when none is chosen. Then out. |
+| `Shift+Tab`               | Into the group: to the chosen option, or the last enabled one when none is chosen. Then out.  |
+| `ArrowDown`, `ArrowRight` | Moves to the next enabled option and chooses it. Wraps from last to first.                    |
+| `ArrowUp`, `ArrowLeft`    | Moves to the previous enabled option and chooses it. Wraps from first to last.                |
+| `Home`, `End`             | Moves to the first or last enabled option and chooses it.                                     |
+| `Space`                   | Chooses the focused option, if it is not already chosen.                                      |
 
 - All four arrow keys work in both orientations, as the pattern specifies.
 - Tabbing into a group with nothing chosen does not choose anything.
@@ -246,7 +246,8 @@ items).
 <!-- Custom content beside the radio, inline -->
 <RadioGroup label="Plan" options={plans} bind:value={plan}>
   {#snippet option({ option, checked })}
-    <strong>{option.label}</strong> {option.price}
+    <strong>{option.label}</strong>
+    {option.price}
     {#if checked}<Badge tone="accent">Current</Badge>{/if}
   {/snippet}
 </RadioGroup>
@@ -312,6 +313,6 @@ items).
 
 ## Open questions
 
-| #   | Question                                                                                           | Leaning                                                                                     |
-| --- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| #   | Question                                                                                             | Leaning                                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | RG1 | Should there be a `variant` that draws each option as a bordered card (plan pickers, large choices)? | Not in 1.0. The `item` part and the `option` snippet already allow it; add the variant when a second project builds the same thing. |

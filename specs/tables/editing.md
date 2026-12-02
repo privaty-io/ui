@@ -1,6 +1,6 @@
 # Row editing
 
-Status: In review · Tier 1.0 · Phase 3 (delete), Phase 4 (create and edit)
+Status: Approved · Tier 1.0 · Phase 3 (delete), Phase 4 (create and edit)
 · v0: exists, built directly on SvelteKit remote forms
 
 ## Purpose
@@ -19,10 +19,10 @@ package's: each editor session has one
 There are two ways to give a table its saving, and the table does not care
 which made the controller:
 
-| Way                         | The page gives                                              | The controller                                                    |
-| --------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Functions** (the simple path) | `oncreate` and `onupdate`: plain async functions that call the API. | Made by the table, with the forms package's [`createForm`](../forms/submission.md). |
-| **A form per session**      | `editorForm`: a function returning a `FormController`.      | Made by the page, with `createForm` or, in a SvelteKit app, with [`remoteForm`](../forms/sveltekit.md) from `@privaty/ui-forms/sveltekit`. |
+| Way                             | The page gives                                                      | The controller                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Functions** (the simple path) | `oncreate` and `onupdate`: plain async functions that call the API. | Made by the table, with the forms package's [`createForm`](../forms/submission.md).                                                        |
+| **A form per session**          | `editorForm`: a function returning a `FormController`.              | Made by the page, with `createForm` or, in a SvelteKit app, with [`remoteForm`](../forms/sveltekit.md) from `@privaty/ui-forms/sveltekit`. |
 
 This package imports only the forms package's main entry. It never imports
 `@privaty/ui-forms/sveltekit`, and so has no dependency on SvelteKit; a
@@ -30,26 +30,23 @@ controller made there reaches the table through `editorForm`.
 
 Use something else when:
 
-| Need                                                        | Use                                                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------------- |
-| A form with more fields than the table has columns           | A [`Dialog`](../core/components/dialog.md) or a page with a `Form`, opened from a row action |
-| Changing one value per row with no save step (a switch)      | A control in the column's `cell` snippet, saving from its callback  |
-| Editing many rows at once, spreadsheet style                 | Not supported ([scope](README.md#scope))                            |
+| Need                                                    | Use                                                                                          |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A form with more fields than the table has columns      | A [`Dialog`](../core/components/dialog.md) or a page with a `Form`, opened from a row action |
+| Changing one value per row with no save step (a switch) | A control in the column's `cell` snippet, saving from its callback                           |
+| Editing many rows at once, spreadsheet style            | Not supported ([scope](README.md#scope))                                                     |
 
 ## API
 
 ### Types
 
 ```ts
-type TableEditing =
-  | null
-  | { mode: "create" }
-  | { mode: "edit"; key: Key };
+type TableEditing = null | { mode: "create" } | { mode: "edit"; key: Key };
 
 type TableEditingChangeReason =
-  | "start"        // the Add or an Edit action
-  | "cancel"       // the Cancel action
-  | "success"      // a save succeeded
+  | "start" // the Add or an Edit action
+  | "cancel" // the Cancel action
+  | "success" // a save succeeded
   | "unavailable"; // the table could not honour the value, or the row left
 
 /** The values of an editor session: one entry per editable column's field. */
@@ -112,27 +109,27 @@ while the table's editor labels are hidden, for the reason given under
 
 ### Props on `Table`
 
-| Prop                   | Type                                               | Default             | Notes                                                                                         |
-| ---------------------- | -------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
-| `editing`              | `TableEditing`                                     | `null`              | Bindable. The open editor.                                                                    |
-| `editorSchema`         | a Standard Schema                                  | —                   | Checks an editor's values in the browser before saving. Used with `oncreate` and `onupdate`. Optional: without it the API's answer is the only validation. |
-| `editorForm`           | `(row: Row \| undefined) => FormController`        | —                   | The other way: supplies the session's form. Called once per session, with the row, or with `undefined` for a new row. |
-| `creatable`            | `boolean`                                          | `oncreate` or `editorForm` is given | Rows can be created.                                                          |
-| `editable`             | `boolean`                                          | `onupdate` or `editorForm` is given | Rows can be edited.                                                           |
-| `editorLabelPlacement` | core's `LabelPlacement`                            | `"floating"`        | How editor controls show their label. See [Labels and required columns](#labels-and-required-columns). |
-| `saveEnabledWhen`      | the forms package's `SubmitButtonEnabledWhen`      | as `SubmitButton`   | The gate of the save action ([`SubmitButton`](../forms/components/submit-button.md#the-gate)). |
-| `confirmDelete`        | `boolean \| TableDeleteConfirmation \| ((row: Row) => TableDeleteConfirmation)` | `true` | Ask before deleting, and optionally require a typed phrase. See [Deleting](#deleting). |
+| Prop                   | Type                                                                            | Default                             | Notes                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editing`              | `TableEditing`                                                                  | `null`                              | Bindable. The open editor.                                                                                                                                 |
+| `editorSchema`         | a Standard Schema                                                               | —                                   | Checks an editor's values in the browser before saving. Used with `oncreate` and `onupdate`. Optional: without it the API's answer is the only validation. |
+| `editorForm`           | `(row: Row \| undefined) => FormController`                                     | —                                   | The other way: supplies the session's form. Called once per session, with the row, or with `undefined` for a new row.                                      |
+| `creatable`            | `boolean`                                                                       | `oncreate` or `editorForm` is given | Rows can be created.                                                                                                                                       |
+| `editable`             | `boolean`                                                                       | `onupdate` or `editorForm` is given | Rows can be edited.                                                                                                                                        |
+| `editorLabelPlacement` | core's `LabelPlacement`                                                         | `"floating"`                        | How editor controls show their label. See [Labels and required columns](#labels-and-required-columns).                                                     |
+| `saveEnabledWhen`      | the forms package's `SubmitButtonEnabledWhen`                                   | as `SubmitButton`                   | The gate of the save action ([`SubmitButton`](../forms/components/submit-button.md#the-gate)).                                                             |
+| `confirmDelete`        | `boolean \| TableDeleteConfirmation \| ((row: Row) => TableDeleteConfirmation)` | `true`                              | Ask before deleting, and optionally require a typed phrase. See [Deleting](#deleting).                                                                     |
 
 ### Handlers on `Table`
 
 Plain functions the page writes. Each may return a promise; the table
 waits for it.
 
-| Handler    | Arguments                    | Notes                                                                                              |
-| ---------- | ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| `oncreate` | `(values)`                   | Saves a new row. Makes rows creatable. Resolving means saved; throwing or rejecting means not.     |
-| `onupdate` | `(values, { row, key })`     | Saves an edited row. Makes rows editable. The same rule.                                           |
-| `ondelete` | `(row)`                      | Deletes a row. Makes rows deletable. See [Deleting](#deleting).                                    |
+| Handler    | Arguments                | Notes                                                                                          |
+| ---------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `oncreate` | `(values)`               | Saves a new row. Makes rows creatable. Resolving means saved; throwing or rejecting means not. |
+| `onupdate` | `(values, { row, key })` | Saves an edited row. Makes rows editable. The same rule.                                       |
+| `ondelete` | `(row)`                  | Deletes a row. Makes rows deletable. See [Deleting](#deleting).                                |
 
 `values` is a `TableEditorValues`: the editable columns' fields by their
 form paths, with the values the controls hold (a number is a number, a
@@ -140,15 +137,15 @@ date an ISO string).
 
 ### Callbacks on `Table`
 
-| Callback          | Arguments                                         | Notes                                                |
-| ----------------- | ------------------------------------------------- | ---------------------------------------------------- |
-| `oneditingchange` | `(editing, { reason: TableEditingChangeReason })` | After the table wrote `editing`.                     |
+| Callback          | Arguments                                         | Notes                            |
+| ----------------- | ------------------------------------------------- | -------------------------------- |
+| `oneditingchange` | `(editing, { reason: TableEditingChangeReason })` | After the table wrote `editing`. |
 
 ### Snippets on `Table`
 
-| Snippet       | Arguments                 | Notes                                                                                                   |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `formContent` | `({ form, row, mode })`   | Rendered inside the session's form element, in the actions cell. For what a form needs that no column shows, such as the forms package's `HiddenInput`s. |
+| Snippet       | Arguments               | Notes                                                                                                                                                    |
+| ------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formContent` | `({ form, row, mode })` | Rendered inside the session's form element, in the actions cell. For what a form needs that no column shows, such as the forms package's `HiddenInput`s. |
 
 ### Props on `Column`
 
@@ -160,11 +157,11 @@ snippet; its presence makes the column editable), `required`,
 
 ### What turns editing on
 
-| The table shows                                   | When                                                         |
-| ------------------------------------------------- | ------------------------------------------------------------ |
+| The table shows                                   | When                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------- |
 | An Add action in the header of the actions column | `creatable`: by default, `oncreate` or `editorForm` is given. |
 | An Edit action on each row                        | `editable`: by default, `onupdate` or `editorForm` is given.  |
-| A Delete action on each row                       | `ondelete` is given.                                         |
+| A Delete action on each row                       | `ondelete` is given.                                          |
 
 - `creatable` and `editable` exist so that a table with `editorForm` can
   offer only one of the two, and so that a page can switch an action off
@@ -189,17 +186,17 @@ action, a bound variable, or the [controller](controller.md).
    the table sets `editing` to `null` (`reason: "unavailable"`).
 2. **The session's values** are worked out from the columns:
 
-   | Editor  | Value of each editable column's field                                          |
-   | ------- | ------------------------------------------------------------------------------ |
-   | Create  | The column's `createValue`; empty without one.                                 |
-   | Edit    | The column's `editValue(row)`; without one, its accessor's value for the row.  |
+   | Editor | Value of each editable column's field                                         |
+   | ------ | ----------------------------------------------------------------------------- |
+   | Create | The column's `createValue`; empty without one.                                |
+   | Edit   | The column's `editValue(row)`; without one, its accessor's value for the row. |
 
 3. **A session starts** with one `FormController`:
 
-   | Way            | The controller                                                                                             |
-   | -------------- | ---------------------------------------------------------------------------------------------------------- |
-   | Functions      | The table calls the forms package's [`createForm`](../forms/submission.md) with those values as `initialValues`, `editorSchema` as `schema`, and a `submit` that calls `oncreate(values)` or `onupdate(values, { row, key })`. It passes no `mapError`, so the project's configured `form.mapError` applies: by default the [built-in mapper](../forms/submission.md#the-built-in-mapper) for problem-details responses. |
-   | `editorForm`   | The table calls `editorForm(row)` (`editorForm(undefined)` for a new row), then seeds the columns' fields with [`form.reset(values)`](../forms/controller.md#actions), so a form that was used before starts clean. Fields the columns do not cover keep the initial values the page created the controller with. |
+   | Way          | The controller                                                                                                                                                                                                                                                                                                                                                                                                           |
+   | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | Functions    | The table calls the forms package's [`createForm`](../forms/submission.md) with those values as `initialValues`, `editorSchema` as `schema`, and a `submit` that calls `oncreate(values)` or `onupdate(values, { row, key })`. It passes no `mapError`, so the project's configured `form.mapError` applies: by default the [built-in mapper](../forms/submission.md#the-built-in-mapper) for problem-details responses. |
+   | `editorForm` | The table calls `editorForm(row)` (`editorForm(undefined)` for a new row), then seeds the columns' fields with [`form.reset(values)`](../forms/controller.md#actions), so a form that was used before starts clean. Fields the columns do not cover keep the initial values the page created the controller with.                                                                                                        |
 
 4. **The editor row renders.** Create: a row at the top of the body, above
    the first row, whatever the order and the page. Edit: in place of the
@@ -226,11 +223,11 @@ One editor is open at a time per table.
 - The detail toggle of an edited row keeps working.
 - The actions cell holds the session's form element and three actions:
 
-  | Action | Control                                                        | Effect                                             |
-  | ------ | -------------------------------------------------------------- | -------------------------------------------------- |
+  | Action | Control                                                                                                                                                                  | Effect                                                                                                        |
+  | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
   | Save   | Core [`IconButton`](../core/components/icon-button.md), `type="submit"`, the `check` icon. Named `labels.table.add` in a create row, `labels.table.save` in an edit row. | Starts a [submit attempt](../forms/validation.md#submit-attempt). Gated as below; `loading` while submitting. |
-  | Reset  | `IconButton`, `type="reset"`, the `reset` icon, `labels.table.reset`. | Returns the editors to the values the session started from. Disabled while there is nothing to reset. |
-  | Cancel | `IconButton`, the `close` icon, `labels.table.cancel`.         | Closes the editor (`reason: "cancel"`).            |
+  | Reset  | `IconButton`, `type="reset"`, the `reset` icon, `labels.table.reset`.                                                                                                    | Returns the editors to the values the session started from. Disabled while there is nothing to reset.         |
+  | Cancel | `IconButton`, the `close` icon, `labels.table.cancel`.                                                                                                                   | Closes the editor (`reason: "cancel"`).                                                                       |
 
 - **The gate of Save** is the forms `SubmitButton`'s, applied to this
   button: it is disabled while the session's
@@ -279,10 +276,10 @@ What follows from that:
 
 **Values that no column shows.**
 
-| Way            | How                                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| Functions      | The handler adds them: `onupdate={(values, { row }) => api.update(row.id, { ...values, version: row.version })}`. The row and its key arrive with every call, so no id field is needed. |
-| `editorForm`   | They are part of the form the page made. With `createForm`: entries of its `initialValues`. With a remote form, which sends what is in its element: the forms package's [`HiddenInput`](../forms/components/hidden-input.md), rendered through `formContent` (the row's id is the usual one). |
+| Way          | How                                                                                                                                                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Functions    | The handler adds them: `onupdate={(values, { row }) => api.update(row.id, { ...values, version: row.version })}`. The row and its key arrive with every call, so no id field is needed.                                                                                                       |
+| `editorForm` | They are part of the form the page made. With `createForm`: entries of its `initialValues`. With a remote form, which sends what is in its element: the forms package's [`HiddenInput`](../forms/components/hidden-input.md), rendered through `formContent` (the row's id is the usual one). |
 
 The table renders no hidden inputs for the page's values. It renders them
 for one thing only, which is its own: the key member of each entry of a
@@ -296,7 +293,10 @@ for a controller from either forms entry: with `createForm` a
 `HiddenInput` simply sets the value, so one code path serves both.
 
 ```svelte
-<Table rows={products} editorForm={(row) => remoteForm(row ? updateProduct.for(row.id) : createProduct)}>
+<Table
+  rows={products}
+  editorForm={(row) => remoteForm(row ? updateProduct.for(row.id) : createProduct)}
+>
   {#snippet formContent({ row })}
     {#if row}<HiddenInput name="id" value={row.id} />{/if}
   {/snippet}
@@ -316,10 +316,10 @@ must be filled in.
   [`setFieldContext`](../core/engines/field.md#fieldset). The prop takes
   any of core's placements; two of them suit a row:
 
-  | `editorLabelPlacement` | Where the name shows                                             | Row height                                              |
-  | ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------- |
+  | `editorLabelPlacement` | Where the name shows                                                                                         | Row height                                              |
+  | ---------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
   | `"floating"` (default) | Inside each control's box, with the marker ([D11](../README.md#decisions-so-far)), and in the column header. | Taller than a display row: the floating control height. |
-  | `"hidden"`             | In the column header only. The control's label is visually hidden. | The same as a display row.                            |
+  | `"hidden"`             | In the column header only. The control's label is visually hidden.                                           | The same as a display row.                              |
 
   Floating is the default because of big tables: when a row near the
   bottom is edited, the column headers can be far away or out of sight,
@@ -333,6 +333,7 @@ must be filled in.
   A control can still set its own `labelPlacement`. Controls without a
   box fall back as the
   [conventions](../conventions.md#label-placement) say.
+
 - **Checkboxes and switches.** Inline controls do not take an ambient
   label placement: core gives them their label beside the box whatever
   surrounds them ([field engine](../core/engines/field.md#label-placement)).
@@ -457,13 +458,14 @@ the `delete` icon and the critical tone.
   confirm action becomes available. The dialog owns the text field, its
   instruction and the comparison; the table only passes the phrase.
 
-  | Given                                                                  | The phrase to type                          |
-  | ---------------------------------------------------------------------- | ------------------------------------------- |
-  | `confirmDelete={{ confirmPhrase: "delete" }}`                          | The same word for every row.                |
-  | `confirmDelete={(row) => ({ confirmPhrase: row.name })}`               | Something of the row, such as its name.     |
-  | `true`, or a confirmation without `confirmPhrase`                      | None: one press on the confirm action.      |
+  | Given                                                    | The phrase to type                      |
+  | -------------------------------------------------------- | --------------------------------------- |
+  | `confirmDelete={{ confirmPhrase: "delete" }}`            | The same word for every row.            |
+  | `confirmDelete={(row) => ({ confirmPhrase: row.name })}` | Something of the row, such as its name. |
+  | `true`, or a confirmation without `confirmPhrase`        | None: one press on the confirm action.  |
 
   An empty `confirmPhrase` is treated as none.
+
 - **Without** (`confirmDelete={false}`): the action calls `ondelete(row)`
   directly and is loading until a returned promise settles.
 - While a row's delete is in flight, its actions are disabled, and a
@@ -689,9 +691,9 @@ start.
 
 ## Open questions
 
-| #    | Question                                                                                                              | Leaning                                                                                                                              |
-| ---- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| TA16 | Should switching or cancelling an editor with unsaved edits ask first?                                                 | No, as in v0. Revisit when the forms package has `UnsavedChanges`.                                                                   |
-| TA17 | Should `Escape` in an editor row cancel it?                                                                            | Not in 1.0. Losing a draft to a stray key is worse than pressing Cancel. Possibly later, for a pristine draft only.                  |
+| #    | Question                                                                                                                         | Leaning                                                                                                                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TA16 | Should switching or cancelling an editor with unsaved edits ask first?                                                           | No, as in v0. Revisit when the forms package has `UnsavedChanges`.                                                                                                       |
+| TA17 | Should `Escape` in an editor row cancel it?                                                                                      | Not in 1.0. Losing a draft to a stray key is worse than pressing Cancel. Possibly later, for a pristine draft only.                                                      |
 | TA18 | The values a handler receives are typed loosely (`Record<string, unknown>`), because columns are declared in markup. Acceptable? | Yes. The handler narrows them where it calls the API, whose client is typed. `editorForm` with a typed `createForm` is there for a page that wants the types end to end. |
-| TA30 | Should `editable` and `ondelete`'s availability also be decidable per row (a function of the row)?                      | Not in 1.0. Rows a user may not change are rare enough to wait for a real case; the `actions` snippet covers them meanwhile.         |
+| TA30 | Should `editable` and `ondelete`'s availability also be decidable per row (a function of the row)?                               | Not in 1.0. Rows a user may not change are rare enough to wait for a real case; the `actions` snippet covers them meanwhile.                                             |

@@ -1,6 +1,6 @@
 # MonthPicker
 
-Status: In review · Tier 1.0 · Phase 5 · v0: the `MonthPicker` panel (now
+Status: Approved · Tier 1.0 · Phase 5 · v0: the `MonthPicker` panel (now
 `Calendar` in `month` mode) and forms `MonthPickerInput`, rebuilt as one
 core field
 
@@ -16,12 +16,12 @@ lists the differences; everything else is as written there and in
 
 Use something else when:
 
-| Need                                  | Use                                                    |
-| ------------------------------------- | ------------------------------------------------------ |
-| A specific day                        | [`DatePicker`](./date-picker.md)                       |
-| A month grid that is always visible   | [`Calendar`](./calendar.md) with `mode="month"`        |
-| A month with no year (a birthday)     | `Select` with the month names                          |
-| A year only                           | `YearPicker` (later), or `NumberInput`                 |
+| Need                                | Use                                             |
+| ----------------------------------- | ----------------------------------------------- |
+| A specific day                      | [`DatePicker`](./date-picker.md)                |
+| A month grid that is always visible | [`Calendar`](./calendar.md) with `mode="month"` |
+| A month with no year (a birthday)   | `Select` with the month names                   |
+| A year only                         | `YearPicker` (later), or `NumberInput`          |
 
 ## Anatomy
 
@@ -29,22 +29,22 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`                   | Element                    | Notes                                                              |
-| ------------ | --------------------------- | -------------------------- | ------------------------------------------------------------------ |
-| Root         | `month-picker`              | `<div>`                    | The field wrapper. Takes `class`.                                  |
-| Control      | `month-picker.control`      | `<div>`                    | The box.                                                           |
-| Leading      | `month-picker.leading`      | wrapper                    | The `icon` or `leading` content.                                   |
-| Input        | `month-picker.input`        | `<div role="group">`       | Holds the two segments. The target element.                        |
+| Part         | `data-ui`                   | Element                    | Notes                                                                                                                    |
+| ------------ | --------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Root         | `month-picker`              | `<div>`                    | The field wrapper. Takes `class`.                                                                                        |
+| Control      | `month-picker.control`      | `<div>`                    | The box.                                                                                                                 |
+| Leading      | `month-picker.leading`      | wrapper                    | The `icon` or `leading` content.                                                                                         |
+| Input        | `month-picker.input`        | `<div role="group">`       | Holds the two segments. The target element.                                                                              |
 | Segment      | `month-picker.segment`      | `<span role="spinbutton">` | Two: `month` and `year` (`data-segment`). Editable, as in [`DateInput`](./date-input.md#segments-are-editable-elements). |
-| Literal      | `month-picker.literal`      | `<span>`                   | The separator between the segments. Hidden from assistive technology. |
-| Trailing     | `month-picker.trailing`     | wrapper                    | The `trailing` content.                                            |
-| Clear        | `month-picker.clear`        | `<button>`                 | Only when clearable and a segment is filled. Not a tab stop.       |
-| Button       | `month-picker.button`       | `<button>`                 | The calendar button at the end of the box. Opens and closes the popup. A tab stop. |
-| Popup        | `month-picker.popup`        | `<div>`                    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar` in `month` mode. |
-| Footer       | `month-picker.footer`       | `<div>`                    | Only with `todayButton`, the `footer` snippet, or in the sheet when clearable. |
-| Today        | `month-picker.today`        | `<button>`                 | Only with `todayButton`. The "This month" action.                  |
-| Clear action | `month-picker.clear-action` | `<button>`                 | Sheet presentation only, when clearable and a value is set.        |
-| Form input   | —                           | `<input hidden>`           | Only when `name` is given.                                         |
+| Literal      | `month-picker.literal`      | `<span>`                   | The separator between the segments. Hidden from assistive technology.                                                    |
+| Trailing     | `month-picker.trailing`     | wrapper                    | The `trailing` content.                                                                                                  |
+| Clear        | `month-picker.clear`        | `<button>`                 | Only when clearable and a segment is filled. Not a tab stop.                                                             |
+| Button       | `month-picker.button`       | `<button>`                 | The calendar button at the end of the box. Opens and closes the popup. A tab stop.                                       |
+| Popup        | `month-picker.popup`        | `<div>`                    | Top layer. Anchored panel, or the content of a bottom sheet. Holds a `Calendar` in `month` mode.                         |
+| Footer       | `month-picker.footer`       | `<div>`                    | Only with `todayButton`, the `footer` snippet, or in the sheet when clearable.                                           |
+| Today        | `month-picker.today`        | `<button>`                 | Only with `todayButton`. The "This month" action.                                                                        |
+| Clear action | `month-picker.clear-action` | `<button>`                 | Sheet presentation only, when clearable and a value is set.                                                              |
+| Form input   | —                           | `<input hidden>`           | Only when `name` is given.                                                                                               |
 
 The grid inside the popup is a real [`Calendar`](./calendar.md) and keeps
 its own `calendar.…` parts. In the sheet presentation the chrome (backdrop,
@@ -77,17 +77,17 @@ Rest props go to the input group (`month-picker.input`).
 
 **Its own:**
 
-| Prop             | Type                         | Default       | Notes                                                                                 |
-| ---------------- | ---------------------------- | ------------- | ------------------------------------------------------------------------------------- |
-| `value`          | `IsoMonth \| null`           | `null`        | Bindable. `null` until both segments are filled.                                      |
-| `defaultValue`   | `IsoMonth \| null`           | initial value | Reset target.                                                                         |
-| `min`            | `IsoMonth`                   | —             | Inclusive.                                                                            |
-| `max`            | `IsoMonth`                   | —             | Inclusive.                                                                            |
-| `isDateDisabled` | `(date: IsoDate) => boolean` | —             | Asked about the first day of a month; rules out the whole month ([calendar engine](../engines/calendar.md#disabled-dates)). |
-| `clearable`      | `boolean`                    | `!required`   |                                                                                       |
-| `visibleMonth`   | `IsoMonth`                   | from the value, else today | Bindable. Its year is the year the popup shows.                          |
-| `today`          | `IsoDate`                    | the current date | Which month is marked as current.                                                  |
-| `todayButton`    | `boolean`                    | `false`       | Adds a "This month" action under the grid.                                            |
+| Prop             | Type                         | Default                    | Notes                                                                                                                       |
+| ---------------- | ---------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | `IsoMonth \| null`           | `null`                     | Bindable. `null` until both segments are filled.                                                                            |
+| `defaultValue`   | `IsoMonth \| null`           | initial value              | Reset target.                                                                                                               |
+| `min`            | `IsoMonth`                   | —                          | Inclusive.                                                                                                                  |
+| `max`            | `IsoMonth`                   | —                          | Inclusive.                                                                                                                  |
+| `isDateDisabled` | `(date: IsoDate) => boolean` | —                          | Asked about the first day of a month; rules out the whole month ([calendar engine](../engines/calendar.md#disabled-dates)). |
+| `clearable`      | `boolean`                    | `!required`                |                                                                                                                             |
+| `visibleMonth`   | `IsoMonth`                   | from the value, else today | Bindable. Its year is the year the popup shows.                                                                             |
+| `today`          | `IsoDate`                    | the current date           | Which month is marked as current.                                                                                           |
+| `todayButton`    | `boolean`                    | `false`                    | Adds a "This month" action under the grid.                                                                                  |
 
 ### Snippets
 
@@ -160,38 +160,38 @@ date picker dialog pattern with the grid keys of `Calendar`'s `month` mode.
 
 **In the field** (focus on a segment)
 
-| Key                         | Action                                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| Digits                      | Fill the segment; move to the next when it is complete. The month is complete after two digits or a first digit of 2 to 9; the year after four digits. Focus never leaves the control this way. |
-| `ArrowUp`, `ArrowDown`      | Increase or decrease the segment by one. The month wraps (12 to 1) without changing the year. |
-| `PageUp`, `PageDown`        | Larger steps: 3 months, 10 years.                                                      |
-| `Home`, `End`               | The segment's lowest or highest value.                                                 |
-| `ArrowLeft`, `ArrowRight`   | Previous or next segment. Stops at the ends.                                           |
-| Separator characters        | Next segment, when the current one has content.                                        |
-| `Backspace`                 | Removes the last digit; on an empty segment, moves to the previous one.                |
-| `Delete`                    | Empties the segment.                                                                   |
-| Paste shortcut              | Replaces the whole month.                                                              |
-| `Alt+ArrowDown`             | Opens the popup and moves focus to the selected month, else the current one.           |
-| `Enter`                     | Commits the value, then submits the owning form.                                       |
-| `Tab`, `Shift+Tab`          | The segments are one tab stop and the calendar button is the next; then out of the control. |
+| Key                       | Action                                                                                                                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Digits                    | Fill the segment; move to the next when it is complete. The month is complete after two digits or a first digit of 2 to 9; the year after four digits. Focus never leaves the control this way. |
+| `ArrowUp`, `ArrowDown`    | Increase or decrease the segment by one. The month wraps (12 to 1) without changing the year.                                                                                                   |
+| `PageUp`, `PageDown`      | Larger steps: 3 months, 10 years.                                                                                                                                                               |
+| `Home`, `End`             | The segment's lowest or highest value.                                                                                                                                                          |
+| `ArrowLeft`, `ArrowRight` | Previous or next segment. Stops at the ends.                                                                                                                                                    |
+| Separator characters      | Next segment, when the current one has content.                                                                                                                                                 |
+| `Backspace`               | Removes the last digit; on an empty segment, moves to the previous one.                                                                                                                         |
+| `Delete`                  | Empties the segment.                                                                                                                                                                            |
+| Paste shortcut            | Replaces the whole month.                                                                                                                                                                       |
+| `Alt+ArrowDown`           | Opens the popup and moves focus to the selected month, else the current one.                                                                                                                    |
+| `Enter`                   | Commits the value, then submits the owning form.                                                                                                                                                |
+| `Tab`, `Shift+Tab`        | The segments are one tab stop and the calendar button is the next; then out of the control.                                                                                                     |
 
 **On the calendar button**
 
-| Key                 | Action                                                              |
-| ------------------- | ------------------------------------------------------------------- |
-| `Enter`, `Space`    | Opens the popup and moves focus into the grid; closes it when open. |
+| Key              | Action                                                              |
+| ---------------- | ------------------------------------------------------------------- |
+| `Enter`, `Space` | Opens the popup and moves focus into the grid; closes it when open. |
 
 **In the popup** (focus on a month)
 
-| Key                         | Action                                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| `ArrowLeft`, `ArrowRight`   | Previous or next month, crossing into the neighbouring year at the ends.               |
-| `ArrowUp`, `ArrowDown`      | Three months back or forward (one row).                                                |
-| `Home`, `End`               | January or December of the year on display.                                            |
-| `PageUp`, `PageDown`        | The same month in the previous or next year.                                           |
-| `Enter`, `Space`            | Chooses the focused month and, with `closeOnSelect`, closes.                           |
-| `Escape`, `Alt+ArrowUp`     | Closes without changing the value; focus returns to the field.                         |
-| `Tab`, `Shift+Tab`          | Through previous year, the year select, next year, the grid and the footer. In the popover presentation, moving past either end leaves the popup and closes it; in the sheet it cycles. |
+| Key                       | Action                                                                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ArrowLeft`, `ArrowRight` | Previous or next month, crossing into the neighbouring year at the ends.                                                                                                                |
+| `ArrowUp`, `ArrowDown`    | Three months back or forward (one row).                                                                                                                                                 |
+| `Home`, `End`             | January or December of the year on display.                                                                                                                                             |
+| `PageUp`, `PageDown`      | The same month in the previous or next year.                                                                                                                                            |
+| `Enter`, `Space`          | Chooses the focused month and, with `closeOnSelect`, closes.                                                                                                                            |
+| `Escape`, `Alt+ArrowUp`   | Closes without changing the value; focus returns to the field.                                                                                                                          |
+| `Tab`, `Shift+Tab`        | Through previous year, the year select, next year, the grid and the footer. In the popover presentation, moving past either end leaves the popup and closes it; in the sheet it cycles. |
 
 A move past `min` or `max` lands on the bound.
 
@@ -309,6 +309,6 @@ recipe. The grid is styled by `recipes.calendar`.
 
 ## Open questions
 
-| #   | Question                                                                                   | Leaning                                                                  |
-| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| MP1 | Should the month segment accept typed month names ("mar")?                                 | No. It cannot be made predictable across locales; the popup shows names. |
+| #   | Question                                                   | Leaning                                                                  |
+| --- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| MP1 | Should the month segment accept typed month names ("mar")? | No. It cannot be made predictable across locales; the popup shows names. |

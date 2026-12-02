@@ -1,6 +1,6 @@
 # ResetButton
 
-Status: In review · Tier 1.0 · Phase 3 · v0: `Reset`, reworked
+Status: Approved · Tier 1.0 · Phase 3 · v0: `Reset`, reworked
 
 ## Purpose
 
@@ -10,16 +10,16 @@ there is something to undo.
 
 Use something else when:
 
-| Need                                              | Use                                                         |
-| ------------------------------------------------- | ----------------------------------------------------------- |
-| Leaving the form (closing a dialog, going back)   | A plain `Button` with its own handler. Cancel is not reset. |
-| Clearing one field                                | The control's own clear affordance.                         |
-| Resetting to other values from code               | `form.reset(values)` on the [controller](../controller.md#actions). |
+| Need                                            | Use                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| Leaving the form (closing a dialog, going back) | A plain `Button` with its own handler. Cancel is not reset.         |
+| Clearing one field                              | The control's own clear affordance.                                 |
+| Resetting to other values from code             | `form.reset(values)` on the [controller](../controller.md#actions). |
 
 ## Anatomy
 
-| Part | `data-ui`      | Element    | Notes                                              |
-| ---- | -------------- | ---------- | -------------------------------------------------- |
+| Part | `data-ui`      | Element    | Notes                                                         |
+| ---- | -------------- | ---------- | ------------------------------------------------------------- |
 | Root | `reset-button` | `<button>` | The target element. The root of the core `Button` it renders. |
 
 It wraps exactly one core `Button`: the root carries this component's
@@ -41,11 +41,11 @@ extends `Button`'s.
 Redefined or fixed names: `type` is always `"reset"` and cannot be passed.
 `form` is the controller, not the native attribute.
 
-| Prop       | Type             | Default              | Notes                                                                       |
-| ---------- | ---------------- | -------------------- | --------------------------------------------------------------------------- |
-| `form`     | `FormController \| null` | the surrounding form | Needed only when the button is rendered outside its `Form`. `null`: no form at the moment; the button is disabled, without a warning. |
-| `disabled` | `boolean`        | `false`              | Disables it in addition to "nothing to reset".                              |
-| `children` | `Snippet`        | `labels.resetButton.label` | The label.                                                            |
+| Prop       | Type                     | Default                    | Notes                                                                                                                                 |
+| ---------- | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `form`     | `FormController \| null` | the surrounding form       | Needed only when the button is rendered outside its `Form`. `null`: no form at the moment; the button is disabled, without a warning. |
+| `disabled` | `boolean`                | `false`                    | Disables it in addition to "nothing to reset".                                                                                        |
+| `children` | `Snippet`                | `labels.resetButton.label` | The label.                                                                                                                            |
 
 `variant` keeps `Button`'s default, `"secondary"`.
 

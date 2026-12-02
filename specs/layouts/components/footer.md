@@ -1,6 +1,6 @@
 # Footer
 
-Status: In review · Tier 1.0 · Phase L1 · v0: `Footer`, reworked
+Status: Approved · Tier 1.0 · Phase L1 · v0: `Footer`, reworked
 
 ## Purpose
 
@@ -11,19 +11,19 @@ the page's content info landmark.
 
 Use something else when:
 
-| Need                                             | Use                                                       |
-| ------------------------------------------------ | --------------------------------------------------------- |
-| The bar at the top                               | [`Header`](header.md)                                     |
-| The action row at the bottom of a dialog or form | That component's own `footer`                             |
-| A message that needs attention                   | Core `Alert` or `Toast`                                   |
+| Need                                             | Use                           |
+| ------------------------------------------------ | ----------------------------- |
+| The bar at the top                               | [`Header`](header.md)         |
+| The action row at the bottom of a dialog or form | That component's own `footer` |
+| A message that needs attention                   | Core `Alert` or `Toast`       |
 
 ## Anatomy
 
-| Part     | `data-ui`         | Element     | Notes                                            |
-| -------- | ----------------- | ----------- | ------------------------------------------------ |
+| Part     | `data-ui`         | Element     | Notes                                                  |
+| -------- | ----------------- | ----------- | ------------------------------------------------------ |
 | Root     | `footer`          | core `Tile` | The target element. Carries the content info landmark. |
-| Content  | `footer.content`  | `<div>`     | Holds `children`.                                |
-| Trailing | `footer.trailing` | `<div>`     | Docked to the end. Only with the `trailing` snippet. |
+| Content  | `footer.content`  | `<div>`     | Holds `children`.                                      |
+| Trailing | `footer.trailing` | `<div>`     | Docked to the end. Only with the `trailing` snippet.   |
 
 ## API
 
@@ -35,19 +35,19 @@ None.
 
 Rest props go to the tile's element.
 
-| Prop       | Type                  | Default | Notes        |
-| ---------- | --------------------- | ------- | ------------ |
-| `children` | `Snippet`             | —       | The content at the start. |
-| `class`    | `ClassValue`          | —       | Root.        |
-| `classes`  | parts: `content`, `trailing` | — |             |
-| `ref`      | `HTMLElement \| null` | `null`  | Bindable.    |
+| Prop       | Type                         | Default | Notes                     |
+| ---------- | ---------------------------- | ------- | ------------------------- |
+| `children` | `Snippet`                    | —       | The content at the start. |
+| `class`    | `ClassValue`                 | —       | Root.                     |
+| `classes`  | parts: `content`, `trailing` | —       |                           |
+| `ref`      | `HTMLElement \| null`        | `null`  | Bindable.                 |
 
 ### Snippets
 
-| Snippet    | Argument | Notes                                   |
-| ---------- | -------- | --------------------------------------- |
-| `children` | —        | Optional. Content at the start.         |
-| `trailing` | —        | Optional. Content docked to the end.    |
+| Snippet    | Argument | Notes                                |
+| ---------- | -------- | ------------------------------------ |
+| `children` | —        | Optional. Content at the start.      |
+| `trailing` | —        | Optional. Content docked to the end. |
 
 ### Callbacks
 
@@ -120,9 +120,7 @@ recipe.
 
 ```svelte
 <!-- A section's status bar; snippet passed as an attribute -->
-<Footer role="region" aria-label="Cellar status" trailing={syncState}>
-  42 orders · 3 pending
-</Footer>
+<Footer role="region" aria-label="Cellar status" trailing={syncState}>42 orders · 3 pending</Footer>
 ```
 
 ## Decisions

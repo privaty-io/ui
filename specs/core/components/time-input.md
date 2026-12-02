@@ -1,6 +1,6 @@
 # TimeInput
 
-Status: In review · Tier 1.0 · Phase 5 · v0: new
+Status: Approved · Tier 1.0 · Phase 5 · v0: new
 
 ## Purpose
 
@@ -13,12 +13,12 @@ same segmented entry. This spec describes what is specific to time.
 
 Use something else when:
 
-| Need                                        | Use                                              |
-| ------------------------------------------- | ------------------------------------------------ |
-| Typed entry plus a list of times to pick    | [`TimePicker`](./time-picker.md)                 |
-| A date                                      | [`DateInput`](./date-input.md), [`DatePicker`](./date-picker.md) |
-| A date and a time                           | `DateTimePicker` (tier 1.x)                      |
-| A length of time (2 h 30 min)               | `NumberInput`. A time of day is not a duration.  |
+| Need                                     | Use                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| Typed entry plus a list of times to pick | [`TimePicker`](./time-picker.md)                                 |
+| A date                                   | [`DateInput`](./date-input.md), [`DatePicker`](./date-picker.md) |
+| A date and a time                        | `DateTimePicker` (tier 1.x)                                      |
+| A length of time (2 h 30 min)            | `NumberInput`. A time of day is not a duration.                  |
 
 ## Anatomy
 
@@ -26,17 +26,17 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part       | `data-ui`             | Element                    | Notes                                                              |
-| ---------- | --------------------- | -------------------------- | ------------------------------------------------------------------ |
-| Root       | `time-input`          | `<div>`                    | The field wrapper. Takes `class`.                                  |
-| Control    | `time-input.control`  | `<div>`                    | The box.                                                           |
-| Leading    | `time-input.leading`  | wrapper                    | The `icon` or `leading` content.                                   |
-| Input      | `time-input.input`    | `<div role="group">`       | Holds the segments. The target element.                            |
+| Part       | `data-ui`             | Element                    | Notes                                                                                                                                                                                                                        |
+| ---------- | --------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root       | `time-input`          | `<div>`                    | The field wrapper. Takes `class`.                                                                                                                                                                                            |
+| Control    | `time-input.control`  | `<div>`                    | The box.                                                                                                                                                                                                                     |
+| Leading    | `time-input.leading`  | wrapper                    | The `icon` or `leading` content.                                                                                                                                                                                             |
+| Input      | `time-input.input`    | `<div role="group">`       | Holds the segments. The target element.                                                                                                                                                                                      |
 | Segment    | `time-input.segment`  | `<span role="spinbutton">` | One per segment: `hour`, `minute`, `second` (with `granularity="second"`) and `day-period` (with a 12-hour cycle); `data-segment` says which. Editable, as in [`DateInput`](./date-input.md#segments-are-editable-elements). |
-| Literal    | `time-input.literal`  | `<span>`                   | The separators between segments. Hidden from assistive technology. |
-| Trailing   | `time-input.trailing` | wrapper                    | The `trailing` content.                                            |
-| Clear      | `time-input.clear`    | `<button>`                 | Only when clearable and at least one segment is filled. Not a tab stop. |
-| Form input | —                     | `<input hidden>`           | Only when `name` is given.                                         |
+| Literal    | `time-input.literal`  | `<span>`                   | The separators between segments. Hidden from assistive technology.                                                                                                                                                           |
+| Trailing   | `time-input.trailing` | wrapper                    | The `trailing` content.                                                                                                                                                                                                      |
+| Clear      | `time-input.clear`    | `<button>`                 | Only when clearable and at least one segment is filled. Not a tab stop.                                                                                                                                                      |
+| Form input | —                     | `<input hidden>`           | Only when `name` is given.                                                                                                                                                                                                   |
 
 ## API
 
@@ -68,16 +68,16 @@ Rest props go to the input group (`time-input.input`).
 
 **Its own:**
 
-| Prop           | Type              | Default         | Notes                                                                                           |
-| -------------- | ----------------- | --------------- | ----------------------------------------------------------------------------------------------- |
+| Prop           | Type              | Default         | Notes                                                                                                          |
+| -------------- | ----------------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | `value`        | `IsoTime \| null` | `null`          | Bindable. Written as `HH:mm`, or `HH:mm:ss` with `granularity="second"`. `null` until every segment is filled. |
-| `defaultValue` | `IsoTime \| null` | initial value   | Reset target.                                                                                   |
-| `granularity`  | `TimeGranularity` | `"minute"`      | The smallest unit shown and written.                                                            |
-| `hourCycle`    | `HourCycle`       | from the locale | 12-hour with a day-period segment, or 24-hour.                                                  |
-| `step`         | `number`          | `1`             | Minutes. What `ArrowUp` and `ArrowDown` move the minute segment by. Does not limit typing.      |
-| `min`          | `IsoTime`         | —               | Earliest time. See [Bounds](#bounds).                                                           |
-| `max`          | `IsoTime`         | —               | Latest time.                                                                                    |
-| `clearable`    | `boolean`         | `!required`     | Shows a clear button while anything is filled in.                                               |
+| `defaultValue` | `IsoTime \| null` | initial value   | Reset target.                                                                                                  |
+| `granularity`  | `TimeGranularity` | `"minute"`      | The smallest unit shown and written.                                                                           |
+| `hourCycle`    | `HourCycle`       | from the locale | 12-hour with a day-period segment, or 24-hour.                                                                 |
+| `step`         | `number`          | `1`             | Minutes. What `ArrowUp` and `ArrowDown` move the minute segment by. Does not limit typing.                     |
+| `min`          | `IsoTime`         | —               | Earliest time. See [Bounds](#bounds).                                                                          |
+| `max`          | `IsoTime`         | —               | Latest time.                                                                                                   |
+| `clearable`    | `boolean`         | `!required`     | Shows a clear button while anything is filled in.                                                              |
 
 ### Snippets
 
@@ -85,10 +85,10 @@ Rest props go to the input group (`time-input.input`).
 
 ### Callbacks
 
-| Callback        | Arguments                  | Notes                                             |
-| --------------- | -------------------------- | ------------------------------------------------- |
-| `onvaluechange` | `(value, TimeInputDetail)` | As [`DateInput`](./date-input.md#callbacks).      |
-| `onvaluecommit` | `(value, TimeInputDetail)` | As [`DateInput`](./date-input.md#callbacks).      |
+| Callback        | Arguments                  | Notes                                        |
+| --------------- | -------------------------- | -------------------------------------------- |
+| `onvaluechange` | `(value, TimeInputDetail)` | As [`DateInput`](./date-input.md#callbacks). |
+| `onvaluecommit` | `(value, TimeInputDetail)` | As [`DateInput`](./date-input.md#callbacks). |
 
 ### Exported methods
 
@@ -172,19 +172,19 @@ letters), which is why a press switches it. Both are device tests; see
 
 Each segment follows the ARIA spinbutton pattern.
 
-| Key                         | Action                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| Digits                      | Fill the segment; move on when it is complete.                                      |
-| `ArrowUp`, `ArrowDown`      | Step the segment, wrapping. Minutes move by `step`; the day period switches.        |
-| `PageUp`, `PageDown`        | Larger steps: 3 hours, 15 minutes, 15 seconds.                                      |
-| `Home`, `End`               | The segment's lowest or highest value.                                              |
-| `ArrowLeft`, `ArrowRight`   | Previous or next segment. Stops at the ends.                                        |
-| Separator characters        | Next segment, when the current one has content.                                     |
-| Letters                     | On the day period: sets the value that starts with the letter.                      |
-| `Backspace`                 | Removes the last digit; on an empty segment, moves to the previous one.             |
-| `Delete`                    | Empties the segment.                                                                |
-| `Enter`                     | Commits the value, then submits the owning form.                                    |
-| `Tab`, `Shift+Tab`          | Leaves the control.                                                                 |
+| Key                       | Action                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| Digits                    | Fill the segment; move on when it is complete.                               |
+| `ArrowUp`, `ArrowDown`    | Step the segment, wrapping. Minutes move by `step`; the day period switches. |
+| `PageUp`, `PageDown`      | Larger steps: 3 hours, 15 minutes, 15 seconds.                               |
+| `Home`, `End`             | The segment's lowest or highest value.                                       |
+| `ArrowLeft`, `ArrowRight` | Previous or next segment. Stops at the ends.                                 |
+| Separator characters      | Next segment, when the current one has content.                              |
+| Letters                   | On the day period: sets the value that starts with the letter.               |
+| `Backspace`               | Removes the last digit; on an empty segment, moves to the previous one.      |
+| `Delete`                  | Empties the segment.                                                         |
+| `Enter`                   | Commits the value, then submits the owning form.                             |
+| `Tab`, `Shift+Tab`        | Leaves the control.                                                          |
 
 ## Accessibility
 
@@ -259,8 +259,7 @@ Draws on the shared `field` and `control` recipes.
   `TimeGranularity`, is shared with `TimePicker` and `DateTimePicker`, so
   it lives in the conventions and is not prefixed.
 - **`hourCycle` is `12 | 24`** (the shared `HourCycle`). `Intl`
-  distinguishes four cycles; the two extra ones (hours 0 to 11, and 1 to
-  24) are not used by the locales the library targets, and a number is
+  distinguishes four cycles; the two extra ones (hours 0 to 11, and 1 to 24) are not used by the locales the library targets, and a number is
   easier to read than `"h23"`.
 - **`step` moves, it does not validate.** In HTML `step` also makes other
   values invalid. Here typing stays free; if only quarter hours are
@@ -313,7 +312,7 @@ Draws on the shared `field` and `control` recipes.
 
 ## Open questions
 
-| #   | Question                                                                                              | Leaning                                                                                  |
-| --- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| TI1 | In a 12-hour cycle, should typing 13 to 23 be converted (15 becomes 3 PM) instead of starting over?   | Yes, if it proves predictable in the playground; otherwise keep the general start-over rule. |
-| TI2 | Is `granularity="hour"` needed (whole hours only)?                                                    | Not in 1.0. A `Select` of hours covers it.                                               |
+| #   | Question                                                                                            | Leaning                                                                                      |
+| --- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| TI1 | In a 12-hour cycle, should typing 13 to 23 be converted (15 becomes 3 PM) instead of starting over? | Yes, if it proves predictable in the playground; otherwise keep the general start-over rule. |
+| TI2 | Is `granularity="hour"` needed (whole hours only)?                                                  | Not in 1.0. A `Select` of hours covers it.                                                   |

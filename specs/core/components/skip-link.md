@@ -1,6 +1,6 @@
 # SkipLink
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new
+Status: Approved · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -10,10 +10,10 @@ first thing `Tab` reaches on a page.
 
 Use something else when:
 
-| Need                                  | Use                    |
-| ------------------------------------- | ---------------------- |
-| A visible link to a place on the page | [`Link`](./link.md)    |
-| Navigation between pages              | `@privaty/ui-layouts`  |
+| Need                                  | Use                   |
+| ------------------------------------- | --------------------- |
+| A visible link to a place on the page | [`Link`](./link.md)   |
+| Navigation between pages              | `@privaty/ui-layouts` |
 
 ## Anatomy
 
@@ -31,12 +31,12 @@ None.
 
 Rest props go to the `<a>`. The props type extends `HTMLAnchorAttributes`.
 
-| Prop       | Type                        | Default                 | Notes                                                               |
-| ---------- | --------------------------- | ----------------------- | ------------------------------------------------------------------- |
-| `href`     | `string`                    | `"#main"`               | A fragment naming the element to jump to.                           |
-| `children` | `Snippet`                   | `labels.skipLink.label` | The link text.                                                      |
-| `class`    | `ClassValue`                | —                       | Root.                                                               |
-| `ref`      | `HTMLAnchorElement \| null` | `null`                  | Bindable.                                                           |
+| Prop       | Type                        | Default                 | Notes                                     |
+| ---------- | --------------------------- | ----------------------- | ----------------------------------------- |
+| `href`     | `string`                    | `"#main"`               | A fragment naming the element to jump to. |
+| `children` | `Snippet`                   | `labels.skipLink.label` | The link text.                            |
+| `class`    | `ClassValue`                | —                       | Root.                                     |
+| `ref`      | `HTMLAnchorElement \| null` | `null`                  | Bindable.                                 |
 
 ### Snippets
 
@@ -78,11 +78,11 @@ None.
 
 ## Keyboard
 
-| Key                | Action                                              |
-| ------------------ | --------------------------------------------------- |
+| Key                | Action                                                |
+| ------------------ | ----------------------------------------------------- |
 | `Tab`              | From the top of the page: focuses and shows the link. |
-| `Enter`            | Moves focus to the target.                          |
-| `Tab`, `Shift+Tab` | Moves on; the link hides.                           |
+| `Enter`            | Moves focus to the target.                            |
+| `Tab`, `Shift+Tab` | Moves on; the link hides.                             |
 
 ## Accessibility
 
@@ -163,6 +163,6 @@ corner; defaults to `--ui-gutter`).
 
 ## Open questions
 
-| #   | Question                                                                            | Leaning                                                                   |
-| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| SL1 | How is "above everything on the page" achieved without a z-index scale?             | Decide at build: the top layer while focused, or a single documented stacking rule in the recipe. The requirement is the visible result. |
+| #   | Question                                                                | Leaning                                                                                                                                  |
+| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| SL1 | How is "above everything on the page" achieved without a z-index scale? | Decide at build: the top layer while focused, or a single documented stacking rule in the recipe. The requirement is the visible result. |

@@ -1,6 +1,6 @@
 # Badge
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Badge`, extended
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Badge`, extended
 
 ## Purpose
 
@@ -10,27 +10,27 @@ operated. For a state that is one of a few and changes (online, syncing,
 failed) there is a quieter form, a colored dot before plain text
 (`variant="dot"`).
 
-**Badge or Tag.** A badge is something the *application* says about a
+**Badge or Tag.** A badge is something the _application_ says about a
 thing, and its tone carries meaning. A [`Tag`](./tag.md) is a piece of the
-*user's* data (a chosen option, a typed keyword, an applied filter) and can
+_user's_ data (a chosen option, a typed keyword, an applied filter) and can
 be removed. If the user put it there, it is a tag.
 
 Use something else when:
 
-| Need                                           | Use                                  |
-| ---------------------------------------------- | ------------------------------------ |
-| A removable token of user data                 | `Tag`.                               |
-| A message with a title, text or actions        | [`Alert`](./alert.md).               |
-| Something pressable                            | [`Button`](./button.md).             |
+| Need                                    | Use                      |
+| --------------------------------------- | ------------------------ |
+| A removable token of user data          | `Tag`.                   |
+| A message with a title, text or actions | [`Alert`](./alert.md).   |
+| Something pressable                     | [`Button`](./button.md). |
 
 ## Anatomy
 
-| Part  | `data-ui`     | Element  | Notes                      |
-| ----- | ------------- | -------- | -------------------------- |
-| Root  | `badge`       | `<span>` | The target element.        |
+| Part  | `data-ui`     | Element  | Notes                                  |
+| ----- | ------------- | -------- | -------------------------------------- |
+| Root  | `badge`       | `<span>` | The target element.                    |
 | Dot   | `badge.dot`   | `<span>` | Only with `variant="dot"`. Decorative. |
-| Icon  | `badge.icon`  | wrapper  | Optional. Decorative.      |
-| Label | `badge.label` | `<span>` | The `children`.            |
+| Icon  | `badge.icon`  | wrapper  | Optional. Decorative.                  |
+| Label | `badge.label` | `<span>` | The `children`.                        |
 
 ## API
 
@@ -46,11 +46,11 @@ Both are extendable: `BadgeVariants` and `BadgeTones`
 
 ### Variants
 
-| Variant   | Looks like                                             | Use for                                              |
-| --------- | ------------------------------------------------------ | ---------------------------------------------------- |
-| `soft`    | A quiet tinted background with text in the tone        | Most statuses. The default.                          |
-| `solid`   | Filled with the tone's solid color                     | The one status on a view that must not be missed.    |
-| `outline` | A border in the tone on a bare background              | Secondary metadata, dense tables.                    |
+| Variant   | Looks like                                                             | Use for                                                            |
+| --------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `soft`    | A quiet tinted background with text in the tone                        | Most statuses. The default.                                        |
+| `solid`   | Filled with the tone's solid color                                     | The one status on a view that must not be missed.                  |
+| `outline` | A border in the tone on a bare background                              | Secondary metadata, dense tables.                                  |
 | `dot`     | A small dot in the tone before plain text; no background and no border | A state that is one of a few and changes: online, syncing, failed. |
 
 ### Props
@@ -58,16 +58,16 @@ Both are extendable: `BadgeVariants` and `BadgeTones`
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLSpanElement>`.
 
-| Prop       | Type                      | Default     | Notes                                                    |
-| ---------- | ------------------------- | ----------- | -------------------------------------------------------- |
-| `tone`     | `BadgeTone`               | `"neutral"` | What the status means.                                   |
-| `variant`  | `BadgeVariant`            | `"soft"`    | How loud it is.                                          |
-| `size`     | `Size`                    | `"md"`      | Does not follow density; see [Decisions](#decisions).    |
-| `icon`     | `IconSource`              | —           | Leading icon. Not rendered with `variant="dot"`, where the dot is the leading mark. |
-| `children` | `Snippet`                 | required    | The text.                                                |
-| `class`    | `ClassValue`              | —           | Root.                                                    |
-| `classes`  | parts: `dot`, `icon`, `label` | —       |                                                          |
-| `ref`      | `HTMLSpanElement \| null` | `null`      | Bindable.                                                |
+| Prop       | Type                          | Default     | Notes                                                                               |
+| ---------- | ----------------------------- | ----------- | ----------------------------------------------------------------------------------- |
+| `tone`     | `BadgeTone`                   | `"neutral"` | What the status means.                                                              |
+| `variant`  | `BadgeVariant`                | `"soft"`    | How loud it is.                                                                     |
+| `size`     | `Size`                        | `"md"`      | Does not follow density; see [Decisions](#decisions).                               |
+| `icon`     | `IconSource`                  | —           | Leading icon. Not rendered with `variant="dot"`, where the dot is the leading mark. |
+| `children` | `Snippet`                     | required    | The text.                                                                           |
+| `class`    | `ClassValue`                  | —           | Root.                                                                               |
+| `classes`  | parts: `dot`, `icon`, `label` | —           |                                                                                     |
+| `ref`      | `HTMLSpanElement \| null`     | `null`      | Bindable.                                                                           |
 
 ### Snippets
 
@@ -135,13 +135,13 @@ None.
 
 **Recipe** (`recipes.badge`):
 
-| Key                        | Styles                                                                   |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `base`                     | Layout, radius, weight, no wrapping                                      |
-| `sizes.sm` / `md` / `lg`   | Height, padding, text size, icon size                                    |
-| `tones.<tone>`             | Points the badge's color tokens (below) at that tone's global tokens     |
-| `variants.<variant>`       | Which of the color tokens the background, text and border use. `variants.dot` removes the box and its padding |
-| `parts.dot`, `parts.icon`, `parts.label` | The parts                                                  |
+| Key                                      | Styles                                                                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `base`                                   | Layout, radius, weight, no wrapping                                                                           |
+| `sizes.sm` / `md` / `lg`                 | Height, padding, text size, icon size                                                                         |
+| `tones.<tone>`                           | Points the badge's color tokens (below) at that tone's global tokens                                          |
+| `variants.<variant>`                     | Which of the color tokens the background, text and border use. `variants.dot` removes the box and its padding |
+| `parts.dot`, `parts.icon`, `parts.label` | The parts                                                                                                     |
 
 Tone and variant are independent: a tone entry only assigns colors and a
 variant entry only uses them. A project tone is therefore one class list,
@@ -149,14 +149,14 @@ and it works with every variant.
 
 **Component tokens**:
 
-| Token                          | Default for `tone="neutral"` | Used by            |
-| ------------------------------ | ---------------------------- | ------------------ |
-| `--ui-badge-solid`             | `--ui-neutral`               | `solid` background; the dot of `dot` |
-| `--ui-badge-on-solid`          | `--ui-on-neutral`            | `solid` text       |
-| `--ui-badge-soft`              | `--ui-neutral-soft`          | `soft` background  |
-| `--ui-badge-on-soft`           | `--ui-on-neutral-soft`       | `soft` and `outline` text |
-| `--ui-badge-line`              | `--ui-neutral-line`          | `outline` border   |
-| `--ui-badge-radius`            | `--ui-radius-control`        | all                |
+| Token                 | Default for `tone="neutral"` | Used by                              |
+| --------------------- | ---------------------------- | ------------------------------------ |
+| `--ui-badge-solid`    | `--ui-neutral`               | `solid` background; the dot of `dot` |
+| `--ui-badge-on-solid` | `--ui-on-neutral`            | `solid` text                         |
+| `--ui-badge-soft`     | `--ui-neutral-soft`          | `soft` background                    |
+| `--ui-badge-on-soft`  | `--ui-on-neutral-soft`       | `soft` and `outline` text            |
+| `--ui-badge-line`     | `--ui-neutral-line`          | `outline` border                     |
+| `--ui-badge-radius`   | `--ui-radius-control`        | all                                  |
 
 ## Configuration
 
@@ -226,8 +226,8 @@ and it works with every variant.
 
 ## Open questions
 
-| #   | Question                                                                        | Leaning                                                                                   |
-| --- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| BD1 | Badge radius: the control radius (proposed) or the pill of v0?                  | Control radius, to tell badges from tags. It is one token either way.                     |
-| BD2 | Should there be a count mode (`count`, `max`) that caps at "99+"?               | Not in 1.0. It is one line of formatting in the consumer's code.                          |
-| BD3 | Should the dot be able to pulse slowly for a "live" state?                      | Not in 1.0. Add a boolean when a screen needs it; it must be static with reduced motion.  |
+| #   | Question                                                          | Leaning                                                                                  |
+| --- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| BD1 | Badge radius: the control radius (proposed) or the pill of v0?    | Control radius, to tell badges from tags. It is one token either way.                    |
+| BD2 | Should there be a count mode (`count`, `max`) that caps at "99+"? | Not in 1.0. It is one line of formatting in the consumer's code.                         |
+| BD3 | Should the dot be able to pulse slowly for a "live" state?        | Not in 1.0. Add a boolean when a screen needs it; it must be static with reduced motion. |

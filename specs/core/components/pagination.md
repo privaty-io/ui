@@ -1,6 +1,6 @@
 # Pagination
 
-Status: In review · Tier 1.0 · Phase 6 · v0: new
+Status: Approved · Tier 1.0 · Phase 6 · v0: new
 
 ## Purpose
 
@@ -13,26 +13,26 @@ or a search result list uses the same thing.
 
 Use something else when:
 
-| Need                                              | Use                                          |
-| ------------------------------------------------- | -------------------------------------------- |
-| Loading more into the same list                   | A "Load more" `Button`                       |
-| Steps of a process                                | `Stepper`                                    |
-| Switching between a few named views               | `Tabs`, `SegmentedControl`                   |
+| Need                                | Use                        |
+| ----------------------------------- | -------------------------- |
+| Loading more into the same list     | A "Load more" `Button`     |
+| Steps of a process                  | `Stepper`                  |
+| Switching between a few named views | `Tabs`, `SegmentedControl` |
 
 ## Anatomy
 
-| Part       | `data-ui`              | Element             | Notes                                                              |
-| ---------- | ---------------------- | ------------------- | ------------------------------------------------------------------ |
-| Root       | `pagination`           | `<nav>`             | The target element.                                                |
-| Page size  | `pagination.page-size` | a [`Select`](./select.md) | Only when `pageSizeOptions` is given.                        |
-| List       | `pagination.list`      | `<ul>`              | Holds the controls below, one per `<li>`.                          |
-| First      | `pagination.first`     | `<button>` or `<a>` | Only with `firstLast`.                                             |
-| Previous   | `pagination.previous`  | `<button>` or `<a>` | Always.                                                            |
-| Item       | `pagination.item`      | `<button>` or `<a>` | One per page number shown.                                         |
-| Ellipsis   | `pagination.ellipsis`  | `<span>`            | Stands in for skipped pages. Not interactive.                      |
-| Next       | `pagination.next`      | `<button>` or `<a>` | Always.                                                            |
-| Last       | `pagination.last`      | `<button>` or `<a>` | Only with `firstLast`.                                             |
-| Status     | `pagination.status`    | `<span>`            | "Page 3 of 12". Visible in the compact form; otherwise for assistive technology only. |
+| Part      | `data-ui`              | Element                   | Notes                                                                                 |
+| --------- | ---------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
+| Root      | `pagination`           | `<nav>`                   | The target element.                                                                   |
+| Page size | `pagination.page-size` | a [`Select`](./select.md) | Only when `pageSizeOptions` is given.                                                 |
+| List      | `pagination.list`      | `<ul>`                    | Holds the controls below, one per `<li>`.                                             |
+| First     | `pagination.first`     | `<button>` or `<a>`       | Only with `firstLast`.                                                                |
+| Previous  | `pagination.previous`  | `<button>` or `<a>`       | Always.                                                                               |
+| Item      | `pagination.item`      | `<button>` or `<a>`       | One per page number shown.                                                            |
+| Ellipsis  | `pagination.ellipsis`  | `<span>`                  | Stands in for skipped pages. Not interactive.                                         |
+| Next      | `pagination.next`      | `<button>` or `<a>`       | Always.                                                                               |
+| Last      | `pagination.last`      | `<button>` or `<a>`       | Only with `firstLast`.                                                                |
+| Status    | `pagination.status`    | `<span>`                  | "Page 3 of 12". Visible in the compact form; otherwise for assistive technology only. |
 
 Controls are `<a>` elements when `href` is given, `<button>` elements
 otherwise.
@@ -47,22 +47,22 @@ None.
 
 Rest props go to the `<nav>`.
 
-| Prop              | Type                       | Default      | Notes                                                                                             |
-| ----------------- | -------------------------- | ------------ | ------------------------------------------------------------------------------------------------- |
-| `page`            | `number`                   | `1`          | Bindable. The current page, counted from 1.                                                       |
-| `pageCount`       | `number`                   | —            | The number of pages. Give this, or `total`.                                                       |
-| `total`           | `number`                   | —            | The number of rows. The page count is then `total` divided by `pageSize`, rounded up.             |
-| `pageSize`        | `number`                   | `25`         | Bindable. Rows per page. Used with `total`, and by the page-size select.                          |
-| `pageSizeOptions` | `readonly number[]`        | —            | Shows a select for the page size with these choices.                                              |
-| `siblings`        | `number`                   | `1`          | Page numbers shown on each side of the current page.                                              |
-| `boundaries`      | `number`                   | `1`          | Page numbers always shown at the start and at the end.                                            |
-| `firstLast`       | `boolean`                  | `false`      | Adds first-page and last-page controls.                                                           |
-| `href`            | `(page: number) => string` | —            | Renders every control as a link to that page. See [Links](#links).                                |
-| `disabled`        | `boolean`                  | `false`      | Makes every control unavailable, for example while a page is loading. They stay focusable; see [Controls](#controls). |
-| `size`            | `Size`                     | from density | Same height as a button of that size.                                                             |
-| `class`           | `ClassValue`               | —            | Root.                                                                                             |
-| `classes`         | parts: `pageSize`, `list`, `first`, `previous`, `item`, `ellipsis`, `next`, `last`, `status` | — |                              |
-| `ref`             | `HTMLElement \| null`      | `null`       | Bindable. The `<nav>`.                                                                            |
+| Prop              | Type                                                                                         | Default      | Notes                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `page`            | `number`                                                                                     | `1`          | Bindable. The current page, counted from 1.                                                                           |
+| `pageCount`       | `number`                                                                                     | —            | The number of pages. Give this, or `total`.                                                                           |
+| `total`           | `number`                                                                                     | —            | The number of rows. The page count is then `total` divided by `pageSize`, rounded up.                                 |
+| `pageSize`        | `number`                                                                                     | `25`         | Bindable. Rows per page. Used with `total`, and by the page-size select.                                              |
+| `pageSizeOptions` | `readonly number[]`                                                                          | —            | Shows a select for the page size with these choices.                                                                  |
+| `siblings`        | `number`                                                                                     | `1`          | Page numbers shown on each side of the current page.                                                                  |
+| `boundaries`      | `number`                                                                                     | `1`          | Page numbers always shown at the start and at the end.                                                                |
+| `firstLast`       | `boolean`                                                                                    | `false`      | Adds first-page and last-page controls.                                                                               |
+| `href`            | `(page: number) => string`                                                                   | —            | Renders every control as a link to that page. See [Links](#links).                                                    |
+| `disabled`        | `boolean`                                                                                    | `false`      | Makes every control unavailable, for example while a page is loading. They stay focusable; see [Controls](#controls). |
+| `size`            | `Size`                                                                                       | from density | Same height as a button of that size.                                                                                 |
+| `class`           | `ClassValue`                                                                                 | —            | Root.                                                                                                                 |
+| `classes`         | parts: `pageSize`, `list`, `first`, `previous`, `item`, `ellipsis`, `next`, `last`, `status` | —            |                                                                                                                       |
+| `ref`             | `HTMLElement \| null`                                                                        | `null`       | Bindable. The `<nav>`.                                                                                                |
 
 `page` and `pageSize` accept `undefined`, which is read as the value in
 the Default column, so `let page = $state()` can be bound. Neither prop
@@ -75,9 +75,9 @@ None.
 
 ### Callbacks
 
-| Callback           | Arguments    | Notes                                                               |
-| ------------------ | ------------ | ------------------------------------------------------------------- |
-| `onpagechange`     | `(page, {})`     | User-caused changes only. Not fired in link mode.               |
+| Callback           | Arguments        | Notes                                                                                 |
+| ------------------ | ---------------- | ------------------------------------------------------------------------------------- |
+| `onpagechange`     | `(page, {})`     | User-caused changes only. Not fired in link mode.                                     |
 | `onpagesizechange` | `(pageSize, {})` | User-caused changes only. Followed by `onpagechange` when the page moved as a result. |
 
 ### Exported methods
@@ -171,10 +171,10 @@ address.
 The layout follows the width of the component's own container, not the
 viewport:
 
-| Width available          | Shows                                                                       |
-| ------------------------ | --------------------------------------------------------------------------- |
-| Enough for every slot    | The full form.                                                              |
-| Less                     | The compact form: previous, the status text ("Page 3 of 12"), next.         |
+| Width available       | Shows                                                               |
+| --------------------- | ------------------------------------------------------------------- |
+| Enough for every slot | The full form.                                                      |
+| Less                  | The compact form: previous, the status text ("Page 3 of 12"), next. |
 
 - The page-size select stays in both forms and wraps onto its own line
   when there is no room beside the controls.
@@ -187,11 +187,11 @@ Every control has a hit area of at least 44 by 44 px on coarse pointers.
 
 ## Keyboard
 
-| Key                | Action                                                      |
-| ------------------ | ----------------------------------------------------------- |
-| `Tab`, `Shift+Tab` | Moves through the controls in order. Each is a tab stop.    |
-| `Enter`            | Activates the focused control.                              |
-| `Space`            | Activates the focused control when it is a button.          |
+| Key                | Action                                                   |
+| ------------------ | -------------------------------------------------------- |
+| `Tab`, `Shift+Tab` | Moves through the controls in order. Each is a tab stop. |
+| `Enter`            | Activates the focused control.                           |
+| `Space`            | Activates the focused control when it is a button.       |
 
 There is no arrow-key navigation: these are a short row of ordinary
 buttons or links, and the arrow keys stay free for scrolling. The
@@ -355,8 +355,8 @@ Interaction styles must work on both `<button>` and `<a>`.
 
 ## Open questions
 
-| #   | Question                                                                                                  | Leaning                                                                                                |
-| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| PG2 | A "go to page" field for very long sets?                                                                  | Not in 1.0.                                                                                            |
-| PG3 | Cursor-based data has no page count, only "is there a next page". Support a previous/next-only mode?      | Likely needed by the tables or the query UI package. Add it then, as a mode without `pageCount` (for example `hasNext`), instead of guessing its shape now. |
-| PG4 | The server renders the full form; a narrow container then switches to compact after hydration. Acceptable? | Yes if the switch is done with container queries in CSS, so there is no script step. Verify at build.  |
+| #   | Question                                                                                                   | Leaning                                                                                                                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PG2 | A "go to page" field for very long sets?                                                                   | Not in 1.0.                                                                                                                                                 |
+| PG3 | Cursor-based data has no page count, only "is there a next page". Support a previous/next-only mode?       | Likely needed by the tables or the query UI package. Add it then, as a mode without `pageCount` (for example `hasNext`), instead of guessing its shape now. |
+| PG4 | The server renders the full form; a narrow container then switches to compact after hydration. Acceptable? | Yes if the switch is done with container queries in CSS, so there is no script step. Verify at build.                                                       |

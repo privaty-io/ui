@@ -1,6 +1,6 @@
 # Sheet
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new
+Status: Approved · Tier 1.0 · Phase 3 · v0: new
 
 ## Purpose
 
@@ -20,26 +20,26 @@ short list of choices, a few fields or some details.
 
 Use something else when:
 
-| Need                                                        | Use                                          |
-| ----------------------------------------------------------- | -------------------------------------------- |
-| A popup that is a sheet only on small screens               | `Popover` (or the chooser itself); `presentation="auto"` does it |
-| A decision the user must not dismiss by accident            | `Dialog`, `ConfirmDialog`                    |
-| A tall panel from the side                                  | `Drawer`                                     |
+| Need                                             | Use                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------- |
+| A popup that is a sheet only on small screens    | `Popover` (or the chooser itself); `presentation="auto"` does it |
+| A decision the user must not dismiss by accident | `Dialog`, `ConfirmDialog`                                        |
+| A tall panel from the side                       | `Drawer`                                                         |
 
 ## Anatomy
 
-| Part        | `data-ui`           | Element        | Notes                                                          |
-| ----------- | ------------------- | -------------- | -------------------------------------------------------------- |
-| Trigger     | —                   | the consumer's | Rendered by the `trigger` snippet. Not wrapped.                |
-| Surface     | `sheet`             | `<dialog>`     | The root and target element. Lives in the top layer.           |
-| Backdrop    | `sheet.backdrop`    | —              | Covers the page behind.                                        |
-| Handle      | `sheet.handle`      | `<div>`        | The drag handle at the top edge.                               |
-| Header      | `sheet.header`      | `<div>`        | Holds title, description and close. Does not scroll.           |
-| Title       | `sheet.title`       | `<h2>`         | Only when `title` is given.                                    |
-| Description | `sheet.description` | `<p>`          | Only when `description` is given.                              |
-| Close       | `sheet.close`       | `<button>`     | Always present.                                                |
-| Body        | `sheet.body`        | `<div>`        | Holds `children`. The part that scrolls.                       |
-| Footer      | `sheet.footer`      | `<div>`        | Only when the `footer` snippet is given. Does not scroll.      |
+| Part        | `data-ui`           | Element        | Notes                                                     |
+| ----------- | ------------------- | -------------- | --------------------------------------------------------- |
+| Trigger     | —                   | the consumer's | Rendered by the `trigger` snippet. Not wrapped.           |
+| Surface     | `sheet`             | `<dialog>`     | The root and target element. Lives in the top layer.      |
+| Backdrop    | `sheet.backdrop`    | —              | Covers the page behind.                                   |
+| Handle      | `sheet.handle`      | `<div>`        | The drag handle at the top edge.                          |
+| Header      | `sheet.header`      | `<div>`        | Holds title, description and close. Does not scroll.      |
+| Title       | `sheet.title`       | `<h2>`         | Only when `title` is given.                               |
+| Description | `sheet.description` | `<p>`          | Only when `description` is given.                         |
+| Close       | `sheet.close`       | `<button>`     | Always present.                                           |
+| Body        | `sheet.body`        | `<div>`        | Holds `children`. The part that scrolls.                  |
+| Footer      | `sheet.footer`      | `<div>`        | Only when the `footer` snippet is given. Does not scroll. |
 
 A popup in its sheet presentation takes on this chrome and uses these same
 parts under these same names (`sheet.handle`, `sheet.title`, `sheet.close`,
@@ -55,12 +55,7 @@ the footer takes the popup's `footer` and its clear action
 ### Types
 
 ```ts
-type SheetCloseReason =
-  | "trigger"
-  | "escape"
-  | "outside-press"
-  | "close-button"
-  | "swipe";
+type SheetCloseReason = "trigger" | "escape" | "outside-press" | "close-button" | "swipe";
 ```
 
 ### Props
@@ -69,19 +64,19 @@ Rest props go to the surface. The props type extends
 `HTMLDialogAttributes`; `open` is redefined as the bindable below, and
 `title` as the visible heading (not the HTML tooltip attribute).
 
-| Prop                  | Type                                              | Default  | Notes                                                                                   |
-| --------------------- | ------------------------------------------------- | -------- | --------------------------------------------------------------------------------------- |
-| `open`                | `boolean`                                         | `false`  | Bindable.                                                                               |
-| `title`               | `string \| Snippet`                               | —        | The sheet's heading; names it. Without it, pass `aria-label` or `aria-labelledby`.      |
-| `description`         | `string \| Snippet`                               | —        | Supporting text under the title.                                                        |
-| `closeOnEscape`       | `boolean`                                         | `true`   | Overlay contract.                                                                       |
-| `closeOnOutsidePress` | `boolean`                                         | `true`   | A press on the backdrop closes it.                                                      |
-| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)` | `"auto"` | See [Focus](#focus).                                                                    |
-| `returnFocus`         | `boolean`                                         | `true`   | [Focus scope](../engines/focus-scope.md#returning-focus).                               |
-| `keepMounted`         | `boolean`                                         | `false`  | Overlay contract.                                                                       |
-| `class`               | `ClassValue`                                      | —        | Surface.                                                                                |
-| `classes`             | parts: `backdrop`, `handle`, `header`, `title`, `description`, `close`, `body`, `footer` | — |                                                        |
-| `ref`                 | `HTMLDialogElement \| null`                       | `null`   | Bindable. `null` while closed.                                                          |
+| Prop                  | Type                                                                                     | Default  | Notes                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `open`                | `boolean`                                                                                | `false`  | Bindable.                                                                          |
+| `title`               | `string \| Snippet`                                                                      | —        | The sheet's heading; names it. Without it, pass `aria-label` or `aria-labelledby`. |
+| `description`         | `string \| Snippet`                                                                      | —        | Supporting text under the title.                                                   |
+| `closeOnEscape`       | `boolean`                                                                                | `true`   | Overlay contract.                                                                  |
+| `closeOnOutsidePress` | `boolean`                                                                                | `true`   | A press on the backdrop closes it.                                                 |
+| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)`                                        | `"auto"` | See [Focus](#focus).                                                               |
+| `returnFocus`         | `boolean`                                                                                | `true`   | [Focus scope](../engines/focus-scope.md#returning-focus).                          |
+| `keepMounted`         | `boolean`                                                                                | `false`  | Overlay contract.                                                                  |
+| `class`               | `ClassValue`                                                                             | —        | Surface.                                                                           |
+| `classes`             | parts: `backdrop`, `handle`, `header`, `title`, `description`, `close`, `body`, `footer` | —        |                                                                                    |
+| `ref`                 | `HTMLDialogElement \| null`                                                              | `null`   | Bindable. `null` while closed.                                                     |
 
 Not available: `size` (the height follows the content), `side` (always the
 bottom), `closeButton` (always shown), the positioning props and
@@ -99,9 +94,9 @@ bottom), `closeButton` (always shown), the positioning props and
 
 ### Callbacks
 
-| Callback       | Arguments                               | Notes                     |
-| -------------- | --------------------------------------- | ------------------------- |
-| `onopenchange` | `(open, { reason: SheetCloseReason })`  | User-caused changes only. |
+| Callback       | Arguments                              | Notes                     |
+| -------------- | -------------------------------------- | ------------------------- |
+| `onopenchange` | `(open, { reason: SheetCloseReason })` | User-caused changes only. |
 
 ### Exported methods
 
@@ -214,11 +209,11 @@ Nothing of a closed sheet is rendered except its trigger. A sheet whose
 
 ## Keyboard
 
-| Where   | Key                 | Action                                                              |
-| ------- | ------------------- | ------------------------------------------------------------------- |
-| Trigger | `Enter`, `Space`    | Opens the sheet.                                                    |
-| Sheet   | `Tab`, `Shift+Tab`  | Cycles through the sheet's focusable elements.                      |
-| Sheet   | `Escape`            | Closes the sheet and returns focus, unless a popup inside is open; then it closes that. |
+| Where   | Key                | Action                                                                                  |
+| ------- | ------------------ | --------------------------------------------------------------------------------------- |
+| Trigger | `Enter`, `Space`   | Opens the sheet.                                                                        |
+| Sheet   | `Tab`, `Shift+Tab` | Cycles through the sheet's focusable elements.                                          |
+| Sheet   | `Escape`           | Closes the sheet and returns focus, unless a popup inside is open; then it closes that. |
 
 ## Accessibility
 
@@ -250,13 +245,13 @@ dragged: `data-dragging`.
 **Recipe** (`recipes.sheet`), the shared
 [`sheet`](../foundations/recipes.md#shared-recipes) recipe:
 
-| Key                    | Styles                                                                      |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `base`                 | The raised surface: background, top corners (`--ui-radius-popup`), shadow, maximum height and width, safe-area padding, the slide |
-| `parts.handle`         | The drag handle                                                             |
-| `parts.header`, `parts.title`, `parts.description`, `parts.close` | The heading row                          |
-| `parts.body`           | The scrolling area                                                          |
-| `parts.footer`         | The fixed bottom area                                                       |
+| Key                                                               | Styles                                                                                                                            |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `base`                                                            | The raised surface: background, top corners (`--ui-radius-popup`), shadow, maximum height and width, safe-area padding, the slide |
+| `parts.handle`                                                    | The drag handle                                                                                                                   |
+| `parts.header`, `parts.title`, `parts.description`, `parts.close` | The heading row                                                                                                                   |
+| `parts.body`                                                      | The scrolling area                                                                                                                |
+| `parts.footer`                                                    | The fixed bottom area                                                                                                             |
 
 Draws on the shared `backdrop` recipe. Padding is `--ui-modal-padding`,
 the shadow `--ui-shadow-modal`.
@@ -363,7 +358,7 @@ token `--ui-sheet-max-width`.
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                              |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| SH1 | Snap points (a half-height stop that can be dragged to full height)?                             | Not in 1.0. Add when a screen needs a sheet that is browsed, not just answered.      |
-| SH2 | Should `Sheet` be able to present as a `Dialog` on larger viewports?                             | No. Use `getUiViewport()` to choose between the two components where that is wanted. |
+| #   | Question                                                             | Leaning                                                                              |
+| --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| SH1 | Snap points (a half-height stop that can be dragged to full height)? | Not in 1.0. Add when a screen needs a sheet that is browsed, not just answered.      |
+| SH2 | Should `Sheet` be able to present as a `Dialog` on larger viewports? | No. Use `getUiViewport()` to choose between the two components where that is wanted. |

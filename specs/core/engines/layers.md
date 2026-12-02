@@ -1,6 +1,6 @@
 # Layers engine
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new; v0 leaned on native
+Status: Approved · Tier 1.0 · Phase 3 · v0: new; v0 leaned on native
 behavior separately in each overlay
 
 Internal. Everything that opens above the page goes through this engine:
@@ -11,12 +11,12 @@ State, Layering, Mounting and Dismissal parts of the
 
 ## Kinds of layer
 
-| Kind      | Blocks the page | Examples                                                         |
-| --------- | --------------- | ---------------------------------------------------------------- |
-| **Modal** | Yes             | `Dialog`, `ConfirmDialog`, `Drawer`, `Sheet`, any popup in its sheet presentation |
-| **Popup** | No              | `Popover`, `Menu`, the popups of `Select`, `Combobox` and the pickers, in their popover presentation |
-| **Hint**  | No              | `Tooltip`                                                        |
-| **Notice** | No             | The `Toaster` region                                             |
+| Kind       | Blocks the page | Examples                                                                                             |
+| ---------- | --------------- | ---------------------------------------------------------------------------------------------------- |
+| **Modal**  | Yes             | `Dialog`, `ConfirmDialog`, `Drawer`, `Sheet`, any popup in its sheet presentation                    |
+| **Popup**  | No              | `Popover`, `Menu`, the popups of `Select`, `Combobox` and the pickers, in their popover presentation |
+| **Hint**   | No              | `Tooltip`                                                                                            |
+| **Notice** | No              | The `Toaster` region                                                                                 |
 
 ## The top layer
 
@@ -38,11 +38,11 @@ State, Layering, Mounting and Dismissal parts of the
   open. The second is the one exception to "nothing is moved". The
   requirement holds whichever is chosen. Each has a cost that the choice
   must accept:
-  - *Own modality.* The modal surfaces are still dialog elements, but the
+  - _Own modality._ The modal surfaces are still dialog elements, but the
     engine, not the browser's modal mode, makes the rest of the page inert
     and traps focus. A popup inside an inert ancestor is dead, so the
     engine must mark what is inert precisely and exempt every open layer.
-  - *Moving the region.* Toasts then inherit tokens from the dialog's
+  - _Moving the region._ Toasts then inherit tokens from the dialog's
     position in the DOM, their buttons join the modal's tab cycle, and the
     move repeats for each stacked modal.
 
@@ -67,15 +67,15 @@ had focus when it was opened from script.
 
 ## Dismissal
 
-| Cause                | Reason           | What closes                                                                                   |
-| -------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
-| Trigger activated again | `trigger`     | That layer.                                                                                   |
-| `Escape`             | `escape`         | The topmost layer only. One press, one layer.                                                 |
-| Press outside        | `outside-press`  | Every layer the press is outside of, innermost first.                                         |
-| Focus leaves         | `focus-out`      | Each popup that focus has left, where `closeOnFocusOut` is on.                                |
-| Close control        | `close-button`   | That layer. Includes the `close()` function a component hands to its snippets (a Done or Cancel button in the content). |
-| An item was chosen or an action confirmed | `select` | That layer, and for menus the whole chain. A `ConfirmDialog` reports its confirm action this way. |
-| Swipe                | `swipe`          | That layer (sheets and drawers).                                                              |
+| Cause                                     | Reason          | What closes                                                                                                             |
+| ----------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Trigger activated again                   | `trigger`       | That layer.                                                                                                             |
+| `Escape`                                  | `escape`        | The topmost layer only. One press, one layer.                                                                           |
+| Press outside                             | `outside-press` | Every layer the press is outside of, innermost first.                                                                   |
+| Focus leaves                              | `focus-out`     | Each popup that focus has left, where `closeOnFocusOut` is on.                                                          |
+| Close control                             | `close-button`  | That layer. Includes the `close()` function a component hands to its snippets (a Done or Cancel button in the content). |
+| An item was chosen or an action confirmed | `select`        | That layer, and for menus the whole chain. A `ConfirmDialog` reports its confirm action this way.                       |
+| Swipe                                     | `swipe`         | That layer (sheets and drawers).                                                                                        |
 
 Details:
 
@@ -223,6 +223,6 @@ type CloseReason =
 
 ## Open questions
 
-| #   | Question                                                                                         | Leaning                                                                         |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| L1  | Should a client-side navigation close open popups automatically?                                 | Yes for popups and hints, no for modals and notices. Most are unmounted with their page anyway. |
+| #   | Question                                                         | Leaning                                                                                         |
+| --- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| L1  | Should a client-side navigation close open popups automatically? | Yes for popups and hints, no for modals and notices. Most are unmounted with their page anyway. |

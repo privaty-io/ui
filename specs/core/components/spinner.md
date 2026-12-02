@@ -1,6 +1,6 @@
 # Spinner
 
-Status: In review · Tier 1.0 · Phase 1 · v0: `Spinner`, reworked
+Status: Approved · Tier 1.0 · Phase 1 · v0: `Spinner`, reworked
 
 ## Purpose
 
@@ -9,20 +9,20 @@ section loading, a search running, a save under way.
 
 Use something else when:
 
-| Need                                             | Use                                          |
-| ------------------------------------------------ | -------------------------------------------- |
-| A placeholder shaped like the content to come    | [`Skeleton`](./skeleton.md).                 |
-| Progress that can be measured                    | [`Progress`](./progress.md).                 |
-| A button that is busy                            | `loading` on the [`Button`](./button.md); it brings its own spinner. |
-| A veil over a region while it reloads            | `LoadingOverlay`.                            |
+| Need                                          | Use                                                                  |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| A placeholder shaped like the content to come | [`Skeleton`](./skeleton.md).                                         |
+| Progress that can be measured                 | [`Progress`](./progress.md).                                         |
+| A button that is busy                         | `loading` on the [`Button`](./button.md); it brings its own spinner. |
+| A veil over a region while it reloads         | `LoadingOverlay`.                                                    |
 
 ## Anatomy
 
-| Part  | `data-ui`       | Element  | Notes                                                   |
-| ----- | --------------- | -------- | ------------------------------------------------------- |
-| Root  | `spinner`       | `<span>` | The target element.                                     |
-| Icon  | `spinner.icon`  | icon     | The `spinner` icon from config, rotating. Decorative.   |
-| Label | `spinner.label` | `<span>` | Visually hidden text. Absent when decorative.           |
+| Part  | `data-ui`       | Element  | Notes                                                 |
+| ----- | --------------- | -------- | ----------------------------------------------------- |
+| Root  | `spinner`       | `<span>` | The target element.                                   |
+| Icon  | `spinner.icon`  | icon     | The `spinner` icon from config, rotating. Decorative. |
+| Label | `spinner.label` | `<span>` | Visually hidden text. Absent when decorative.         |
 
 ## API
 
@@ -35,13 +35,13 @@ None.
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLSpanElement>`.
 
-| Prop      | Type                      | Default                 | Notes                                                              |
-| --------- | ------------------------- | ----------------------- | ------------------------------------------------------------------ |
-| `label`   | `string`                  | `labels.spinner.label`  | What is announced. Say what is loading when it is known ("Loading orders"). |
-| `size`    | `Size`                    | from density            | Without it, the current control icon size (`--ui-control-icon`).   |
-| `class`   | `ClassValue`              | —                       | Root.                                                              |
-| `classes` | parts: `icon`, `label`    | —                       |                                                                    |
-| `ref`     | `HTMLSpanElement \| null` | `null`                  | Bindable.                                                          |
+| Prop      | Type                      | Default                | Notes                                                                       |
+| --------- | ------------------------- | ---------------------- | --------------------------------------------------------------------------- |
+| `label`   | `string`                  | `labels.spinner.label` | What is announced. Say what is loading when it is known ("Loading orders"). |
+| `size`    | `Size`                    | from density           | Without it, the current control icon size (`--ui-control-icon`).            |
+| `class`   | `ClassValue`              | —                      | Root.                                                                       |
+| `classes` | parts: `icon`, `label`    | —                      |                                                                             |
+| `ref`     | `HTMLSpanElement \| null` | `null`                 | Bindable.                                                                   |
 
 ### Snippets
 
@@ -102,12 +102,12 @@ is set).
 
 **Recipe** (`recipes.spinner`):
 
-| Key                      | Styles                                             |
-| ------------------------ | -------------------------------------------------- |
-| `base`                   | Inline layout                                      |
-| `sizes.sm` / `md` / `lg` | Icon size                                          |
-| `parts.icon`             | The rotation, and the reduced-motion alternative   |
-| `parts.label`            | The label; visually hidden by default              |
+| Key                      | Styles                                           |
+| ------------------------ | ------------------------------------------------ |
+| `base`                   | Inline layout                                    |
+| `sizes.sm` / `md` / `lg` | Icon size                                        |
+| `parts.icon`             | The rotation, and the reduced-motion alternative |
+| `parts.label`            | The label; visually hidden by default            |
 
 **Component tokens**: `--ui-spinner-duration` (one full turn; default
 `0.8s`).
@@ -166,6 +166,6 @@ is set).
 
 ## Open questions
 
-| #   | Question                                                                       | Leaning                                                                                  |
-| --- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| SP1 | Should `Spinner` have a `delay` prop, so short waits never flash one?          | No. `LoadingOverlay` and pending controls handle delay where the wait is known.          |
+| #   | Question                                                              | Leaning                                                                         |
+| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| SP1 | Should `Spinner` have a `delay` prop, so short waits never flash one? | No. `LoadingOverlay` and pending controls handle delay where the wait is known. |

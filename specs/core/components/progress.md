@@ -1,6 +1,6 @@
 # Progress
 
-Status: In review · Tier 1.0 · Phase 1 · v0: new
+Status: Approved · Tier 1.0 · Phase 1 · v0: new
 
 ## Purpose
 
@@ -12,23 +12,23 @@ slot, the corner of a tile) the same thing is drawn as a ring
 
 Use something else when:
 
-| Need                                        | Use                                |
-| ------------------------------------------- | ---------------------------------- |
-| A small "busy" signal                       | [`Spinner`](./spinner.md).         |
-| A placeholder for loading content           | [`Skeleton`](./skeleton.md).       |
-| Position in a multi-step flow               | `Stepper` (later).                 |
-| A number the user sets                      | `Slider` (1.x).                    |
+| Need                              | Use                          |
+| --------------------------------- | ---------------------------- |
+| A small "busy" signal             | [`Spinner`](./spinner.md).   |
+| A placeholder for loading content | [`Skeleton`](./skeleton.md). |
+| Position in a multi-step flow     | `Stepper` (later).           |
+| A number the user sets            | `Slider` (1.x).              |
 
 ## Anatomy
 
-| Part      | `data-ui`            | Element  | Notes                                                          |
-| --------- | -------------------- | -------- | -------------------------------------------------------------- |
-| Root      | `progress`           | `<div>`  | Wraps everything. Takes `class`.                               |
-| Label     | `progress.label`     | `<span>` | Visible unless `labelPlacement="hidden"`.                      |
-| Value     | `progress.value`     | `<span>` | The value as text. Only with `showValue` and a value.          |
-| Track     | `progress.track`     | `<div>`  | The target element. Carries the progressbar role. The groove of the bar; with `variant="circle"`, the square that holds the ring. |
-| Ring      | `progress.ring`      | SVG circle | `variant="circle"` only. The unfilled ring.                  |
-| Indicator | `progress.indicator` | `<div>`; an SVG circle with `variant="circle"` | The filled part: the bar's fill, or the ring's arc. |
+| Part      | `data-ui`            | Element                                        | Notes                                                                                                                             |
+| --------- | -------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Root      | `progress`           | `<div>`                                        | Wraps everything. Takes `class`.                                                                                                  |
+| Label     | `progress.label`     | `<span>`                                       | Visible unless `labelPlacement="hidden"`.                                                                                         |
+| Value     | `progress.value`     | `<span>`                                       | The value as text. Only with `showValue` and a value.                                                                             |
+| Track     | `progress.track`     | `<div>`                                        | The target element. Carries the progressbar role. The groove of the bar; with `variant="circle"`, the square that holds the ring. |
+| Ring      | `progress.ring`      | SVG circle                                     | `variant="circle"` only. The unfilled ring.                                                                                       |
+| Indicator | `progress.indicator` | `<div>`; an SVG circle with `variant="circle"` | The filled part: the bar's fill, or the ring's arc.                                                                               |
 
 With `variant="circle"` the ring and the arc are drawn in one `<svg>`
 inside the track, hidden from assistive technology, and the value text sits
@@ -50,20 +50,20 @@ Extendable: `ProgressVariants`, `ProgressTones`.
 Rest props go to the track. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop             | Type                                      | Default        | Notes                                                                                         |
-| ---------------- | ----------------------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
-| `variant`        | `ProgressVariant`                         | `"bar"`        | `circle` draws a ring instead of a bar. Same API and semantics. See [The circle](#the-circle). |
-| `value`          | `number \| null`                          | `null`         | How far along, from `0` to `max`. `null` (or omitted) is indeterminate. Not bindable.         |
-| `max`            | `number`                                  | `100`          | The value that means complete. Must be greater than 0.                                        |
-| `label`          | `string \| Snippet`                       | required       | What is progressing. The accessible name. Required unless `aria-label` or `aria-labelledby` is passed. |
-| `labelPlacement` | `"top" \| "hidden"`                       | `"top"`        | A subset of `LabelPlacement`. Not taken from the field config; this is not a form control.    |
-| `showValue`      | `boolean`                                 | `false`        | Shows the value as text: at the end of the label row, or in the middle of the ring.           |
-| `formatValue`    | `(value: number, max: number) => string`  | locale percent | The text for the value, used on screen and for assistive technology.                          |
-| `tone`           | `ProgressTone`                            | `"accent"`     | Color of the indicator.                                                                       |
-| `size`           | `Size`                                    | `"md"`         | Thickness of the bar; diameter and thickness of the ring. Does not follow density.            |
-| `class`          | `ClassValue`                              | —              | Root.                                                                                         |
-| `classes`        | parts: `label`, `value`, `track`, `ring`, `indicator` | —  |                                                                                               |
-| `ref`            | `HTMLDivElement \| null`                  | `null`         | Bindable. The track.                                                                          |
+| Prop             | Type                                                  | Default        | Notes                                                                                                  |
+| ---------------- | ----------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
+| `variant`        | `ProgressVariant`                                     | `"bar"`        | `circle` draws a ring instead of a bar. Same API and semantics. See [The circle](#the-circle).         |
+| `value`          | `number \| null`                                      | `null`         | How far along, from `0` to `max`. `null` (or omitted) is indeterminate. Not bindable.                  |
+| `max`            | `number`                                              | `100`          | The value that means complete. Must be greater than 0.                                                 |
+| `label`          | `string \| Snippet`                                   | required       | What is progressing. The accessible name. Required unless `aria-label` or `aria-labelledby` is passed. |
+| `labelPlacement` | `"top" \| "hidden"`                                   | `"top"`        | A subset of `LabelPlacement`. Not taken from the field config; this is not a form control.             |
+| `showValue`      | `boolean`                                             | `false`        | Shows the value as text: at the end of the label row, or in the middle of the ring.                    |
+| `formatValue`    | `(value: number, max: number) => string`              | locale percent | The text for the value, used on screen and for assistive technology.                                   |
+| `tone`           | `ProgressTone`                                        | `"accent"`     | Color of the indicator.                                                                                |
+| `size`           | `Size`                                                | `"md"`         | Thickness of the bar; diameter and thickness of the ring. Does not follow density.                     |
+| `class`          | `ClassValue`                                          | —              | Root.                                                                                                  |
+| `classes`        | parts: `label`, `value`, `track`, `ring`, `indicator` | —              |                                                                                                        |
+| `ref`            | `HTMLDivElement \| null`                              | `null`         | Bindable. The track.                                                                                   |
 
 ### Snippets
 
@@ -166,23 +166,23 @@ reached `max`). Indeterminate is styled from the track not having
 
 **Recipe** (`recipes.progress`):
 
-| Key                                                              | Styles                                              |
-| ---------------------------------------------------------------- | --------------------------------------------------- |
-| `base`                                                           | Layout of label row and track                       |
-| `variants.bar` / `variants.circle`                               | The shape: a bar that fills its container, or a ring of fixed size |
-| `sizes.sm` / `md` / `lg`                                         | Track thickness; for the circle, diameter and ring thickness |
-| `tones.<tone>`                                                   | Points `--ui-progress-color` at the tone's solid color |
+| Key                                                                          | Styles                                                                                          |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `base`                                                                       | Layout of label row and track                                                                   |
+| `variants.bar` / `variants.circle`                                           | The shape: a bar that fills its container, or a ring of fixed size                              |
+| `sizes.sm` / `md` / `lg`                                                     | Track thickness; for the circle, diameter and ring thickness                                    |
+| `tones.<tone>`                                                               | Points `--ui-progress-color` at the tone's solid color                                          |
 | `parts.label`, `parts.value`, `parts.track`, `parts.ring`, `parts.indicator` | The parts, including the determinate fill, the indeterminate motion and its reduced-motion form |
 
 **Component tokens**:
 
-| Token                    | Default            | Notes                                       |
-| ------------------------ | ------------------ | ------------------------------------------- |
-| `--ui-progress-color`    | `--ui-accent`      | The indicator. Set by `tones`.              |
-| `--ui-progress-track`    | `--ui-sunken`      | The track.                                  |
-| `--ui-progress-radius`   | `--ui-radius-pill` | The bar's corners.                          |
-| `--ui-progress-circle-size` | set by `sizes`  | Diameter of the ring.                       |
-| `--ui-progress-circle-thickness` | set by `sizes` | Thickness of the ring and the arc.      |
+| Token                            | Default            | Notes                              |
+| -------------------------------- | ------------------ | ---------------------------------- |
+| `--ui-progress-color`            | `--ui-accent`      | The indicator. Set by `tones`.     |
+| `--ui-progress-track`            | `--ui-sunken`      | The track.                         |
+| `--ui-progress-radius`           | `--ui-radius-pill` | The bar's corners.                 |
+| `--ui-progress-circle-size`      | set by `sizes`     | Diameter of the ring.              |
+| `--ui-progress-circle-thickness` | set by `sizes`     | Thickness of the ring and the arc. |
 
 The component publishes the fraction as `--ui-progress-fraction` (0 to 1)
 on the track, for the indicator's recipe to read. It is set by the
@@ -217,7 +217,14 @@ library and not meant to be overridden.
 <Progress label="Loading page" labelPlacement="hidden" size="sm" />
 
 <!-- A ring, where a bar does not fit -->
-<Progress variant="circle" label="Upload" labelPlacement="hidden" value={sent} max={size} showValue />
+<Progress
+  variant="circle"
+  label="Upload"
+  labelPlacement="hidden"
+  value={sent}
+  max={size}
+  showValue
+/>
 ```
 
 ## Decisions
@@ -282,7 +289,7 @@ library and not meant to be overridden.
 
 ## Open questions
 
-| #   | Question                                                                                 | Leaning                                                                                   |
-| --- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| PRG1 | Should a second, lighter indicator be supported (buffered or pending amount)?            | Not in 1.0. No screen in the current projects needs it.                                   |
-| PRG2 | Should the label be able to sit inline before the bar (`labelPlacement="start"`)?        | Not in 1.0. Add it if a dense table layout asks for it; the prop already has the value.   |
+| #    | Question                                                                          | Leaning                                                                                 |
+| ---- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| PRG1 | Should a second, lighter indicator be supported (buffered or pending amount)?     | Not in 1.0. No screen in the current projects needs it.                                 |
+| PRG2 | Should the label be able to sit inline before the bar (`labelPlacement="start"`)? | Not in 1.0. Add it if a dense table layout asks for it; the prop already has the value. |

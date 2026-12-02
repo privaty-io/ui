@@ -1,6 +1,6 @@
 # Drawer
 
-Status: In review · Tier 1.0 · Phase 3 · v0: new
+Status: Approved · Tier 1.0 · Phase 3 · v0: new
 
 ## Purpose
 
@@ -11,12 +11,12 @@ keeps a strip of the page visible as context.
 
 Use something else when:
 
-| Need                                              | Use                                        |
-| ------------------------------------------------- | ------------------------------------------ |
-| A short task or a decision                        | `Dialog`                                   |
-| A bottom panel on a phone                         | `Sheet`                                    |
+| Need                                                | Use                                                     |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| A short task or a decision                          | `Dialog`                                                |
+| A bottom panel on a phone                           | `Sheet`                                                 |
 | A side panel that stays open while the page is used | A layout region, not an overlay (`@privaty/ui-layouts`) |
-| Something small next to its trigger               | `Popover`                                  |
+| Something small next to its trigger                 | `Popover`                                               |
 
 ## Anatomy
 
@@ -37,12 +37,7 @@ Use something else when:
 ### Types
 
 ```ts
-type DrawerCloseReason =
-  | "trigger"
-  | "escape"
-  | "outside-press"
-  | "close-button"
-  | "swipe";
+type DrawerCloseReason = "trigger" | "escape" | "outside-press" | "close-button" | "swipe";
 ```
 
 ### Props
@@ -51,22 +46,22 @@ Rest props go to the panel. The props type extends `HTMLDialogAttributes`;
 `open` is redefined as the bindable below, and `title` as the visible
 heading (not the HTML tooltip attribute).
 
-| Prop                  | Type                                              | Default   | Notes                                                                                   |
-| --------------------- | ------------------------------------------------- | --------- | --------------------------------------------------------------------------------------- |
-| `open`                | `boolean`                                         | `false`   | Bindable.                                                                               |
-| `side`                | `Side`                                            | `"right"` | The edge it is attached to and slides in from.                                          |
-| `title`               | `string \| Snippet`                               | —         | Visible heading; names the drawer. Without it, pass `aria-label` or `aria-labelledby`.  |
-| `description`         | `string \| Snippet`                               | —         | Supporting text under the title.                                                        |
-| `size`                | `Size`                                            | `"md"`    | Width for `left` and `right`, height for `top` and `bottom`. Not taken from density.    |
-| `closeButton`         | `boolean`                                         | `true`    | Shows the close button.                                                                 |
-| `closeOnEscape`       | `boolean`                                         | `true`    | Overlay contract.                                                                       |
-| `closeOnOutsidePress` | `boolean`                                         | `true`    | A press on the backdrop closes it.                                                      |
-| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)` | `"auto"`  | [Focus scope](../engines/focus-scope.md#initial-focus).                                 |
-| `returnFocus`         | `boolean`                                         | `true`    | [Focus scope](../engines/focus-scope.md#returning-focus).                               |
-| `keepMounted`         | `boolean`                                         | `false`   | Overlay contract.                                                                       |
-| `class`               | `ClassValue`                                      | —         | Panel.                                                                                  |
-| `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` | — |                                                                  |
-| `ref`                 | `HTMLDialogElement \| null`                       | `null`    | Bindable. `null` while closed.                                                          |
+| Prop                  | Type                                                                           | Default   | Notes                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------- |
+| `open`                | `boolean`                                                                      | `false`   | Bindable.                                                                              |
+| `side`                | `Side`                                                                         | `"right"` | The edge it is attached to and slides in from.                                         |
+| `title`               | `string \| Snippet`                                                            | —         | Visible heading; names the drawer. Without it, pass `aria-label` or `aria-labelledby`. |
+| `description`         | `string \| Snippet`                                                            | —         | Supporting text under the title.                                                       |
+| `size`                | `Size`                                                                         | `"md"`    | Width for `left` and `right`, height for `top` and `bottom`. Not taken from density.   |
+| `closeButton`         | `boolean`                                                                      | `true`    | Shows the close button.                                                                |
+| `closeOnEscape`       | `boolean`                                                                      | `true`    | Overlay contract.                                                                      |
+| `closeOnOutsidePress` | `boolean`                                                                      | `true`    | A press on the backdrop closes it.                                                     |
+| `initialFocus`        | `"auto" \| "none" \| (() => HTMLElement \| null)`                              | `"auto"`  | [Focus scope](../engines/focus-scope.md#initial-focus).                                |
+| `returnFocus`         | `boolean`                                                                      | `true`    | [Focus scope](../engines/focus-scope.md#returning-focus).                              |
+| `keepMounted`         | `boolean`                                                                      | `false`   | Overlay contract.                                                                      |
+| `class`               | `ClassValue`                                                                   | —         | Panel.                                                                                 |
+| `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` | —         |                                                                                        |
+| `ref`                 | `HTMLDialogElement \| null`                                                    | `null`    | Bindable. `null` while closed.                                                         |
 
 A drawer is attached to an edge, not anchored to an element, so it takes
 `side` and none of the positioning props, `presentation` or
@@ -84,9 +79,9 @@ A drawer is attached to an edge, not anchored to an element, so it takes
 
 ### Callbacks
 
-| Callback       | Arguments                                | Notes                     |
-| -------------- | ---------------------------------------- | ------------------------- |
-| `onopenchange` | `(open, { reason: DrawerCloseReason })`  | User-caused changes only. |
+| Callback       | Arguments                               | Notes                     |
+| -------------- | --------------------------------------- | ------------------------- |
+| `onopenchange` | `(open, { reason: DrawerCloseReason })` | User-caused changes only. |
 
 ### Exported methods
 
@@ -152,12 +147,12 @@ Nothing of a closed drawer is rendered except its trigger. A drawer whose
 
 ## Keyboard
 
-| Where   | Key                 | Action                                                              |
-| ------- | ------------------- | ------------------------------------------------------------------- |
-| Trigger | `Enter`, `Space`    | Opens the drawer.                                                   |
-| Drawer  | `Tab`, `Shift+Tab`  | Cycles through the drawer's focusable elements.                     |
-| Drawer  | `Escape`            | Closes the drawer and returns focus, unless a popup inside is open; then it closes that. |
-| Drawer  | `Enter` in a field  | Submits that field's form.                                          |
+| Where   | Key                | Action                                                                                   |
+| ------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| Trigger | `Enter`, `Space`   | Opens the drawer.                                                                        |
+| Drawer  | `Tab`, `Shift+Tab` | Cycles through the drawer's focusable elements.                                          |
+| Drawer  | `Escape`           | Closes the drawer and returns focus, unless a popup inside is open; then it closes that. |
+| Drawer  | `Enter` in a field | Submits that field's form.                                                               |
 
 ## Accessibility
 
@@ -184,13 +179,13 @@ None of its own. As in [`Dialog`](./dialog.md#forms-inside-a-dialog).
 
 **Recipe** (`recipes.drawer`):
 
-| Key                                    | Styles                                                          |
-| -------------------------------------- | --------------------------------------------------------------- |
-| `base`                                 | The raised surface: background, shadow, the column layout       |
-| `sides.left` / `right` / `top` / `bottom` | Which edge it sits on, which border and corners it has, the direction it slides |
-| `sizes.sm` / `md` / `lg`               | Width or height                                                 |
-| `parts.header`, `parts.title`, `parts.description`, `parts.body`, `parts.footer`, `parts.close` | The parts |
-| `parts.backdrop`                       | Additions to the shared backdrop                                |
+| Key                                                                                             | Styles                                                                          |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `base`                                                                                          | The raised surface: background, shadow, the column layout                       |
+| `sides.left` / `right` / `top` / `bottom`                                                       | Which edge it sits on, which border and corners it has, the direction it slides |
+| `sizes.sm` / `md` / `lg`                                                                        | Width or height                                                                 |
+| `parts.header`, `parts.title`, `parts.description`, `parts.body`, `parts.footer`, `parts.close` | The parts                                                                       |
+| `parts.backdrop`                                                                                | Additions to the shared backdrop                                                |
 
 Draws on the shared [`backdrop`](../foundations/recipes.md#shared-recipes)
 recipe. Padding is `--ui-modal-padding`, the shadow `--ui-shadow-modal`.
@@ -280,7 +275,7 @@ visible).
 
 ## Open questions
 
-| #   | Question                                                                                   | Leaning                                                                                       |
-| --- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| DR1 | Should there be a non-modal mode (the page stays usable beside the drawer)?                | No. That is a layout concern for `@privaty/ui-layouts`.                                       |
-| DR2 | Are `top` and `bottom` worth keeping, given `Sheet`?                                       | Keep them: they cost one recipe entry each and `Side` already has them. Revisit if unused.    |
+| #   | Question                                                                    | Leaning                                                                                    |
+| --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| DR1 | Should there be a non-modal mode (the page stays usable beside the drawer)? | No. That is a layout concern for `@privaty/ui-layouts`.                                    |
+| DR2 | Are `top` and `bottom` worth keeping, given `Sheet`?                        | Keep them: they cost one recipe entry each and `Side` already has them. Revisit if unused. |

@@ -1,9 +1,6 @@
 # `@privaty/ui` — core
 
-Status: Approved 2026-12-01 (scope, catalogue, tiers, renames) · the
-individual specs carry their own status. Amended since; the amendments are
-listed in the [tracker](../README.md#changes-to-what-was-approved) and are
-in review.
+Status: Approved · the individual specs carry their own status
 
 Core is the base library: the look, the primitives and every general-purpose
 component. It is specced and built as a complete library in its own right
@@ -27,13 +24,13 @@ other packages' jobs.
 
 **Left to the other packages** (specced after core):
 
-| Concern                                                        | Package               |
-| -------------------------------------------------------------- | --------------------- |
-| Form state, validation, submission, wiring controls to a form  | `@privaty/ui-forms`   |
-| Data tables, column definitions, row editing                   | `@privaty/ui-tables`  |
-| Page shells: frames, headers, sidebars, navigation lists       | `@privaty/ui-layouts` |
-| Filter bars, search and query state for a list                 | `@privaty/ui-query`   |
-| The query engine: definitions, the wire format, converters. Not UI; it becomes its own project | `@privaty/query` |
+| Concern                                                                                        | Package               |
+| ---------------------------------------------------------------------------------------------- | --------------------- |
+| Form state, validation, submission, wiring controls to a form                                  | `@privaty/ui-forms`   |
+| Data tables, column definitions, row editing                                                   | `@privaty/ui-tables`  |
+| Page shells: frames, headers, sidebars, navigation lists                                       | `@privaty/ui-layouts` |
+| Filter bars, search and query state for a list                                                 | `@privaty/ui-query`   |
+| The query engine: definitions, the wire format, converters. Not UI; it becomes its own project | `@privaty/query`      |
 
 **Not goals for v1:**
 
@@ -47,12 +44,12 @@ other packages' jobs.
 
 **Public surface.** Three entry points in 1.0, and a fourth after it:
 
-| Entry                    | Holds                                              |
-| ------------------------ | -------------------------------------------------- |
-| `@privaty/ui`            | Every component, function and type, as named exports |
-| `@privaty/ui/theme.css`  | Tokens and Tailwind wiring, imported once per project |
-| `@privaty/ui/testing`    | Test helpers                                        |
-| `@privaty/ui/locales/*`  | Label sets for other languages, Danish first. Optional imports, after 1.0 (D25) |
+| Entry                   | Holds                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `@privaty/ui`           | Every component, function and type, as named exports                            |
+| `@privaty/ui/theme.css` | Tokens and Tailwind wiring, imported once per project                           |
+| `@privaty/ui/testing`   | Test helpers                                                                    |
+| `@privaty/ui/locales/*` | Label sets for other languages, Danish first. Optional imports, after 1.0 (D25) |
 
 ## How core is layered
 
@@ -99,161 +96,161 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 
 ### Foundations
 
-| Name               | What it is                                                                                         | In v0                                   | Tier | Phase | Spec                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------- | ---- | ----- | ------------------------------------ |
-| Theming            | The direction: the five levers a project has to change the look                                    | New                                     | 1.0  | 0     | [Approved, amended](foundations/theming.md)   |
-| Design tokens      | CSS variables for every visual decision, in light and dark, shipped as `theme.css`                 | New; replaces the hard-coded palette    | 1.0  | 0     | [In review](foundations/tokens.md)   |
-| Theme recipes      | Per-component class recipes, overridable and extendable per project                                | `coreTheme`, reworked                   | 1.0  | 0     | [In review](foundations/recipes.md)  |
-| Config             | Locale, labels, icons, default props, recipe overrides, marker policy                              | `setUiConfig`, extended                 | 1.0  | 0     | [In review](foundations/config.md)   |
-| Theme switching    | `ThemeProvider`, `ThemeToggle`, `switchTheme`, server-rendering helpers                            | Exists                                  | 1.0  | 0     | [In review](foundations/theme-switching.md) |
-| Density            | Ambient comfortable or compact spacing for a region                                                | Exists as context; moves to tokens      | 1.0  | 0     | [In review](foundations/density.md)  |
-| `cn`               | Class merging                                                                                      | Exists                                  | 1.0  | 0     | [In review](foundations/utilities.md#cn) |
-| `Icon`             | Renders an icon at a consistent size and stroke; the icons the library uses itself come from config | New                                     | 1.0  | 0     | [In review](foundations/utilities.md#icon) |
-| `VisuallyHidden`   | Content for screen readers only                                                                    | New                                     | 1.0  | 0     | [In review](foundations/utilities.md#visuallyhidden) |
+| Name             | What it is                                                                                          | In v0                                | Tier | Phase | Spec                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------ | ---- | ----- | ------------------------------------------------ |
+| Theming          | The direction: the five levers a project has to change the look                                     | New                                  | 1.0  | 0     | [Approved](foundations/theming.md)               |
+| Design tokens    | CSS variables for every visual decision, in light and dark, shipped as `theme.css`                  | New; replaces the hard-coded palette | 1.0  | 0     | [Built](foundations/tokens.md)                   |
+| Theme recipes    | Per-component class recipes, overridable and extendable per project                                 | `coreTheme`, reworked                | 1.0  | 0     | [Approved](foundations/recipes.md)               |
+| Config           | Locale, labels, icons, default props, recipe overrides, marker policy                               | `setUiConfig`, extended              | 1.0  | 0     | [Approved](foundations/config.md)                |
+| Theme switching  | `ThemeProvider`, `ThemeToggle`, `switchTheme`, server-rendering helpers                             | Exists                               | 1.0  | 0     | [Approved](foundations/theme-switching.md)       |
+| Density          | Ambient comfortable or compact spacing for a region                                                 | Exists as context; moves to tokens   | 1.0  | 0     | [Built](foundations/density.md)                  |
+| `cn`             | Class merging                                                                                       | Exists                               | 1.0  | 0     | [Built](foundations/utilities.md#cn)             |
+| `Icon`           | Renders an icon at a consistent size and stroke; the icons the library uses itself come from config | New                                  | 1.0  | 0     | [Built](foundations/utilities.md#icon)           |
+| `VisuallyHidden` | Content for screen readers only                                                                     | New                                  | 1.0  | 0     | [Built](foundations/utilities.md#visuallyhidden) |
 
 ### Engines
 
-| Name         | What it does                                                                        | In v0                                        | Tier | Phase | Spec |
-| ------------ | ----------------------------------------------------------------------------------- | -------------------------------------------- | ---- | ----- | ---- |
-| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling | `FieldFrame` plus code in each control | 1.0  | 2     | [In review](engines/field.md)        |
-| Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)          | New                                          | 1.0  | 2     | [In review](engines/formatting.md)   |
-| Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                     | Exists                                       | 1.0  | 3     | [In review](engines/positioning.md)  |
-| Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page     | New; v0 leans on native behavior per component | 1.0  | 3     | [In review](engines/layers.md)       |
-| Focus scope  | Initial focus, focus trap, returning focus                                          | New                                          | 1.0  | 3     | [In review](engines/focus-scope.md)  |
-| Presence     | Enter and exit transitions, reduced motion                                          | New                                          | 1.0  | 3     | [In review](engines/presence.md)     |
-| Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public) | New                                | 1.0  | 3     | [In review](engines/presentation.md) |
-| Gestures     | Drag and swipe for sheets, sliders and split panes                                  | Partly (`TileSplit` drag)                    | 1.0  | 3     | [In review](engines/gestures.md)     |
-| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection       | New (`toSelectOptions` exists)               | 1.0  | 4     | [In review](engines/collection.md)   |
-| Calendar     | Date math, month grids, ISO formats (public)                                        | Exists                                       | 1.0  | 5     | [In review](engines/calendar.md)     |
-| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                | 1.0  | 2     | [In review](engines/announcer.md)    |
+| Name         | What it does                                                                                                    | In v0                                          | Tier | Phase | Spec                                |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---- | ----- | ----------------------------------- |
+| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Approved](engines/field.md)        |
+| Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)                                      | New                                            | 1.0  | 2     | [Approved](engines/formatting.md)   |
+| Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                                                 | Exists                                         | 1.0  | 3     | [Approved](engines/positioning.md)  |
+| Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page                                 | New; v0 leans on native behavior per component | 1.0  | 3     | [Approved](engines/layers.md)       |
+| Focus scope  | Initial focus, focus trap, returning focus                                                                      | New                                            | 1.0  | 3     | [Approved](engines/focus-scope.md)  |
+| Presence     | Enter and exit transitions, reduced motion                                                                      | New                                            | 1.0  | 3     | [Approved](engines/presence.md)     |
+| Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public)                   | New                                            | 1.0  | 3     | [Approved](engines/presentation.md) |
+| Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)     |
+| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Approved](engines/collection.md)   |
+| Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Approved](engines/calendar.md)     |
+| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 2     | [Approved](engines/announcer.md)    |
 
 ### Surfaces and structure
 
-| Name          | What it is                                                              | In v0                          | Tier        | Phase | Spec |
-| ------------- | ----------------------------------------------------------------------- | ------------------------------ | ----------- | ----- | ---- |
-| `Canvas`      | The page background that shows through the gutters between tiles        | `TileCanvas`                   | 1.0         | 1     | [In review](components/canvas.md) |
-| `Tile`        | A surface: one pane of a page                                           | Exists                         | 1.0         | 1     | [In review](components/tile.md) |
-| `TileHeader`  | A tile's title row, with room for actions                               | `TileTitle`                    | 1.0         | 1     | [In review](components/tile-header.md) |
-| `Divider`     | A separator line, optionally labelled                                   | Exists                         | 1.0         | 1     | [In review](components/divider.md) |
-| `Collapsible` | One section that opens and closes                                       | New                            | 1.0         | 4     | [In review](components/collapsible.md) |
-| `Tabs`        | Switch between panels                                                   | New                            | 1.0         | 4     | [In review](components/tabs.md) |
-| `Accordion`   | A set of collapsibles                                                   | New                            | 1.x         | 6     | [In review](components/accordion.md) |
-| `Card`        | A grouping surface inside content. Not a component: it is `Tile variant="inset"` | New                   | 1.x         | 6     | [In review](components/card.md) |
-| `Toolbar`     | A row of controls with arrow-key navigation                             | New                            | 1.x         | 6     | [In review](components/toolbar.md) |
-| `ScrollArea`  | A scroll container with themed scrollbars                               | New; tables style their own    | 1.0         | 1     | [In review](components/scroll-area.md) |
-| `SplitPane`   | Two panes with a draggable divider                                      | `TileSplit`                    | Later (D12) | 6     | [Outline](components/later.md#splitpane) |
+| Name          | What it is                                                                       | In v0                       | Tier        | Phase | Spec                                     |
+| ------------- | -------------------------------------------------------------------------------- | --------------------------- | ----------- | ----- | ---------------------------------------- |
+| `Canvas`      | The page background that shows through the gutters between tiles                 | `TileCanvas`                | 1.0         | 1     | [Approved](components/canvas.md)         |
+| `Tile`        | A surface: one pane of a page                                                    | Exists                      | 1.0         | 1     | [Approved](components/tile.md)           |
+| `TileHeader`  | A tile's title row, with room for actions                                        | `TileTitle`                 | 1.0         | 1     | [Approved](components/tile-header.md)    |
+| `Divider`     | A separator line, optionally labelled                                            | Exists                      | 1.0         | 1     | [Approved](components/divider.md)        |
+| `Collapsible` | One section that opens and closes                                                | New                         | 1.0         | 4     | [Approved](components/collapsible.md)    |
+| `Tabs`        | Switch between panels                                                            | New                         | 1.0         | 4     | [Approved](components/tabs.md)           |
+| `Accordion`   | A set of collapsibles                                                            | New                         | 1.x         | 6     | [Approved](components/accordion.md)      |
+| `Card`        | A grouping surface inside content. Not a component: it is `Tile variant="inset"` | New                         | 1.x         | 6     | [Approved](components/card.md)           |
+| `Toolbar`     | A row of controls with arrow-key navigation                                      | New                         | 1.x         | 6     | [Approved](components/toolbar.md)        |
+| `ScrollArea`  | A scroll container with themed scrollbars                                        | New; tables style their own | 1.0         | 1     | [Approved](components/scroll-area.md)    |
+| `SplitPane`   | Two panes with a draggable divider                                               | `TileSplit`                 | Later (D12) | 6     | [Outline](components/later.md#splitpane) |
 
 ### Actions
 
-| Name             | What it is                                                         | In v0                       | Tier  | Phase | Spec                                  |
-| ---------------- | ------------------------------------------------------------------ | --------------------------- | ----- | ----- | ------------------------------------- |
-| `Button`         | Triggers an action                                                 | Exists                      | 1.0   | 1     | [Approved, amended](components/button.md) |
-| `IconButton`     | A button showing only an icon, with a required label               | New (v0: `Button` + classes) | 1.0   | 1     | [In review](components/icon-button.md) |
-| `Link`           | Navigates; shares the button's look                                | Exists                      | 1.0   | 1     | [In review](components/link.md) |
-| `Menu`           | A dropdown of actions: items, checkable items, groups, submenus    | New                         | 1.0   | 4     | [In review](components/menu.md) |
-| `ButtonGroup`    | Buttons joined into one unit                                       | New                         | 1.x   | 6     | [In review](components/button-group.md) |
-| `ToggleButton`   | A button that stays pressed                                        | New                         | 1.0   | 1     | [In review](components/toggle-button.md) |
-| `ContextMenu`    | A menu on right-click or long-press                                | New                         | 1.x   | 6     | [In review](components/context-menu.md) |
-| `SplitButton`    | A button with an attached menu of alternatives                     | New                         | Later | 6     | [Outline](components/later.md#splitbutton) |
-| `CopyButton`     | Copies a value and confirms it                                     | New                         | 1.x   | 6     | [In review](components/copy-button.md) |
-| `CommandPalette` | Search-driven list of commands                                     | New                         | Later | 6     | [Outline](components/later.md#commandpalette) |
+| Name             | What it is                                                      | In v0                        | Tier  | Phase | Spec                                          |
+| ---------------- | --------------------------------------------------------------- | ---------------------------- | ----- | ----- | --------------------------------------------- |
+| `Button`         | Triggers an action                                              | Exists                       | 1.0   | 1     | [Approved](components/button.md)              |
+| `IconButton`     | A button showing only an icon, with a required label            | New (v0: `Button` + classes) | 1.0   | 1     | [Approved](components/icon-button.md)         |
+| `Link`           | Navigates; shares the button's look                             | Exists                       | 1.0   | 1     | [Approved](components/link.md)                |
+| `Menu`           | A dropdown of actions: items, checkable items, groups, submenus | New                          | 1.0   | 4     | [Approved](components/menu.md)                |
+| `ButtonGroup`    | Buttons joined into one unit                                    | New                          | 1.x   | 6     | [Approved](components/button-group.md)        |
+| `ToggleButton`   | A button that stays pressed                                     | New                          | 1.0   | 1     | [Approved](components/toggle-button.md)       |
+| `ContextMenu`    | A menu on right-click or long-press                             | New                          | 1.x   | 6     | [Approved](components/context-menu.md)        |
+| `SplitButton`    | A button with an attached menu of alternatives                  | New                          | Later | 6     | [Outline](components/later.md#splitbutton)    |
+| `CopyButton`     | Copies a value and confirms it                                  | New                          | 1.x   | 6     | [Approved](components/copy-button.md)         |
+| `CommandPalette` | Search-driven list of commands                                  | New                          | Later | 6     | [Outline](components/later.md#commandpalette) |
 
 ### Form controls
 
 All of these follow the [field contract](../conventions.md#8-the-field-contract).
 
-| Name               | What it is                                                              | In v0                                   | Tier  | Phase | Spec                              |
-| ------------------ | ----------------------------------------------------------------------- | --------------------------------------- | ----- | ----- | --------------------------------- |
-| `Field`            | The label, description and error frame, for wrapping a custom control   | `FieldFrame`                            | 1.0   | 2     | [In review](components/field.md) |
-| `Fieldset`         | A group of fields with a legend; shared disabled state and label placement | New                                  | 1.0   | 2     | [In review](components/fieldset.md) |
-| `TextInput`        | Single-line text: text, email, URL, phone                               | `Input`                                 | 1.0   | 2     | [In review](components/text-input.md) |
-| `Textarea`         | Multi-line text that grows with its content                             | Exists                                  | 1.0   | 2     | [In review](components/textarea.md) |
-| `PasswordInput`    | Text input with a reveal toggle                                         | New                                     | 1.0   | 2     | [In review](components/password-input.md) |
-| `SearchInput`      | Text input with a search icon and a clear button                        | New                                     | 1.0   | 2     | [In review](components/search-input.md) |
-| `NumberInput`      | Localized number entry with steppers; no browser spinner                | Forms `NumberInput` over a native input | 1.0   | 2     | [In review](components/number-input.md) |
-| `Checkbox`         | On/off, including the mixed state                                       | Exists, native box                      | 1.0   | 2     | [In review](components/checkbox.md) |
-| `CheckboxGroup`    | Several checkboxes sharing one array value                              | New                                     | 1.0   | 2     | [In review](components/checkbox-group.md) |
-| `RadioGroup`       | Pick one, all options visible                                           | New                                     | 1.0   | 2     | [In review](components/radio-group.md) |
-| `Switch`           | On/off that takes effect immediately                                    | New                                     | 1.0   | 2     | [In review](components/switch.md) |
-| `SegmentedControl` | Pick one of a few, shown as joined segments                             | New                                     | 1.0   | 4     | [In review](components/segmented-control.md) |
-| `Select`           | Pick one from a popup list                                              | Exists as a native `<select>`           | 1.0   | 4     | [Approved, amended](components/select.md) |
-| `MultiSelect`      | Pick several from a popup list, shown as tags                           | New                                     | 1.0   | 4     | [In review](components/multi-select.md) |
-| `Combobox`         | Type to filter suggestions                                              | New                                     | 1.0   | 4     | [In review](components/combobox.md) |
-| `Listbox`          | An always-visible list to select from                                   | New                                     | 1.x   | 6     | [In review](components/listbox.md) |
-| `TagsInput`        | A free-form list of typed values                                        | New                                     | 1.0   | 4     | [In review](components/tags-input.md) |
-| `Slider`           | Pick a number by dragging                                               | New                                     | 1.x   | 6     | [In review](components/slider.md) |
-| `FileInput`        | Choose or drop files; lists what was chosen                             | New                                     | 1.x   | 6     | [In review](components/file-input.md) |
-| `RangeSlider`      | Pick a numeric range                                                    | New                                     | Later | 6     | [Outline](components/later.md#rangeslider) |
-| `PinInput`         | One box per character, for codes                                        | New                                     | Later | 6     | [Outline](components/later.md#pininput) |
-| `ColorPicker`      | Pick a color                                                            | New                                     | Later | 6     | [Outline](components/later.md#colorpicker) |
-| `Rating`           | Pick a score                                                            | New                                     | Later | 6     | [Outline](components/later.md#rating) |
+| Name               | What it is                                                                 | In v0                                   | Tier  | Phase | Spec                                        |
+| ------------------ | -------------------------------------------------------------------------- | --------------------------------------- | ----- | ----- | ------------------------------------------- |
+| `Field`            | The label, description and error frame, for wrapping a custom control      | `FieldFrame`                            | 1.0   | 2     | [Approved](components/field.md)             |
+| `Fieldset`         | A group of fields with a legend; shared disabled state and label placement | New                                     | 1.0   | 2     | [Approved](components/fieldset.md)          |
+| `TextInput`        | Single-line text: text, email, URL, phone                                  | `Input`                                 | 1.0   | 2     | [Approved](components/text-input.md)        |
+| `Textarea`         | Multi-line text that grows with its content                                | Exists                                  | 1.0   | 2     | [Approved](components/textarea.md)          |
+| `PasswordInput`    | Text input with a reveal toggle                                            | New                                     | 1.0   | 2     | [Approved](components/password-input.md)    |
+| `SearchInput`      | Text input with a search icon and a clear button                           | New                                     | 1.0   | 2     | [Approved](components/search-input.md)      |
+| `NumberInput`      | Localized number entry with steppers; no browser spinner                   | Forms `NumberInput` over a native input | 1.0   | 2     | [Approved](components/number-input.md)      |
+| `Checkbox`         | On/off, including the mixed state                                          | Exists, native box                      | 1.0   | 2     | [Approved](components/checkbox.md)          |
+| `CheckboxGroup`    | Several checkboxes sharing one array value                                 | New                                     | 1.0   | 2     | [Approved](components/checkbox-group.md)    |
+| `RadioGroup`       | Pick one, all options visible                                              | New                                     | 1.0   | 2     | [Approved](components/radio-group.md)       |
+| `Switch`           | On/off that takes effect immediately                                       | New                                     | 1.0   | 2     | [Approved](components/switch.md)            |
+| `SegmentedControl` | Pick one of a few, shown as joined segments                                | New                                     | 1.0   | 4     | [Approved](components/segmented-control.md) |
+| `Select`           | Pick one from a popup list                                                 | Exists as a native `<select>`           | 1.0   | 4     | [Approved](components/select.md)            |
+| `MultiSelect`      | Pick several from a popup list, shown as tags                              | New                                     | 1.0   | 4     | [Approved](components/multi-select.md)      |
+| `Combobox`         | Type to filter suggestions                                                 | New                                     | 1.0   | 4     | [Approved](components/combobox.md)          |
+| `Listbox`          | An always-visible list to select from                                      | New                                     | 1.x   | 6     | [Approved](components/listbox.md)           |
+| `TagsInput`        | A free-form list of typed values                                           | New                                     | 1.0   | 4     | [Approved](components/tags-input.md)        |
+| `Slider`           | Pick a number by dragging                                                  | New                                     | 1.x   | 6     | [Approved](components/slider.md)            |
+| `FileInput`        | Choose or drop files; lists what was chosen                                | New                                     | 1.x   | 6     | [Approved](components/file-input.md)        |
+| `RangeSlider`      | Pick a numeric range                                                       | New                                     | Later | 6     | [Outline](components/later.md#rangeslider)  |
+| `PinInput`         | One box per character, for codes                                           | New                                     | Later | 6     | [Outline](components/later.md#pininput)     |
+| `ColorPicker`      | Pick a color                                                               | New                                     | Later | 6     | [Outline](components/later.md#colorpicker)  |
+| `Rating`           | Pick a score                                                               | New                                     | Later | 6     | [Outline](components/later.md#rating)       |
 
 ### Date and time
 
-| Name              | What it is                                                           | In v0                                              | Tier  | Phase | Spec |
-| ----------------- | -------------------------------------------------------------------- | -------------------------------------------------- | ----- | ----- | ---- |
-| `Calendar`        | An inline grid for choosing a day, a week, a range or a month        | The `DatePicker`, `WeekPicker`, `MonthPicker` panels | 1.0   | 5     | [In review](components/calendar.md) |
-| `DateInput`       | Typed date entry in segments, no popup                               | New; v0 uses native date inputs                    | 1.0   | 5     | [In review](components/date-input.md) |
-| `DatePicker`      | `DateInput` plus a `Calendar` popup                                  | Forms `DatePickerInput`                            | 1.0   | 5     | [In review](components/date-picker.md) |
-| `DateRangePicker` | Start and end date in one control                                    | New                                                | 1.0   | 5     | [In review](components/date-range-picker.md) |
-| `MonthPicker`     | Field plus popup for a month                                         | Panel exists; field is forms `MonthPickerInput`    | 1.0   | 5     | [In review](components/month-picker.md) |
-| `WeekPicker`      | Field plus popup for an ISO week                                     | Panel exists; field is forms `WeekPickerInput`     | 1.0   | 5     | [In review](components/week-picker.md) |
-| `TimeInput`       | Typed time entry in segments                                         | New                                                | 1.0   | 5     | [In review](components/time-input.md) |
-| `TimePicker`      | `TimeInput` plus a popup                                             | New                                                | 1.0   | 5     | [In review](components/time-picker.md) |
-| `DateTimePicker`  | Date and time in one control                                         | New                                                | 1.x   | 6     | [In review](components/date-time-picker.md) |
-| `YearPicker`      | Field plus popup for a year                                          | New                                                | Later | 6     | [Outline](components/later.md#yearpicker) |
+| Name              | What it is                                                    | In v0                                                | Tier  | Phase | Spec                                        |
+| ----------------- | ------------------------------------------------------------- | ---------------------------------------------------- | ----- | ----- | ------------------------------------------- |
+| `Calendar`        | An inline grid for choosing a day, a week, a range or a month | The `DatePicker`, `WeekPicker`, `MonthPicker` panels | 1.0   | 5     | [Approved](components/calendar.md)          |
+| `DateInput`       | Typed date entry in segments, no popup                        | New; v0 uses native date inputs                      | 1.0   | 5     | [Approved](components/date-input.md)        |
+| `DatePicker`      | `DateInput` plus a `Calendar` popup                           | Forms `DatePickerInput`                              | 1.0   | 5     | [Approved](components/date-picker.md)       |
+| `DateRangePicker` | Start and end date in one control                             | New                                                  | 1.0   | 5     | [Approved](components/date-range-picker.md) |
+| `MonthPicker`     | Field plus popup for a month                                  | Panel exists; field is forms `MonthPickerInput`      | 1.0   | 5     | [Approved](components/month-picker.md)      |
+| `WeekPicker`      | Field plus popup for an ISO week                              | Panel exists; field is forms `WeekPickerInput`       | 1.0   | 5     | [Approved](components/week-picker.md)       |
+| `TimeInput`       | Typed time entry in segments                                  | New                                                  | 1.0   | 5     | [Approved](components/time-input.md)        |
+| `TimePicker`      | `TimeInput` plus a popup                                      | New                                                  | 1.0   | 5     | [Approved](components/time-picker.md)       |
+| `DateTimePicker`  | Date and time in one control                                  | New                                                  | 1.x   | 6     | [Approved](components/date-time-picker.md)  |
+| `YearPicker`      | Field plus popup for a year                                   | New                                                  | Later | 6     | [Outline](components/later.md#yearpicker)   |
 
 ### Overlays
 
 All of these follow the [overlay contract](../conventions.md#10-the-overlay-contract).
 
-| Name            | What it is                                                              | In v0   | Tier  | Phase | Spec                               |
-| --------------- | ----------------------------------------------------------------------- | ------- | ----- | ----- | ---------------------------------- |
-| `Popover`       | An interactive panel anchored to a trigger                              | Exists  | 1.0   | 3     | [Approved, amended](components/popover.md) |
-| `Tooltip`       | A short hint on hover or focus; also a `tooltip` attachment for plain text | Exists | 1.0   | 3     | [In review](components/tooltip.md) |
-| `Dialog`        | A modal surface in the center of the screen                             | `Modal` | 1.0   | 3     | [In review](components/dialog.md) |
-| `ConfirmDialog` | Asks before a consequential action                                      | New     | 1.0   | 3     | [In review](components/confirm-dialog.md) |
-| `Drawer`        | A panel that slides in from an edge                                     | New     | 1.0   | 3     | [In review](components/drawer.md) |
-| `Sheet`         | A bottom sheet; also how every popup presents on a compact viewport     | New     | 1.0   | 3     | [In review](components/sheet.md) |
-| `Toast`         | Brief notifications: a `Toaster` region and a `toast()` function        | New     | 1.0   | 6     | [In review](components/toast.md) |
-| `HoverCard`     | A rich preview on hover, with a tap equivalent                          | New     | Later | 6     | [Outline](components/later.md#hovercard) |
+| Name            | What it is                                                                 | In v0   | Tier  | Phase | Spec                                     |
+| --------------- | -------------------------------------------------------------------------- | ------- | ----- | ----- | ---------------------------------------- |
+| `Popover`       | An interactive panel anchored to a trigger                                 | Exists  | 1.0   | 3     | [Approved](components/popover.md)        |
+| `Tooltip`       | A short hint on hover or focus; also a `tooltip` attachment for plain text | Exists  | 1.0   | 3     | [Approved](components/tooltip.md)        |
+| `Dialog`        | A modal surface in the center of the screen                                | `Modal` | 1.0   | 3     | [Approved](components/dialog.md)         |
+| `ConfirmDialog` | Asks before a consequential action                                         | New     | 1.0   | 3     | [Approved](components/confirm-dialog.md) |
+| `Drawer`        | A panel that slides in from an edge                                        | New     | 1.0   | 3     | [Approved](components/drawer.md)         |
+| `Sheet`         | A bottom sheet; also how every popup presents on a compact viewport        | New     | 1.0   | 3     | [Approved](components/sheet.md)          |
+| `Toast`         | Brief notifications: a `Toaster` region and a `toast()` function           | New     | 1.0   | 6     | [Approved](components/toast.md)          |
+| `HoverCard`     | A rich preview on hover, with a tap equivalent                             | New     | Later | 6     | [Outline](components/later.md#hovercard) |
 
 ### Feedback
 
-| Name             | What it is                                                 | In v0                    | Tier  | Phase | Spec |
-| ---------------- | ---------------------------------------------------------- | ------------------------ | ----- | ----- | ---- |
-| `Spinner`        | Something is in progress                                   | Exists                   | 1.0   | 1     | [In review](components/spinner.md) |
-| `Skeleton`       | A placeholder shaped like the content that is loading      | Exists                   | 1.0   | 1     | [In review](components/skeleton.md) |
-| `Badge`          | A small status label                                       | Exists                   | 1.0   | 1     | [In review](components/badge.md) |
-| `Alert`          | An inline message with a tone, title and optional actions  | New                      | 1.0   | 1     | [In review](components/alert.md) |
-| `EmptyState`     | What to show when there is nothing to show                 | New; tables have their own | 1.0   | 1     | [In review](components/empty-state.md) |
-| `Progress`       | A progress bar, measured or indeterminate                  | New                      | 1.0   | 1     | [In review](components/progress.md) |
-| `LoadingOverlay` | A veil over a region while it reloads                      | The tables' loading veil | 1.0   | 3     | [In review](components/loading-overlay.md) |
-| `ProgressCircle` | A circular progress indicator. Not a component: it is `Progress variant="circle"` | New                      | —     | —     | [`Progress`](components/progress.md) |
-| `StatusDot`      | A colored dot with a label. Not a component: it is `Badge variant="dot"` | New                      | —     | —     | [`Badge`](components/badge.md) |
+| Name             | What it is                                                                        | In v0                      | Tier | Phase | Spec                                      |
+| ---------------- | --------------------------------------------------------------------------------- | -------------------------- | ---- | ----- | ----------------------------------------- |
+| `Spinner`        | Something is in progress                                                          | Exists                     | 1.0  | 1     | [Approved](components/spinner.md)         |
+| `Skeleton`       | A placeholder shaped like the content that is loading                             | Exists                     | 1.0  | 1     | [Approved](components/skeleton.md)        |
+| `Badge`          | A small status label                                                              | Exists                     | 1.0  | 1     | [Approved](components/badge.md)           |
+| `Alert`          | An inline message with a tone, title and optional actions                         | New                        | 1.0  | 1     | [Approved](components/alert.md)           |
+| `EmptyState`     | What to show when there is nothing to show                                        | New; tables have their own | 1.0  | 1     | [Approved](components/empty-state.md)     |
+| `Progress`       | A progress bar, measured or indeterminate                                         | New                        | 1.0  | 1     | [Approved](components/progress.md)        |
+| `LoadingOverlay` | A veil over a region while it reloads                                             | The tables' loading veil   | 1.0  | 3     | [Approved](components/loading-overlay.md) |
+| `ProgressCircle` | A circular progress indicator. Not a component: it is `Progress variant="circle"` | New                        | —    | —     | [`Progress`](components/progress.md)      |
+| `StatusDot`      | A colored dot with a label. Not a component: it is `Badge variant="dot"`          | New                        | —    | —     | [`Badge`](components/badge.md)            |
 
 ### Display
 
-| Name              | What it is                                                     | In v0                 | Tier  | Phase | Spec |
-| ----------------- | -------------------------------------------------------------- | --------------------- | ----- | ----- | ---- |
-| `Kbd`             | A keyboard key                                                 | Exists                | 1.0   | 1     | [In review](components/kbd.md) |
-| `Tag`             | A small labelled token, optionally removable                   | New                   | 1.0   | 1     | [In review](components/tag.md) |
-| `Avatar`          | A person or entity, as image or initials                       | New                   | 1.x   | 6     | [In review](components/avatar.md) |
-| `DescriptionList` | Label and value pairs                                          | New                   | 1.x   | 6     | [In review](components/description-list.md) |
-| `Tree`            | A hierarchy that expands and selects                           | New                   | 1.x   | 6     | [In review](components/tree.md) |
-| `Truncate`        | Clips text and offers the full text in a tooltip               | Tables do this inline | 1.0   | 3     | [In review](components/truncate.md) |
-| `Highlight`       | Marks the matching part of a text                              | New                   | 1.x   | 6     | [In review](components/highlight.md) |
-| `Stat`            | A headline number with a label                                 | New                   | Later | 6     | [Outline](components/later.md#stat) |
-| `CodeBlock`       | Preformatted code with a copy action                           | New                   | Later | 6     | [Outline](components/later.md#codeblock) |
-| `Timeline`        | A sequence of events                                           | New                   | Later | 6     | [Outline](components/later.md#timeline) |
+| Name              | What it is                                       | In v0                 | Tier  | Phase | Spec                                       |
+| ----------------- | ------------------------------------------------ | --------------------- | ----- | ----- | ------------------------------------------ |
+| `Kbd`             | A keyboard key                                   | Exists                | 1.0   | 1     | [Approved](components/kbd.md)              |
+| `Tag`             | A small labelled token, optionally removable     | New                   | 1.0   | 1     | [Approved](components/tag.md)              |
+| `Avatar`          | A person or entity, as image or initials         | New                   | 1.x   | 6     | [Approved](components/avatar.md)           |
+| `DescriptionList` | Label and value pairs                            | New                   | 1.x   | 6     | [Approved](components/description-list.md) |
+| `Tree`            | A hierarchy that expands and selects             | New                   | 1.x   | 6     | [Approved](components/tree.md)             |
+| `Truncate`        | Clips text and offers the full text in a tooltip | Tables do this inline | 1.0   | 3     | [Approved](components/truncate.md)         |
+| `Highlight`       | Marks the matching part of a text                | New                   | 1.x   | 6     | [Approved](components/highlight.md)        |
+| `Stat`            | A headline number with a label                   | New                   | Later | 6     | [Outline](components/later.md#stat)        |
+| `CodeBlock`       | Preformatted code with a copy action             | New                   | Later | 6     | [Outline](components/later.md#codeblock)   |
+| `Timeline`        | A sequence of events                             | New                   | Later | 6     | [Outline](components/later.md#timeline)    |
 
 ### Navigation
 
-| Name          | What it is                               | In v0 | Tier  | Phase | Spec |
-| ------------- | ---------------------------------------- | ----- | ----- | ----- | ---- |
-| `Pagination`  | Move between pages of results            | New   | 1.0   | 6     | [In review](components/pagination.md) |
-| `Breadcrumbs` | Where the current page sits              | New   | 1.x   | 6     | [In review](components/breadcrumbs.md) |
-| `SkipLink`    | Jump past navigation to the main content | New   | 1.0   | 1     | [In review](components/skip-link.md) |
+| Name          | What it is                               | In v0 | Tier  | Phase | Spec                                   |
+| ------------- | ---------------------------------------- | ----- | ----- | ----- | -------------------------------------- |
+| `Pagination`  | Move between pages of results            | New   | 1.0   | 6     | [Approved](components/pagination.md)   |
+| `Breadcrumbs` | Where the current page sits              | New   | 1.x   | 6     | [Approved](components/breadcrumbs.md)  |
+| `SkipLink`    | Jump past navigation to the main content | New   | 1.0   | 1     | [Approved](components/skip-link.md)    |
 | `Stepper`     | Progress through a multi-step flow       | New   | Later | 6     | [Outline](components/later.md#stepper) |
 
 ## Build phases
@@ -261,15 +258,15 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 The order follows dependencies: each phase only needs what earlier phases
 built.
 
-| Phase | Builds                          | Contents                                                                                                                         | Unlocks                                             |
-| ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| 0     | Foundations                     | Tokens and `theme.css`, recipes, config, theme switching, density, `cn`, `Icon`, `VisuallyHidden`                                | Everything                                          |
-| 1     | Static components               | `Button`, `IconButton`, `Link`, `Canvas`, `Tile`, `TileHeader`, `Divider`, `Badge`, `Tag`, `Kbd`, `Spinner`, `Skeleton`, `Progress`, `Alert`, `EmptyState`, `ScrollArea`, `SkipLink`, `ToggleButton` | Pages can be laid out and look right                |
-| 2     | Field engine and typed controls | Field, Formatting and Announcer engines; `Field`, `Fieldset`, `TextInput`, `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch` | Simple forms                                        |
-| 3     | Overlay engines and overlays    | Positioning, Layers, Focus scope, Presence, Presentation, Gestures; `Popover`, `Tooltip`, `Dialog`, `ConfirmDialog`, `Drawer`, `Sheet`, `LoadingOverlay`, `Truncate` | Every popup, on every screen size                   |
-| 4     | Collection engine and choosers  | Collection engine; `Select`, `MultiSelect`, `Combobox`, `TagsInput`, `Menu`, `SegmentedControl`, `Tabs`, `Collapsible`                        | Complete forms and toolbars                         |
-| 5     | Date and time                   | Calendar engine; `Calendar`, `DateInput`, `DatePicker`, `DateRangePicker`, `MonthPicker`, `WeekPicker`, `TimeInput`, `TimePicker` | Date handling without native inputs                 |
-| 6     | The rest                        | `Toast`, `Pagination`, then tier 1.x, then later items on demand                                                                 | 1.0 once `Toast` and `Pagination` are in            |
+| Phase | Builds                          | Contents                                                                                                                                                                                             | Unlocks                                  |
+| ----- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 0     | Foundations                     | Tokens and `theme.css`, recipes, config, theme switching, density, `cn`, `Icon`, `VisuallyHidden`                                                                                                    | Everything                               |
+| 1     | Static components               | `Button`, `IconButton`, `Link`, `Canvas`, `Tile`, `TileHeader`, `Divider`, `Badge`, `Tag`, `Kbd`, `Spinner`, `Skeleton`, `Progress`, `Alert`, `EmptyState`, `ScrollArea`, `SkipLink`, `ToggleButton` | Pages can be laid out and look right     |
+| 2     | Field engine and typed controls | Field, Formatting and Announcer engines; `Field`, `Fieldset`, `TextInput`, `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`            | Simple forms                             |
+| 3     | Overlay engines and overlays    | Positioning, Layers, Focus scope, Presence, Presentation, Gestures; `Popover`, `Tooltip`, `Dialog`, `ConfirmDialog`, `Drawer`, `Sheet`, `LoadingOverlay`, `Truncate`                                 | Every popup, on every screen size        |
+| 4     | Collection engine and choosers  | Collection engine; `Select`, `MultiSelect`, `Combobox`, `TagsInput`, `Menu`, `SegmentedControl`, `Tabs`, `Collapsible`                                                                               | Complete forms and toolbars              |
+| 5     | Date and time                   | Calendar engine; `Calendar`, `DateInput`, `DatePicker`, `DateRangePicker`, `MonthPicker`, `WeekPicker`, `TimeInput`, `TimePicker`                                                                    | Date handling without native inputs      |
+| 6     | The rest                        | `Toast`, `Pagination`, then tier 1.x, then later items on demand                                                                                                                                     | 1.0 once `Toast` and `Pagination` are in |
 
 The three example specs were chosen to exercise one phase each: `Button`
 (phase 1), `Popover` (phase 3) and `Select` (phase 4, and through it the
@@ -297,27 +294,27 @@ The table lists the component renames and the prop renames that cut across
 components. A rename of one component's own prop is recorded in that
 component's Decisions section.
 
-| v0                                                  | v1                          | Why                                                                                       |
-| --------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
-| `Input`                                             | `TextInput`                 | Says which input; matches `NumberInput`, `DateInput`, `PasswordInput`.                    |
-| `FieldFrame`                                        | `Field`                     | It is the field.                                                                          |
-| `Modal`                                             | `Dialog`                    | Matches the element and the ARIA role, and leaves room for `ConfirmDialog`.               |
-| `DatePicker`, `WeekPicker`, `MonthPicker` (panels)  | `Calendar`                  | They are inline calendars. `…Picker` now means a field with a popup.                      |
-| `DatePickerInput` and siblings (forms)              | `DatePicker` and siblings   | The control people ask for gets the plain name, and lives in core.                        |
-| `TileCanvas`                                        | `Canvas`                    | Shorter; it is not itself a tile.                                                         |
-| `TileTitle`                                         | `TileHeader`                | It holds a title and actions.                                                             |
-| `TileSplit`                                         | `SplitPane`                 | Describes what it does; it is not tied to tiles.                                          |
-| `toSelectOptions`                                   | `toOptions`                 | Every option-driven component uses it.                                                    |
-| `labelStyle`                                        | `labelPlacement`            | It chooses a position.                                                                    |
-| `errors`, `marker`                                  | `error`, ambient marker policy | One message is the common case; markers are a form-wide decision.                      |
-| `labelClass`, `inputClass`, …                       | `classes={{ … }}`           | One prop, keyed by part.                                                                  |
-| `lightDismiss`                                      | `closeOnOutsidePress`       | Part of one `closeOn…` family.                                                            |
-| `padding` (positioning)                             | `viewportPadding`           | It was easy to mistake for inner padding.                                                 |
-| `vertical` (`Divider`)                              | `orientation`               | One name for direction.                                                                   |
-| `still` (`Tile`)                                    | Removed                     | The hover cue now applies only to tiles that hold something focusable, so there is nothing to switch off. |
-| `flush` (`Tile`)                                    | `flush`                     | Kept: it names the feature it turns on.                                                   |
-| `label` (`Tile`)                                    | `title` or `aria-label`     | `label` is the name of a control; a surface has a `title`.                                |
-| `label` (`Divider`)                                 | `children`                  | It is the divider's content.                                                              |
-| `getUiDensity`, `setUiDensity`                      | The `data-ui-density` attribute | Density is a token scope, not a context ([density](foundations/density.md)).          |
-| `engine: "js"` (positioning)                        | `engine: "script"`          | Spelled out.                                                                              |
-| Form and table labels, `resolveMessage` in core config | Moved to their packages  | Each package brings its own strings and settings ([config](foundations/config.md#other-packages)). |
+| v0                                                     | v1                              | Why                                                                                                       |
+| ------------------------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `Input`                                                | `TextInput`                     | Says which input; matches `NumberInput`, `DateInput`, `PasswordInput`.                                    |
+| `FieldFrame`                                           | `Field`                         | It is the field.                                                                                          |
+| `Modal`                                                | `Dialog`                        | Matches the element and the ARIA role, and leaves room for `ConfirmDialog`.                               |
+| `DatePicker`, `WeekPicker`, `MonthPicker` (panels)     | `Calendar`                      | They are inline calendars. `…Picker` now means a field with a popup.                                      |
+| `DatePickerInput` and siblings (forms)                 | `DatePicker` and siblings       | The control people ask for gets the plain name, and lives in core.                                        |
+| `TileCanvas`                                           | `Canvas`                        | Shorter; it is not itself a tile.                                                                         |
+| `TileTitle`                                            | `TileHeader`                    | It holds a title and actions.                                                                             |
+| `TileSplit`                                            | `SplitPane`                     | Describes what it does; it is not tied to tiles.                                                          |
+| `toSelectOptions`                                      | `toOptions`                     | Every option-driven component uses it.                                                                    |
+| `labelStyle`                                           | `labelPlacement`                | It chooses a position.                                                                                    |
+| `errors`, `marker`                                     | `error`, ambient marker policy  | One message is the common case; markers are a form-wide decision.                                         |
+| `labelClass`, `inputClass`, …                          | `classes={{ … }}`               | One prop, keyed by part.                                                                                  |
+| `lightDismiss`                                         | `closeOnOutsidePress`           | Part of one `closeOn…` family.                                                                            |
+| `padding` (positioning)                                | `viewportPadding`               | It was easy to mistake for inner padding.                                                                 |
+| `vertical` (`Divider`)                                 | `orientation`                   | One name for direction.                                                                                   |
+| `still` (`Tile`)                                       | Removed                         | The hover cue now applies only to tiles that hold something focusable, so there is nothing to switch off. |
+| `flush` (`Tile`)                                       | `flush`                         | Kept: it names the feature it turns on.                                                                   |
+| `label` (`Tile`)                                       | `title` or `aria-label`         | `label` is the name of a control; a surface has a `title`.                                                |
+| `label` (`Divider`)                                    | `children`                      | It is the divider's content.                                                                              |
+| `getUiDensity`, `setUiDensity`                         | The `data-ui-density` attribute | Density is a token scope, not a context ([density](foundations/density.md)).                              |
+| `engine: "js"` (positioning)                           | `engine: "script"`              | Spelled out.                                                                                              |
+| Form and table labels, `resolveMessage` in core config | Moved to their packages         | Each package brings its own strings and settings ([config](foundations/config.md#other-packages)).        |

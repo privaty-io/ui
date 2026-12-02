@@ -1,6 +1,6 @@
 # Slider
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -10,12 +10,12 @@ the range matters more than typing an exact number.
 
 Use something else when:
 
-| Need                                         | Use                                      |
-| -------------------------------------------- | ---------------------------------------- |
-| An exact number, or a large range            | [`NumberInput`](./number-input.md)       |
-| A lower and an upper bound                   | `RangeSlider` (later tier)               |
-| One of a few named levels                    | [`SegmentedControl`](./segmented-control.md), `RadioGroup` |
-| Showing progress, not setting a value        | [`Progress`](./progress.md)              |
+| Need                                  | Use                                                        |
+| ------------------------------------- | ---------------------------------------------------------- |
+| An exact number, or a large range     | [`NumberInput`](./number-input.md)                         |
+| A lower and an upper bound            | `RangeSlider` (later tier)                                 |
+| One of a few named levels             | [`SegmentedControl`](./segmented-control.md), `RadioGroup` |
+| Showing progress, not setting a value | [`Progress`](./progress.md)                                |
 
 ## Anatomy
 
@@ -23,18 +23,18 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part       | `data-ui`           | Element          | Notes                                                           |
-| ---------- | ------------------- | ---------------- | --------------------------------------------------------------- |
-| Root       | `slider`            | `<div>`          | The field wrapper. Takes `class`.                               |
+| Part       | `data-ui`           | Element          | Notes                                                                                                    |
+| ---------- | ------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Root       | `slider`            | `<div>`          | The field wrapper. Takes `class`.                                                                        |
 | Value      | `slider.value`      | `<span>`         | The value as text, at the end of the label row. Only with `showValue`. Hidden from assistive technology. |
-| Control    | `slider.control`    | `<div>`          | The pressable area that holds the track.                        |
-| Track      | `slider.track`      | `<div>`          | The full range.                                                 |
-| Range      | `slider.range`      | `<div>`          | The filled part, from the minimum to the thumb.                 |
-| Thumb      | `slider.thumb`      | `<div>`          | The handle. The target element.                                 |
-| Marks      | `slider.marks`      | `<div>`          | Only with `marks`.                                              |
-| Mark       | `slider.mark`       | `<span>`         | One tick.                                                       |
-| Mark label | `slider.mark-label` | `<span>`         | A mark's text, when it has one.                                 |
-| Form input | —                   | `<input hidden>` | Only when `name` is given.                                      |
+| Control    | `slider.control`    | `<div>`          | The pressable area that holds the track.                                                                 |
+| Track      | `slider.track`      | `<div>`          | The full range.                                                                                          |
+| Range      | `slider.range`      | `<div>`          | The filled part, from the minimum to the thumb.                                                          |
+| Thumb      | `slider.thumb`      | `<div>`          | The handle. The target element.                                                                          |
+| Marks      | `slider.marks`      | `<div>`          | Only with `marks`.                                                                                       |
+| Mark       | `slider.mark`       | `<span>`         | One tick.                                                                                                |
+| Mark label | `slider.mark-label` | `<span>`         | A mark's text, when it has one.                                                                          |
+| Form input | —                   | `<input hidden>` | Only when `name` is given.                                                                               |
 
 ## API
 
@@ -61,20 +61,20 @@ value), `placeholder`, `icon`, `leading`, `trailing`.
 
 **Its own:**
 
-| Prop           | Type                                   | Default        | Notes                                                                                         |
-| -------------- | -------------------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
-| `value`        | `number`                               | `min`          | Bindable. `undefined` is read as `min`. See [Decisions](#decisions).                          |
-| `defaultValue` | `number`                               | initial value  | Reset target.                                                                                 |
-| `min`          | `number`                               | `0`            |                                                                                               |
-| `max`          | `number`                               | `100`          |                                                                                               |
-| `step`         | `number`                               | `1`            | The value is always `min` plus a whole number of steps.                                       |
-| `largeStep`    | `number`                               | `step × 10`    | How far `PageUp` and `PageDown` move it. Same prop as on `NumberInput`.                       |
-| `orientation`  | `Orientation`                          | `"horizontal"` | Vertical: the minimum is at the bottom.                                                       |
-| `marks`        | `boolean \| readonly (number \| SliderMark)[]` | `false` | `true` puts a tick at every step. A list puts ticks, optionally labelled, at those values.    |
-| `showValue`    | `boolean`                              | `false`        | Shows the value as text. Same prop as on `Progress`.                                          |
-| `formatValue`  | `(value: number, max: number) => string` | locale number | The text for the value, on screen and for assistive technology. The same signature as on [`Progress`](./progress.md). |
-| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `value`, `control`, `track`, `range`, `thumb`, `marks`, `mark`, `markLabel` | — | |
-| `ref`          | `HTMLDivElement \| null`               | `null`         | Bindable. The thumb.                                                                          |
+| Prop           | Type                                                                                                                                     | Default        | Notes                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `value`        | `number`                                                                                                                                 | `min`          | Bindable. `undefined` is read as `min`. See [Decisions](#decisions).                                                  |
+| `defaultValue` | `number`                                                                                                                                 | initial value  | Reset target.                                                                                                         |
+| `min`          | `number`                                                                                                                                 | `0`            |                                                                                                                       |
+| `max`          | `number`                                                                                                                                 | `100`          |                                                                                                                       |
+| `step`         | `number`                                                                                                                                 | `1`            | The value is always `min` plus a whole number of steps.                                                               |
+| `largeStep`    | `number`                                                                                                                                 | `step × 10`    | How far `PageUp` and `PageDown` move it. Same prop as on `NumberInput`.                                               |
+| `orientation`  | `Orientation`                                                                                                                            | `"horizontal"` | Vertical: the minimum is at the bottom.                                                                               |
+| `marks`        | `boolean \| readonly (number \| SliderMark)[]`                                                                                           | `false`        | `true` puts a tick at every step. A list puts ticks, optionally labelled, at those values.                            |
+| `showValue`    | `boolean`                                                                                                                                | `false`        | Shows the value as text. Same prop as on `Progress`.                                                                  |
+| `formatValue`  | `(value: number, max: number) => string`                                                                                                 | locale number  | The text for the value, on screen and for assistive technology. The same signature as on [`Progress`](./progress.md). |
+| `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `value`, `control`, `track`, `range`, `thumb`, `marks`, `mark`, `markLabel` | —              |                                                                                                                       |
+| `ref`          | `HTMLDivElement \| null`                                                                                                                 | `null`         | Bindable. The thumb.                                                                                                  |
 
 `min`, `max` and `step` are numbers the component enforces itself; they are
 not rendered as attributes.
@@ -85,10 +85,10 @@ None besides `label` and `description` when they are snippets.
 
 ### Callbacks
 
-| Callback        | Arguments                                              | Notes                                                               |
-| --------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| `onvaluechange` | `(value, { reason: "drag" \| "key" \| "press" \| "cancel" })` | Every change, including each one during a drag.              |
-| `onvaluecommit` | `(value, { reason: "drag" \| "key" \| "press" })`      | When the value is settled: on release, and after each key press.    |
+| Callback        | Arguments                                                     | Notes                                                            |
+| --------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `onvaluechange` | `(value, { reason: "drag" \| "key" \| "press" \| "cancel" })` | Every change, including each one during a drag.                  |
+| `onvaluecommit` | `(value, { reason: "drag" \| "key" \| "press" })`             | When the value is settled: on release, and after each key press. |
 
 ### Exported methods
 
@@ -150,15 +150,15 @@ its container. A vertical slider needs a height from a class.
 
 Follows the ARIA "slider" pattern.
 
-| Key                         | Action                                       |
-| --------------------------- | -------------------------------------------- |
-| `ArrowRight`, `ArrowUp`     | One `step` up.                               |
-| `ArrowLeft`, `ArrowDown`    | One `step` down.                             |
-| `PageUp`, `PageDown`        | One `largeStep` up or down.                  |
-| `Home`                      | The minimum.                                 |
-| `End`                       | The maximum.                                 |
-| `Escape`                    | During a drag: cancels it.                   |
-| `Tab`, `Shift+Tab`          | Moves focus to and from the thumb.           |
+| Key                      | Action                             |
+| ------------------------ | ---------------------------------- |
+| `ArrowRight`, `ArrowUp`  | One `step` up.                     |
+| `ArrowLeft`, `ArrowDown` | One `step` down.                   |
+| `PageUp`, `PageDown`     | One `largeStep` up or down.        |
+| `Home`                   | The minimum.                       |
+| `End`                    | The maximum.                       |
+| `Escape`                 | During a drag: cancels it.         |
+| `Tab`, `Shift+Tab`       | Moves focus to and from the thumb. |
 
 Both pairs of arrow keys work in both orientations. Each key press is a
 change and a commit.
@@ -245,7 +245,11 @@ pressed state. The control is as tall as a box control of the same size
   bind:value={quality}
   min={1}
   max={5}
-  marks={[{ value: 1, label: "Draft" }, { value: 3, label: "Good" }, { value: 5, label: "Best" }]}
+  marks={[
+    { value: 1, label: "Draft" },
+    { value: 3, label: "Good" },
+    { value: 5, label: "Best" },
+  ]}
   onvaluecommit={save}
 />
 ```
@@ -309,7 +313,7 @@ pressed state. The control is as tall as a box control of the same size
 
 ## Open questions
 
-| #    | Question                                                                           | Leaning                                                                                  |
-| ---- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| SLD1 | Should the value also appear in a bubble above the thumb while dragging?           | Not in 1.x. On touch the finger covers the label row less than it would a bubble; revisit with real use. |
-| SLD2 | Should the filled range be able to start somewhere other than the minimum (a slider centered on zero)? | Later, as a prop naming the origin. `RangeSlider` covers the general case.   |
+| #    | Question                                                                                               | Leaning                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| SLD1 | Should the value also appear in a bubble above the thumb while dragging?                               | Not in 1.x. On touch the finger covers the label row less than it would a bubble; revisit with real use. |
+| SLD2 | Should the filled range be able to start somewhere other than the minimum (a slider centered on zero)? | Later, as a prop naming the origin. `RangeSlider` covers the general case.                               |

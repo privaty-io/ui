@@ -1,6 +1,6 @@
 # Accordion
 
-Status: In review · Tier 1.x · Phase 6 · v0: new
+Status: Approved · Tier 1.x · Phase 6 · v0: new
 
 ## Purpose
 
@@ -12,31 +12,31 @@ be open.
 
 Two components, because the consumer authors the sections (D2):
 
-| Component       | What it is                                  |
-| --------------- | ------------------------------------------- |
-| `Accordion`     | The set. Owns which sections are open.      |
-| `AccordionItem` | One section: a heading and its content.     |
+| Component       | What it is                              |
+| --------------- | --------------------------------------- |
+| `Accordion`     | The set. Owns which sections are open.  |
+| `AccordionItem` | One section: a heading and its content. |
 
 Use something else when:
 
-| Need                                         | Use            |
-| -------------------------------------------- | -------------- |
-| One section that opens and closes            | `Collapsible`  |
-| Alternative panels, one visible at a time    | `Tabs`         |
-| A hierarchy that expands                     | `Tree`         |
-| Steps the user completes in order            | `Stepper`      |
+| Need                                      | Use           |
+| ----------------------------------------- | ------------- |
+| One section that opens and closes         | `Collapsible` |
+| Alternative panels, one visible at a time | `Tabs`        |
+| A hierarchy that expands                  | `Tree`        |
+| Steps the user completes in order         | `Stepper`     |
 
 ## Anatomy
 
-| Component       | Part    | `data-ui`                | Element    | Notes                                                    |
-| --------------- | ------- | ------------------------ | ---------- | -------------------------------------------------------- |
-| `Accordion`     | Root    | `accordion`              | `<div>`    | The target element. Holds the items.                     |
-| `AccordionItem` | Root    | `accordion-item`         | `<div>`    | The target element of the item.                          |
-| `AccordionItem` | Header  | `accordion-item.header`  | heading    | `<h1>`–`<h6>`, from the accordion's `headingLevel`.      |
-| `AccordionItem` | Trigger | `accordion-item.trigger` | `<button>` | Inside the header. Fills the row.                        |
-| `AccordionItem` | Title   | `accordion-item.title`   | `<span>`   | The `title`.                                             |
-| `AccordionItem` | Chevron | `accordion-item.chevron` | icon       | Turns when open. Decorative.                             |
-| `AccordionItem` | Content | `accordion-item.content` | `<div>`    | The part that opens and closes. Holds `children`.        |
+| Component       | Part    | `data-ui`                | Element    | Notes                                               |
+| --------------- | ------- | ------------------------ | ---------- | --------------------------------------------------- |
+| `Accordion`     | Root    | `accordion`              | `<div>`    | The target element. Holds the items.                |
+| `AccordionItem` | Root    | `accordion-item`         | `<div>`    | The target element of the item.                     |
+| `AccordionItem` | Header  | `accordion-item.header`  | heading    | `<h1>`–`<h6>`, from the accordion's `headingLevel`. |
+| `AccordionItem` | Trigger | `accordion-item.trigger` | `<button>` | Inside the header. Fills the row.                   |
+| `AccordionItem` | Title   | `accordion-item.title`   | `<span>`   | The `title`.                                        |
+| `AccordionItem` | Chevron | `accordion-item.chevron` | icon       | Turns when open. Decorative.                        |
+| `AccordionItem` | Content | `accordion-item.content` | `<div>`    | The part that opens and closes. Holds `children`.   |
 
 ## API
 
@@ -49,34 +49,34 @@ Use something else when:
 
 Rest props go to the root.
 
-| Prop           | Type                     | Default  | Notes                                                                                     |
-| -------------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------- |
-| `expanded`     | `Key[]`                  | `[]`     | Bindable. The `value`s of the open items. `undefined` is read as `[]`.                    |
-| `multiple`     | `boolean`                | `false`  | Several items may be open at once. Off: opening one closes the other.                     |
-| `headingLevel` | `HeadingLevel`           | `3`      | The heading element of every item's header.                                               |
-| `disabled`     | `boolean`                | `false`  | Disables every item's trigger.                                                            |
-| `keepMounted`  | `boolean`                | `false`  | Keep the content of closed items in the DOM.                                              |
-| `children`     | `Snippet`                | required | `AccordionItem`s.                                                                         |
-| `class`        | `ClassValue`             | —        | Root.                                                                                     |
-| `ref`          | `HTMLDivElement \| null` | `null`   | Bindable.                                                                                 |
+| Prop           | Type                     | Default  | Notes                                                                  |
+| -------------- | ------------------------ | -------- | ---------------------------------------------------------------------- |
+| `expanded`     | `Key[]`                  | `[]`     | Bindable. The `value`s of the open items. `undefined` is read as `[]`. |
+| `multiple`     | `boolean`                | `false`  | Several items may be open at once. Off: opening one closes the other.  |
+| `headingLevel` | `HeadingLevel`           | `3`      | The heading element of every item's header.                            |
+| `disabled`     | `boolean`                | `false`  | Disables every item's trigger.                                         |
+| `keepMounted`  | `boolean`                | `false`  | Keep the content of closed items in the DOM.                           |
+| `children`     | `Snippet`                | required | `AccordionItem`s.                                                      |
+| `class`        | `ClassValue`             | —        | Root.                                                                  |
+| `ref`          | `HTMLDivElement \| null` | `null`   | Bindable.                                                              |
 
-| Callback           | Arguments                  | Notes                                                              |
-| ------------------ | -------------------------- | ------------------------------------------------------------------ |
-| `onexpandedchange` | `(keys, { value, open })`  | `value` is the item the user toggled, `open` its new state. User-caused changes only. |
+| Callback           | Arguments                 | Notes                                                                                 |
+| ------------------ | ------------------------- | ------------------------------------------------------------------------------------- |
+| `onexpandedchange` | `(keys, { value, open })` | `value` is the item the user toggled, `open` its new state. User-caused changes only. |
 
 ### `AccordionItem`
 
 Rest props go to the item root.
 
-| Prop       | Type                     | Default  | Notes                                                                       |
-| ---------- | ------------------------ | -------- | --------------------------------------------------------------------------- |
-| `value`    | `Key`                    | required | Identifies the item within the accordion. Unique among its siblings.        |
-| `title`    | `string \| Snippet`      | required | The text of the header. Redefines the HTML `title` attribute.               |
-| `disabled` | `boolean`                | `false`  | The trigger cannot be focused or activated.                                 |
-| `children` | `Snippet`                | required | The section's content.                                                      |
-| `class`    | `ClassValue`             | —        | Item root.                                                                  |
-| `classes`  | parts: `header`, `trigger`, `title`, `chevron`, `content` | — |                                           |
-| `ref`      | `HTMLDivElement \| null` | `null`   | Bindable.                                                                   |
+| Prop       | Type                                                      | Default  | Notes                                                                |
+| ---------- | --------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
+| `value`    | `Key`                                                     | required | Identifies the item within the accordion. Unique among its siblings. |
+| `title`    | `string \| Snippet`                                       | required | The text of the header. Redefines the HTML `title` attribute.        |
+| `disabled` | `boolean`                                                 | `false`  | The trigger cannot be focused or activated.                          |
+| `children` | `Snippet`                                                 | required | The section's content.                                               |
+| `class`    | `ClassValue`                                              | —        | Item root.                                                           |
+| `classes`  | parts: `header`, `trigger`, `title`, `chevron`, `content` | —        |                                                                      |
+| `ref`      | `HTMLDivElement \| null`                                  | `null`   | Bindable.                                                            |
 
 ### Snippets
 
@@ -120,9 +120,9 @@ addition:
 
 ## Keyboard
 
-| Key                | Action                                                          |
-| ------------------ | --------------------------------------------------------------- |
-| `Enter`, `Space`   | On a trigger: opens or closes its section.                      |
+| Key                | Action                                                                      |
+| ------------------ | --------------------------------------------------------------------------- |
+| `Enter`, `Space`   | On a trigger: opens or closes its section.                                  |
 | `Tab`, `Shift+Tab` | Moves through the triggers and the content of open sections, in page order. |
 
 Every trigger is a tab stop. Closing a section while focus is inside its
@@ -156,10 +156,10 @@ its content: `data-state` (`open` / `closed`). On the trigger:
 
 **Recipes**:
 
-| Recipe                  | Keys                                                                 |
-| ----------------------- | -------------------------------------------------------------------- |
-| `recipes.accordion`     | `base` (the stack and the hairlines between items)                   |
-| `recipes.accordionItem` | `base`; `parts.header`, `trigger`, `title`, `chevron`, `content`     |
+| Recipe                  | Keys                                                             |
+| ----------------------- | ---------------------------------------------------------------- |
+| `recipes.accordion`     | `base` (the stack and the hairlines between items)               |
+| `recipes.accordionItem` | `base`; `parts.header`, `trigger`, `title`, `chevron`, `content` |
 
 Shared recipes: `pressable` for the trigger. An item's trigger and content
 look like a `Collapsible`'s by default; the two recipes are separate so one
@@ -258,7 +258,7 @@ content publishes `--ui-content-height`.
 
 ## Open questions
 
-| #   | Question                                                                                  | Leaning                                                                              |
-| --- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| AC1 | Should arrow keys, `Home` and `End` move between headers, as the pattern optionally allows? | No. Revisit only if a project's accordion is long enough for tabbing to be a burden. |
-| AC2 | Should an item be able to show actions in its header, next to the trigger?                | Not in 1.x. A button inside the trigger is invalid; it needs a second slot in the header, added when asked for. |
+| #   | Question                                                                                    | Leaning                                                                                                         |
+| --- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| AC1 | Should arrow keys, `Home` and `End` move between headers, as the pattern optionally allows? | No. Revisit only if a project's accordion is long enough for tabbing to be a burden.                            |
+| AC2 | Should an item be able to show actions in its header, next to the trigger?                  | Not in 1.x. A button inside the trigger is invalid; it needs a second slot in the header, added when asked for. |

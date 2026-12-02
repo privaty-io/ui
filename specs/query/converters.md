@@ -1,6 +1,6 @@
 # Converters
 
-Status: In review · Tier 1.0 · v0: `drizzleQuery` exists; the contract and
+Status: Approved · Tier 1.0 · v0: `drizzleQuery` exists; the contract and
 the array converter are new
 
 A converter turns a validated query into execution. It is the only code
@@ -150,17 +150,17 @@ export const getProducts = query(productQuery.schema, async (input) => {
 
 ### Operators in SQL
 
-| Operator                 | SQL                                                                           |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| `eq`, `ne`               | `=`, `<>`                                                                     |
-| `gt`, `gte`, `lt`, `lte` | `>`, `>=`, `<`, `<=`                                                          |
-| `in`, `notIn`            | `IN (…)`, `NOT IN (…)`, one parameter per operand                             |
-| `contains`               | `LIKE` with the escaped operand between two `%`                               |
-| `startsWith`, `endsWith` | `LIKE` with the escaped operand before, or after, one `%`                     |
-| `like`                   | `LIKE` with the operand as the pattern                                        |
-| `ilike`                  | The engine's case-insensitive `LIKE`                                          |
-| `isNull`, `isNotNull`    | `IS NULL`, `IS NOT NULL`                                                      |
-| `and`, `or`, `not`       | `AND`, `OR`, `NOT (…)`                                                        |
+| Operator                 | SQL                                                       |
+| ------------------------ | --------------------------------------------------------- |
+| `eq`, `ne`               | `=`, `<>`                                                 |
+| `gt`, `gte`, `lt`, `lte` | `>`, `>=`, `<`, `<=`                                      |
+| `in`, `notIn`            | `IN (…)`, `NOT IN (…)`, one parameter per operand         |
+| `contains`               | `LIKE` with the escaped operand between two `%`           |
+| `startsWith`, `endsWith` | `LIKE` with the escaped operand before, or after, one `%` |
+| `like`                   | `LIKE` with the operand as the pattern                    |
+| `ilike`                  | The engine's case-insensitive `LIKE`                      |
+| `isNull`, `isNotNull`    | `IS NULL`, `IS NOT NULL`                                  |
+| `and`, `or`, `not`       | `AND`, `OR`, `NOT (…)`                                    |
 
 - **Escaping.** In a fragment operand, `\`, `%` and `_` are each preceded
   by `\`. Every `LIKE` the converter emits states `\` as its escape
@@ -182,13 +182,13 @@ export const getProducts = query(productQuery.schema, async (input) => {
 
 ### Left to the engine, for this converter
 
-| Aspect                         | Behavior                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| Case and accents in text       | The column's collation, except as changed by `caseInsensitive` ([Text matching](#text-matching)). |
-| Case in `like`                 | The column's collation, as for any `LIKE` the engine runs. On engines whose default collation ignores case, `like` does too. |
-| Case in `ilike`                | The engine's case-insensitive match. Refused at creation where there is none.         |
-| Order of strings               | The column's collation.                                                               |
-| Where nulls sort               | The dialect's default. Not overridden.                                                |
+| Aspect                   | Behavior                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Case and accents in text | The column's collation, except as changed by `caseInsensitive` ([Text matching](#text-matching)).                            |
+| Case in `like`           | The column's collation, as for any `LIKE` the engine runs. On engines whose default collation ignores case, `like` does too. |
+| Case in `ilike`          | The engine's case-insensitive match. Refused at creation where there is none.                                                |
+| Order of strings         | The column's collation.                                                                                                      |
+| Where nulls sort         | The dialect's default. Not overridden.                                                                                       |
 
 ### To verify when building
 
@@ -293,12 +293,12 @@ const page = checked.valid ? products$.apply(allProducts, checked.query) : { row
 
 ### Left to the engine, for this converter
 
-| Aspect                   | Behavior                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
+| Aspect                   | Behavior                                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Case and accents in text | Exact, except as changed by `caseInsensitive`. `ilike` and `caseInsensitive` compare after the runtime's locale-independent lower-casing. |
-| Case in `like`           | Exact: this converter's `like` distinguishes case. That is its choice as an engine, not a rule of the format. |
-| Order of strings         | By UTF-16 code unit, as JavaScript compares strings; with `locale`, by that locale's collation. |
-| Where nulls sort         | After every value in ascending order, before every value in descending order.                |
+| Case in `like`           | Exact: this converter's `like` distinguishes case. That is its choice as an engine, not a rule of the format.                             |
+| Order of strings         | By UTF-16 code unit, as JavaScript compares strings; with `locale`, by that locale's collation.                                           |
+| Where nulls sort         | After every value in ascending order, before every value in descending order.                                                             |
 
 ## Text matching
 
@@ -426,9 +426,9 @@ The types a converter needs (`QueryDefinition`, `ValidatedQuery`,
 
 ## Open questions
 
-| #    | Question                                                                                              | Leaning                                                                                                    |
-| ---- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| QY10 | Should the drizzle converter emulate `ilike` on dialects without it (lower-casing both sides)?        | Not in 1.0. Refusing at creation is honest; emulation can be added without changing the API.               |
-| QY11 | Should the drizzle converter move to its own package when the repository is split, as v0 planned?     | Yes, at the split. The entry point's contents and contract stay the same.                                  |
-| QY12 | Should the array converter be part of 1.0, or follow?                                                 | 1.0. It is small, it is the reference the fixtures are checked against, and without it a filter bar cannot work on rows that are already loaded. |
-| QY13 | Should a date field bound to a timestamp column get help from the converter (turning `eq` into a day range)? | Not in 1.0. It needs a time zone, which the wire format deliberately does not have. Revisit together with a `dateTime` kind (QY4). |
+| #    | Question                                                                                                     | Leaning                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| QY10 | Should the drizzle converter emulate `ilike` on dialects without it (lower-casing both sides)?               | Not in 1.0. Refusing at creation is honest; emulation can be added without changing the API.                                                     |
+| QY11 | Should the drizzle converter move to its own package when the repository is split, as v0 planned?            | Yes, at the split. The entry point's contents and contract stay the same.                                                                        |
+| QY12 | Should the array converter be part of 1.0, or follow?                                                        | 1.0. It is small, it is the reference the fixtures are checked against, and without it a filter bar cannot work on rows that are already loaded. |
+| QY13 | Should a date field bound to a timestamp column get help from the converter (turning `eq` into a day range)? | Not in 1.0. It needs a time zone, which the wire format deliberately does not have. Revisit together with a `dateTime` kind (QY4).               |
