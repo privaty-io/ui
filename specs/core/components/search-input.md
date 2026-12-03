@@ -1,6 +1,6 @@
 # SearchInput
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -258,27 +258,46 @@ Shared recipes: `field`, `control`.
 - **No landmark.** One per field would litter a page that has several
   filter boxes.
 
+Settled or corrected while building (2026-12-02):
+
+- **An `Escape` that cleared is marked as used** (`preventDefault`), and
+  one on an empty field is not touched. That is what a popup around the
+  field will go by to close on the second press and not the first.
+- **`Escape` clears whether or not there is a clear button.**
+  `clearable={false}` removes the button, not the key.
+- **The spinner waits `--ui-delay-spinner`** before it takes the icon's
+  place, as a button's does, and the icon keeps its place under it, so
+  nothing moves. `aria-busy` is set at once.
+- **It renders `type="text"` with `role="searchbox"`**, not
+  `type="search"`: no engine then draws a clear button or a decoration of
+  its own. `inputmode="search"` and `enterkeyhint="search"` give the
+  keyboard.
+- **A press on the clear button does not take focus first**, as on
+  `TextInput`; focus is then moved to the input.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, error and description per the field contract;
+- [x] Renders label, box, error and description per the field contract;
       the `id` lands on the `<input>`.
-- [ ] `bind:value` works both ways, including from `undefined`.
-- [ ] `onvaluechange` fires on every edit; `onvaluecommit` on `Enter`
+- [x] `bind:value` works both ways, including from `undefined`.
+- [x] `onvaluechange` fires on every edit; `onvaluecommit` on `Enter`
       (changed or not) and on clear; nothing commits on blur.
-- [ ] Clear button and `Escape`: empty the text, keep focus, fire change
+- [x] Clear button and `Escape`: empty the text, keep focus, fire change
       and commit with `reason: "clear"`.
 - [ ] `Escape` on an empty field is not handled; inside a `Popover` the
-      first `Escape` clears and the second closes.
-- [ ] `loading`: spinner replaces the icon after the delay with no layout
+      first `Escape` clears and the second closes. (The first half is
+      tested, and so is that a clearing `Escape` is marked as used.
+      `Popover` comes with the layers engine in phase 3.)
+- [x] `loading`: spinner replaces the icon after the delay with no layout
       shift, `aria-busy` is set, typing still works.
-- [ ] `role="searchbox"`; no browser-drawn clear button or decoration in
+- [x] `role="searchbox"`; no browser-drawn clear button or decoration in
       any engine.
-- [ ] `icon` replaces the search icon; `leading` and `trailing` render.
-- [ ] Every label placement, including `hidden` and `floating`.
-- [ ] `disabled` and `readonly` behave per the conventions table.
-- [ ] Submits its text; form reset restores the reset target.
-- [ ] Same height as `TextInput` and `Button` at each size.
-- [ ] Server-renders with its value; hydrates without warnings.
+- [x] `icon` replaces the search icon; `leading` and `trailing` render.
+- [x] Every label placement, including `hidden` and `floating`.
+- [x] `disabled` and `readonly` behave per the conventions table.
+- [x] Submits its text; form reset restores the reset target.
+- [x] Same height as `TextInput` and `Button` at each size.
+- [x] Server-renders with its value; hydrates without warnings.
 
 ## Open questions
 

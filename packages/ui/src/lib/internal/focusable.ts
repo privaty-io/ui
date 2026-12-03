@@ -1,7 +1,7 @@
 // What the keyboard can reach. The same list is written as a selector in the tile recipe, for its
 // hover cue.
 
-const focusableSelector = [
+export const focusableSelector = [
   "a[href]",
   "button:not(:disabled)",
   "input:not(:disabled):not([type='hidden'])",

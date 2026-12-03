@@ -1,6 +1,6 @@
 # PasswordInput
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new (v0: `Input` with
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: new (v0: `Input` with
 `type="password"`)
 
 ## Purpose
@@ -239,28 +239,48 @@ Shared recipes: `field`, `control`.
 - **No strength meter.** What counts as strong is the project's policy.
   Show it through `description`, or build the meter next to the field.
 
+Settled or corrected while building (2026-12-02):
+
+- **Masked on submit at once, on the element.** The state alone would
+  reach the page after the browser and a password manager have read the
+  field.
+- **Masked again on reset as well**, with the text going back to its reset
+  target.
+- **`onrevealedchange` has an empty detail object**, so that a reason can
+  be added later without changing the signature.
+- **The selection is put back after the type changes.** Switching an
+  input between `password` and `text` can move its caret.
+- **The toggle is disabled with the field and kept for a read-only one:**
+  reading a read-only secret is still reading.
+- **`revealable={false}` wins over `revealed`.** The field stays masked.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, error and description per the field contract;
+- [x] Renders label, box, error and description per the field contract;
       the `id` lands on the `<input>`.
-- [ ] Masked by default; the toggle reveals and hides; text, cursor and
+- [x] Masked by default; the toggle reveals and hides; text, cursor and
       selection survive toggling.
-- [ ] `bind:revealed` works both ways; `onrevealedchange` fires for user
+- [x] `bind:revealed` works both ways; `onrevealedchange` fires for user
       toggles only.
-- [ ] A pointer press on the toggle leaves focus in the input; keyboard
+- [x] A pointer press on the toggle leaves focus in the input; keyboard
       activation leaves it on the toggle.
-- [ ] Masked again on form submit and on reset.
-- [ ] `revealable={false}` renders no toggle.
-- [ ] Toggle: a tab stop, named from config, `aria-pressed` follows.
-- [ ] Development warning without `autocomplete`.
+- [x] Masked again on form submit and on reset.
+- [x] `revealable={false}` renders no toggle.
+- [x] Toggle: a tab stop, named from config, `aria-pressed` follows.
+- [x] Development warning without `autocomplete`.
 - [ ] Password managers in Chrome, Firefox and Safari fill and offer to
-      save, for `current-password` and `new-password`.
-- [ ] `bind:value`, change and commit behave as on `TextInput`.
+      save, for `current-password` and `new-password`. (Not checked: the
+      test browsers have no password manager. The attributes they go by
+      are tested.)
+- [x] `bind:value`, change and commit behave as on `TextInput`.
 - [ ] Every label placement; `floating` floats for an autofilled value.
-- [ ] `disabled` and `readonly` behave per the conventions table.
-- [ ] Submits its text; form reset restores the reset target.
-- [ ] No browser validation bubble; a native submit is never blocked.
-- [ ] Same height as `TextInput` at each size.
+      (Every placement is tested. Autofill cannot be triggered in a test
+      browser; the rule that floats the label for it is the field
+      engine's.)
+- [x] `disabled` and `readonly` behave per the conventions table.
+- [x] Submits its text; form reset restores the reset target.
+- [x] No browser validation bubble; a native submit is never blocked.
+- [x] Same height as `TextInput` at each size.
 
 ## Open questions
 

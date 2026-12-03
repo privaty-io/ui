@@ -48,6 +48,17 @@ export const defaultUiConfig: UiConfig = {
     link: {
       external: "opens in a new tab",
     },
+    numberInput: {
+      increment: "Increase",
+      decrement: "Decrease",
+      corrected: (value) => `Changed to ${value}`,
+    },
+    passwordInput: {
+      reveal: "Show password",
+    },
+    searchInput: {
+      clear: "Clear search",
+    },
     sheet: {
       close: "Close",
     },
@@ -57,8 +68,21 @@ export const defaultUiConfig: UiConfig = {
     spinner: {
       label: "Loading",
     },
+    switch: {
+      revertedOn: "not saved, still on",
+      revertedOff: "not saved, still off",
+    },
     tag: {
       remove: "Remove",
+    },
+    textarea: {
+      counter: (count, limit) => (limit === undefined ? `${count}` : `${count} / ${limit}`),
+      limitReached: "Character limit reached",
+    },
+    textInput: {
+      clear: "Clear",
+      counter: (count, limit) => (limit === undefined ? `${count}` : `${count} / ${limit}`),
+      limitReached: "Character limit reached",
     },
     themeToggle: {
       label: "Switch theme",

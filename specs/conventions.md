@@ -499,7 +499,7 @@ wrapping a custom or third-party control.
 | Part        | `data-ui`             | Notes                                                               |
 | ----------- | --------------------- | ------------------------------------------------------------------- |
 | Root        | `<component>`         | Also carries `data-field`. Wraps everything below.                  |
-| Label       | `field.label`         | A real `<label>` (or the group's `<legend>`).                       |
+| Label       | `field.label`         | A real `<label>`, also for a group, which it names by id.           |
 | Marker      | `field.marker`        | The required or optional indicator.                                 |
 | Control     | `<component>.control` | The box or control area. Contains the target element.               |
 | Error       | `field.error`         | Directly under the control. A list when there are several messages. |
@@ -587,7 +587,8 @@ How each kind of control resolves it:
   Controls set the semantic attributes (`aria-required`, `aria-invalid`) but
   never rely on, or trigger, the browser's own bubbles.
 - **A group is a field too.** `CheckboxGroup` and `RadioGroup` follow this
-  contract with a `<fieldset>`/`<legend>` in place of the label.
+  contract. Their root has the group role and the label names it
+  ([field engine](core/engines/field.md#groups)).
 - **Same size, same height.** A `TextInput`, a `Select` and a `Button` of
   the same `size` line up in a row without adjustment. Controls with a
   floating label are taller, by the same amount on every control, so they
@@ -624,10 +625,13 @@ interface OptionGroup<O> {
   `OptionGroup`, or a bare value as shorthand for
   `{ value, label: String(value) }`.
 - Option objects may carry extra fields. The component is generic over the
-  option type, so an `option` snippet receives the consumer's own shape
-  back.
+  type of an entry of `options`, so an `option` snippet receives the
+  consumer's own shape back.
 - `value` is typed from the options: a list of numeric ids gives a
-  `number | null` value.
+  `number | null` value. Options written in the markup give `string` or
+  `number`; a list declared `as const`, or one with a type of its own,
+  gives its union
+  ([collection engine](core/engines/collection.md#option-types)).
 - `toOptions(items, { value, label, … })` builds the array from any list of
   records. It accepts `null` and `undefined` (data that has not loaded) and
   returns `[]`.

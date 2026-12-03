@@ -1,7 +1,7 @@
 # TextInput
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: `Input`, renamed and narrowed
-to text
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: `Input`, renamed and
+narrowed to text
 
 ## Purpose
 
@@ -64,7 +64,7 @@ attribute.
 | Prop           | Type                                                                                                                       | Default       | Notes                                                                                  |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
 | `value`        | `string`                                                                                                                   | `""`          | Bindable. `undefined` is read as empty; the component writes `""`.                     |
-| `defaultValue` | `string`                                                                                                                   | initial value | Reset target.                                                                          |
+| `defaultValue` | `string`                                                                                                                   | initial value | Reset target only. It does not set the text shown at first; that is `value`.           |
 | `type`         | `TextInputType`                                                                                                            | `"text"`      | Chooses the on-screen keyboard and text behavior. See [Types of text](#types-of-text). |
 | `clearable`    | `boolean`                                                                                                                  | `false`       | Shows a clear button while there is text.                                              |
 | `maxlength`    | `number`                                                                                                                   | —             | Typing and pasting stop at the limit. See [Length limit](#length-limit).               |
@@ -90,7 +90,8 @@ attribute.
 | `onvaluecommit` | `(value, { reason: "blur" \| "enter" })`  | When the text is settled. See [Change and commit](#change-and-commit). |
 
 Native handlers (`oninput`, `onkeydown`, `onfocus`, `onblur`, `onpaste`, …)
-reach the `<input>` untouched.
+reach the `<input>` untouched. Where the component listens too (`oninput`,
+`onbeforeinput`, `onkeydown`, `onblur`), the consumer's handler runs first.
 
 ### Exported methods
 
@@ -131,10 +132,20 @@ hints instead:
   cases only if the text differs from the last committed text (at first,
   the text it mounted with). Tabbing through an untouched field commits
   nothing.
-- `Enter` commits before any form submission it causes.
+- `Enter` commits before any form submission it causes. It commits
+  whatever the consumer's `onkeydown` does: preventing the default there
+  stops the form's submit, not the commit.
 - While an input method is composing (accented characters, CJK input), the
-  `Enter` that confirms the composition does not commit.
+  `Enter` that confirms the composition does not commit. WebKit sends that
+  `Enter` after the composition has ended, marked only by key code 229, and
+  it is left alone too.
 - The component never trims or otherwise alters what was typed.
+- The prop is the source of truth. When a binding refuses or changes what
+  was typed (a setter that keeps digits only), the input shows what the
+  binding holds, with the caret where it was.
+- Text that is in the input when the page hydrates (typed early, or put
+  back by the browser after a reload) is taken as the value, with one
+  `onvaluechange` for it. A commit is owed for it like for any edit.
 
 ### Clear button
 
@@ -144,6 +155,8 @@ hints instead:
   `onvaluechange("", { reason: "clear" })`. The commit follows on blur or
   `Enter` like any other edit.
 - It is not a tab stop: with a keyboard, text is cleared by deleting it.
+- Pressing it does not take focus from an input that has it, so the input
+  does not blur and commit the text that is about to go.
 
 ### Leading and trailing content
 
@@ -165,12 +178,16 @@ out. The native `minlength` attribute is never rendered, for the same
 reason; a minimum length is validation, reported through `error`.
 
 A value longer than `maxlength` that arrives from outside is shown as it
-is and can be shortened; nothing can be added until it fits.
+is and can be shortened; nothing can be added until it fits. While the text
+fits, the native attribute is what stops typing and pasting. Text that is
+too long has no native attribute, and the control refuses insertions itself
+(in `beforeinput`) until it fits again.
 
 ### Counter
 
-- With `counter`, the number of characters is shown under the box. With
-  `maxlength` it reads "12 / 80".
+- With `counter`, the number of characters is shown under the box, at the
+  end of the line the error and description start on. With `maxlength` it
+  reads "12 / 80".
 - Characters are counted as the browser counts them for `maxlength`, so the
   counter and the limit never disagree.
 - The counter takes the invalid tone when the text is at the limit.
@@ -185,13 +202,16 @@ All five placements apply
 - With a `leading` or `trailing` snippet the label is always floated, since
   it would collide with that content.
 - The placeholder shows only while the label is floated.
-- An autofilled or server-rendered value floats the label with no script.
+- An autofilled or server-rendered value floats the label with no script,
+  and so does text typed before the page has hydrated. For that the input
+  always has a placeholder, a blank one when none is given
+  ([field engine](../engines/field.md#floating-labels)).
 
 ### States
 
-- `disabled`: not focusable, not editable, not submitted.
+- `disabled`: not focusable, not editable, not submitted. Dimmed.
 - `readonly`: focusable, text can be selected and copied, not editable, no
-  clear button, submitted.
+  clear button, submitted. Drawn with a dashed border and no fill.
 - `invalid`: the box takes the invalid style; the error is linked.
 
 ### Small screens and touch
@@ -248,8 +268,11 @@ The native single-line text keys, plus:
 
 **Attributes**: `data-ui` on every part as listed under Anatomy. On the
 root: the [field attributes](../engines/field.md#attributes)
-(`data-field`, `data-label-placement`, `data-filled`, `data-invalid`,
-`data-disabled`, `data-readonly`, `data-required`, `data-size`).
+(`data-field`, `data-label-placement`, `data-filled`, `data-floated`,
+`data-invalid`, `data-disabled`, `data-readonly`, `data-required`,
+`data-size`), and `data-icon` when the box starts with the `icon`, which is
+where a resting floating label makes room for it. The counter carries
+`data-at-limit` when the text is at the limit.
 
 **Recipe** (`recipes.textInput`): `base`; `sizes.sm` / `md` / `lg`; and
 `parts.control`, `parts.leading`, `parts.input`, `parts.trailing`,
@@ -263,7 +286,8 @@ the control-size tokens.
 
 ## Configuration
 
-- `defaults.TextInput` — default props.
+- `defaults.TextInput` — default props: `labelPlacement`, `size`,
+  `clearable`, `counter`.
 - Labels: `labels.textInput.clear` ("Clear"), `counter`
   (`(count, limit?) => string`, "12 / 80" or "12"), `limitReached`
   ("Character limit reached").
@@ -330,35 +354,65 @@ the control-size tokens.
 - Carried over from v0: rest props reach the `<input>`, and `value` has no
   fallback so `bind:value` works with an undefined variable.
 
+Corrections made while building (D30):
+
+- **`Enter` commits whatever the consumer's `onkeydown` does.** The field
+  engine says a prevented `Enter` suppresses the submit; it did not say
+  what happens to the commit. The text is settled either way.
+- **`defaultValue` is only the reset target.** The props table gave its
+  default as "initial value", which read as if it could set one.
+- **Over-long text is limited in `beforeinput`.** The spec said the control
+  enforces the limit itself and not how. The native attribute does it
+  while the text fits.
+- **The clear press does not take focus.** Without that, pressing clear in
+  a focused input blurred it first, and the blur committed the text the
+  press was about to remove.
+- **A refused write is shown back.** With a binding that changes what is
+  written, the input and the state would otherwise disagree.
+- **Text entered before hydration is kept**, where Svelte would put the
+  server's text back over it.
+- **`data-floated`, `data-icon` and `data-at-limit`** are added to the
+  styling hooks, and the read-only and disabled looks are stated.
+- **`pattern`, `min`, `max`, `step`, `list`, `multiple`, `accept` and
+  `checked` are excluded by the props type only.** Passed through a cast
+  they are rendered; the component removes nothing a consumer forces in.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, error and description per the field contract;
+- [x] Renders label, box, error and description per the field contract;
       the `id` lands on the `<input>`.
-- [ ] `bind:value` works both ways, including from `undefined`.
-- [ ] `onvaluechange` fires for typing, paste, cut, drop, autofill and
+- [x] `bind:value` works both ways, including from `undefined`.
+- [x] `onvaluechange` fires for typing, paste, cut, drop, autofill and
       clear, and not for changes made through the prop.
-- [ ] `onvaluecommit` fires on `Enter` and blur only when the text changed
+- [x] `onvaluecommit` fires on `Enter` and blur only when the text changed
       since the last commit, and before a form's submit.
-- [ ] Each `type` renders the documented attributes; none renders a
+- [x] Each `type` renders the documented attributes; none renders a
       validating native type; consumer attributes win.
-- [ ] No browser validation bubble appears and a native submit is never
+- [x] No browser validation bubble appears and a native submit is never
       blocked, with any combination of props, in all three engines.
-- [ ] Clear button: shown and hidden as specified, empties the text,
+- [x] Clear button: shown and hidden as specified, empties the text,
       returns focus, is not a tab stop.
-- [ ] `icon`, `leading` and `trailing` render in the box; pressing them
+- [x] `icon`, `leading` and `trailing` render in the box; pressing them
       focuses the input.
-- [ ] `counter` with and without `maxlength`; the limit is announced once.
-- [ ] A prefilled value longer than `maxlength` can be shortened and never
+- [x] `counter` with and without `maxlength`; the limit is announced once.
+- [x] A prefilled value longer than `maxlength` can be shortened and never
       blocks a native submit; `minlength` is never rendered.
 - [ ] Every label placement; `floating` rests and floats as specified,
       including with an icon, with `leading`, autofilled, and
-      server-rendered with a value.
-- [ ] `disabled` and `readonly` behave per the conventions table.
-- [ ] Submits its text, an empty string when empty; form reset restores
+      server-rendered with a value. (All but autofilled are tested.
+      Autofill cannot be triggered in a test browser.)
+- [x] `disabled` and `readonly` behave per the conventions table.
+- [x] Submits its text, an empty string when empty; form reset restores
       the reset target.
 - [ ] Same height as `Button` and `Select` at each size; light and dark;
-      both densities.
-- [ ] Server-renders with its value; hydrates without warnings.
+      both densities. (As tall as `Button` at each size in both densities.
+      `Select` is not built yet.)
+- [x] Server-renders with its value; hydrates without warnings.
+- [x] Text typed before the page hydrates is kept, and its label floats.
+      (Checked against the playground in all three engines.)
+- [ ] The on-screen keyboard follows `type`, and iOS does not zoom on
+      focus. (The attributes and the 16px minimum are tested; the
+      keyboards need real devices.)
 
 ## Open questions
 

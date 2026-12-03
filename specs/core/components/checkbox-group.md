@@ -1,6 +1,6 @@
 # CheckboxGroup
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -25,7 +25,7 @@ element and the label names the group. It has the field parts
 
 | Part             | `data-ui`                         | Element                   | Notes                                                  |
 | ---------------- | --------------------------------- | ------------------------- | ------------------------------------------------------ |
-| Root             | `checkbox-group`                  | group element             | The target element. Takes `class`.                     |
+| Root             | `checkbox-group`                  | `<div role="group">`      | The target element. Takes `class`.                     |
 | Control          | `checkbox-group.control`          | `<div>`                   | Holds the items.                                       |
 | Group            | `checkbox-group.group`            | `<div>`                   | One per option group.                                  |
 | Group label      | `checkbox-group.group-label`      | `<div>`                   |                                                        |
@@ -44,7 +44,11 @@ element and the label names the group. It has the field parts
 
 `OptionValue`, `OptionItem` and `OptionGroup` come from the
 [option contract](../../conventions.md#9-the-option-contract).
-`CheckboxGroup` is generic over the value type `V` and the option type `O`.
+`CheckboxGroup` is generic over one type, `E`: the type of an entry of
+`options`. What a value and an option are follows from it, as
+`OptionValueOf<E>` and
+`OptionOf<E>`. Options written in the markup give `string` or `number`; a
+list declared `as const`, or one with a type of its own, gives its union.
 
 ### Props
 
@@ -63,9 +67,9 @@ Not taken: `placeholder`, `icon`, `leading`, `trailing`.
 
 | Prop           | Type                                                                                                                                                                           | Default       | Notes                                                              |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------ |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`                                                                                                                                   | required      | Option contract.                                                   |
-| `value`        | `V[]`                                                                                                                                                                          | `[]`          | Bindable. The chosen options' values. `undefined` is read as `[]`. |
-| `defaultValue` | `V[]`                                                                                                                                                                          | initial value | Reset target.                                                      |
+| `options`      | `readonly (E & OptionEntry)[]`                                                                                                                                                 | required      | Option contract.                                                   |
+| `value`        | `OptionValueOf<E>[]`                                                                                                                                                           | `[]`          | Bindable. The chosen options' values. `undefined` is read as `[]`. |
+| `defaultValue` | `OptionValueOf<E>[]`                                                                                                                                                           | initial value | Reset target.                                                      |
 | `orientation`  | `Orientation`                                                                                                                                                                  | `"vertical"`  | A column, or a row that wraps.                                     |
 | `classes`      | field parts (`label`, `marker`, `description`, `error`) plus `control`, `group`, `groupLabel`, `item`, `input`, `box`, `indicator`, `itemIcon`, `itemLabel`, `itemDescription` | —             |                                                                    |
 | `ref`          | `HTMLElement \| null`                                                                                                                                                          | `null`        | Bindable. The group element.                                       |
@@ -189,7 +193,9 @@ with native checkboxes
 **Attributes**: `data-ui` on every part as listed under Anatomy. On the
 root: the [field attributes](../engines/field.md#attributes) and
 `data-orientation`; `data-filled` while anything is chosen. Items are
-styled from their input's native state.
+styled from their input: its native state, and `data-invalid` and
+`data-readonly` on it. The drawn box of an item has `data-choice-mark`,
+which is what places it on the first line of the option.
 
 **Recipe** (`recipes.checkboxGroup`): `base`;
 `orientations.horizontal` / `vertical`; `sizes.sm` / `md` / `lg`; and
@@ -265,35 +271,60 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
   group, wired by the consumer, because what "all" means differs.
 - **Required is spoken in the name.** The group role has no required
   state.
+- **Generic over one type, the entry of `options`.** The spec had two, a
+  value type and an option type. A type parameter that is held to
+  `string | number` keeps the exact text of an option written in the
+  markup, so `options={["Mon", "Tue"]}` could not be bound to a `string[]`;
+  and two parameters in one union are each given every entry. One
+  unconstrained parameter, read only from `options`, gives `string` for
+  options written in place and the union for a list declared `as const`.
+- **The root is a `<div role="group">`**, not a `fieldset` with a
+  `legend`: the label is the field's own part, placed like any other
+  ([field engine](../engines/field.md#groups)).
+- **Beside the group, the label stands on the line of the first option**,
+  not centered on the whole list.
+- **The boxes carry no `name` and still belong to the form**, so the
+  browser resets them with it. The hidden inputs are what submit.
+- **A disabled option is dimmed by name under forced colors.** It is a
+  label with a checkbox that is only `aria-disabled`, which that mode dims
+  for nothing: the item names `GrayText`.
+- **A press before the page has hydrated is kept**, on an option that
+  takes one. In a read-only group and on a disabled option it is put back.
+- **The group can be focused from script, and passes focus on** to its
+  first checked option, or else its first enabled one. That is also what a
+  press on the group's label does.
 
 ## Acceptance checklist
 
-- [ ] Renders the group, its label, items, error and description per the
+- [x] Renders the group, its label, items, error and description per the
       field contract; the `id` lands on the group element.
-- [ ] Options as bare values, objects and groups all render; `value` is
+- [x] Options as bare values, objects and groups all render; `value` is
       typed from the options.
-- [ ] `bind:value` works both ways, including from `undefined`; `value`
+- [x] `bind:value` works both ways, including from `undefined`; `value`
       stays in option order; unknown values are kept.
-- [ ] `onvaluechange` and `onvaluecommit` fire together for user toggles,
+- [x] `onvaluechange` and `onvaluecommit` fire together for user toggles,
       with the toggled option and its new state.
-- [ ] Each checkbox is a tab stop; `Space` toggles; arrows do nothing.
-- [ ] Group `disabled`, option `disabled` and `readonly` behave as
+- [x] Each checkbox is a tab stop; `Space` toggles; arrows do nothing.
+- [x] Group `disabled`, option `disabled` and `readonly` behave as
       specified, including what is submitted.
-- [ ] Submits one hidden entry per value in `value`, including a checked
+- [x] Submits one hidden entry per value in `value`, including a checked
       disabled option and a value with no option; nothing when empty; the
       checkboxes themselves submit nothing; form reset restores the reset
       target.
-- [ ] Each checkbox is announced with its label as name and its
-      description as description, once each; an invalid checkbox announces
-      the group's error.
-- [ ] A toggle refused by a function binding leaves the box as it was.
+- [ ] Each checkbox is announced with its label as name and its description
+      as description, once each; an invalid checkbox announces the group's
+      error. (The attributes that name and describe each box are tested. No
+      screen reader was listened to.)
+- [x] A toggle refused by a function binding leaves the box as it was.
 - [ ] The group's name, description and error are announced on entry; a
-      required group is announced as required.
-- [ ] `orientation` in both values; a horizontal group wraps.
-- [ ] Each label placement; `floating` renders as `top`.
-- [ ] Boxes match `Checkbox` at each size.
-- [ ] The `option` snippet works inline and as an attribute.
-- [ ] Server-renders with its value; hydrates without warnings.
+      required group is announced as required. (The role, the name with its
+      required text, and the links to the messages are tested. No screen
+      reader was listened to.)
+- [x] `orientation` in both values; a horizontal group wraps.
+- [x] Each label placement; `floating` renders as `top`.
+- [x] Boxes match `Checkbox` at each size.
+- [x] The `option` snippet works inline and as an attribute.
+- [x] Server-renders with its value; hydrates without warnings.
 
 ## Open questions
 

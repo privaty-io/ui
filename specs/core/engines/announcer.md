@@ -119,11 +119,10 @@ Corrections made while building (D30):
       removed.
 - [ ] Every "announced" statement in the component specs is implemented
       through this engine; no component renders its own live region. (True
-      of `Button`, `Spinner` and `Alert`, the phase 1 components that
-      announce.)
-- [ ] A field error is announced with its label when it appears and when its
-      text changes, and not again while unchanged. (Phase 2, with the field
-      engine.)
+      of what is built: `Button`, `Spinner`, `Alert`, field errors and the
+      length limit of `TextInput`.)
+- [x] A field error is announced with its label when it appears and when its
+      text changes, and not again while unchanged.
 - [ ] Polite messages do not interrupt; assertive ones do. (The regions
       carry the `status` and `alert` roles. Not yet heard with a screen
       reader.)

@@ -10,20 +10,20 @@ component until its spec is approved.
 
 ## Where we are
 
-| #   | Step                                                                                           | State                                                                  |
-| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                       | Done                                                                   |
-| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs         | Approved 2026-12-01                                                    |
-| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue) | Written and reviewed                                                   |
-| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                           | Written, rewritten to the API-first model (D26), reviewed              |
-| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                        | Written, restructured without query (D28), reviewed                    |
-| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                     | Written and reviewed                                                   |
-| 7   | `@privaty/query` spec ([query/](query/README.md))                                              | Written and reviewed; stays here until its own project starts (D29)    |
-| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                     | Written and reviewed (D28)                                             |
-| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                        |
-| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                              |
-| 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                                  |
-| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: phases 0 and 1 built, [phase 2 next](#build-progress) |
+| #   | Step                                                                                           | State                                                               |
+| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                       | Done                                                                |
+| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs         | Approved 2026-12-01                                                 |
+| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue) | Written and reviewed                                                |
+| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                           | Written, rewritten to the API-first model (D26), reviewed           |
+| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                        | Written, restructured without query (D28), reviewed                 |
+| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                     | Written and reviewed                                                |
+| 7   | `@privaty/query` spec ([query/](query/README.md))                                              | Written and reviewed; stays here until its own project starts (D29) |
+| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                     | Written and reviewed (D28)                                          |
+| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                     |
+| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                           |
+| 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                               |
+| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0, 1 and 2 built](#build-progress)         |
 
 ## Documents
 
@@ -186,16 +186,18 @@ What the review did not cover:
 One row per increment, newest last. The per-component state (`Approved` →
 `Built`) lives in each package's catalogue.
 
-| Phase | Increment                                                                                                     | State            |
-| ----- | ------------------------------------------------------------------------------------------------------------- | ---------------- |
-| 0     | Workspace: tooling, package skeletons, playground, test setup                                                 | Built 2026-12-02 |
-| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                  | Built 2026-12-02 |
-| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types  | Built 2026-12-02 |
-| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on | Built 2026-12-02 |
-| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                            | Built 2026-12-02 |
-| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                      | Built 2026-12-02 |
-| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`          | Built 2026-12-02 |
-| 2     | Field and formatting engines; `Field`, `Fieldset` and the typed controls                                      | Not started      |
+| Phase | Increment                                                                                                                | State            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| 0     | Workspace: tooling, package skeletons, playground, test setup                                                            | Built 2026-12-02 |
+| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                             | Built 2026-12-02 |
+| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types             | Built 2026-12-02 |
+| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on            | Built 2026-12-02 |
+| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                                       | Built 2026-12-02 |
+| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                                 | Built 2026-12-02 |
+| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`                     | Built 2026-12-02 |
+| 2     | The field engine, as far as these need it; `Field`, `Fieldset`, `TextInput`                                              | Built 2026-12-02 |
+| 2     | The number half of the formatting engine; `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`                      | Built 2026-12-02 |
+| 2     | `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`; the option part of the collection engine; the field engine finished | Built 2026-12-02 |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -205,13 +207,27 @@ rules for the repository are in `AGENTS.md` at its root.
 A built component can still have unticked items in its acceptance
 checklist. Each says why next to it: most wait for a later phase (tooltips,
 `ButtonGroup`, the exit transition of `Alert`), and the rest need a screen
-reader, a coarse pointer or the contrast themes of Windows, which the test
-browsers do not have.
+reader, a coarse pointer, the contrast themes of Windows, autofill or a
+phone's keyboard, which the test browsers do not have.
+
+Two engines are built in parts. The formatting engine stays `Approved`:
+its numbers are built and public; its dates, times and segments take the
+calendar engine's values and are built with it in phase 5. The collection
+engine stays `Approved` too: its option types, `toOptions`, normalization
+and movement over enabled items are built, for the two groups of phase 2,
+and the rest is phase 4.
 
 Not decided yet: how a sibling package reaches the recipe mechanism
 (`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`
 today. That is settled when the forms package is started, as an entry point
 of its own or as part of the main one.
+
+To investigate: before a page has hydrated, the radios of a `RadioGroup`
+do not exclude each other, and a keyboard user reaches only one of them.
+It follows from giving each radio a name of its own, which is what keeps
+tabbing right in every browser afterwards. A way to have both is written
+down, untried, as
+[RG2](core/components/radio-group.md#open-questions).
 
 Not explained yet: about once in a hundred runs of the test suite,
 Playwright's Firefox loses its page a second or two into the run ("The
@@ -222,6 +238,15 @@ test files had finished, and running the theme toggle's tests six times in
 one run did not make it more frequent. Firefox's own log has not been
 captured for one yet; a run with `DEBUG=pw:browser*` that fails is the next
 step.
+
+A second way to lose a Firefox page is known and is not the library's:
+with Playwright 1.65.1 and its Firefox 159.0, a script that scopes a
+locator to an element with `role="group"` that is named by
+`aria-labelledby`, queries inside it by role and then reads the result
+with `evaluate` or `evaluateAll`, crashes the page. It does so on a plain
+HTML file with no library code. It was met in a check against the
+playground, not in the test run, and whether it is the same fault as the
+one above is not known. Query by `data-ui` there.
 
 ## How a component spec is laid out
 

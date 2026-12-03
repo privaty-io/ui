@@ -11,6 +11,10 @@ behave the same in all of them.
 Public from this engine: `toOptions` and the option types. The rest is
 internal.
 
+Built so far, in phase 2, for `CheckboxGroup` and `RadioGroup`: the option
+types, `toOptions`, normalization, and movement over the enabled items of
+a list. Everything else here is phase 4.
+
 ## Items
 
 Every collection is a flat, ordered list of items, optionally in groups.
@@ -36,27 +40,85 @@ Two sources produce items:
 - **Nested data** (`Tree`): the `items` prop, flattened in display order
   with each node's depth and parent.
 
+### Option types
+
+`OptionValue`, `OptionItem` and `OptionGroup` are the
+[option contract](../../conventions.md#9-the-option-contract). Beside
+them:
+
+```ts
+/** Anything that can stand in a list of options. */
+type OptionEntry =
+  | OptionValue
+  | OptionItem<OptionValue>
+  | OptionGroup<OptionValue | OptionItem<OptionValue>>;
+
+/** A list of options, for a variable that holds one. */
+type Options<V extends OptionValue = string, O extends OptionItem<V> = OptionItem<V>> = readonly (
+  | V
+  | O
+  | OptionGroup<V | O>
+)[];
+
+/** The type of a value, for options whose entries are of type `E`. */
+type OptionValueOf<E>;
+
+/** The type of an option, for options whose entries are of type `E`. */
+type OptionOf<E>;
+```
+
+A component that takes options is generic over one type, `E`: the type of
+an entry of its `options`, which is `readonly (E & OptionEntry)[]`. Its
+value is `OptionValueOf<E>` and the option an `option` snippet or a
+callback gets is `OptionOf<E>`, a bare value as `OptionItem`. Only
+`options` decides `E`: a `value` or a callback written beside it is checked
+against the options, never the other way around.
+
+- Options written in the markup give `string` or `number`:
+  `options={["S", "M", "L"]}` binds to a `string`.
+- A list declared `as const`, or one with a type of its own, gives its
+  union.
+
 ### `toOptions`
 
 ```ts
-function toOptions<T, V extends OptionValue>(
+/** `Source` is what `value` is read from: a property that holds a value, or a function. */
+interface OptionMap<T, Source> {
+  value: Source;
+  label: keyof T | ((item: T) => string);
+  description?: keyof T | ((item: T) => string | undefined);
+  icon?: (item: T) => IconSource | undefined;
+  disabled?: keyof T | ((item: T) => boolean);
+  keywords?: (item: T) => readonly string[];
+}
+
+/** An option made by `toOptions`. `V` is what `Source` gives. */
+type RecordOption<T, V extends OptionValue> = OptionItem<V> & { item: T };
+
+function toOptions<T, Source>(
   items: readonly T[] | null | undefined,
-  map: {
-    value: keyof T | ((item: T) => V);
-    label: keyof T | ((item: T) => string);
-    description?: keyof T | ((item: T) => string | undefined);
-    icon?: (item: T) => IconSource | undefined;
-    disabled?: keyof T | ((item: T) => boolean);
-    keywords?: (item: T) => readonly string[];
-    group?: keyof T | ((item: T) => string | undefined);
-  },
-): (OptionItem<V> & { item: T })[] | OptionGroup<OptionItem<V> & { item: T }>[];
+  map: OptionMap<T, Source>,
+): RecordOption<T, V>[];
+
+function toOptions<T, Source>(
+  items: readonly T[] | null | undefined,
+  map: OptionMap<T, Source> & { group: keyof T | ((item: T) => string | undefined) },
+): (RecordOption<T, V> | OptionGroup<RecordOption<T, V>>)[];
 ```
 
 - Each field is a property name or a function.
+- `V` is read from `value`: the type of the property it names, or what the
+  function returns. A property that does not hold a string or a number is
+  a type error.
 - The source record is kept on every option as `item`, so snippets and
   callbacks can reach it.
-- With `group`, the result is groups in order of first appearance.
+- With `group`, records that name the same group are gathered under it,
+  groups in order of first appearance. A record that names none stays an
+  option of its own, where it stood.
+- A `label`, `description` or `group` read from a property becomes text
+  only when it holds a string, a number, a bigint or a boolean. Anything
+  else is left out, and for a label gives an empty one: an object would
+  read "[object Object]".
 - `null` and `undefined` give `[]`.
 
 ### Normalization
@@ -202,6 +264,28 @@ server.
   substring match does not.
 - **`toOptions` keeps the source record.** v0's `toSelectOptions` dropped
   it, so a custom row could not show anything beyond the label.
+
+Corrections made while building the phase 2 part (D30):
+
+- **A component is generic over the entry of `options`, not over a value
+  type and an option type.** The spec had two parameters, `V` and `O`,
+  with `options` as `(V | O | OptionGroup<V | O>)[]`. A parameter that is
+  held to `string | number` keeps the literal type of an option written in
+  the markup, so `options={["Mon", "Tue"]}` asked for a value of
+  `"Mon" | "Tue"` and could not be bound to a `string`; and with two
+  parameters in one union each is given every entry. One parameter without
+  a constraint, read from `options` alone, gives `string` for options
+  written in place and the union for a list declared `as const`.
+  `OptionValueOf` and `OptionOf` take a value and an option out of it.
+- **`toOptions` says by its return type whether there are groups.** One
+  signature returned "options or groups", which no `options` prop could
+  take without a cast. Without `group` the result is options; with it,
+  options and groups.
+- **A record that names no group stays an option of its own.** The spec
+  said the result with `group` is groups; a list where only some records
+  have a group is common.
+- **Only text becomes text.** The first build turned whatever a property
+  held into a string.
 
 ## Acceptance checklist
 

@@ -1,6 +1,6 @@
 # Textarea
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: `Textarea`, reworked
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: `Textarea`, reworked
 
 ## Purpose
 
@@ -230,29 +230,61 @@ the text size and padding; the height comes from the rows.
 - Carried over from v0: rest props reach the `<textarea>`; `value` has no
   fallback.
 
+Settled or corrected while building (2026-12-02):
+
+- **Which browsers size a text area in CSS.** `field-sizing: content` is
+  supported by the three test browsers (Chromium 159, Firefox 159, WebKit
+  27.2). It shipped in Chrome and Edge 123, Safari 26.2 and Firefox 152
+  ([caniuse](https://caniuse.com/mdn-css_properties_field-sizing),
+  [Chrome](https://developer.chrome.com/docs/css-ui/css-field-sizing),
+  [web.dev](https://web.dev/blog/web-platform-06-2026?hl=en)); older
+  versions take the script path.
+- **Both paths run the same tests.** The script path is forced by having
+  `CSS.supports` answer no for the property; the component then also turns
+  the CSS path off on its element.
+- **The script path measures the text area unstretched.** The box keeps
+  its height while the text is measured, so the page does not move. The
+  first build let that height stretch the text area as well, and it never
+  got shorter again. The tests of the script path found it.
+- **`rows` and `maxRows` reach the styles as `--textarea-rows` and
+  `--textarea-max-rows`** on the element. They are the component's own,
+  not tokens.
+- **The `rows` attribute is a guess for one case:** the lines the text is
+  written in, between `rows` and `maxRows`. It is what a browser on the
+  script path shows before the script has run. Everywhere else the styles
+  decide the height.
+- **Beside the box, the label stands at the first line of text**, not at
+  the middle of a box that grows.
+- **Text that is already over `maxlength`** is handled as on `TextInput`:
+  nothing more is let in, and the native attribute is left out so that the
+  field never fails validation.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, error and description per the field contract;
+- [x] Renders label, box, error and description per the field contract;
       the `id` lands on the `<textarea>`.
-- [ ] `bind:value` works both ways, including from `undefined`.
-- [ ] Grows and shrinks between `rows` and `maxRows` for typing, paste,
+- [x] `bind:value` works both ways, including from `undefined`.
+- [x] Grows and shrinks between `rows` and `maxRows` for typing, paste,
       deletion, a value set through the prop, and a width change; scrolls
       past `maxRows`.
-- [ ] `rows={1}` is as tall as a `TextInput` of the same size.
-- [ ] Growing does not scroll the page.
-- [ ] `onvaluechange` on every edit; `onvaluecommit` on blur only when
+- [x] `rows={1}` is as tall as a `TextInput` of the same size.
+- [x] Growing does not scroll the page.
+- [x] `onvaluechange` on every edit; `onvaluecommit` on blur only when
       changed; `Enter` inserts a line break and commits nothing.
-- [ ] `Tab` moves focus and inserts nothing.
-- [ ] `counter` with and without `maxlength`; the limit is announced once.
-- [ ] Every label placement; `floating` is always floated and the
+- [x] `Tab` moves focus and inserts nothing.
+- [x] `counter` with and without `maxlength`; the limit is announced once.
+- [x] Every label placement; `floating` is always floated and the
       placeholder shows.
-- [ ] `disabled` and `readonly` behave per the conventions table.
-- [ ] Submits its text, an empty string when empty; form reset restores
+- [x] `disabled` and `readonly` behave per the conventions table.
+- [x] Submits its text, an empty string when empty; form reset restores
       the reset target and the height.
-- [ ] No browser validation bubble; a native submit is never blocked.
-- [ ] Both growing paths (native and fallback) pass the same tests.
+- [x] No browser validation bubble; a native submit is never blocked.
+- [x] Both growing paths (native and fallback) pass the same tests.
 - [ ] Server-renders at a height that fits its value closely enough that
-      hydration does not visibly jump.
+      hydration does not visibly jump. (On the CSS path no text area of
+      the playground changes height when the page hydrates, in all three
+      engines. The script path's guess cannot be seen there: every test
+      browser takes the CSS path before any script runs.)
 
 ## Open questions
 

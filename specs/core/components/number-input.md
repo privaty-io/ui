@@ -1,6 +1,6 @@
 # NumberInput
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: forms `NumberInput` over a
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: forms `NumberInput` over a
 native `type="number"` input; rebuilt in core
 
 ## Purpose
@@ -276,7 +276,8 @@ Shared recipes: `field`, `control`.
 - `locale` in [config](../foundations/config.md#locale) sets separators and
   digits.
 - Labels: `labels.numberInput.increment` ("Increase"), `decrement`
-  ("Decrease").
+  ("Decrease"), and `corrected` (a function of the formatted number:
+  "Changed to 100"), announced when a commit replaced what was typed.
 - Icons: `chevronUp`, `chevronDown` (fine pointers); `plus`, `minus`
   (coarse pointers).
 
@@ -337,40 +338,91 @@ Shared recipes: `field`, `control`.
 - **`largeStep` and `steppers` are props of its own**, outside the shared
   vocabulary: neither HTML nor ARIA names them.
 
+Settled or corrected while building (2026-12-02):
+
+- **`labels.numberInput.corrected` is added.** The spec said a clamped or
+  rounded number is announced, and named no text for it.
+- **A value the user has not touched is never corrected.** Commit clamps
+  and rounds what was typed or stepped. A value given through the prop
+  that is out of range or has more digits than the format shows stays as
+  it is until the user changes it, so tabbing through a form changes
+  nothing. The spec did not say.
+- **Typed text is filtered by character, pasted and dropped text as a
+  whole.** Both a period and a comma can always be typed where the format
+  has a fraction, since a keypad may have only the one the locale does not
+  use.
+- **A value set from outside while the user types replaces their text.**
+  The prop is the source of truth, as on `TextInput`.
+- **Keys with a modifier are left to the text.** `Shift+ArrowUp` selects.
+- **A held stepper** repeats after 400 ms, then every 120 ms, each wait
+  15 % shorter than the last, down to 30 ms. These are constants: nothing
+  has asked to change them, and the
+  [tokens](../foundations/tokens.md) rule would make them props, not
+  tokens, when something does.
+- **A press on a stepper never takes focus, wherever focus is.** The steps
+  of a press are committed when it ends: pointer up, leaving the button,
+  or the browser cancelling the press. A click that comes without a
+  pointer, as assistive technology sends it, steps once and commits.
+- **`Enter` brings the hidden input up to date before the form reads it.**
+  Otherwise a caller that presses the key and submits in one go got the
+  number from before the commit; Firefox under the test tools did.
+- **Text typed before the page hydrates is kept, and the server's own text
+  is never read back.** The first build compared the input's text with
+  what the client would write. A server that was given no locale writes
+  "1,234.50" where a Danish browser writes "1.234,50", so the server's
+  text was taken for typing and read as 1.2345. The browser is now asked
+  whether the text was changed. See the
+  [field engine](../engines/field.md#decisions).
+- **A stepper at its limit names a system color under forced colors.** It
+  only says it is disabled (`aria-disabled`), which forced colors would
+  show as enabled.
+- **`aria-keyshortcuts` is `ArrowUp ArrowDown`**, absent when read-only or
+  disabled.
+- **iOS is recognized after mount, from the user agent**, to give a field
+  that takes negative numbers the full keyboard. The server and the first
+  paint ask for the keypad.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, error and description per the field contract;
+- [x] Renders label, box, error and description per the field contract;
       the `id` lands on the visible input.
-- [ ] Displays and parses correctly in `da`, `en-US`, `de`, `fr` and
+- [x] Displays and parses correctly in `da`, `en-US`, `de`, `fr` and
       `en-IN`, for decimal, percent and currency formats.
-- [ ] `bind:value` works both ways, including from `undefined`; `null`
+- [x] `bind:value` works both ways, including from `undefined`; `null`
       shows empty.
-- [ ] While typing: complete numbers are written unclamped, empty writes
+- [x] While typing: complete numbers are written unclamped, empty writes
       `null`, partial text leaves `value` alone, and the text is not
       reformatted.
-- [ ] Characters that cannot be part of a number are not inserted; paste
+- [x] Characters that cannot be part of a number are not inserted; paste
       is accepted only when it parses.
-- [ ] Commit on `Enter` and blur: clamps, rounds to the format's fraction
+- [x] Commit on `Enter` and blur: clamps, rounds to the format's fraction
       digits, reformats, and fires the callbacks in the documented order.
-- [ ] Unparseable text at commit reverts to the last valid value.
-- [ ] Every row of the key table; `Home` and `End` move the cursor and
+- [x] Unparseable text at commit reverts to the last valid value.
+- [x] Every row of the key table; `Home` and `End` move the cursor and
       never change the value, with and without limits.
-- [ ] Stepping lands on the grid from `min`; from empty it starts at
+- [x] Stepping lands on the grid from `min`; from empty it starts at
       `min`, `max` or `0` as specified; it stops at the limits.
-- [ ] Stepper buttons: repeat while held, disabled at a limit, not tab
+- [x] Stepper buttons: repeat while held, disabled at a limit, not tab
       stops, do not move focus, commit when released.
-- [ ] The mouse wheel does not change the value.
-- [ ] Spinbutton role and `aria-value…` attributes are correct, with the
-      formatted text as `aria-valuetext`.
-- [ ] Hidden input submits the plain number string, an empty string when
+- [x] The mouse wheel does not change the value.
+- [x] Spinbutton role and `aria-value…` attributes are correct, with the
+      formatted text as `aria-valuetext`. (The attributes are tested. How
+      a screen reader says them is not.)
+- [x] Hidden input submits the plain number string, an empty string when
       empty; form reset restores the reset target.
-- [ ] No browser spinner, no validation bubble, in all three engines.
+- [x] No browser spinner, no validation bubble, in all three engines.
 - [ ] Coarse pointer: minus and plus buttons with 44 px hit areas, and a
-      keyboard that can type every allowed character.
-- [ ] Every label placement, including `floating`.
-- [ ] `disabled` and `readonly` behave per the conventions table.
-- [ ] Same height as `TextInput` at each size.
-- [ ] Server and client render the same formatted text for a fixed locale.
+      keyboard that can type every allowed character. (The buttons and
+      their hit areas are measured in Chromium with a coarse pointer
+      emulated, at every size and placement. The `inputmode` is tested;
+      the keyboards themselves need real phones.)
+- [x] Every label placement, including `floating`.
+- [x] `disabled` and `readonly` behave per the conventions table.
+- [x] Same height as `TextInput` at each size.
+- [x] Server and client render the same formatted text for a fixed locale.
+- [x] Text typed before the page hydrates is kept, and a server writing in
+      another locale than the browser does not change the value. (Checked
+      against the playground in all three engines.)
 
 ## Open questions
 

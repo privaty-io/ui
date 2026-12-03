@@ -7,8 +7,15 @@ types back into values. Everything goes through the platform's `Intl` APIs;
 no locale data is bundled
 ([conventions §13](../../conventions.md#13-language-and-formats)).
 
-The locale is `locale` from [config](../foundations/config.md). Every
-function also accepts an explicit locale.
+The locale is `locale` from [config](../foundations/config.md) where there
+is a component to ask: while one initializes or renders. A function called
+anywhere else (an event handler, a module, a server endpoint) cannot see
+config and uses the runtime's own locale. Every function accepts an
+explicit locale, which is what such a caller passes.
+
+**Built so far (2026-12-02): numbers.** The date and time functions, the
+segments and the parsing of pasted dates are built with the calendar
+engine in phase 5, which is where their values come from.
 
 ## Public functions
 
@@ -42,14 +49,23 @@ Parsing what was typed:
 - Accepts the locale's decimal separator and ignores its grouping
   separator and any whitespace, including the narrow and non-breaking
   spaces `Intl` produces.
-- Accepts both the locale's minus sign and the ASCII hyphen.
-- Accepts a currency symbol, code or percent sign matching the options,
-  anywhere `Intl` would put it, and ignores it.
+- Accepts the locale's minus sign, the ASCII hyphen and U+2212, in front
+  of the number or behind it. With `currencySign: "accounting"`,
+  parentheses make the number negative.
+- Accepts the currency of the options as its symbol, its code or its name,
+  in any letter case and with or without a final period ("kr." and "kr"),
+  and the percent sign of a percent format, anywhere in the text, and
+  ignores them. A symbol of another format is not a number: "12 %" is
+  `null` for a decimal format.
+- An apostrophe is ignored as grouping where the locale groups with one or
+  with a space.
 - The "other" separator is tolerated where it is unambiguous. In a locale
   whose decimal separator is a comma, text with a single period and no
-  comma is read with the period as the decimal separator, unless exactly
-  three digits follow it; then it is the locale's grouping separator
-  (`1.5` is 1.5, `1.500` is 1500). The mirror rule applies to
+  comma is read with the period as the decimal separator, unless it can
+  only be grouping: exactly three digits follow it, and one to three
+  digits that do not start with a zero come before it (`1.5` is 1.5,
+  `1.500` is 1500, `0.500` is 0.5, `1234.500` is 1234.5). Several of the
+  other separator are grouping (`1.234.567`). The mirror rule applies to
   period-decimal locales and commas.
 - Percent style: `"12"` and `"12 %"` both parse to `0.12`.
 - Returns `null` for anything that is not a complete number. Partial input
@@ -142,22 +158,39 @@ server's on hydration instead of raising a mismatch.
 - **Numeric months in entry.** Typing a month name cannot be made
   predictable across locales.
 - **Gregorian only**, because values are ISO dates.
+- **The config locale is read only where a component is.** A plain
+  function cannot see component context, as with `cn` in
+  [utilities](../foundations/utilities.md). Corrected on 2026-12-02; the
+  spec said the locale is the config's, without the limit.
+- **`formatNumber` returns an empty string for `null`, `undefined` and
+  `NaN`**, so a table cell can pass a missing value straight in.
+- **The three-digit rule looks at both sides of the separator.** As first
+  written, `0.500` in a comma-decimal locale was 500 and `1234.500` was
+  1234500; neither can be grouping.
+- **The symbols of a format are read off what `Intl` writes for it** (the
+  separators, the digits, the minus sign, the currency as symbol, code and
+  name), once per locale and format, and kept. Nothing is listed by hand.
+- **Numbers are built in phase 2 and dates in phase 5.** The date
+  functions take the calendar engine's values, which do not exist yet.
 
 ## Acceptance checklist
 
-- [ ] `parseNumber(formatNumber(x, o), o)` is `x` (to the displayed
+- [x] `parseNumber(formatNumber(x, o), o)` is `x` (to the displayed
       precision) for decimal, percent and currency styles in `da`, `en-US`,
       `de`, `fr` and `en-IN`.
-- [ ] The separator leniency rules behave as written, with tests for the
+- [x] The separator leniency rules behave as written, with tests for the
       ambiguous three-digit case.
-- [ ] Partial input returns `null` without throwing.
+- [x] Partial input returns `null` without throwing.
 - [ ] Date segment order and separators are right for `da`, `en-US`,
-      `en-GB`, `de`, `sv` and `ja`.
-- [ ] The hour cycle follows the locale and the override.
+      `en-GB`, `de`, `sv` and `ja`. (With the calendar engine, phase 5.)
+- [ ] The hour cycle follows the locale and the override. (Phase 5.)
 - [ ] Pasting an ISO string and a locale-formatted string both work;
-      garbage leaves the value unchanged.
+      garbage leaves the value unchanged. (Phase 5.)
 - [ ] Formatting an empty or malformed value returns an empty string.
-- [ ] Server and client output are identical for a fixed locale.
+      (Numbers do; dates in phase 5.)
+- [ ] Server and client output are identical for a fixed locale. (For
+      numbers: one table of numbers and their text is checked in Node 26
+      and in Chromium, Firefox and WebKit. Dates in phase 5.)
 
 ## Open questions
 

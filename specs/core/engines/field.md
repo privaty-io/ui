@@ -1,7 +1,7 @@
 # Field engine
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: `FieldFrame` plus code repeated
-in each control
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: `FieldFrame` plus code
+repeated in each control
 
 Internal, except `setFieldContext` and `getFieldContext`. The machinery
 behind the
@@ -19,7 +19,7 @@ A field renders in this order:
 | Part        | `data-ui`             | Element                                  | Present                                                                    |
 | ----------- | --------------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
 | Root        | `<component>`         | `<div>`                                  | Always. Takes `class`.                                                     |
-| Label       | `field.label`         | `<label>` (group: see [Groups](#groups)) | Always; visually hidden for `hidden`.                                      |
+| Label       | `field.label`         | `<label>` (group: see [Groups](#groups)) | When `label` is given; visually hidden for `hidden`.                       |
 | Marker      | `field.marker`        | `<span>` inside the label                | When the marker policy says so.                                            |
 | Control     | `<component>.control` | `<div>`                                  | Always. Contains the target element.                                       |
 | Error       | `field.error`         | `<div>`; a `<ul>` for several messages   | When there is an error.                                                    |
@@ -46,7 +46,10 @@ A box control's `control` part is the visible box. Inside it, in order:
 
 - The border, background and focus ring belong to the box, not to the
   input inside it. The ring shows while the target has keyboard focus.
-- Pressing an empty part of the box focuses the target.
+- Pressing an empty part of the box focuses the target. A target that
+  already has focus keeps it and sees no blur.
+- Read-only is drawn with a dashed border and no fill, and disabled is
+  dimmed. Both read without color, and the border survives forced colors.
 - A built-in button that repeats an editing key of the target (clear,
   which is `Backspace` or `Delete`; the steppers, which are the arrow keys)
   is not a tab stop. Every other built-in button is one: a button that
@@ -55,22 +58,34 @@ A box control's `control` part is the visible box. Inside it, in order:
   able to reach what they can see, unless the key for it is the obvious
   one. All built-in buttons have an accessible name from config and meet
   the hit target minimums; a button that is not a tab stop exposes its key
-  through `aria-keyshortcuts` on the target.
+  through `aria-keyshortcuts` on the target, unless the key is ordinary
+  text editing (clear).
 
 ## Attributes
 
 On the root, for styling:
 
-| Attribute              | Present when                                        |
-| ---------------------- | --------------------------------------------------- |
-| `data-field`           | Always.                                             |
-| `data-label-placement` | Always; the placement actually used after fallback. |
-| `data-filled`          | The control holds a value.                          |
-| `data-invalid`         | `invalid`.                                          |
-| `data-disabled`        | `disabled`.                                         |
-| `data-readonly`        | `readonly`.                                         |
-| `data-required`        | `required`.                                         |
-| `data-size`            | `size` is set.                                      |
+| Attribute              | Present when                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-field`           | Always. Its value is the id generated for the instance, the same on server and client.                                                                    |
+| `data-label-placement` | Always; the placement actually used after fallback.                                                                                                       |
+| `data-filled`          | The control holds a value.                                                                                                                                |
+| `data-floated`         | The placement is `floating` and the component knows the label is out of the value's place: the control is filled, has focus inside, or is always floated. |
+| `data-invalid`         | `invalid`.                                                                                                                                                |
+| `data-disabled`        | `disabled`.                                                                                                                                               |
+| `data-readonly`        | `readonly`.                                                                                                                                               |
+| `data-required`        | `required`.                                                                                                                                               |
+| `data-size`            | `size` is set.                                                                                                                                            |
+
+On the target element, with a floating label: `data-field-probe`, on a
+text input and on the control of a `Field` whose `filled` was left out. It
+says that the browser is asked whether the field is empty, through this
+element's placeholder. See Floating labels.
+
+On the native input of a checkbox, a switch or an option of a group:
+`data-invalid` and `data-readonly`, which that element has no state for,
+and `data-indeterminate` on a checkbox in its mixed state. The mark drawn
+after the input is styled from these and from the input's native state.
 
 On the target element, for assistive technology: `aria-invalid`,
 `aria-required`, `aria-readonly` where the role allows it,
@@ -83,9 +98,12 @@ that cannot be natively disabled).
   identical on server and client. It goes on the target element.
 - Derived ids: `<id>-label`, `<id>-description`, `<id>-error`.
 - **Name.** The label is associated with `for` when the target is a
-  labelable element, and with `aria-labelledby` otherwise. `aria-label` or
-  `aria-labelledby` passed by the consumer replaces the visible label as
-  the name; the `label` prop may then be omitted.
+  labelable element, and with `aria-labelledby` otherwise. A group's label
+  has no `for`: its target is an element a label cannot belong to.
+  [`Field`](../components/field.md) cannot tell what it is handed, and
+  does both. `aria-label` or `aria-labelledby` passed by the consumer
+  replaces the visible label as the name; the `label` prop may then be
+  omitted.
 - **Description.** `aria-describedby` lists the error id, then the
   description id, after anything the consumer passed in
   `aria-describedby`.
@@ -113,17 +131,38 @@ config `defaults`, config `field.labelPlacement`. Inline controls
 `defaults`, and otherwise use `end`. Then the fallback for controls without
 a box is applied ([conventions §8](../../conventions.md#label-placement)).
 
-| Placement  | Layout                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `top`      | Label above the control.                                                                 |
-| `start`    | Label and control in a row, label first. Messages align with the control, not the label. |
-| `end`      | The same, control first.                                                                 |
-| `floating` | Label inside the box. See below.                                                         |
-| `hidden`   | Label rendered for assistive technology only. No marker is visible.                      |
+| Placement  | Layout                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `top`      | Label above the control.                                                                                         |
+| `start`    | Label and control in a row, label first, centered on each other. Messages align with the control, not the label. |
+| `end`      | The same, control first.                                                                                         |
+| `floating` | Label inside the box. See below.                                                                                 |
+| `hidden`   | Label rendered for assistive technology only. No marker is visible.                                              |
 
 With `start`, the label column's width is the token
 `--ui-field-label-width` (default: fits the content), so a form can align
 its labels by setting one variable on an ancestor.
+
+Beside a group, the label stands on the line of the group's first option,
+not centered on the whole list.
+
+### Inline controls
+
+A `Checkbox` or a `Switch` is small, and its label is the text beside it:
+
+| Placement  | Layout                                                                  |
+| ---------- | ----------------------------------------------------------------------- |
+| `end`      | Control, then label. The default, whatever config says.                 |
+| `start`    | The label takes the room and the control stands at the end of the row.  |
+| `top`      | Label above the control.                                                |
+| `floating` | As `end`.                                                               |
+| `hidden`   | The control alone; the label is rendered for assistive technology only. |
+
+- Control and label meet on the label's first line, so a label that wraps
+  keeps the control at its top.
+- The messages stand under the label's text, not under the control.
+- The label is no wider than its text. A press on the empty part of the
+  row toggles nothing.
 
 ### Floating labels
 
@@ -138,13 +177,27 @@ its labels by setting one variable on an ancestor.
   content that would collide with a resting label, and `Textarea`.
   A component spec says which rule it follows.
 - **Placeholder.** Shown only while the label is floated, so the two never
-  overlap.
+  overlap. It is always in the markup and is transparent while the label
+  rests. The field does this for a probed element, whoever wrote its
+  placeholder.
 - **Marker.** Follows the label in both positions.
 - **Height.** The box uses `--ui-control-floating-height`, the same on
   every box control, so floating fields line up with each other.
+- **The position is decided in CSS.** The label rests unless one of these
+  holds: the root carries `data-floated`; focus is inside the field; an
+  input inside is autofilled; an element inside that carries
+  `data-field-probe` is not showing its placeholder. The last is why a
+  probed element always has a placeholder, a blank one when the consumer
+  gives none or an empty one: the browser can then tell by itself that
+  there is text. An element that cannot show a placeholder never counts as
+  empty, so the label around it stays floated.
+- **What is probed.** The target of a library text input, always. The
+  control of a `Field`, when its `filled` was left out. The engine puts the
+  attribute and the placeholder in the props for the target element.
 - **No script needed for the first paint.** A server-rendered field with a
-  value shows the floated label immediately, and a field the browser
-  autofills floats its label.
+  value shows the floated label immediately (`data-floated` is in the
+  server's markup), a field the browser autofills floats its label, and so
+  does one the user types into before the page has hydrated.
 - **Motion.** The move between positions is a short transition from motion
   tokens; none with reduced motion.
 - The label remains a real `<label>`; pressing it focuses the control.
@@ -164,7 +217,8 @@ The policy comes from the nearest `Fieldset` that sets one, else config
   already says it. The optional marker is read as part of the label.
 - Where the target element's role does not support `aria-required` (a
   plain group, a grid), a required field's label gets the visually hidden
-  text `labels.field.requiredText` ("required") instead.
+  text `labels.field.requiredText` ("required") instead, as the part
+  `field.required-text` at the end of the label.
 - Disabled and read-only fields show no marker.
 
 ## Errors
@@ -204,6 +258,7 @@ The policy comes from the nearest `Fieldset` that sets one, else config
   submitted.
 - **Several values.** A multi-value control renders one hidden input per
   value under the same `name`, so `FormData.getAll(name)` returns them.
+  The frame renders them, as it renders a single one.
 - **Ranges.** A range control takes `startName` and `endName` instead of
   `name` and submits two fields.
 - **`form`.** A `form` attribute passed to the control reaches the element
@@ -213,8 +268,26 @@ The policy comes from the nearest `Fieldset` that sets one, else config
 - **Reset.** On a native reset of the owning form, the control writes its
   reset target to `value` (or `checked`): `defaultValue` if given (the
   prop's value at the time of the reset, not at mount, so a form can move
-  the target after a save), else the value at mount. Bindings see the change. Like a native control, it does
-  not fire `onvaluechange` for a reset.
+  the target after a save), else the value at mount. Bindings see the
+  change. Like a native control, it does not fire `onvaluechange` for a
+  reset. A reset that a listener cancels changes nothing. A group goes by
+  the form it stands in, or the one its `form` names: it may have no
+  option to go by, and its options may belong to no form
+  ([`RadioGroup`](../components/radio-group.md#decisions)).
+- **`defaultValue` is only the reset target.** It never decides what a
+  control shows at first; that is `value`.
+- **Before hydration.** Text that is in a server-rendered control when the
+  page hydrates (typed early, or put back by the browser after a reload)
+  is the user's and is kept: the control takes it as its value, writes the
+  binding, and fires `onvaluechange` once. The reset target stays what the
+  server rendered. The browser says whether the text is the user's: it is
+  when it differs from what the markup gave the control. Text the server
+  wrote is never read back as input. A checkbox, switch or option pressed
+  early is kept in the same way, and asked of the browser in the same way:
+  whether its state differs from what the markup gave it. No script was
+  there to refuse a press on one that takes none (read-only, busy, a
+  disabled option), so that one is put back once the component is in
+  place.
 - **Submitting with `Enter`.** In a control for typed entry (text and
   number inputs, the segmented date and time controls), `Enter` commits the
   value and then submits the owning form, as a native text input does.
@@ -268,8 +341,18 @@ interface FieldContext {
 
 function setFieldContext(values: FieldContext | (() => FieldContext)): void;
 
+/** Every value settled, apart from a size that nothing has set. */
+interface FieldContextValues {
+  disabled: boolean;
+  readonly: boolean;
+  /** Undefined where no container sets one: the density decides. */
+  size: Size | undefined;
+  labelPlacement: LabelPlacement;
+  marker: "required" | "optional" | "none";
+}
+
 /** The ambient values in effect here, with config applied. Reads stay reactive. */
-function getFieldContext(): Required<FieldContext>;
+function getFieldContext(): FieldContextValues;
 ```
 
 Called during component initialization; a function keeps the values
@@ -284,35 +367,71 @@ set around it instead of asking for it again.
 `CheckboxGroup`, `RadioGroup` and other group controls are fields whose
 label names a group:
 
-- The root is the group element, with a group role and the label as its
-  name.
+- The root is the group element: a `<div>` with a group role and the
+  label as its name. It is no `<fieldset>`, and the label no `<legend>`:
+  a legend cannot be placed beside or inside what it names, and the
+  label of a group is placed like any other.
 - The description and error are linked to the group element, and the
   error also to each focusable item inside it (each checkbox, each radio,
-  the first segment of a segmented control, the grid of a `Calendar`). A description on a group is
-  not read reliably when focus lands on a child, and an item announced as
-  invalid needs its reason.
+  the first segment of a segmented control, the grid of a `Calendar`). A
+  description on a group is not read reliably when focus lands on a child,
+  and an item announced as invalid needs its reason.
 - `disabled`, `readonly`, `required` and `invalid` apply to the group as a
   whole.
 - Each item inside has its own inline label and is not itself a field.
+- A group of options that are all visible (`CheckboxGroup`, `RadioGroup`)
+  draws them with one shared list: item, native input, mark, icon, label
+  and description, and option groups under their labels. The component
+  supplies the input and the mark.
 
 ## Exposed to components
+
+A control creates one field state from its props while it initializes,
+and renders inside the engine's frame, which draws the root, label, marker,
+error and description from that state. The control says which kind it is,
+and the kind decides where its label can go: `box` (every placement),
+`plain` (no box to float in, so `floating` is `top`) or `inline` (the label
+stays beside it whatever the form says).
 
 What a control gets from the engine (internal, described so specs can refer
 to it):
 
 - the resolved `id`, label placement, size, disabled and read-only state,
   and marker
-- the props for the target element (id, ARIA wiring, disabled)
+- the props for the target element (id, ARIA wiring, disabled, and with a
+  floating label the placeholder and `data-field-probe`), given the
+  control's placeholder and whether its target is a text input
 - the label, error and description parts, already wired
-- the hidden input, given a string value
+- the hidden input, given a name and a string value: the frame renders it
+  inside the root, disabled with the field, and for the form the control
+  was given
 - reset handling, given the reset target
-- `data-filled`, given whether the control holds a value
+- `data-filled` and `data-floated`, given whether the control holds a value
+  and whether its box is ever visually empty
+- a place under the box, at the end of the line, for a part of its own (a
+  counter), with its id added to `aria-describedby` after the description
+- the text the user put into a server-rendered control before hydration
+- for a control that is typed into: the text and its value, the limit, the
+  change and commit callbacks with their reasons, and the handling of
+  early text and reset, as one piece that `TextInput`, `Textarea`,
+  `PasswordInput` and `SearchInput` share; and the look of the input
+  itself, as one part of the box's recipe
+- the small button that stands in a box (clear, reveal, a stepper): a
+  press on it never takes focus from the input
+- for a control built on one native checkbox: the state and its binding,
+  a press that is refused, a press before hydration, and reset, as one
+  piece that `Checkbox` and `Switch` share
+- for a group: the props for its root (id, name and description, without
+  the states its role does not take), the state every option's input
+  carries, and reset for checkboxes or radios, by the inputs a form owns
+  or by the form the group stands in
+- further axes for the root's recipe (a group's `orientation`)
 
 ## To verify when building
 
-- Whether a native `<fieldset>` and `<legend>` can be laid out for every
-  label placement in all three engines; otherwise groups use a group role
-  with `aria-labelledby`.
+- ~~Whether a native `<fieldset>` and `<legend>` can be laid out for every
+  label placement in all three engines.~~ Not tried: groups use a group
+  role with `aria-labelledby`. See Decisions.
 - That an error announced through the [announcer](announcer.md) is heard
   when it appears, changes and reappears, in the screen readers of each
   supported browser.
@@ -320,7 +439,9 @@ to it):
   on-screen keyboard and autofill as the typed input it replaces, on iOS
   and Android.
 - That the floated position can be derived without script for typed,
-  server-rendered and autofilled values.
+  server-rendered and autofilled values. Verified for typed and
+  server-rendered values in all three engines. The rule for autofill is the
+  browser's own `:autofill`, which no test browser can be made to match.
 
 ## Decisions
 
@@ -341,35 +462,152 @@ to it):
 - **The floated label sits inside the box, and the box is taller for it**
   (decided 2026-12-01). It is the look v0 has and it suits the current
   styling; the alternative, a label resting on the box's top border at the
-  normal height, was considered and set aside.
+  normal height, was considered and set aside. Looked at again on
+  2026-12-02 and set aside for these reasons. The box has a fill, so a
+  label on the border lies half on the fill and half on whatever is behind
+  the field, even with a real gap in the border line. The focus ring is
+  drawn outside the box and would run through the label. The label would
+  stick out above the box, where a container that clips cuts it off. The
+  lower height was the only gain.
 - **Marker policy is ambient** (carried from the conventions) and hidden
   labels show no marker; a dense layout that needs the marker uses a
   floating label (D11).
 
+Corrections made while building (D30):
+
+- **`data-floated` is added, and the floated position is decided in CSS.**
+  The spec said the position needs no script and did not say how. Reading
+  it from `data-filled` alone would leave a label resting over text the
+  component has not been told of yet.
+- **A library input with a floating label always has a placeholder**, blank
+  when none is given, so `:placeholder-shown` tells the browser whether
+  there is text.
+- **The placeholder and its hiding belong to the engine, behind
+  `data-field-probe`** (2026-12-02). They were `TextInput`'s own, found by
+  the name of its input part, which left a `Field` around a native input
+  with no way to know of text it was not told about. One attribute now
+  serves both, and every text control to come.
+- **`data-field` holds the instance's generated id.** The client finds the
+  server's markup of the same instance by it, which is how text entered
+  before hydration is kept. Svelte puts the server's value back otherwise.
+- **Reset goes through the element's own default.** A capturing `reset`
+  listener on the document gives the element the reset target as its
+  default, so the browser's own reset lands on it, and the prop is written
+  once the event has run its course. Writing the prop from a listener on
+  the form would run before the browser's reset and be undone by it, and
+  could not know that a later listener cancelled the reset.
+- **`defaultValue` is only the reset target**, stated: an input with
+  `defaultValue` and no `value` is empty.
+- **`getFieldContext` returns `size` as it is set**, undefined where
+  nothing sets one. `Required<FieldContext>` promised a size the engine
+  does not have: without one, the density decides.
+- **The label element is absent when the field is named by `aria-label`**
+  or `aria-labelledby`. The structure table said "always".
+- **`start` and `end` center label and control on each other**, whichever
+  is taller, so a label beside a slider and a label beside a box both sit
+  right.
+- **Read-only has a look of its own**: a dashed border and no fill. A
+  different fill alone is not painted in forced colors, and a lighter
+  border would fall under the 3:1 a control's boundary has to keep.
+- **Clear exposes no `aria-keyshortcuts`.** Deleting text is ordinary
+  editing; this spec and `TextInput`'s disagreed.
+- **A press on the box does not blur a focused target.** Focus is moved on
+  `mousedown`, before the browser takes it away, so a control that commits
+  on blur does not commit for a press on its own box.
+
+Settled with the second set of controls (2026-12-02):
+
+- **Early text is told apart by the browser, not by comparing texts.**
+  The first build took the server's text for the user's whenever it was
+  not what the client would write. That holds for plain text and fails
+  for anything the client formats: a number a server wrote in its own
+  locale was read back as typing, in the browser's locale, and changed
+  the value. An input knows what its markup gave it (`defaultValue`) and
+  what it holds now; the two differ only when someone typed or the
+  browser restored the text.
+- **The hidden input belongs to the frame.** A control passes the name,
+  the string and the form; it renders no input of its own. `NumberInput`
+  is the first to use it.
+- **The four text controls share one piece for their text**, and the box
+  has one look for its input. Each had begun as a copy of `TextInput`'s.
+- **A button in a box is one component**, with an icon or content of its
+  own. It is where "a press does not take focus" lives.
+
+Settled with the third set of controls (2026-12-02):
+
+- **A group is a `<div>` with a role, named by `aria-labelledby`.** The
+  question left open was whether a `<fieldset>` with a `<legend>` can be
+  laid out for every placement. It was decided from the HTML standard and
+  not tried in the three engines: the first legend of a fieldset is
+  placed by the browser, in the fieldset's top border, whatever layout
+  the fieldset has, so a label at the start, at the end or hidden would
+  each have to take the legend out of that role. A label that the group
+  names by id is placed like any other.
+  [`Fieldset`](../components/fieldset.md) stays the native element: its
+  legend is always on top.
+- **The label has `for` only where the target can take one.** The first
+  build wrote `for` on every label, also a group's, where it named a
+  `<div>`. A control now says whether its target is labelable; `Field`
+  says it does not know, and its label keeps both `for` and
+  `aria-labelledby`.
+- **An inline control with its label at the start stands at the end of
+  the row.** The spec had label and control side by side. A list of
+  settings wants its switches in a column at the end.
+- **The label of an inline control is no wider than its text.** It is a
+  `<label>`, so every part of it toggles. Stretched across the row, a
+  press far from the text would toggle too.
+- **The frame renders every hidden input**, one per value, for a group as
+  for a number.
+- **Checked state before hydration** is kept as early text is, and a
+  press that should have been refused is put back.
+- **Reset for a group goes by its form, not by its inputs.** The radios of
+  a `RadioGroup` belong to no form, and a group with no options has no
+  input to go by.
+- **`Checkbox` and `Switch` share one piece for their state**, and the two
+  groups share one list for their options.
+
 ## Acceptance checklist
 
+The engine is built for every control of phase 2. An item that cannot be
+shown in a test browser stays open, with what is missing.
+
 - [ ] Every form control in the catalogue is built on this engine and has
-      identical label, marker, error and description markup.
-- [ ] Ids are stable across server and client; a consumer `id` lands on
+      identical label, marker, error and description markup. (Every
+      control of phase 2 is: `Field`, the five typed controls, `Checkbox`,
+      `Switch`, `CheckboxGroup` and `RadioGroup`. The frame is one
+      component, and `TextInput` and `Field` are compared in a test. The
+      controls of later phases are held to this as they are built.)
+- [x] Ids are stable across server and client; a consumer `id` lands on
       the target and derived ids follow it.
-- [ ] `aria-describedby` lists consumer ids, the error, then the
+- [x] `aria-describedby` lists consumer ids, the error, then the
       description, and updates as they appear and disappear.
-- [ ] Each label placement renders correctly on a box control, a group and
+- [x] Each label placement renders correctly on a box control, a group and
       an inline control, with the documented fallbacks.
 - [ ] Floating: resting and floated positions are right when empty,
       focused, filled, server-rendered with a value, and autofilled; the
-      placeholder shows only while floated.
-- [ ] Marker policy `required`, `optional` and `none`, from config and
+      placeholder shows only while floated. (All but autofilled are
+      tested. Autofill cannot be triggered in a test browser.)
+- [x] Marker policy `required`, `optional` and `none`, from config and
       from a `Fieldset`.
-- [ ] An error is announced when it appears and when it changes.
-- [ ] `name` submits the documented string; empty single values submit an
+- [x] An error is announced when it appears and when it changes.
+- [x] `name` submits the documented string; empty single values submit an
       empty string; multi-value controls submit one entry per value.
-- [ ] `disabled` is not submitted; `readonly` is.
-- [ ] A native form reset restores the reset target and updates bindings
-      without firing `onvaluechange`.
-- [ ] No control produces a browser validation bubble or blocks a native
-      submit, in any supported browser.
-- [ ] A disabled `Fieldset` disables every control inside it.
+- [x] `disabled` is not submitted; `readonly` is. (For a control that
+      submits itself, for the hidden inputs, and inside a `Fieldset`.)
+- [x] A native form reset restores the reset target and updates bindings
+      without firing `onvaluechange`. (For text, a number behind a hidden
+      input, `checked`, and both groups; from the button and from script,
+      and left alone when cancelled.)
+- [x] No control produces a browser validation bubble or blocks a native
+      submit, in any supported browser. (For every control of phase 2, in
+      all three engines.)
+- [x] A disabled `Fieldset` disables every control inside it.
+- [x] Text entered in a server-rendered control before hydration is kept,
+      and reported once; text the server wrote is not taken for it. The
+      same holds for a checkbox, a switch and an option pressed early.
+      (Checked against the playground in all three engines, the text also
+      with a browser in another locale than the server; a test page
+      cannot hydrate.)
 
 ## Open questions
 

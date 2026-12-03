@@ -70,6 +70,17 @@ export function parts(root: ParentNode, name: string): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(`[data-ui="${name}"]`)];
 }
 
+/** The element with this id, wherever it is in the page. */
+export function byId(id: string | null | undefined): HTMLElement | null {
+  if (id === null || id === undefined) return null;
+  return document.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
+}
+
+/** What names an element: the text of the one its `aria-labelledby` points at. */
+export function nameOf(element: Element | null): string | undefined {
+  return byId(element?.getAttribute("aria-labelledby"))?.textContent.trim();
+}
+
 /** The number in a computed length: `px(style.paddingTop)`. */
 export function px(length: string): number {
   return Number(length.replace("px", ""));

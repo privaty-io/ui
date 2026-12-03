@@ -1,7 +1,7 @@
 # Checkbox
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: `Checkbox` (a native box),
-reworked
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: `Checkbox` (a native
+box), reworked
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Use something else when:
 | Part      | `data-ui`            | Element                   | Notes                                                |
 | --------- | -------------------- | ------------------------- | ---------------------------------------------------- |
 | Root      | `checkbox`           | `<div>`                   | The field wrapper. Takes `class`.                    |
-| Control   | `checkbox.control`   | `<span>`                  | The hit area. Holds the input and the box.           |
+| Control   | `checkbox.control`   | `<div>`                   | The hit area. Holds the input and the box.           |
 | Input     | `checkbox.input`     | `<input type="checkbox">` | The target element. Invisible, covering the control. |
 | Box       | `checkbox.box`       | `<span>`                  | The drawn box.                                       |
 | Indicator | `checkbox.indicator` | icon                      | The check mark, or a dash when indeterminate.        |
@@ -178,9 +178,10 @@ checkbox.
 
 **Attributes**: `data-ui` on every part as listed under Anatomy. On the
 root: the [field attributes](../engines/field.md#attributes);
-`data-filled` is present while checked or indeterminate. State is styled
-from the input's native `:checked`, `:indeterminate`, `:disabled` and
-`:focus-visible`.
+`data-filled` is present while checked or indeterminate. The drawn box is
+styled from the input before it: its native `:checked`, `:disabled` and
+`:focus-visible`, and `data-indeterminate`, `data-invalid` and
+`data-readonly` on the input for what the element has no state for.
 
 **Recipe** (`recipes.checkbox`): `base`; `sizes.sm` / `md` / `lg`; and
 `parts.control`, `parts.input`, `parts.box`, `parts.indicator`.
@@ -253,32 +254,61 @@ current control icon size), `--ui-checkbox-radius`.
 - **`onvaluecommit` passes `checked`.** Every form control has a commit
   callback with the same name; here the value it carries is the boolean.
 - **No `children`.** The label is `label`, as on every field.
+- **The mixed state is a property, marked with `data-indeterminate`.**
+  HTML has no attribute for it, so a server cannot send the state itself
+  and `:indeterminate` matches nothing until a script has run. The input
+  carries `data-indeterminate`, which a server renders and the styles go
+  by; the property is set once the component has its element. Found while
+  building: the first version wrote an `indeterminate` attribute into the
+  server's markup, which HTML does not have.
+- **The box is styled from the input, not from the root.** The input
+  carries `data-invalid` and `data-readonly` next to its native states, so
+  a box in a [`CheckboxGroup`](./checkbox-group.md), which has one root
+  for many boxes, is styled by the same classes. The spec had the state
+  come from native pseudo-classes alone.
+- **Read-only is a dashed box with no fill**, as on a control with a box.
+  The check mark stays, in the text color.
+- **A press before the page has hydrated is kept**, as typed text is, and
+  reported once as a change after mount. On a read-only box it is put
+  back. The browser is asked whether the state changed since the server
+  wrote it ([field engine](../engines/field.md#form-participation)).
+- **Under forced colors a checked box is filled with `Highlight`.** The
+  class that names the system color selects as narrowly as the class that
+  sets the fill; a broader one loses, and the browser then paints the
+  author's fill as the page's background, with the mark invisible on it.
+- **The control part is a `<div>`**, the frame's own, not a `<span>`.
 
 ## Acceptance checklist
 
-- [ ] Renders box, label, error and description per the field contract;
+- [x] Renders box, label, error and description per the field contract;
       the `id` lands on the `<input>`.
-- [ ] Pressing the box, pressing the label and `Space` each toggle; a link
+- [x] Pressing the box, pressing the label and `Space` each toggle; a link
       inside the label does not.
-- [ ] `bind:checked` works both ways, including from `undefined`; a
+- [x] `bind:checked` works both ways, including from `undefined`; a
       toggle refused by a function binding leaves the box as it was.
-- [ ] `oncheckedchange` and `onvaluecommit` fire together for user toggles
+- [x] `oncheckedchange` and `onvaluecommit` fire together for user toggles
       only.
 - [ ] `indeterminate` shows the dash and is announced as mixed; a user
       toggle sets `checked` to `true`, clears `indeterminate` and fires
-      both change callbacks.
-- [ ] Each label placement; `floating` renders as `end`; a configured
+      both change callbacks. (All tested but the announcement: the element
+      is in the browser's mixed state, and no screen reader was listened
+      to.)
+- [x] Each label placement; `floating` renders as `end`; a configured
       default placement does not move the label.
-- [ ] Messages align with the label text; a wrapping label keeps the box
+- [x] Messages align with the label text; a wrapping label keeps the box
       on the first line.
-- [ ] `disabled`: not focusable, not submitted. `readonly`: focusable,
+- [x] `disabled`: not focusable, not submitted. `readonly`: focusable,
       cannot be toggled, submitted when checked.
-- [ ] Submits `name=value` when checked and nothing when unchecked; form
+- [x] Submits `name=value` when checked and nothing when unchecked; form
       reset restores the reset target.
-- [ ] Hit area meets the minimums at every size, also with a hidden label.
-- [ ] Visible boundary and check mark in forced-colors mode.
-- [ ] No browser validation bubble with `required`.
-- [ ] Server-renders in its state; hydrates without warnings.
+- [x] Hit area meets the minimums at every size, also with a hidden label.
+      (24 px is tested; 44 px for a coarse pointer was measured in the
+      playground with the pointer emulated.)
+- [x] Visible boundary and check mark in forced-colors mode. (Checked in
+      the playground with forced colors emulated in Chromium, not on a
+      Windows contrast theme.)
+- [x] No browser validation bubble with `required`.
+- [x] Server-renders in its state; hydrates without warnings.
 
 ## Open questions
 

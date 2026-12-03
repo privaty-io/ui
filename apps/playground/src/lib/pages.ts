@@ -38,6 +38,22 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
     ],
   },
   {
+    group: "Forms",
+    items: [
+      ["/text-input", "TextInput"],
+      ["/textarea", "Textarea"],
+      ["/password-input", "PasswordInput"],
+      ["/search-input", "SearchInput"],
+      ["/number-input", "NumberInput"],
+      ["/checkbox", "Checkbox"],
+      ["/checkbox-group", "CheckboxGroup"],
+      ["/radio-group", "RadioGroup"],
+      ["/switch", "Switch"],
+      ["/field", "Field"],
+      ["/fieldset", "Fieldset"],
+    ],
+  },
+  {
     group: "Feedback",
     items: [
       ["/spinner", "Spinner"],

@@ -112,7 +112,7 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 
 | Name         | What it does                                                                                                    | In v0                                          | Tier | Phase | Spec                                |
 | ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---- | ----- | ----------------------------------- |
-| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Approved](engines/field.md)        |
+| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Built](engines/field.md)           |
 | Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)                                      | New                                            | 1.0  | 2     | [Approved](engines/formatting.md)   |
 | Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                                                 | Exists                                         | 1.0  | 3     | [Approved](engines/positioning.md)  |
 | Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page                                 | New; v0 leans on native behavior per component | 1.0  | 3     | [Approved](engines/layers.md)       |
@@ -161,17 +161,17 @@ All of these follow the [field contract](../conventions.md#8-the-field-contract)
 
 | Name               | What it is                                                                 | In v0                                   | Tier  | Phase | Spec                                        |
 | ------------------ | -------------------------------------------------------------------------- | --------------------------------------- | ----- | ----- | ------------------------------------------- |
-| `Field`            | The label, description and error frame, for wrapping a custom control      | `FieldFrame`                            | 1.0   | 2     | [Approved](components/field.md)             |
-| `Fieldset`         | A group of fields with a legend; shared disabled state and label placement | New                                     | 1.0   | 2     | [Approved](components/fieldset.md)          |
-| `TextInput`        | Single-line text: text, email, URL, phone                                  | `Input`                                 | 1.0   | 2     | [Approved](components/text-input.md)        |
-| `Textarea`         | Multi-line text that grows with its content                                | Exists                                  | 1.0   | 2     | [Approved](components/textarea.md)          |
-| `PasswordInput`    | Text input with a reveal toggle                                            | New                                     | 1.0   | 2     | [Approved](components/password-input.md)    |
-| `SearchInput`      | Text input with a search icon and a clear button                           | New                                     | 1.0   | 2     | [Approved](components/search-input.md)      |
-| `NumberInput`      | Localized number entry with steppers; no browser spinner                   | Forms `NumberInput` over a native input | 1.0   | 2     | [Approved](components/number-input.md)      |
-| `Checkbox`         | On/off, including the mixed state                                          | Exists, native box                      | 1.0   | 2     | [Approved](components/checkbox.md)          |
-| `CheckboxGroup`    | Several checkboxes sharing one array value                                 | New                                     | 1.0   | 2     | [Approved](components/checkbox-group.md)    |
-| `RadioGroup`       | Pick one, all options visible                                              | New                                     | 1.0   | 2     | [Approved](components/radio-group.md)       |
-| `Switch`           | On/off that takes effect immediately                                       | New                                     | 1.0   | 2     | [Approved](components/switch.md)            |
+| `Field`            | The label, description and error frame, for wrapping a custom control      | `FieldFrame`                            | 1.0   | 2     | [Built](components/field.md)                |
+| `Fieldset`         | A group of fields with a legend; shared disabled state and label placement | New                                     | 1.0   | 2     | [Built](components/fieldset.md)             |
+| `TextInput`        | Single-line text: text, email, URL, phone                                  | `Input`                                 | 1.0   | 2     | [Built](components/text-input.md)           |
+| `Textarea`         | Multi-line text that grows with its content                                | Exists                                  | 1.0   | 2     | [Built](components/textarea.md)             |
+| `PasswordInput`    | Text input with a reveal toggle                                            | New                                     | 1.0   | 2     | [Built](components/password-input.md)       |
+| `SearchInput`      | Text input with a search icon and a clear button                           | New                                     | 1.0   | 2     | [Built](components/search-input.md)         |
+| `NumberInput`      | Localized number entry with steppers; no browser spinner                   | Forms `NumberInput` over a native input | 1.0   | 2     | [Built](components/number-input.md)         |
+| `Checkbox`         | On/off, including the mixed state                                          | Exists, native box                      | 1.0   | 2     | [Built](components/checkbox.md)             |
+| `CheckboxGroup`    | Several checkboxes sharing one array value                                 | New                                     | 1.0   | 2     | [Built](components/checkbox-group.md)       |
+| `RadioGroup`       | Pick one, all options visible                                              | New                                     | 1.0   | 2     | [Built](components/radio-group.md)          |
+| `Switch`           | On/off that takes effect immediately                                       | New                                     | 1.0   | 2     | [Built](components/switch.md)               |
 | `SegmentedControl` | Pick one of a few, shown as joined segments                                | New                                     | 1.0   | 4     | [Approved](components/segmented-control.md) |
 | `Select`           | Pick one from a popup list                                                 | Exists as a native `<select>`           | 1.0   | 4     | [Approved](components/select.md)            |
 | `MultiSelect`      | Pick several from a popup list, shown as tags                              | New                                     | 1.0   | 4     | [Approved](components/multi-select.md)      |
@@ -289,6 +289,11 @@ A few things cross phases:
   the rest of theme switching in phase 0.
 - `Calendar`'s month and year choosers are `Select`s, so phase 5 depends
   on phase 4, as the order already has it.
+- `CheckboxGroup` and `RadioGroup` are built in phase 2 and take options.
+  The option types, `toOptions`, normalization and movement over the
+  enabled items of a list are built with them, inside the collection
+  engine; its focus strategies, typeahead, selection modes, filtering and
+  rows are phase 4.
 - The choosers of phase 4 mark the matching part of an option's label. The
   matcher is built there, inside the collection engine; the public
   `Highlight` component that exposes it is tier 1.x.

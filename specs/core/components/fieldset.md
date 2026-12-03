@@ -1,6 +1,6 @@
 # Fieldset
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -148,7 +148,9 @@ None of its own.
 ## Styling hooks
 
 **Attributes on the root**: `data-ui="fieldset"`, `data-disabled`,
-`data-readonly`, `data-size` when `size` is set.
+`data-readonly`, `data-size` when `size` is set. `data-disabled` and
+`data-readonly` say what holds for the fields inside, so they are also
+there when a fieldset around this one sets them.
 
 **Recipe** (`recipes.fieldset`):
 
@@ -168,7 +170,7 @@ defaults to a multiple of `--ui-field-gap`).
 
 ## Configuration
 
-- `defaults.Fieldset` — default props.
+- `defaults.Fieldset` — default props: `size`, `labelPlacement`, `marker`.
 - Labels: none.
 - Icons: none.
 
@@ -218,23 +220,36 @@ defaults to a multiple of `--ui-field-gap`).
 - **`size` does not reach buttons.** One mechanism per job: fieldsets
   configure fields, density sizes regions.
 
+Corrections made while building (D30):
+
+- **`data-disabled` and `data-readonly` follow the fieldset around it.** A
+  fieldset inside a disabled one is disabled whatever its own prop says,
+  and its legend has to be dimmed with it.
+- **The defaultable props are named.**
+- **The context it sets is public** as `setFieldContext`, with
+  `getFieldContext` to read it
+  ([field engine](../engines/field.md#fieldset)).
+
 ## Acceptance checklist
 
 - [ ] Renders a `<fieldset>` with a `<legend>`; the group is announced
-      with its name and description.
-- [ ] `aria-label` instead of `label` renders no legend and keeps the name.
-- [ ] `disabled` disables every library control, every `Field` and every
+      with its name and description. (The elements, the name and the
+      description link are tested. How a screen reader says them is not:
+      the test browsers have none.)
+- [x] `aria-label` instead of `label` renders no legend and keeps the name.
+- [x] `disabled` disables every library control, every `Field` and every
       native control inside, and removes them from the submission; an
       inner control's `disabled={false}` does not re-enable it.
-- [ ] `readonly`, `size` and `labelPlacement` reach library controls and
+- [x] `readonly`, `size` and `labelPlacement` reach library controls and
       `Field`s at any depth; an explicit prop on a control wins.
-- [ ] `marker` changes the marker policy for the fields inside only.
-- [ ] `Checkbox` and `Switch` inside keep their label at the end.
-- [ ] Nested fieldsets inherit unset values; `disabled` is sticky.
-- [ ] Changing a prop updates the fields without remounting them.
-- [ ] No browser default border, padding or minimum width remains; it
+- [x] `marker` changes the marker policy for the fields inside only.
+- [ ] `Checkbox` and `Switch` inside keep their label at the end. (Checked
+      when they are built, later in this phase.)
+- [x] Nested fieldsets inherit unset values; `disabled` is sticky.
+- [x] Changing a prop updates the fields without remounting them.
+- [x] No browser default border, padding or minimum width remains; it
       shrinks inside a flex or grid parent.
-- [ ] Server-renders and hydrates without warnings.
+- [x] Server-renders and hydrates without warnings.
 
 ## Open questions
 

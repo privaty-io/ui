@@ -1,6 +1,6 @@
 # Switch
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new
+Status: Built (2026-12-02) · Tier 1.0 · Phase 2 · v0: new
 
 ## Purpose
 
@@ -24,7 +24,7 @@ Use something else when:
 | Part    | `data-ui`        | Element                                 | Notes                                                |
 | ------- | ---------------- | --------------------------------------- | ---------------------------------------------------- |
 | Root    | `switch`         | `<div>`                                 | The field wrapper. Takes `class`.                    |
-| Control | `switch.control` | `<span>`                                | The hit area. Holds the input and the track.         |
+| Control | `switch.control` | `<div>`                                 | The hit area. Holds the input and the track.         |
 | Input   | `switch.input`   | `<input type="checkbox" role="switch">` | The target element. Invisible, covering the control. |
 | Track   | `switch.track`   | `<span>`                                | The drawn track.                                     |
 | Thumb   | `switch.thumb`   | `<span>`                                | The part that slides.                                |
@@ -123,13 +123,13 @@ A switch takes effect at once, which usually means saving something.
 
 ### Label and messages
 
-| Placement  | Layout                                               |
-| ---------- | ---------------------------------------------------- |
-| `end`      | Switch, then label. The default.                     |
-| `start`    | Label, then switch. Common in settings lists.        |
-| `top`      | Label above the switch.                              |
-| `hidden`   | Switch only; the label is still the accessible name. |
-| `floating` | Renders as `end`.                                    |
+| Placement  | Layout                                                              |
+| ---------- | ------------------------------------------------------------------- |
+| `end`      | Switch, then label. The default.                                    |
+| `start`    | Label, then switch at the end of the row. Common in settings lists. |
+| `top`      | Label above the switch.                                             |
+| `hidden`   | Switch only; the label is still the accessible name.                |
+| `floating` | Renders as `end`.                                                   |
 
 The error and the description sit under the label, aligned with its text.
 
@@ -193,8 +193,9 @@ as optional). Inside a form, `Enter` keeps its native meaning.
 
 **Attributes**: `data-ui` on every part as listed under Anatomy. On the
 root: the [field attributes](../engines/field.md#attributes);
-`data-filled` while on; `data-loading` while loading or pending. On/off is
-styled from the input's native `:checked`.
+`data-filled` while on; `data-loading` while loading or pending. The track
+is styled from the input before it: its native `:checked`, `:disabled` and
+`:focus-visible`, and `data-invalid` and `data-readonly` on the input.
 
 **Recipe** (`recipes.switch`): `base`; `sizes.sm` / `md` / `lg`; and
 `parts.control`, `parts.input`, `parts.track`, `parts.thumb`,
@@ -270,38 +271,61 @@ track), `--ui-switch-thumb-gap` (space between thumb and track edge).
   does well.
 - **No on/off text inside the track.** It needs translation, does not fit
   at small sizes, and the position already says it.
+- **SW1 is settled: a returned promise drives loading and a rejected one
+  reverts.** Tried in the playground in the three browsers: the thumb
+  moves at once, the spinner comes after the delay, a failed save puts the
+  thumb back and says so, and the rejection still reaches the page.
+- **With the label at the start the switch stands at the end of the row**,
+  as a settings list has it, and the label is no wider than its text, so a
+  press on the empty part of the row toggles nothing
+  ([field engine](../engines/field.md#inline-controls)).
+- **The revert is said with the switch's name**: its `aria-label`, or else
+  the text of its label, then `labels.switch.revertedOn` or
+  `revertedOff`.
+- **A press before the page has hydrated is kept**, and on a read-only or
+  loading switch it is put back, as on a [`Checkbox`](./checkbox.md), with
+  which it shares the state that does this.
+- **Read-only is a dashed track with no fill.** Under forced colors a
+  track that is on is filled with `Highlight`, and the thumb has a border
+  of its own, which is what tells on from off there.
+- **The control part is a `<div>`**, the frame's own, not a `<span>`.
 
 ## Acceptance checklist
 
-- [ ] Renders switch, label, error and description per the field contract;
+- [x] Renders switch, label, error and description per the field contract;
       the `id` lands on the `<input>`.
-- [ ] Pressing the track, pressing the label and `Space` each toggle;
+- [x] Pressing the track, pressing the label and `Space` each toggle;
       `Enter` does not.
-- [ ] `bind:checked` works both ways, including from `undefined`; a
+- [x] `bind:checked` works both ways, including from `undefined`; a
       function binding can refuse a change.
-- [ ] `oncheckedchange` and `onvaluecommit` fire together, for user
+- [x] `oncheckedchange` and `onvaluecommit` fire together, for user
       toggles only.
-- [ ] `loading`: focusable, toggling ignored, spinner shown, `aria-busy`
+- [x] `loading`: focusable, toggling ignored, spinner shown, `aria-busy`
       and `aria-disabled` set.
-- [ ] A handler returning a promise: new state shown at once, second
+- [x] A handler returning a promise: new state shown at once, second
       toggle ignored, spinner only after the delay, normal on resolve,
       reverted on reject without a callback, and the rejection still
       reaches the page.
 - [ ] Announced as a switch with on/off; a revert is announced through
       the announcer with the switch's label, also when focus has moved on.
-- [ ] After a write refused by a function binding, the element's checked
+      (The role, the state and the text handed to the announcer are
+      tested. No screen reader was listened to.)
+- [x] After a write refused by a function binding, the element's checked
       state matches `checked`.
-- [ ] Each label placement; `floating` renders as `end`; a configured
+- [x] Each label placement; `floating` renders as `end`; a configured
       default placement does not move the label.
-- [ ] `disabled` and `readonly` behave per the conventions table.
-- [ ] Submits `name=value` when on and nothing when off; form reset
+- [x] `disabled` and `readonly` behave per the conventions table.
+- [x] Submits `name=value` when on and nothing when off; form reset
       restores the reset target.
-- [ ] Hit area meets the minimums at every size.
-- [ ] Visible in forced-colors mode; no movement with reduced motion.
-- [ ] Server-renders in its state; hydrates without warnings.
+- [x] Hit area meets the minimums at every size. (24 px is tested; 44 px
+      for a coarse pointer was measured in the playground with the pointer
+      emulated.)
+- [x] Visible in forced-colors mode; no movement with reduced motion.
+      (Both checked in the playground with the setting emulated in
+      Chromium.)
+- [x] Server-renders in its state; hydrates without warnings.
 
 ## Open questions
 
-| #   | Question                                                                                                      | Leaning                                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| SW1 | Should a promise returned from `oncheckedchange` put the switch in its loading state and revert on rejection? | Yes, as written. It mirrors `Button` (D16). Confirm the revert in the playground before it is final. |
+None. SW1 (a returned promise drives loading and a rejected one reverts)
+is settled as written; see Decisions.
