@@ -7,6 +7,7 @@
   import Icon from "../icon/icon.svelte";
   import Content from "../internal/content.svelte";
   import { tabStopAround } from "../internal/focusable.js";
+  import { Presence } from "../presence/presence.svelte.js";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { alertRecipe, pressableRecipe } from "../theme/recipes.js";
   import type { IconSource } from "../types.js";
@@ -45,6 +46,23 @@
     politenessProp ?? defaults()?.politeness ?? (tone === "critical" ? "assertive" : "polite"),
   );
   const shown = $derived(open ?? true);
+  const presence = new Presence({ open: () => shown, element: () => element });
+
+  // A height can only collapse from a length. The alert's own is written just before the
+  // closed state is, and read back so that the browser takes it as where the way out starts.
+  $effect.pre(() => {
+    const closing = !shown;
+    untrack(() => {
+      if (!element) return;
+      if (closing) {
+        const { height } = element.getBoundingClientRect();
+        element.style.setProperty("--ui-alert-height", `${String(height)}px`);
+        void element.offsetHeight;
+      } else {
+        element.style.removeProperty("--ui-alert-height");
+      }
+    });
+  });
 
   const toneIcon = $derived.by((): IconSource | undefined => {
     if (icon !== undefined) return icon ?? undefined;
@@ -89,7 +107,7 @@
   });
 </script>
 
-{#if shown}
+{#if shown || presence.present}
   <div
     data-ui="alert"
     {...rest}
@@ -102,7 +120,8 @@
     }
     data-variant={variant}
     data-tone={tone}
-    data-state="open"
+    data-state={presence.state}
+    inert={presence.leaving}
     class={recipe.root({ tone, variant }, className)}
   >
     {#if toneIcon}

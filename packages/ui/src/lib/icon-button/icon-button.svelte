@@ -6,13 +6,13 @@
   import { useDefaults } from "../config/use-defaults.js";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { buttonRecipe, iconButtonRecipe, pressableRecipe } from "../theme/recipes.js";
+  import TooltipHint from "../tooltip/tooltip-hint.svelte";
   import type { IconButtonProps } from "./types.js";
 
   let {
     icon,
     label,
-    // The tooltip arrives with the Tooltip component. Until then the label is the name only.
-    tooltip: _tooltip,
+    tooltip: tooltipProp,
     variant: variantProp,
     tone: toneProp,
     size: sizeProp,
@@ -42,6 +42,7 @@
   const tone = $derived(toneProp ?? defaults()?.tone ?? "neutral");
   const size = $derived(sizeProp ?? defaults()?.size);
   const type = $derived(typeProp ?? defaults()?.type ?? "button");
+  const hinted = $derived(tooltipProp ?? defaults()?.tooltip ?? true);
 
   function part(name: "icon" | "label" | "trailingIcon" | "spinner"): string {
     return recipe.part(name, name === "icon" || name === "spinner" ? classes?.[name] : undefined);
@@ -77,3 +78,8 @@
 >
   <ButtonContent name="icon-button" {part} {icon} spinner={busy.spinner} />
 </button>
+<!-- The label again, for those who see the icon and do not know it. It is the name already, so
+     the bubble is wired to nothing. -->
+{#if hinted}
+  <TooltipHint target={element} content={label} disabled={rest.disabled === true} />
+{/if}

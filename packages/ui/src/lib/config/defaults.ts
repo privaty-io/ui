@@ -40,6 +40,17 @@ export const defaultUiConfig: UiConfig = {
     button: {
       loading: "Loading",
     },
+    confirmDialog: {
+      confirm: "Confirm",
+      cancel: "Cancel",
+      phrase: (phrase) => `Type ${phrase} to confirm`,
+    },
+    dialog: {
+      close: "Close",
+    },
+    drawer: {
+      close: "Close",
+    },
     field: {
       required: "*",
       optional: "(optional)",
@@ -47,6 +58,9 @@ export const defaultUiConfig: UiConfig = {
     },
     link: {
       external: "opens in a new tab",
+    },
+    loadingOverlay: {
+      label: "Loading",
     },
     numberInput: {
       increment: "Increase",

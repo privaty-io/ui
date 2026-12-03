@@ -28,15 +28,30 @@ function spinnerOf(root: ParentNode): Element | null {
   return root.querySelector('[data-ui="switch.spinner"]');
 }
 
+// When the spinner came, by the clock. A press can take a busy browser longer than the delay,
+// so "not yet" cannot be asked after one.
+function spinnerSeen(root: Element): () => number | null {
+  let at: number | null = null;
+  const observer = new MutationObserver(() => {
+    if (spinnerOf(root)) at ??= performance.now();
+  });
+  observer.observe(root, { childList: true, subtree: true });
+  return () => at;
+}
+
 async function saving(control: Partial<SwitchProps> = {}, initial = false) {
   const save = deferred();
-  const oncheckedchange = vi.fn<Change>(() => save.promise);
+  const pressed: number[] = [];
+  const oncheckedchange = vi.fn<Change>(() => {
+    pressed.push(performance.now());
+    return save.promise;
+  });
   const screen = await render(Bound, {
     initial,
     control: { style: quick, oncheckedchange, ...control },
   });
   const input = inputOf(screen.container);
-  return { save, oncheckedchange, input, container: screen.container };
+  return { save, oncheckedchange, input, container: screen.container, pressed };
 }
 
 /** Collects the rejections that reach the page, so that the test run does not report them. */
@@ -101,9 +116,11 @@ describe("a Switch whose handler returns a promise", () => {
 
   it("shows the spinner only once the delay has passed, and not for a quick save", async () => {
     const slow = await saving();
+    const seen = spinnerSeen(slow.container);
     await userEvent.click(slow.input);
-    expect(spinnerOf(slow.container)).toBeNull();
-    await expect.poll(() => spinnerOf(slow.container)).not.toBeNull();
+    await expect.poll(seen).not.toBeNull();
+    // The delay is 40 ms here; a browser's clock is coarser than that by a millisecond or two.
+    expect((seen() ?? 0) - (slow.pressed[0] ?? 0)).toBeGreaterThanOrEqual(36);
     expect(spinnerOf(slow.container)?.querySelector("[aria-hidden=true]")).not.toBeNull();
     slow.save.resolve();
     await expect.poll(() => spinnerOf(slow.container)).toBeNull();

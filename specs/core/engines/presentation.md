@@ -1,6 +1,6 @@
 # Presentation engine
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: new
 
 Decides how an anchored popup shows itself: as a popover next to its
 anchor, or as a modal bottom sheet. It is what makes "custom popups
@@ -136,21 +136,55 @@ How the parts are named and structured in the sheet presentation:
   make server and client disagree.
 - **`getUiViewport` is public** so the layouts package's sidebar and a
   project's own responsive pieces break at the same width as the popups.
+- **Decided before anything of the opening is rendered.** The choice is made
+  in the same update that opens the popup, ahead of its markup, so a popup is
+  never drawn as a popover first and as a sheet a moment later. (Correction
+  made while building, D30: the first version decided as the markup was read,
+  one opening late.)
+- **The breakpoint is read each time it is needed**, from the property the
+  theme publishes on the root, and handed to a media query as it is written. A
+  project that changes it at run time is followed without a reload.
+- **The test browsers are as wide as a desktop.** Their default viewport is
+  narrower than the breakpoint, where every popover is a sheet. The suite sets
+  a wide viewport, and a test of the compact case narrows it for itself.
+- **What can be seen of the page is asked here as well.** `visibleFrame` is
+  the visual viewport in the coordinates `getBoundingClientRect` uses, with
+  where the layout viewport starts in them. Browsers differ in that: WebKit
+  counts an element's place from the visual viewport once the page is panned
+  or pinched, the others from the layout viewport. Positioning, the layers
+  engine and `LoadingOverlay` each compared places with
+  `visualViewport.offsetTop` and were an offset out in WebKit. (Correction
+  made while building, D30. Read off an iPhone.)
+- **Where WebKit counts from the visual viewport, what is seen starts at
+  zero.** It was first the layout viewport's start plus `offsetTop`, which is
+  zero as long as `offsetTop` is true. iOS pans past the end of the page and
+  then reports less than it panned, while a fixed element still says where
+  the layout viewport is. (Correction made while building, D30. Read off an
+  iPhone.)
 
 ## Acceptance checklist
 
 - [ ] `auto` gives a sheet below the breakpoint and a popover at or above
       it, for every anchored popup component.
-- [ ] Overriding `--breakpoint-ui-compact` in a project's stylesheet moves
+      Holds for `Popover`, the one anchored popup built so far. The others take
+      it from the same engine as they are built.
+- [x] Overriding `--breakpoint-ui-compact` in a project's stylesheet moves
       the switch for the CSS variants and for script alike.
-- [ ] The presentation does not change while a popup is open.
-- [ ] `presentation="popover"` and `"sheet"` force the choice at any
+      The value script reads is derived from the theme breakpoint by the
+      stylesheet itself. Tested: script and the variant switch at the same
+      width, and script follows the published value.
+- [x] The presentation does not change while a popup is open.
+- [x] `presentation="popover"` and `"sheet"` force the choice at any
       width.
-- [ ] `data-presentation` reports the result.
+- [x] `data-presentation` reports the result.
 - [ ] Every row of the popover-versus-sheet table holds for `Popover`,
       `Menu`, `Select` and `DatePicker`.
+      Holds for `Popover`, but for the safe areas and the on-screen keyboard,
+      which no test browser has. `Menu`, `Select` and `DatePicker` are later
+      phases.
 - [ ] The listed exceptions behave as written.
-- [ ] `getUiViewport` is `false`/`false` on the server and during
+      `Tooltip` holds. The others belong to components of later phases.
+- [x] `getUiViewport` is `false`/`false` on the server and during
       hydration, then correct, with no hydration warning.
 
 ## Open questions

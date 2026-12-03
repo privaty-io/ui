@@ -84,6 +84,9 @@ Used by `ContextMenu` on coarse pointers.
 - Touch-action settings that let the dismiss gesture and inner scrolling
   coexist on iOS Safari and Android Chrome, including rubber-band
   scrolling at the top of a sheet.
+  A `touch-action` stops at the nearest scroller, so it does not keep a
+  finger on a sheet's body from moving the page. The
+  [layers engine](layers.md#modal-behavior) refuses such a drag instead.
 - That the system back-swipe on iOS and Android is not blocked by drawers
   on the left edge.
 - Flick thresholds tuned on real devices; they are constants in the
@@ -99,22 +102,56 @@ Used by `ContextMenu` on coarse pointers.
 - **A refused close settles back.** The swipe goes through the same `open`
   binding as every other dismissal.
 - **Thresholds are not themeable.** They are mechanics.
+- **Built so far: swipe to dismiss.** Dragging a value and the long press are
+  built with the first component that needs each. The engine stays `Approved`
+  until then. (D30)
+- **A finger goes through touch events, a mouse and a pen through pointer
+  events.** The first move of a finger is the last moment the browser can be
+  told not to scroll, and only a touch event can tell it. The model above them
+  is one: the same thresholds and the same ways to cancel.
+- **A mouse or a pen starts a swipe on a grip only**, which is a sheet's
+  handle and heading (`data-swipe-grip`). Anywhere else a drag with a mouse
+  selects text, and has to. A finger starts one anywhere that does not scroll
+  its way. A drawer has no grip, so a drawer is swiped by a finger and closed
+  by a mouse with its button.
+- **The pointer is captured once the drag is known to be one**, and followed
+  on the window as well: a press that turns out to be a click is never
+  captured.
+- **`Escape` during a drag cancels the drag and nothing else.** The layer
+  under the finger stays open; a second `Escape` closes it.
+- **The click that ends a drag is swallowed.** Without that, letting go over
+  the handle after a short drag would close the sheet the drag had just
+  declined to close.
+- **The backdrop gets `--ui-drag-progress`**, from 0 to 1, and `data-
+  dragging`, as the surface gets `--ui-drag-offset`. The recipes move and fade
+  by them and switch their transitions off while dragged.
+- **The numbers**: a drag starts after 6 px (a finger is judged at its first
+  move), dismisses past a third of the surface or at 0.5 px per millisecond
+  over the last 100 ms, and gives at most 16 px against its direction. They
+  are not tuned on phones yet.
 
 ## Acceptance checklist
 
-- [ ] A tap on a draggable element still activates it.
-- [ ] Swipe to dismiss: follows the finger, dismisses past the distance or
+- [x] A tap on a draggable element still activates it.
+- [x] Swipe to dismiss: follows the finger, dismisses past the distance or
       speed threshold, settles back otherwise, reports `swipe`.
-- [ ] A refused close settles the surface back.
-- [ ] Swiping scrolled content scrolls it; the dismiss gesture starts only
+- [x] A refused close settles the surface back.
+- [x] Swiping scrolled content scrolls it; the dismiss gesture starts only
       at the content's start or on the handle.
-- [ ] `Escape` and pointer cancellation restore the starting state.
+      With events made by the tests in all three engines, and with a real
+      finger's events in Chromium against the playground.
+- [x] `Escape` and pointer cancellation restore the starting state.
 - [ ] Slider drag: continuous change callbacks, one commit on release,
       clamped and stepped values.
+      Dragging a value is built with `Slider`, in a later phase.
 - [ ] Long press opens a context menu on touch and suppresses the
       platform menu.
+      Built with `ContextMenu`, in a later phase.
 - [ ] Mouse, touch and pen all work, in all three engines and on iOS.
-- [ ] Gestures work with reduced motion, without the settle animation.
+      A real mouse in all three engines, and a real finger in Chromium. Firefox
+      and WebKit get a finger's events from the tests only; a pen and iOS are
+      not verified here.
+- [x] Gestures work with reduced motion, without the settle animation.
 
 ## Open questions
 

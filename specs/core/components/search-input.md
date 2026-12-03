@@ -284,10 +284,8 @@ Settled or corrected while building (2026-12-02):
       (changed or not) and on clear; nothing commits on blur.
 - [x] Clear button and `Escape`: empty the text, keep focus, fire change
       and commit with `reason: "clear"`.
-- [ ] `Escape` on an empty field is not handled; inside a `Popover` the
-      first `Escape` clears and the second closes. (The first half is
-      tested, and so is that a clearing `Escape` is marked as used.
-      `Popover` comes with the layers engine in phase 3.)
+- [x] `Escape` on an empty field is not handled; inside a `Popover` the first
+      `Escape` clears and the second closes.
 - [x] `loading`: spinner replaces the icon after the delay with no layout
       shift, `aria-busy` is set, typing still works.
 - [x] `role="searchbox"`; no browser-drawn clear button or decoration in

@@ -1,4 +1,5 @@
 import { defineRecipe } from "../../recipes/recipe.js";
+import { edgeFades } from "./foundations.js";
 
 // The page's panes and what divides and scrolls them.
 
@@ -58,12 +59,7 @@ export const scrollAreaRecipe = defineRecipe("scrollArea", {
     "hover:[scrollbar-color:var(--ui-scroll-area-thumb-hover,var(--ui-line-control-hover))_transparent]",
     // The ring is drawn inside the edge, where nothing around the area can clip it.
     "outline-offset-[calc(var(--ui-focus-width)*-1)] outline-ui-focus focus-visible:outline-(length:--ui-focus-width)",
-    // The edge marks: a fade on each edge that has content beyond it. A mask takes no room and
-    // cannot be pressed.
-    "data-shadows:[mask-image:linear-gradient(to_bottom,transparent,black_var(--ui-scroll-area-fade-top,0px),black_calc(100%-var(--ui-scroll-area-fade-bottom,0px)),transparent),linear-gradient(to_right,transparent,black_var(--ui-scroll-area-fade-left,0px),black_calc(100%-var(--ui-scroll-area-fade-right,0px)),transparent)]",
-    "data-shadows:[mask-composite:intersect]",
-    "data-overflow-top:[--ui-scroll-area-fade-top:var(--ui-scroll-area-shadow-size,1.5rem)] data-overflow-bottom:[--ui-scroll-area-fade-bottom:var(--ui-scroll-area-shadow-size,1.5rem)]",
-    "data-overflow-left:[--ui-scroll-area-fade-left:var(--ui-scroll-area-shadow-size,1.5rem)] data-overflow-right:[--ui-scroll-area-fade-right:var(--ui-scroll-area-shadow-size,1.5rem)]",
+    ...edgeFades,
   ],
   // The room a scrollbar takes is kept on the scrolling axis, so content does not jump when it
   // starts to overflow.

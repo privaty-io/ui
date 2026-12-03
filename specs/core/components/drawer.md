@@ -1,6 +1,6 @@
 # Drawer
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: new
 
 ## Purpose
 
@@ -23,7 +23,7 @@ Use something else when:
 | Part        | `data-ui`            | Element        | Notes                                                     |
 | ----------- | -------------------- | -------------- | --------------------------------------------------------- |
 | Trigger     | —                    | the consumer's | Rendered by the `trigger` snippet. Not wrapped.           |
-| Panel       | `drawer`             | `<dialog>`     | The root and target element. Lives in the top layer.      |
+| Panel       | `drawer`             | `<div>`        | The root and target element. Lives in the top layer.      |
 | Backdrop    | `drawer.backdrop`    | —              | Covers the page behind.                                   |
 | Header      | `drawer.header`      | `<div>`        | Holds title and description. Does not scroll.             |
 | Title       | `drawer.title`       | `<h2>`         | Only when `title` is given.                               |
@@ -42,9 +42,9 @@ type DrawerCloseReason = "trigger" | "escape" | "outside-press" | "close-button"
 
 ### Props
 
-Rest props go to the panel. The props type extends `HTMLDialogAttributes`;
-`open` is redefined as the bindable below, and `title` as the visible
-heading (not the HTML tooltip attribute).
+Rest props go to the panel. The props type extends the attributes of a
+`<div>`; `title` is redefined as the visible heading (not the HTML tooltip
+attribute).
 
 | Prop                  | Type                                                                           | Default   | Notes                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------- |
@@ -61,7 +61,7 @@ heading (not the HTML tooltip attribute).
 | `keepMounted`         | `boolean`                                                                      | `false`   | Overlay contract.                                                                      |
 | `class`               | `ClassValue`                                                                   | —         | Panel.                                                                                 |
 | `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` | —         |                                                                                        |
-| `ref`                 | `HTMLDialogElement \| null`                                                    | `null`    | Bindable. `null` while closed.                                                         |
+| `ref`                 | `HTMLDivElement \| null`                                                       | `null`    | Bindable. `null` while closed.                                                         |
 
 A drawer is attached to an edge, not anchored to an element, so it takes
 `side` and none of the positioning props, `presentation` or
@@ -103,6 +103,11 @@ title in the DOM and being skipped by initial focus. What differs:
   minus a strip that keeps the backdrop reachable. `top` and `bottom`: the
   `size`'s height, never taller than the viewport minus the same strip.
 - The header and footer stay in place; the body scrolls between them.
+- An edge of the body that has more beyond it fades, as a `ScrollArea`'s
+  does with `shadows`. Between the body and the header above it, and the
+  footer below it, a gap stays clear (`--ui-modal-gap`): what scrolls never
+  touches the description or the actions. At rest nothing is farther apart
+  for it, because the body gives that much of its own padding up.
 - Sides are physical in v1 (left-to-right).
 
 ### Swipe to dismiss
@@ -127,9 +132,22 @@ letting go past the distance or speed threshold closes it
   panel meant for phones, `Sheet` is the component: it has the handle, the
   rounded top and the height that follows its content.
 - Padded for device safe areas on the edges it touches.
-- Stays clear of the on-screen keyboard and keeps the focused field in
+- Stays clear of the on-screen keyboard and keeps the focused field in view,
+  placed and sized from `--ui-visual-viewport-top` and `--ui-visual-viewport-
+  height` as a [`Dialog`](./dialog.md#small-screens-and-touch) is. One that
+  reaches the bottom goes on below its edge in its own color, as a
+  [`Sheet`](./sheet.md#small-screens-and-touch) does.
+- Where the pointer is a finger, a text field that would be first leaves
+  focus on the drawer itself, as in a [`Sheet`](./sheet.md#focus): the
+  keyboard would take half of the drawer the moment it has opened. Mark the
+  field `autofocus`, or pass `initialFocus`, when typing is the point. With
+  a mouse the field takes focus.
+- A finger on the drawer never moves the page behind it, also where the
+  body has nothing to scroll ([layers](../engines/layers.md#modal-behavior)).
+
   view, sized from `--ui-visual-viewport-height` as a
   [`Dialog`](./dialog.md#small-screens-and-touch) is.
+
 - A left-edge drawer does not block the system's back gesture.
 
 ### Motion
@@ -157,7 +175,7 @@ Nothing of a closed drawer is rendered except its trigger. A drawer whose
 ## Accessibility
 
 - Follows the ARIA dialog (modal) pattern.
-- The surface is a `<dialog>` element with `aria-modal="true"`; its
+- The surface is a `<div>` with `role="dialog"` and `aria-modal="true"`; its
   modality, its handling of `Escape` and the moment focus returns are as
   for [`Dialog`](./dialog.md#accessibility).
 - Named by its `title`, or by `aria-label` / `aria-labelledby`.
@@ -190,12 +208,17 @@ None of its own. As in [`Dialog`](./dialog.md#forms-inside-a-dialog).
 Draws on the shared [`backdrop`](../foundations/recipes.md#shared-recipes)
 recipe. Padding is `--ui-modal-padding`, the shadow `--ui-shadow-modal`.
 
+**Attributes on the body**: `data-shadows`, and `data-overflow-top` and
+`data-overflow-bottom` while that edge has more beyond it.
+
 `size` is extendable through `recipes.drawer.sizes` and the `DrawerSizes`
 interface.
 
 **Component tokens**: `--ui-drawer-size-sm`, `--ui-drawer-size-md`,
 `--ui-drawer-size-lg`, `--ui-drawer-gap` (the strip of backdrop always left
-visible).
+visible), `--ui-modal-gap` (what stays clear between the body and the header
+and footer, `0.5rem`; shared with `Dialog` and `Sheet`). The fade is
+`--ui-scroll-area-shadow-size`, a `ScrollArea`'s.
 
 ## Configuration
 
@@ -246,32 +269,75 @@ visible).
   way out.
 - **The same shape as `Dialog`** (title, description, body, footer, close)
   so content moves between the two without rewriting.
+- **The panel is a `<div>` with the dialog role**, built on the same frame as
+  [`Dialog`](./dialog.md#decisions).
+- **One border, the one that faces the page.** The other three edges are the
+  viewport's.
+- **Sizes come from `--ui-drawer-size-sm`, `-md` and `-lg`** (20, 28 and
+  40rem), and the strip of backdrop that always stays from `--ui-drawer-gap`
+  (3rem).
+- **It rides the keyboard by standing on it.** It is placed and sized by the
+  visual viewport, where a dialog keeps its size and gets a smaller room. The
+  [layers engine](../engines/layers.md#modal-behavior) has both.
+- **No keyboard on opening, where the pointer is a finger.** A drawer that
+  starts with a text field opened straight into the keyboard on a phone,
+  which it fills. It follows the sheet there and keeps the first field for a
+  mouse. A dialog still starts in its field with either: it is small, and
+  usually about that field. (Correction made while building, D30. Found on an
+  iPhone.)
+
+- **It stays in tier 1.0.** Moving it to 1.x was weighed on 2026-12-03, when
+  it did badly on a phone beside an on-screen keyboard. The sidebar of
+  [`SidebarPage`](../../layouts/components/sidebar-page.md) in
+  `@privaty/ui-layouts` is shown in one on a compact viewport, so 1.0 needs
+  it.
+
+- **The body's edges fade, and a gap keeps it off the header and the
+  footer.** Asked for on 2026-12-03, looking at a drawer on a phone: what
+  scrolled stood right against the description and the actions. It is built
+  in the frame all modals share, so a `Sheet` and a `Dialog` with a height
+  limit have it too. The engine's spec has why the body is no `ScrollArea`.
+  (Correction made while building, D30.)
 
 ## Acceptance checklist
 
-- [ ] Opens from the trigger and from `bind:open`; a function binding can
+- [x] Opens from the trigger and from `bind:open`; a function binding can
       refuse a close.
-- [ ] Each `side` attaches to its edge and slides from it; each `size`
+      The binding is `Dialog`'s, and tested there.
+- [x] Each `side` attaches to its edge and slides from it; each `size`
       gives its width or height.
-- [ ] `Escape`, backdrop press, close button and swipe each close it with
-      the right reason; the `closeOn…` props and `closeButton` work.
-- [ ] `onopenchange` does not fire for changes made through the prop.
-- [ ] The page behind is inert and does not scroll; no layout shift.
-- [ ] Header and footer stay fixed while the body scrolls.
-- [ ] Focus goes in on open, cycles, and returns on close.
-- [ ] A drawer over a dialog and a dialog over a drawer both stack
+- [x] `Escape`, backdrop press, close button and swipe each close it with the
+      right reason; the `closeOn…` props and `closeButton` work.
+- [x] `onopenchange` does not fire for changes made through the prop.
+      As for `Dialog`.
+- [x] The page behind is inert and does not scroll; no layout shift.
+- [x] Header and footer stay fixed while the body scrolls.
+- [x] Focus goes in on open, cycles, and returns on close.
+- [x] A drawer over a dialog and a dialog over a drawer both stack
       correctly.
-- [ ] Popups inside work; `Escape` closes them first.
-- [ ] Swipe: follows the finger, closes past the threshold, settles back
+- [x] Popups inside work; `Escape` closes them first.
+      As for `Dialog`.
+- [x] Swipe: follows the finger, closes past the threshold, settles back
       otherwise and when refused; inner scrolling takes precedence until
       the content is at its start.
-- [ ] Compact viewport: side drawers take the width minus the strip.
+      With a finger. A mouse has nothing to drag a drawer by, and its drag
+      selects text as anywhere.
+- [x] Compact viewport: side drawers take the width minus the strip.
 - [ ] Safe areas respected; stays clear of the on-screen keyboard; the
       system back gesture still works with a left drawer.
-- [ ] Named by `title` or `aria-label`; development warning without.
-- [ ] Renders nothing but the trigger on the server; hydrates without
+      Not measurable in the test browsers.
+      The keyboard is tested against a faked visual viewport for each side, and
+      looked at by hand on `/keyboard` in the playground.
+- [x] Named by `title` or `aria-label`; development warning without.
+      The warning is the shared frame's, tested with `Dialog`.
+- [x] Renders nothing but the trigger on the server; hydrates without
       warnings.
-- [ ] No sliding with reduced motion.
+- [x] No sliding with reduced motion.
+      By emulation against the playground, in the three engines.
+
+- [x] The body fades at an edge with more beyond it, and what scrolls stays
+      a gap away from the description and the actions; at rest nothing has
+      moved for it.
 
 ## Open questions
 

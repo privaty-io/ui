@@ -143,6 +143,10 @@ scrollbar in a project matches.
 `--ui-line-control`), `--ui-scroll-area-thumb-hover` (defaults to
 `--ui-line-control-hover`), `--ui-scroll-area-shadow-size`.
 
+The measuring of the edges and the fade are shared with the body of a
+modal ([layers](../engines/layers.md)), which is no `ScrollArea`: a change
+to `--ui-scroll-area-shadow-size` changes both.
+
 ## Configuration
 
 - `defaults.ScrollArea` — default props.

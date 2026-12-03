@@ -6,6 +6,7 @@
   import { useDefaults } from "../config/use-defaults.js";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { buttonRecipe, pressableRecipe, toggleButtonRecipe } from "../theme/recipes.js";
+  import TooltipHint from "../tooltip/tooltip-hint.svelte";
   import type { ToggleButtonProps } from "./types.js";
 
   let {
@@ -15,8 +16,7 @@
     icon,
     trailingIcon,
     label,
-    // The tooltip arrives with the Tooltip component. Until then the label is the name only.
-    tooltip: _tooltip,
+    tooltip: tooltipProp,
     variant: variantProp,
     tone: toneProp,
     size: sizeProp,
@@ -45,6 +45,8 @@
   const tone = $derived(toneProp ?? defaults()?.tone ?? "neutral");
   const size = $derived(sizeProp ?? defaults()?.size);
   const iconOnly = $derived(children === undefined);
+  const hint = $derived(iconOnly ? (label?.trim() ?? "") : "");
+  const hinted = $derived(hint !== "" && (tooltipProp ?? defaults()?.tooltip ?? true));
 
   function toggle(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }): void {
     if (!busy.click(event, onclick)) return;
@@ -98,3 +100,8 @@
     {children}
   />
 </button>
+<!-- The label again, for those who see the icon and do not know it. It is the name already, so
+     the bubble is wired to nothing. -->
+{#if hinted}
+  <TooltipHint target={element} content={hint} disabled={rest.disabled === true} />
+{/if}

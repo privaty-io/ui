@@ -5,6 +5,7 @@
   import { tabStopsIn } from "../internal/focusable.js";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { scrollAreaRecipe } from "../theme/recipes.js";
+  import { edgesOf, overflows, watchScrolling } from "./edges.js";
   import type { ScrollAreaProps } from "./types.js";
 
   let {
@@ -31,25 +32,8 @@
   let beyond = $state.raw({ top: false, bottom: false, left: false, right: false });
   let tabStop = $state(false);
 
-  // Scroll positions are fractional on scaled displays.
-  const slack = 1;
-
   function measure(area: HTMLElement): void {
-    const vertical = orientation !== "horizontal";
-    const horizontal = orientation !== "vertical";
-    const down = area.scrollHeight - area.clientHeight;
-    const across = area.scrollWidth - area.clientWidth;
-    // In a right-to-left area the position counts down from zero.
-    const offset = Math.abs(area.scrollLeft);
-    const rightToLeft = getComputedStyle(area).direction === "rtl";
-    const beforeStart = horizontal && offset > slack;
-    const afterEnd = horizontal && offset < across - slack;
-    const next = {
-      top: vertical && area.scrollTop > slack,
-      bottom: vertical && area.scrollTop < down - slack,
-      left: rightToLeft ? afterEnd : beforeStart,
-      right: rightToLeft ? beforeStart : afterEnd,
-    };
+    const next = edgesOf(area, orientation);
     const previous = untrack(() => beyond);
     if (
       next.top !== previous.top ||
@@ -59,33 +43,15 @@
     ) {
       beyond = next;
     }
-    const overflows = (vertical && down > slack) || (horizontal && across > slack);
-    tabStop = overflows && tabStopsIn(area).length === 0;
+    tabStop = overflows(area, orientation) && tabStopsIn(area).length === 0;
   }
 
   $effect(() => {
     const area = element;
     if (!area) return;
-    const update = (): void => {
+    return watchScrolling(area, () => {
       measure(area);
-    };
-    update();
-    const resize = new ResizeObserver(update);
-    const observeContent = (): void => {
-      resize.disconnect();
-      resize.observe(area);
-      for (const child of area.children) resize.observe(child);
-      update();
-    };
-    const content = new MutationObserver(observeContent);
-    content.observe(area, { childList: true, subtree: true });
-    observeContent();
-    area.addEventListener("scroll", update, { passive: true });
-    return () => {
-      resize.disconnect();
-      content.disconnect();
-      area.removeEventListener("scroll", update);
-    };
+    });
   });
 
   $effect(() => {

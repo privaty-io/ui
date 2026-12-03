@@ -92,10 +92,31 @@ export const progressRecipe = defineRecipe("progress", {
   },
 });
 
+export const loadingOverlayRecipe = defineRecipe("loadingOverlay", {
+  // The ring is for focus that waits here while the content cannot hold it. It is drawn inside
+  // the edge, where nothing around the region can clip it.
+  base: "relative outline-offset-[calc(var(--ui-focus-width)*-1)] outline-ui-focus focus-visible:outline-(length:--ui-focus-width)",
+  parts: {
+    // Its own stacking context while it loads, so that nothing in it is painted over the veil.
+    content:
+      "transition-opacity duration-ui-normal [[data-loading]>&]:isolate [[data-veiled]>&]:opacity-(--ui-loading-overlay-dim,0.5)",
+    // It fades in when it comes after the page did. One that a server rendered is simply there.
+    veil: "absolute inset-0 transition-opacity duration-ui-normal ease-ui-out data-[late]:starting:opacity-0 data-[state=closed]:opacity-0 data-[state=closed]:ease-ui-in",
+    // On the middle of the region until the component moves it to the middle of what is seen.
+    spinner: "absolute top-1/2 left-1/2 flex -translate-1/2 text-ui-text",
+    status: "sr-only",
+  },
+});
+
 export const alertRecipe = defineRecipe("alert", {
   base: [
     "flex items-start gap-2 rounded-(--ui-alert-radius,var(--ui-radius-surface)) border-ui border-(--ui-alert-line)",
     "p-(--ui-alert-padding,var(--ui-tile-padding)) text-ui-sm text-ui-text",
+    // The way out: it fades and gives up its room. The component writes the height it starts
+    // from, since no height collapses from `auto`.
+    "h-(--ui-alert-height,auto) data-[state=closed]:h-0 data-[state=closed]:min-h-0 data-[state=closed]:overflow-clip",
+    "data-[state=closed]:border-y-0 data-[state=closed]:py-0 data-[state=closed]:opacity-0",
+    "data-[state=closed]:transition-[height,padding,border-width,opacity] data-[state=closed]:duration-ui-normal data-[state=closed]:ease-ui-in",
   ],
   tones: {
     neutral:

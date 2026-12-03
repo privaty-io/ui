@@ -1,6 +1,6 @@
 # Dialog
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `Modal`, renamed and reworked
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: `Modal`, renamed and reworked
 
 ## Purpose
 
@@ -20,17 +20,17 @@ Use something else when:
 
 ## Anatomy
 
-| Part        | `data-ui`            | Element        | Notes                                                      |
-| ----------- | -------------------- | -------------- | ---------------------------------------------------------- |
-| Trigger     | —                    | the consumer's | Rendered by the `trigger` snippet. Not wrapped.            |
-| Surface     | `dialog`             | `<dialog>`     | The root and target element. Lives in the top layer.       |
-| Backdrop    | `dialog.backdrop`    | —              | Covers the page behind.                                    |
-| Header      | `dialog.header`      | `<div>`        | Holds title and description. Does not scroll.              |
-| Title       | `dialog.title`       | `<h2>`         | Only when `title` is given.                                |
-| Description | `dialog.description` | `<p>`          | Only when `description` is given.                          |
-| Body        | `dialog.body`        | `<div>`        | Holds `children`. The part that scrolls.                   |
-| Footer      | `dialog.footer`      | `<div>`        | Only when the `footer` snippet is given. Does not scroll.  |
-| Close       | `dialog.close`       | `<button>`     | Unless `closeButton` is off. Shown in the header's corner. |
+| Part        | `data-ui`            | Element        | Notes                                                              |
+| ----------- | -------------------- | -------------- | ------------------------------------------------------------------ |
+| Trigger     | —                    | the consumer's | Rendered by the `trigger` snippet. Not wrapped.                    |
+| Surface     | `dialog`             | `<div>`        | The root and target element. Stands inside the backdrop.           |
+| Backdrop    | `dialog.backdrop`    | `<div>`        | In the top layer, over the page. Holds the surface and scrolls it. |
+| Header      | `dialog.header`      | `<div>`        | Holds title and description.                                       |
+| Title       | `dialog.title`       | `<h2>`         | Only when `title` is given.                                        |
+| Description | `dialog.description` | `<p>`          | Only when `description` is given.                                  |
+| Body        | `dialog.body`        | `<div>`        | Holds `children`.                                                  |
+| Footer      | `dialog.footer`      | `<div>`        | Only when the `footer` snippet is given.                           |
+| Close       | `dialog.close`       | `<button>`     | Unless `closeButton` is off. Shown in the header's corner.         |
 
 ## API
 
@@ -42,9 +42,9 @@ type DialogCloseReason = "trigger" | "escape" | "outside-press" | "close-button"
 
 ### Props
 
-Rest props go to the surface. The props type extends
-`HTMLDialogAttributes`; `open` is redefined as the bindable below, and
-`title` as the visible heading (not the HTML tooltip attribute).
+Rest props go to the surface. The props type extends the attributes of a
+`<div>`; `title` is redefined as the visible heading (not the HTML tooltip
+attribute).
 
 | Prop                  | Type                                                                           | Default  | Notes                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------- |
@@ -60,7 +60,7 @@ Rest props go to the surface. The props type extends
 | `keepMounted`         | `boolean`                                                                      | `false`  | Overlay contract.                                                                      |
 | `class`               | `ClassValue`                                                                   | —        | Surface.                                                                               |
 | `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `footer`, `close` | —        |                                                                                        |
-| `ref`                 | `HTMLDialogElement \| null`                                                    | `null`   | Bindable. `null` while closed.                                                         |
+| `ref`                 | `HTMLDivElement \| null`                                                       | `null`   | Bindable. `null` while closed.                                                         |
 
 A dialog is not anchored, so the positioning props, `presentation` and
 `closeOnFocusOut` do not exist here.
@@ -111,11 +111,22 @@ page scroll is locked, a backdrop covers the page and focus is trapped.
 
 ### Layout
 
-- Centered in the viewport. Its width is the `size`'s width or the
-  viewport's width minus a margin, whichever is smaller.
-- Never taller than the viewport minus the margin. The header and footer
-  stay in place; the body scrolls between them.
-- Scrolling inside the dialog does not scroll the page.
+- Its width is the `size`'s width or the viewport's width minus a margin,
+  whichever is smaller.
+- It is as tall as its content, with no limit. Its room is the viewport
+  inside a margin and the safe areas. While it fits, it stands in the middle
+  of the room. Taller than the room, it starts at the room's top and the
+  backdrop scrolls it as a whole: the header and the footer go with the
+  body, and no part scrolls by itself.
+- Each opening starts at the top. Focus that moves to a control out of
+  sight scrolls to it, as on a page, and stops a margin from the edge.
+- A height limit of its own (`class="max-h-full"`) keeps it inside the
+  room. Its body then scrolls between a header and a footer that stay, for
+  actions that have to be in sight over long content. An edge of the body
+  that has more beyond it fades, and a gap stays clear between the body and
+  the header and footer (`--ui-modal-gap`), as in a
+  [`Drawer`](drawer.md#layout).
+- Scrolling the dialog does not scroll the page.
 
 ### Layering
 
@@ -138,8 +149,9 @@ page scroll is locked, a backdrop covers the page and focus is trapped.
   order match what is seen (it sits in the header's corner). It is skipped
   by initial focus while anything else in the dialog can take it, so the
   rule above lands on the first control of the content and not on Close.
-- For long read-only content, set `initialFocus` to the surface or the
-  title so the dialog opens scrolled to the top.
+- A dialog opens at its top wherever focus goes. For long read-only
+  content, set `initialFocus` to the surface or the title, so that focus is
+  not on a control under the fold.
 - `Tab` cycles inside. On close, focus returns to the element that had it
   before the dialog opened.
 - Focus returns when the surface has left the top layer, at the end of the
@@ -159,13 +171,14 @@ page scroll is locked, a backdrop covers the page and focus is trapped.
 
 ### Small screens and touch
 
-- There is no separate compact presentation. The same dialog is limited by
-  the viewport: nearly full width, the body scrolling.
-- It stays inside the visible area above the on-screen keyboard and keeps
-  the focused field in view. The keyboard resizes only the visual
-  viewport, which CSS units do not follow, so the dialog's maximum height
-  is taken from `--ui-visual-viewport-height`, which the layers and
-  positioning engines publish from script.
+- There is no separate compact presentation. The same dialog is nearly
+  full width.
+- An on-screen keyboard makes its room smaller and the dialog no smaller.
+  The room ends above the keyboard, wherever the browser has panned to. A
+  dialog that fits is in the middle of what is left. One that does not
+  starts at its top and scrolls as a whole, behind the keyboard and out
+  again. The field that has focus is scrolled into sight, and the page
+  behind does not move ([layers](../engines/layers.md#modal-behavior)).
 - It is padded for device safe areas.
 - A tap on the backdrop closes it (when `closeOnOutsidePress`). There is no
   swipe to dismiss.
@@ -194,12 +207,10 @@ Nothing of a closed dialog is rendered except its trigger. A dialog whose
 ## Accessibility
 
 - Follows the ARIA dialog (modal) pattern.
-- The surface is a `<dialog>` element with `aria-modal="true"`. Whether
-  its modality is the browser's own (opened as a modal dialog) or built by
-  the layers engine (top layer plus an inert page) is decided in phase 3,
-  together with the mechanism that keeps toasts and announcements usable
-  over a modal ([layers](../engines/layers.md#the-top-layer)). The
-  behavior described here holds either way.
+- The surface is a `<div>` with `role="dialog"` and `aria-modal="true"`,
+  in the top layer. Its modality is built by the layers engine (top layer
+  plus an inert page), which is also what keeps toasts and announcements
+  usable over it ([layers](../engines/layers.md#modal-behavior)).
 - Named by its `title` through `aria-labelledby`, or by `aria-label` /
   `aria-labelledby` from the consumer. Development warning when it has no
   name.
@@ -227,10 +238,12 @@ None of its own. See [Forms inside a dialog](#forms-inside-a-dialog).
 | `base`                                                                                          | The raised surface: background, border, radius, shadow, the column layout, entry and exit |
 | `sizes.sm` / `md` / `lg`                                                                        | Maximum width                                                                             |
 | `parts.header`, `parts.title`, `parts.description`, `parts.body`, `parts.footer`, `parts.close` | The parts                                                                                 |
-| `parts.backdrop`                                                                                | Additions to the shared backdrop                                                          |
+| `parts.backdrop`                                                                                | Additions to the shared backdrop: the room as padding, and what scrolls                   |
 
 Draws on the shared [`backdrop`](../foundations/recipes.md#shared-recipes)
-recipe. Padding is `--ui-modal-padding`, the shadow `--ui-shadow-modal`.
+recipe. Padding is `--ui-modal-padding`, the shadow `--ui-shadow-modal`, and
+the component token `--ui-modal-gap` is what stays clear between the body
+and the header and footer (`0.5rem`; shared with `Drawer` and `Sheet`).
 
 `size` is extendable: a project can add a width through
 `recipes.dialog.sizes` and the `DialogSizes` interface
@@ -314,39 +327,79 @@ edges).
 - **Mounted only while open.** v0 kept the content in the DOM. Use
   `keepMounted` to preserve inner state between openings.
 - **`lightDismiss` is now `closeOnOutsidePress`** (renames table).
-- Carried over from v0: the `<dialog>` element as the surface, the optional
+- Carried over from v0: the optional
   trigger with `bind:open` as the alternative, the title as the accessible
   name, the close button's name from config.
+- **The surface is a `<div>` with the dialog role**, not the `<dialog>`
+  element v0 used; the [layers engine](../engines/layers.md#decisions) has
+  why. `ref` is an `HTMLDivElement`, and `open` is only the component's prop.
+- **The close button is not where focus starts** while the content has
+  anything else that takes it, including when the content's first control
+  comes after it in the page. With nothing else, it is.
+- **Width comes from `--ui-dialog-width-sm`, `-md` and `-lg`** (24, 32 and
+  48rem), and the distance kept from the viewport's edges from `--ui-dialog-
+  margin` (1rem).
+- **A dialog may be taller than the screen.** It was limited to the
+  viewport, with a body that scrolled between its header and its footer. An
+  on-screen keyboard then pressed it into a strip; and left to the browser
+  instead, iOS panned past the end of the page, where nothing is drawn. It
+  is now as tall as its content, and its backdrop scrolls it as a whole. The
+  room it is centered in is the backdrop's padding, so a keyboard changes
+  the room and never the dialog. A height limit of its own brings the
+  scrolling body back. (Corrections made while building, D30. Found on an
+  iPhone.)
+- **The surface is written inside the backdrop**, which is the one popover
+  of a dialog. What scrolls a thing has to hold it. A press on the backdrop
+  beside the dialog is still a press outside; one on the backdrop's
+  scrollbar is not.
+- **The room is counted in `dvh`.** Padding cannot be a percentage of a
+  height, and `100dvh` is what a fixed element is laid out in, with a
+  keyboard up as well. (Read off an iPhone.)
 
 ## Acceptance checklist
 
-- [ ] Trigger opens; `bind:open` opens and closes; a function binding can
+- [x] Trigger opens; `bind:open` opens and closes; a function binding can
       refuse a close.
-- [ ] `Escape`, backdrop press and the close button each close it with the
+- [x] `Escape`, backdrop press and the close button each close it with the
       right reason; `closeOnEscape` and `closeOnOutsidePress` disable
       theirs; `closeButton={false}` removes the button.
-- [ ] `onopenchange` does not fire for changes made through the prop.
-- [ ] The page behind is inert and does not scroll; no layout shift when
+- [x] `onopenchange` does not fire for changes made through the prop.
+- [x] The page behind is inert and does not scroll; no layout shift when
       the scroll lock engages.
-- [ ] Header and footer stay fixed while a long body scrolls.
-- [ ] Initial focus: `autofocus`, else first focusable in the content, else
+- [x] In the middle while it fits; taller than the room it starts at the
+      top and scrolls as a whole, and opens at the top each time. With a
+      height limit of its own the body scrolls between a header and a footer
+      that stay.
+- [x] Initial focus: `autofocus`, else first focusable in the content, else
       the surface; never the close button when the content has a control.
-- [ ] `Tab` cycles; focus returns to the trigger on close, and is not
+- [x] `Tab` cycles; focus returns to the trigger on close, and is not
       pulled back when the close came from focusing something else.
-- [ ] A dialog over a dialog: the lower one is inert and gets focus back.
+- [x] A dialog over a dialog: the lower one is inert and gets focus back.
 - [ ] A `Select` and a `Popover` inside work; `Escape` closes them first.
+      Tested with a `Popover` and a tooltip. `Select` is phase 4.
 - [ ] A toast shown while the dialog is open is visible and operable.
-- [ ] `Enter` in a field submits its form; a footer button with `form`
+      Tested with a stand-in region; see the layers engine. Ticked with
+      `Toaster`.
+- [x] `Enter` in a field submits its form; a footer button with `form`
       submits the body's form.
-- [ ] Named by `title` or `aria-label`; development warning without
+- [x] Named by `title` or `aria-label`; development warning without
       either; `description` linked.
-- [ ] Each `size` gives its width; a narrow viewport limits it.
-- [ ] Stays above the on-screen keyboard with the focused field visible.
-- [ ] Content unmounted while closed; `keepMounted` keeps it and it is not
+- [x] Each `size` gives its width; a narrow viewport limits it.
+- [ ] With an on-screen keyboard open it is no smaller: in the middle of the
+      room above the keyboard while it fits, scrolling as a whole when it
+      does not, with the focused field in sight and the page behind where it
+      was. Tested against a faked visual viewport in the three engines, in
+      both ways browsers count places. What iOS itself does is looked at by
+      hand, on `/keyboard` in the playground.
+- [x] Content unmounted while closed; `keepMounted` keeps it and it is not
       reachable.
-- [ ] Renders nothing but the trigger on the server; hydrates without
+- [x] Renders nothing but the trigger on the server; hydrates without
       warnings.
-- [ ] No scaling with reduced motion.
+- [x] No scaling with reduced motion.
+      By emulation against the playground, in the three engines.
+
+- [x] With a height limit, the body fades at an edge with more beyond it and
+      stays a gap away from the header and the footer.
 
 ## Open questions
 

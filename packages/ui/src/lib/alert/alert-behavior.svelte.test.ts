@@ -83,7 +83,7 @@ describe("a dismissible Alert", () => {
     expect(state.textContent).toBe("undefined");
     part(screen.container, "alert.close").click();
     await expect.poll(() => state.textContent).toBe("false");
-    expect(alertIn(screen)).toBeNull();
+    await expect.poll(() => alertIn(screen)).toBeNull();
 
     clearAnnouncements();
     marked(screen, "before").click();

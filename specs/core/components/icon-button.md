@@ -90,9 +90,7 @@ activation, disabled, loading, pending from a promise, and resolving
 - **Tooltip.** With `tooltip` on, the label appears as a
   [`Tooltip`](./tooltip.md) on hover and on keyboard focus, with that
   component's delays, placement defaults and dismissal. It does not appear
-  on touch, and not while the button is disabled. The tooltip arrives in
-  phase 3, with `Tooltip`; until then `tooltip` is accepted and the label
-  is the accessible name only.
+  on touch, and not while the button is disabled.
 - **Loading.** The spinner takes the icon's place; the button does not
   change size. The tooltip still works.
 - **Touch.** The hit area is at least 44 by 44 px on coarse pointers and at
@@ -215,8 +213,8 @@ Corrections made while building (D30):
 - **No sizes or parts of its own in the recipe.** The table listed them;
   they are the button recipe's, and the square shape is all this recipe
   adds.
-- **`tooltip` is accepted before `Tooltip` exists**, so code written now
-  does not change in phase 3.
+- **The tooltip is wired to nothing.** The label is the button's name
+  already; the bubble shows it to the eye and adds no description.
 
 ## Acceptance checklist
 
@@ -228,9 +226,10 @@ Corrections made while building (D30):
       waits for phase 2.)
 - [x] All 3 variants × 2 tones render from the button recipe, in light and
       dark; a project-added button variant works here.
-- [ ] The tooltip shows on hover and keyboard focus, not on touch, not when
+- [x] The tooltip shows on hover and keyboard focus, not on touch, not when
       disabled, not while an overlay it triggers is open; `tooltip={false}`
-      removes it. (Phase 3, with `Tooltip`.)
+      removes it. (Touch and the open overlay are the tooltip's own tests; the
+      button adds nothing to them.)
 - [x] A screen reader reads the name once.
 - [x] `disabled`, `loading` and a promise-returning `onclick` behave as on
       `Button`; the size does not change while loading.

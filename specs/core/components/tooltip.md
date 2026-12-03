@@ -1,6 +1,6 @@
 # Tooltip
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `Tooltip`, reworked
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: `Tooltip`, reworked
 
 ## Purpose
 
@@ -332,31 +332,55 @@ different surface from an interactive popup.
   five named handlers and found its anchor through a wrapper element);
   `closeDelay`, the grace period, `open`, `relation` and `disabled` are
   new.
+- **Focus that a closing layer hands back does not open the tooltip.** Found
+  while building: `Escape` on a popover returned focus to its trigger with a
+  visible ring, and the trigger's tooltip opened over the place the user had
+  just left. The user did not go there, so the hint stays away until they do.
+- **While one tooltip shows, the next opens without delay**, and for the grace
+  period after it has closed. The spec named only the time after closing;
+  along a toolbar the pointer reaches the next button while the last hint is
+  still waiting out its `closeDelay`.
+- **The component keeps a copy of its content in the page**, in a hidden
+  element next to the trigger, which is what `aria-describedby` or `aria-
+  labelledby` points at. The bubble itself exists only while it shows.
+- **The attachment sets `aria-description`**, or `aria-label` with `relation:
+  "label"`, and puts back what was there when it goes. It has no element to
+  point at before its bubble exists.
+- **The bubble is a manual popover**, shown beside its trigger. The attachment
+  mounts it next to the element with the context of the component it was
+  written in, so it has that component's config.
+- **An `IconButton` uses the bubble directly**, wired to nothing: its label is
+  its name already.
+- **The trigger's attributes are watched only while its tooltip shows.** A
+  table can hold hundreds of triggers.
 
 ## Acceptance checklist
 
-- [ ] Opens after `openDelay` on hover; leaving earlier cancels.
-- [ ] Opens immediately on keyboard focus, and not on focus caused by a
+- [x] Opens after `openDelay` on hover; leaving earlier cancels.
+- [x] Opens immediately on keyboard focus, and not on focus caused by a
       press.
-- [ ] Within the grace period, the next tooltip opens without delay.
-- [ ] Only one tooltip is visible at a time.
-- [ ] The pointer can move onto the bubble without it closing.
-- [ ] Closes on pointer leave, blur, `Escape` and trigger activation, each
+- [x] Within the grace period, the next tooltip opens without delay.
+- [x] Only one tooltip is visible at a time.
+- [x] The pointer can move onto the bubble without it closing.
+- [x] Closes on pointer leave, blur, `Escape` and trigger activation, each
       with its reason; `onopenchange` stays silent for prop changes.
-- [ ] `Escape` on a trigger inside a `Dialog` hides the tooltip and, with
+- [x] `Escape` on a trigger inside a `Dialog` hides the tooltip and, with
       the same press, closes the dialog.
-- [ ] An open `Popover` or `Menu` is not closed by a tooltip opening.
-- [ ] Does not open on tap or long press.
-- [ ] `relation` wires `aria-describedby`, `aria-labelledby` or nothing,
+- [x] An open `Popover` or `Menu` is not closed by a tooltip opening.
+      Tested with `Popover`. `Menu` is a later phase and uses the same stack.
+- [x] Does not open on tap or long press.
+      Tested with a synthetic touch pointer. Not tried on a touch screen.
+- [x] `relation` wires `aria-describedby`, `aria-labelledby` or nothing,
       and the text is exposed to a screen reader that never opens the
       bubble.
-- [ ] `disabled` and an empty attachment text show nothing and add no ARIA
+      The wiring is tested. What a screen reader says with it is not verified.
+- [x] `disabled` and an empty attachment text show nothing and add no ARIA
       link.
-- [ ] The attachment and the component look and behave the same, and the
+- [x] The attachment and the component look and behave the same, and the
       attachment composes with another overlay's trigger props.
-- [ ] Every placement positions correctly; flips and shifts at viewport
+- [x] Every placement positions correctly; flips and shifts at viewport
       edges; follows the trigger on scroll.
-- [ ] No bubble in server-rendered markup; hydrates without warnings.
+- [x] No bubble in server-rendered markup; hydrates without warnings.
 
 ## Open questions
 

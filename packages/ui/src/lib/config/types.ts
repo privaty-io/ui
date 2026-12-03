@@ -4,67 +4,43 @@ import type { ButtonProps } from "../button/types.js";
 import type { CheckboxGroupProps } from "../checkbox-group/types.js";
 import type { CheckboxProps } from "../checkbox/types.js";
 import type { UiClassGroups } from "../cn/cn.js";
+import type { ConfirmDialogProps } from "../confirm-dialog/types.js";
+import type { DialogProps } from "../dialog/types.js";
 import type { DividerProps } from "../divider/types.js";
+import type { DrawerProps } from "../drawer/types.js";
 import type { EmptyStateProps } from "../empty-state/types.js";
 import type { FieldMarker } from "../field/context.svelte.js";
 import type { FieldProps } from "../field/types.js";
 import type { FieldsetProps } from "../fieldset/types.js";
 import type { IconButtonProps } from "../icon-button/types.js";
+import type { ModalProps } from "../layers/types.js";
 import type { LinkProps } from "../link/types.js";
+import type { LoadingOverlayProps } from "../loading-overlay/types.js";
 import type { NumberInputProps } from "../number-input/types.js";
 import type { PasswordInputProps } from "../password-input/types.js";
 import type { ProgressProps } from "../progress/types.js";
 import type { RadioGroupProps } from "../radio-group/types.js";
-import type { RecipeOverride } from "../recipes/recipe.js";
 import type { ScrollAreaProps } from "../scroll-area/types.js";
 import type { SearchInputProps } from "../search-input/types.js";
+import type { SheetProps } from "../sheet/types.js";
 import type { SkeletonProps } from "../skeleton/types.js";
 import type { SkipLinkProps } from "../skip-link/types.js";
 import type { SpinnerProps } from "../spinner/types.js";
+import type { PopoverProps } from "../popover/types.js";
 import type { SwitchProps } from "../switch/types.js";
+import type { TooltipProps } from "../tooltip/types.js";
 import type { TagProps } from "../tag/types.js";
 import type { TextInputProps } from "../text-input/types.js";
 import type { TextareaProps } from "../textarea/types.js";
-import type {
-  alertRecipe,
-  badgeRecipe,
-  buttonRecipe,
-  canvasRecipe,
-  checkboxGroupRecipe,
-  checkboxRecipe,
-  controlRecipe,
-  dividerRecipe,
-  emptyStateRecipe,
-  fieldRecipe,
-  fieldsetRecipe,
-  iconButtonRecipe,
-  iconRecipe,
-  kbdRecipe,
-  linkRecipe,
-  numberInputRecipe,
-  passwordInputRecipe,
-  pressableRecipe,
-  progressRecipe,
-  radioGroupRecipe,
-  scrollAreaRecipe,
-  searchInputRecipe,
-  skeletonRecipe,
-  skipLinkRecipe,
-  spinnerRecipe,
-  switchRecipe,
-  tagRecipe,
-  textareaRecipe,
-  textInputRecipe,
-  themeToggleRecipe,
-  tileHeaderRecipe,
-  tileRecipe,
-  toggleButtonRecipe,
-} from "../theme/recipes.js";
 import type { ThemeToggleProps } from "../theming/types.js";
 import type { TileHeaderProps } from "../tile-header/types.js";
 import type { TileProps } from "../tile/types.js";
 import type { ToggleButtonDefaults } from "../toggle-button/types.js";
+import type { TruncateProps } from "../truncate/types.js";
 import type { IconSource, LabelPlacement } from "../types.js";
+import type { UiRecipes } from "./recipe-types.js";
+
+export type { UiRecipes } from "./recipe-types.js";
 
 // The config types are interfaces so that another package of the family can add to them by
 // declaration merging: its label group to UiLabels, its icons to UiIcons, its components to
@@ -80,6 +56,18 @@ export interface UiLabels {
     /** Announced after the button's name while it is busy: "Save: Loading". */
     loading: string;
   };
+  confirmDialog: {
+    confirm: string;
+    cancel: string;
+    /** The label of the field the phrase is typed into. */
+    phrase: (phrase: string) => string;
+  };
+  dialog: {
+    close: string;
+  };
+  drawer: {
+    close: string;
+  };
   field: {
     /** The marker of a required field. */
     required: string;
@@ -91,6 +79,10 @@ export interface UiLabels {
   link: {
     /** Read after the text of a link that opens in a new tab. */
     external: string;
+  };
+  loadingOverlay: {
+    /** Announced when the veil of a region that is being reloaded shows. */
+    label: string;
   };
   numberInput: {
     /** The names of the stepper buttons. */
@@ -185,20 +177,41 @@ export type IconName = keyof UiIcons;
  * Default props per component, by the component's name. An entry lists the props that can be
  * defaulted: the ones that configure appearance or behavior. A component with none has no entry.
  */
+type ModalDefaults<Props extends ModalProps & { size?: unknown }> = Pick<
+  Props,
+  "size" | "closeButton" | "closeOnEscape" | "closeOnOutsidePress" | "keepMounted"
+>;
+
 export interface UiDefaults {
   Alert?: Pick<AlertProps, "tone" | "variant" | "dismissible" | "politeness">;
   Badge?: Pick<BadgeProps, "tone" | "variant" | "size">;
   Button?: Pick<ButtonProps, "variant" | "tone" | "size" | "type">;
   Checkbox?: Pick<CheckboxProps, "labelPlacement" | "size">;
   CheckboxGroup?: Pick<CheckboxGroupProps, "labelPlacement" | "size" | "orientation">;
+  ConfirmDialog?: Pick<
+    ConfirmDialogProps,
+    "tone" | "size" | "closeOnEscape" | "closeOnOutsidePress"
+  >;
+  Dialog?: ModalDefaults<DialogProps>;
   Divider?: Pick<DividerProps, "orientation">;
+  Drawer?: ModalDefaults<DrawerProps> & Pick<DrawerProps, "side">;
   EmptyState?: Pick<EmptyStateProps, "headingLevel" | "size">;
   Field?: Pick<FieldProps, "variant" | "labelPlacement" | "size">;
   Fieldset?: Pick<FieldsetProps, "size" | "labelPlacement" | "marker">;
   IconButton?: Pick<IconButtonProps, "variant" | "tone" | "size" | "type" | "tooltip">;
   Link?: Pick<LinkProps, "variant" | "tone" | "size">;
+  LoadingOverlay?: Pick<LoadingOverlayProps, "size">;
   NumberInput?: Pick<NumberInputProps, "labelPlacement" | "size" | "steppers">;
   PasswordInput?: Pick<PasswordInputProps, "labelPlacement" | "size" | "revealable">;
+  Popover?: Pick<
+    PopoverProps,
+    | "placement"
+    | "offset"
+    | "closeOnEscape"
+    | "closeOnOutsidePress"
+    | "closeOnFocusOut"
+    | "keepMounted"
+  >;
   Progress?: Pick<
     ProgressProps,
     "variant" | "tone" | "size" | "labelPlacement" | "showValue" | "formatValue"
@@ -206,6 +219,7 @@ export interface UiDefaults {
   RadioGroup?: Pick<RadioGroupProps, "labelPlacement" | "size" | "orientation">;
   ScrollArea?: Pick<ScrollAreaProps, "orientation" | "shadows">;
   SearchInput?: Pick<SearchInputProps, "labelPlacement" | "size" | "clearable">;
+  Sheet?: Pick<SheetProps, "closeOnEscape" | "closeOnOutsidePress" | "keepMounted">;
   Skeleton?: Pick<SkeletonProps, "variant" | "lines">;
   SkipLink?: Pick<SkipLinkProps, "href">;
   Spinner?: Pick<SpinnerProps, "size">;
@@ -217,43 +231,8 @@ export interface UiDefaults {
   Tile?: Pick<TileProps, "variant" | "headingLevel" | "flush">;
   TileHeader?: Pick<TileHeaderProps, "headingLevel">;
   ToggleButton?: ToggleButtonDefaults;
-}
-
-/** Overrides and extensions of the class recipes, by recipe name. */
-export interface UiRecipes {
-  alert?: RecipeOverride<typeof alertRecipe>;
-  badge?: RecipeOverride<typeof badgeRecipe>;
-  button?: RecipeOverride<typeof buttonRecipe>;
-  canvas?: RecipeOverride<typeof canvasRecipe>;
-  checkbox?: RecipeOverride<typeof checkboxRecipe>;
-  checkboxGroup?: RecipeOverride<typeof checkboxGroupRecipe>;
-  control?: RecipeOverride<typeof controlRecipe>;
-  divider?: RecipeOverride<typeof dividerRecipe>;
-  emptyState?: RecipeOverride<typeof emptyStateRecipe>;
-  field?: RecipeOverride<typeof fieldRecipe>;
-  fieldset?: RecipeOverride<typeof fieldsetRecipe>;
-  icon?: RecipeOverride<typeof iconRecipe>;
-  iconButton?: RecipeOverride<typeof iconButtonRecipe>;
-  kbd?: RecipeOverride<typeof kbdRecipe>;
-  link?: RecipeOverride<typeof linkRecipe>;
-  numberInput?: RecipeOverride<typeof numberInputRecipe>;
-  passwordInput?: RecipeOverride<typeof passwordInputRecipe>;
-  pressable?: RecipeOverride<typeof pressableRecipe>;
-  progress?: RecipeOverride<typeof progressRecipe>;
-  radioGroup?: RecipeOverride<typeof radioGroupRecipe>;
-  scrollArea?: RecipeOverride<typeof scrollAreaRecipe>;
-  searchInput?: RecipeOverride<typeof searchInputRecipe>;
-  skeleton?: RecipeOverride<typeof skeletonRecipe>;
-  skipLink?: RecipeOverride<typeof skipLinkRecipe>;
-  spinner?: RecipeOverride<typeof spinnerRecipe>;
-  switch?: RecipeOverride<typeof switchRecipe>;
-  tag?: RecipeOverride<typeof tagRecipe>;
-  textarea?: RecipeOverride<typeof textareaRecipe>;
-  textInput?: RecipeOverride<typeof textInputRecipe>;
-  themeToggle?: RecipeOverride<typeof themeToggleRecipe>;
-  tile?: RecipeOverride<typeof tileRecipe>;
-  tileHeader?: RecipeOverride<typeof tileHeaderRecipe>;
-  toggleButton?: RecipeOverride<typeof toggleButtonRecipe>;
+  Tooltip?: Pick<TooltipProps, "openDelay" | "closeDelay" | "placement" | "offset">;
+  Truncate?: Pick<TruncateProps, "lines" | "tooltip" | "focusable" | "placement">;
 }
 
 export interface UiFieldConfig {

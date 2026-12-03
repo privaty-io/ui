@@ -1,6 +1,6 @@
 # Popover
 
-Status: Approved · Tier 1.0 ·
+Status: Built (2026-12-03) · Tier 1.0 ·
 Phase 3 · v0: `Popover`, reworked
 
 ## Purpose
@@ -276,36 +276,64 @@ bottom sheet in a project looks the same.
   It can be added later without changing this API.
 - **No methods.** v0 had none either; `open` is enough.
 - Carried over from v0: built on the native popover mechanism for the top
-  layer; anchor positioning natively where supported with a scripted
-  fallback.
+  layer. It is positioned from script in every browser; see the
+  [positioning engine](../engines/positioning.md#decisions).
+- **The panel is a manual popover.** It takes the top layer from the browser
+  and nothing else: every way of closing goes through the layer engine, so
+  that each has a reason and each can be refused. The browser's own light
+  dismiss would close it without asking.
+- **Closed on the server, whatever `open` says.** A layer exists only in a
+  browser. With `open` set, the trigger is rendered saying it is expanded and
+  the panel arrives on hydration; with `keepMounted`, the kept content arrives
+  then as well.
+- **The default offset is a token.** With `offset` left out the gap is `--ui-
+  popover-offset`, and `--ui-popup-offset` where that is not set, read where
+  the panel stands. A number given as the prop is in pixels.
+- **Tabbing out goes on in page order from the trigger**: past the last
+  element to what follows the trigger, and before the first element back to
+  the trigger, where the popover stays open. The panel is rendered beside its
+  trigger, but the engine does not depend on that.
+- **One surface, with two boxes inside that are always there.** The element in
+  the top layer is the popover, or as a sheet the `sheet` with the dialog
+  role. The content stands in the inner of the two boxes in both, so content
+  that is kept mounted keeps its state from one presentation to the next. As a
+  sheet the outer box is `sheet.body` and the inner one is the popover as a
+  plain container. (D30)
+- **`class` lands on the element named `popover`** in both presentations: the
+  surface when anchored, the container inside the sheet's body otherwise.
+  Other attributes go to the surface. `classes.title` and `classes.body` style
+  the popover's own title and body, which the sheet presentation does not
+  render.
+- **As a sheet, a text field that would be first leaves focus on the sheet**,
+  as in a `Sheet`. Anchored, focus goes to the field as before.
 
 ## Acceptance checklist
 
-- [ ] Trigger toggles; `aria-expanded` and `aria-controls` follow.
-- [ ] `bind:open` opens and closes; a function binding can refuse a close.
-- [ ] `onopenchange` reports each close reason, and does not fire for
+- [x] Trigger toggles; `aria-expanded` and `aria-controls` follow.
+- [x] `bind:open` opens and closes; a function binding can refuse a close.
+- [x] `onopenchange` reports each close reason, and does not fire for
       changes made through the prop.
-- [ ] Escape, outside press and focus-out each close it, and each can be
+- [x] Escape, outside press and focus-out each close it, and each can be
       disabled.
-- [ ] Nested popover: Escape closes only the inner one; a press inside the
+- [x] Nested popover: Escape closes only the inner one; a press inside the
       inner one keeps the outer one open.
-- [ ] Opening an unrelated popover closes the current one.
-- [ ] Focus goes in on open (`autofocus`, first focusable, panel) and back
+- [x] Opening an unrelated popover closes the current one.
+- [x] Focus goes in on open (`autofocus`, first focusable, panel) and back
       to the trigger on close; not stolen back when the user clicked
       another control.
-- [ ] Every placement positions correctly; flips and shifts at viewport
+- [x] Every placement positions correctly; flips and shifts at viewport
       edges; `data-placement` reports the result.
-- [ ] Follows the anchor on scroll and resize; hidden while the anchor is
+- [x] Follows the anchor on scroll and resize; hidden while the anchor is
       out of view, except while the panel contains focus.
-- [ ] Works inside a scroll container, inside a `Dialog`, and with an
+- [x] Works inside a scroll container, inside a `Dialog`, and with an
       `AnchorRect`.
-- [ ] Compact viewport: opens as a sheet with backdrop, focus trap, scroll
+- [x] Compact viewport: opens as a sheet with backdrop, focus trap, scroll
       lock, swipe to dismiss and a close button; presentation does not
       change while open.
-- [ ] Content is unmounted while closed; `keepMounted` keeps it.
-- [ ] Renders nothing visible on the server and hydrates without warnings.
-- [ ] No movement with reduced motion.
-- [ ] Both positioning paths (native and fallback) pass the same tests.
+- [x] Content is unmounted while closed; `keepMounted` keeps it.
+- [x] Renders nothing visible on the server and hydrates without warnings.
+- [x] No movement with reduced motion.
+      By emulation against the playground, in the three engines.
 
 ## Open questions
 

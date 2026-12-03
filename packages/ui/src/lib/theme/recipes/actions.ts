@@ -55,7 +55,8 @@ export const buttonRecipe = defineRecipe("button", {
     // The inline text variant has no gap to set its icons off with.
     icon: "inline-flex shrink-0 align-[-0.125em] in-data-[variant=text]:mr-[0.25em]",
     // A spinner that lies over the label hides it from the eye and leaves it as the name.
-    label: "group-has-data-centered/button:opacity-0",
+    // It may be narrower than its text, so that a label that clips itself (a Truncate) can.
+    label: "min-w-0 group-has-data-centered/button:opacity-0",
     trailingIcon: "inline-flex shrink-0 align-[-0.125em] in-data-[variant=text]:ml-[0.25em]",
     spinner:
       "inline-flex shrink-0 items-center justify-center data-centered:absolute data-centered:inset-0",

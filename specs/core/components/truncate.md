@@ -1,6 +1,6 @@
 # Truncate
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: done inline by the tables
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: done inline by the tables
 
 ## Purpose
 
@@ -66,7 +66,8 @@ None.
 
 - **Clipping.** One line ends in an ellipsis. Several lines end in an
   ellipsis on the last one. The root fills the width it is given and never
-  makes its container wider.
+  makes its container wider. In a grid, or in a row of a flex box, the
+  cell that holds it needs `min-w-0`, as anything that is to shrink does.
 - **Clipped or not** is measured, and kept up to date as the text, the
   container or the fonts change. While clipped the root has
   `data-clipped`. Text that fits has no tooltip, is not focusable and
@@ -75,10 +76,12 @@ None.
   full text in a tooltip, with the tooltip's usual delays. The tooltip
   shows the root's text content as plain text and wraps at the tooltip's
   maximum width.
-- **Inside something focusable.** When the root is inside a link, a
-  button, an option or another focusable element, that element is the
-  tooltip's trigger: hovering or focusing it shows the full text, and the
-  root itself is never a tab stop.
+- **Inside something pressable.** When the root is inside a link, a
+  button, an option, a menu item, a tab or another element that is
+  pressed, that element is the tooltip's trigger: hovering or focusing it
+  shows the full text, the tooltip stands at the text, and the root itself
+  is never a tab stop. An element that only holds focus (a scroll area, a
+  dialog, a table row) is not borrowed.
 - **Touch.** Tooltips do not appear on touch. On a coarse pointer, a tap
   on clipped text expands it in place (all lines shown, `data-expanded`),
   and a second tap clips it again. Inside something pressable the tap
@@ -97,7 +100,7 @@ None.
 | `Escape`           | Hides the tooltip.                                                                    |
 
 - The text is a tab stop only while it is clipped, only with `focusable`,
-  and only when it has no focusable ancestor to borrow.
+  and only when it has no pressable ancestor to borrow.
 - In repeated content (the cells of a table, the rows of a long list) set
   `focusable={false}` and make the row, the cell or a link the focusable
   thing instead: hundreds of tab stops help nobody.
@@ -178,26 +181,49 @@ tooltip is styled by `recipes.tooltip`.
   on; both default to on.
 - **`placement` defaults to `top-start`**, so the full text starts where
   the clipped text starts.
+- **Borrows what is pressed, not what merely holds focus.** The spec said any
+  focusable ancestor. A scroll area, a dialog and a focusable table row are
+  focusable too, and each would show the tooltips of every text inside it at
+  once. (Correction made while building, D30.)
+- **The tooltip stands at the text, also when a link or a button shows it**,
+  so the full text starts where the clipped text starts.
+- **Measured by the scroll size, and by the text itself when that is one pixel
+  off.** A scroll width is a whole number and a text's width is not, so a
+  single pixel can be rounding alone.
+- **One observer of sizes and one of text for the page, and the fonts' own
+  event.** A font that arrives changes what fits and changes no box. The
+  library holds the font set for as long as the page lives: WebKit collects a
+  font set that nothing refers to, and a listener on it is gone with it.
+  (Found by a test that failed now and then, in WebKit alone.)
+- **A button's label can be narrower than its text**, which is what lets a
+  `Truncate` inside a `Button` clip. Before, the label pushed out of a button
+  that had a width. (D30, a correction to the button recipe.)
+- **Opened by a tap, it stays marked as clipped.** It still does not fit;
+  `data-expanded` says it is shown whole for now.
 
 ## Acceptance checklist
 
-- [ ] One line and several lines clip with an ellipsis; the root never
+- [x] One line and several lines clip with an ellipsis; the root never
       widens its container.
-- [ ] `data-clipped` appears and disappears as the text, the width and the
+- [x] `data-clipped` appears and disappears as the text, the width and the
       fonts change.
-- [ ] Text that fits: no tooltip, no tab stop.
-- [ ] Clipped: tooltip on hover and on keyboard focus, with the full text;
+- [x] Text that fits: no tooltip, no tab stop.
+- [x] Clipped: tooltip on hover and on keyboard focus, with the full text;
       `Escape` hides it.
-- [ ] Inside a link or button: that element triggers the tooltip and the
+- [x] Inside a link or button: that element triggers the tooltip and the
       root is not a tab stop.
-- [ ] `focusable={false}` and `tooltip={false}` each do what they say.
-- [ ] Coarse pointer: a tap expands and a second tap clips; inside a
+- [x] `focusable={false}` and `tooltip={false}` each do what they say.
+- [x] Coarse pointer: a tap expands and a second tap clips; inside a
       pressable element nothing expands.
+      With the pointer query answered for the test. A real touch screen is not
+      verified here.
 - [ ] A screen reader reads the full text once, with no extra description.
-- [ ] Copying a selection gives the full text.
-- [ ] Server-renders clipped; hydration adds the hooks without moving
+      The text is in the page whole and the tooltip is wired to nothing, which
+      is tested. A screen reader was not run.
+- [x] Copying a selection gives the full text.
+- [x] Server-renders clipped; hydration adds the hooks without moving
       anything.
-- [ ] 500 instances on a page do not slow resizing.
+- [x] 500 instances on a page do not slow resizing.
 
 ## Open questions
 

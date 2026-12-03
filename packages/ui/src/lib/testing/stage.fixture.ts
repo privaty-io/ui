@@ -122,6 +122,8 @@ export function clearAnnouncements(): void {
  */
 export async function pointerAway(): Promise<void> {
   const corner = document.createElement("div");
+  // An id, so that the locator made for it cannot match anything a test left in the page.
+  corner.id = "pointer-away";
   corner.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px";
   document.body.append(corner);
   await userEvent.hover(corner);

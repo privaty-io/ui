@@ -105,7 +105,7 @@ None.
 - **Dismissing.** With `dismissible`, the close button sets `open` to
   `false`. The alert leaves with a short fade and collapse
   ([presence engine](../engines/presence.md)) and is then removed from
-  the DOM. Until that engine exists (phase 3) it is removed at once. As
+  the DOM. As
   with any bindable state, a function binding on `open` can refuse the
   close.
 - **Focus on dismissal.** If the close button had focus, focus moves to
@@ -260,8 +260,12 @@ Corrections made while building (D30):
 - **`open` has no declared fallback.** The spec gave it a default of `true`
   and asked for a defined boolean to be bound, which the shared rule for
   bindable props rules out. Anything but `false` is open.
-- **Removed at once until phase 3.** The exit transition needs the presence
-  engine.
+- **The way out collapses from a measured height.** No height animates
+  from `auto`, so the alert's own height is written as
+  `--ui-alert-height` just before it closes, and the recipe takes it to
+  zero with the padding, the border and the opacity. It has no way in:
+  an alert that appears is simply there. Shown again on its way out, it
+  is back at once.
 - **The announcement is the title and the body as two sentences.** A full
   stop is put after a title that does not end in punctuation, so "Saved" and
   "All changes are stored." are not read as one run.
@@ -278,17 +282,15 @@ Corrections made while building (D30):
       assertively for `critical` and politely otherwise; one present from
       the start is not; `politeness` overrides both; the root has no
       live-region role.
-- [ ] `dismissible`: close button named from config; pressing it sets `open`
+- [x] `dismissible`: close button named from config; pressing it sets `open`
       to `false`, fires `onopenchange` with `close-button`, and removes the
-      alert after its exit transition. (All of it but the exit transition,
-      which is phase 3: the alert is removed at once.)
+      alert after its exit transition.
 - [x] A function binding on `open` can refuse the dismissal.
 - [x] Focus moves to the next focusable element when the focused close
       button's alert is removed.
 - [x] `open={false}` renders nothing; setting it back to `true` shows the
       alert again.
-- [ ] No movement with reduced motion. (Nothing moves yet. To check again
-      with the exit transition in phase 3.)
+- [x] No movement with reduced motion: the alert is removed at once.
 - [x] `actions` render under the body, inline and as an attribute.
 - [x] Text contrast and border contrast meet the minimums; visible border in
       forced-colors mode. (Contrast from the token tests in both themes; the

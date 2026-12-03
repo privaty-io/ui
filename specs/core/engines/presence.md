@@ -1,6 +1,6 @@
 # Presence engine
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: new
 
 Internal. Keeps content in the DOM for exactly as long as it is visible,
 including the time its exit transition takes, and gives recipes the hooks
@@ -100,20 +100,37 @@ happen instantly.
 - **CSS owns the motion.** A project can change or remove any transition
   through recipes and tokens, with no script option to learn.
 - **Reversible transitions.** Fast toggling must not flicker or remount.
+- **The end of the way out is asked for, not listened for.** When the state
+  turns to closed, the engine takes the element's running animations
+  (`getAnimations` with its subtree) and waits for them to finish or be
+  cancelled. A transition that is interrupted, or that never starts because
+  nothing changes, cannot leave content in the page, which a `transitionend`
+  listener can. An animation that never ends (a spinner inside) is not waited
+  for.
+- **The way in is a starting style**, which all three engines apply to an
+  element entering the top layer. Nothing is sequenced from script.
+- **Content that closes before it has arrived** leaves in the time it took to
+  come that far, and at once where nothing has been painted yet.
+- **An overlay stays in the top layer for its way out** and is taken out of it
+  when it leaves the page.
 
 ## Acceptance checklist
 
-- [ ] Content is absent while closed and present for the whole exit
+- [x] Content is absent while closed and present for the whole exit
       transition.
-- [ ] Content is inert and hidden from assistive technology while closing.
-- [ ] `open` changes immediately at the start of opening and closing.
-- [ ] Reopening mid-exit reverses smoothly and keeps inner state.
-- [ ] With no exit transition defined, content is removed at once.
-- [ ] Reduced motion: no movement anywhere.
-- [ ] `keepMounted` content keeps its state between openings and is not
+- [x] Content is inert and hidden from assistive technology while closing.
+- [x] `open` changes immediately at the start of opening and closing.
+- [x] Reopening mid-exit reverses smoothly and keeps inner state.
+- [x] With no exit transition defined, content is removed at once.
+- [x] Reduced motion: no movement anywhere.
+      The durations are zero then, so nothing is in transition: checked for
+      every overlay, the veil of `LoadingOverlay` and the way out of `Alert`, in
+      all three engines.
+- [x] `keepMounted` content keeps its state between openings and is not
       reachable while closed.
-- [ ] No content is ever left stuck after rapid toggling (stress test).
+- [x] No content is ever left stuck after rapid toggling (stress test).
 - [ ] A `Collapsible` open on the server hydrates without animating.
+      Waits for `Collapsible`, which is a later phase.
 
 ## Open questions
 

@@ -260,20 +260,22 @@ Engines publish measurements as custom properties on the element they
 position. They are for recipes and project CSS to read. Setting them has no
 effect.
 
-| Property                      | On                      | Meaning                                                                        |
-| ----------------------------- | ----------------------- | ------------------------------------------------------------------------------ |
-| `--ui-anchor-width`           | anchored overlays       | Width of the anchor.                                                           |
-| `--ui-anchor-height`          | anchored overlays       | Height of the anchor.                                                          |
-| `--ui-available-width`        | anchored overlays       | Room between the anchor and the viewport edge, minus `viewportPadding`.        |
-| `--ui-available-height`       | anchored overlays       | The same, vertically.                                                          |
-| `--ui-transform-origin`       | anchored overlays       | The corner or edge facing the anchor, for transitions.                         |
-| `--ui-drag-offset`            | sheets, drawers, toasts | How far the surface is currently dragged.                                      |
-| `--ui-content-height`         | collapsible content     | The content's natural height, for height transitions.                          |
-| `--ui-visual-viewport-height` | the root element        | Height of the visual viewport, which shrinks when an on-screen keyboard opens. |
-| `--ui-compact-breakpoint`     | the root element        | The compact breakpoint, for script to read ([Breakpoint](#breakpoint)).        |
-| `--ui-progress-fraction`      | `Progress`              | The completed share, from 0 to 1.                                              |
-| `--ui-tree-level`             | `Tree` rows             | The row's depth, starting at 0, for indentation.                               |
-| `--ui-slider-fraction`        | `Slider`                | The thumb's position along the track, from 0 to 1.                             |
+| Property                      | On                      | Meaning                                                                                               |
+| ----------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `--ui-anchor-width`           | anchored overlays       | Width of the anchor.                                                                                  |
+| `--ui-anchor-height`          | anchored overlays       | Height of the anchor.                                                                                 |
+| `--ui-available-width`        | anchored overlays       | Room between the anchor and the viewport edge, minus `viewportPadding`.                               |
+| `--ui-available-height`       | anchored overlays       | The same, vertically.                                                                                 |
+| `--ui-transform-origin`       | anchored overlays       | The corner or edge facing the anchor, for transitions.                                                |
+| `--ui-drag-offset`            | sheets, drawers, toasts | How far the surface is currently dragged.                                                             |
+| `--ui-drag-progress`          | their backdrops         | How far the surface is dragged toward its edge, from 0 to 1.                                          |
+| `--ui-content-height`         | collapsible content     | The content's natural height, for height transitions.                                                 |
+| `--ui-visual-viewport-height` | the root element        | Height of the visual viewport, which shrinks when an on-screen keyboard opens.                        |
+| `--ui-visual-viewport-top`    | the root element        | Where the visual viewport starts in the layout viewport: a browser pans it for an on-screen keyboard. |
+| `--ui-compact-breakpoint`     | the root element        | The compact breakpoint, for script to read ([Breakpoint](#breakpoint)).                               |
+| `--ui-progress-fraction`      | `Progress`              | The completed share, from 0 to 1.                                                                     |
+| `--ui-tree-level`             | `Tree` rows             | The row's depth, starting at 0, for indentation.                                                      |
+| `--ui-slider-fraction`        | `Slider`                | The thumb's position along the track, from 0 to 1.                                                    |
 
 ## Component tokens
 

@@ -1,6 +1,6 @@
 # Positioning engine
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: exists (`anchorTo`,
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: exists (`anchorTo`,
 `computeAnchorPosition`); extended
 
 Public. Places a floating element next to an anchor and keeps it there.
@@ -32,10 +32,7 @@ interface AnchorPositionOptions {
   matchAnchorWidth?: boolean; // default false
 }
 
-interface AnchorToOptions extends AnchorPositionOptions {
-  /** Forces one engine. For tests and debugging. */
-  engine?: "native" | "script";
-}
+type AnchorToOptions = AnchorPositionOptions;
 
 function anchorTo(
   anchor: Element | AnchorRect | null | undefined,
@@ -81,7 +78,10 @@ function computeAnchorPosition(
   an on-screen keyboard resizes only the visual viewport and CSS viewport
   units do not follow it. Sheets and dialogs size against it.
 - The viewport is the visual viewport without scrollbars, and it shrinks
-  when an on-screen keyboard is shown.
+  when an on-screen keyboard is shown. It is taken in the coordinates the
+  browser counts places in, and the result is turned into the `left` and
+  `top` of a fixed element, which WebKit counts from somewhere else once the
+  page is panned or pinched (`visibleFrame` in `presentation/`).
 
 ### Tracking
 
@@ -105,33 +105,20 @@ On the floating element:
 | `--ui-available-width`, `--ui-available-height` | Room on the chosen side.                                      |
 | `--ui-transform-origin`                         | The point facing the anchor, for scale and slide transitions. |
 
-## Two engines, one behavior
+## One engine
 
-- **Script**: measures and writes fixed viewport coordinates, updating on
-  scroll, resize and size changes. This is the engine 1.0 ships in every
-  browser, because it is the only one that can deliver the whole contract
-  everywhere.
-- **Native**: CSS anchor positioning. The compositor tracks the anchor, so
-  there is no lag while scrolling. It can be switched on per browser once
-  it meets the contract there. Today it cannot: the placement a browser
-  actually applied after a fallback is not readable from script in any
-  engine, and is exposed to CSS in one engine only, so `data-placement`,
-  the available-size outputs and the keyboard-aware viewport cannot be
-  reported.
+1.0 positions from script in every browser: it measures, and writes fixed
+viewport coordinates, again on every scroll, resize and change of size. It
+works for elements in the top layer.
 
-Both must produce the same result for the same inputs, including `shift`,
-`viewportPadding` and the reported `data-placement`. In v0 the native
-engine skipped shifting and reported the requested placement instead of
-the actual one. In v1 the native engine is used in a browser only where it
-passes the same test suite as the script engine.
-
-Both work for elements in the top layer.
+CSS anchor positioning is not used. The placement a browser applied after
+a fallback is not readable from script in any engine, and is exposed to
+CSS in one engine only, so `data-placement`, the available sizes and the
+keyboard-aware viewport cannot be reported from it. See
+[Decisions](#decisions).
 
 ## To verify when building
 
-- Which browsers' anchor positioning can report the fallback actually
-  applied, keep a viewport padding, and hide the element when the anchor
-  is out of view. Any gap sends that browser to the script engine.
 - Anchoring to an element inside a shadow root or an iframe: out of scope
   unless it comes for free.
 - Visual viewport handling with an on-screen keyboard on iOS and Android.
@@ -143,43 +130,72 @@ Both work for elements in the top layer.
 | v0                                                                 | v1                                                                                                      |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `padding`                                                          | `viewportPadding`, default `8`                                                                          |
-| `engine: "js"`                                                     | `engine: "script"`                                                                                      |
+| `engine: "js"`                                                     | No `engine` option: there is one engine                                                                 |
 | `AnchorRect` with required size                                    | Size optional; a point is a valid anchor                                                                |
 | Anchor is an element only                                          | An element or an `AnchorRect`                                                                           |
-| Native engine: no shift, requested placement reported              | Same behavior from both engines                                                                         |
+| Native engine: no shift, requested placement reported              | No native engine                                                                                        |
 | —                                                                  | `matchAnchorWidth`, published sizes, hiding when the anchor is out of view                              |
 | `AnchorSize`, `AnchorPosition`, `ComputeAnchorPositionInput` types | Inlined in the signatures above; `AnchorRect`, `AnchorPositionOptions`, `AnchorToOptions` stay exported |
 
 ## Decisions
 
 - **Hand-built, no positioning library.** Carried over from v0: the needs
-  are small and the native feature covers most of them.
-- **Same behavior from both engines** is a requirement, not a goal. A
-  popup that shifts in one browser and clips in another is a bug users
-  see.
+  are small and they are covered by one small module of pure geometry.
 - **Hidden, not closed, when the anchor scrolls away.** Closing would lose
   a half-filled popover form.
 - **`AnchorRect` anchors** make context menus and popovers at a pointer
   position possible.
 - **No arrow support in 1.0** (see [`Popover`](../components/popover.md)).
+- **No native engine in 1.0, and no `engine` option.** Found while building:
+  the spec asked for a native engine that is used only where it passes the
+  script engine's tests, and said in the same breath that no browser can. That
+  would be code which runs nowhere and which no test exercises. It is left
+  out, with the option that chose between the two. When a browser can report
+  the placement it applied, a native engine can come back behind the same API
+  and the same tests.
+- **Flipping goes by the element's natural size.** The element is measured
+  with the whole viewport as its room first. A size that was already capped to
+  the room on one side would always fit there, and the element would never
+  flip back.
+- **Coordinates are whole pixels.** A fraction blurs text in some browsers.
+- **The viewport is the visual viewport**, so it has no scrollbars in it and
+  an on-screen keyboard makes it smaller.
+- **A place is counted from where the browser counts it.** WebKit reports an
+  element's place from the visual viewport once the page is panned or
+  pinched, and positions a fixed element from the layout viewport like the
+  others. The engine took the visual viewport's offset as part of every
+  place, which there put an element that offset away from its anchor.
+  (Correction made while building, D30. Read off an iPhone.)
+- **A rectangle does not move.** `anchorTo` with an `AnchorRect` positions
+  once and on resize; a new rectangle is a new attachment.
+- **While focus is inside it, the element is not hidden** when its anchor
+  leaves the view: it stays at the nearest edge of the viewport, so that what
+  the user is typing into does not vanish.
 
 ## Acceptance checklist
 
-- [ ] All twelve placements position correctly, in both engines.
-- [ ] Flip happens only when the opposite side has more room; alignment is
+- [x] All twelve placements position correctly.
+      All twelve in the unit tests, four in the
+      browsers.
+- [x] Flip happens only when the opposite side has more room; alignment is
       kept.
-- [ ] Shift keeps `viewportPadding`; an oversized element keeps its
+- [x] Shift keeps `viewportPadding`; an oversized element keeps its
       leading edge visible.
-- [ ] `matchAnchorWidth` sets a minimum width equal to the anchor's.
-- [ ] Follows the anchor on page scroll, nested scroll, resize, and size
+- [x] `matchAnchorWidth` sets a minimum width equal to the anchor's.
+- [x] Follows the anchor on page scroll, nested scroll, resize, and size
       changes of either element.
-- [ ] Hidden while the anchor is out of view; shown when it returns.
-- [ ] `data-placement` is the placement actually used, in both engines.
-- [ ] The published custom properties are correct after a flip.
-- [ ] Works for top-layer elements, with an element anchor and with an
+      Tested with a nested scroll and with size changes of the anchor. Page
+      scroll and window resize reach the same listener and have no test of their
+      own.
+- [x] Hidden while the anchor is out of view; shown when it returns.
+- [x] `data-placement` is the placement actually used.
+- [x] The published custom properties are correct after a flip.
+- [x] Works for top-layer elements, with an element anchor and with an
       `AnchorRect`.
-- [ ] `computeAnchorPosition` is covered by unit tests with no DOM.
+- [x] `computeAnchorPosition` is covered by unit tests with no DOM.
 - [ ] Stays clear of the on-screen keyboard.
+      Tested against a faked visual viewport, in both ways browsers count
+      places. Not verified on a phone.
 
 ## Open questions
 

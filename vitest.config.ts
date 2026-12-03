@@ -28,6 +28,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             provider: playwright(),
+            // A desktop's width: above the compact breakpoint, where a popup is anchored and
+            // not a sheet. A test of the compact behavior narrows the viewport itself.
+            viewport: { width: 1000, height: 700 },
             headless: true,
             instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
           },

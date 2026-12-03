@@ -63,8 +63,42 @@ export type {
   UiLabels,
   UiRecipes,
 } from "./config/types.js";
+export { default as ConfirmDialog } from "./confirm-dialog/confirm-dialog.svelte";
+export type {
+  ConfirmDialogChangeDetail,
+  ConfirmDialogClasses,
+  ConfirmDialogCloseReason,
+  ConfirmDialogProps,
+  ConfirmDialogTone,
+} from "./confirm-dialog/types.js";
+export { default as Dialog } from "./dialog/dialog.svelte";
+export type {
+  DialogChangeDetail,
+  DialogClasses,
+  DialogCloseReason,
+  DialogProps,
+  DialogSize,
+  DialogSizes,
+} from "./dialog/types.js";
 export { default as Divider } from "./divider/divider.svelte";
 export type { DividerClasses, DividerProps } from "./divider/types.js";
+export { default as Drawer } from "./drawer/drawer.svelte";
+export type {
+  DrawerChangeDetail,
+  DrawerClasses,
+  DrawerCloseReason,
+  DrawerProps,
+  DrawerSize,
+  DrawerSizes,
+} from "./drawer/types.js";
+export { getUiViewport, type UiViewport } from "./presentation/viewport.svelte.js";
+export { default as Sheet } from "./sheet/sheet.svelte";
+export type {
+  SheetChangeDetail,
+  SheetClasses,
+  SheetCloseReason,
+  SheetProps,
+} from "./sheet/types.js";
 export { default as EmptyState } from "./empty-state/empty-state.svelte";
 export type { EmptyStateClasses, EmptyStateProps } from "./empty-state/types.js";
 export {
@@ -92,9 +126,19 @@ export { default as Icon } from "./icon/icon.svelte";
 export type { IconProps } from "./icon/types.js";
 export { default as Kbd } from "./kbd/kbd.svelte";
 export type { KbdProps } from "./kbd/types.js";
+export type {
+  CloseReason,
+  ModalClasses,
+  ModalContentArgs,
+  ModalProps,
+  TriggerArgs,
+  TriggerProps,
+} from "./layers/types.js";
 export { default as Link } from "./link/link.svelte";
 export type { LinkClasses, LinkProps } from "./link/types.js";
 export { formatNumber, parseNumber, type FormatNumberOptions } from "./formatting/number.js";
+export { default as LoadingOverlay } from "./loading-overlay/loading-overlay.svelte";
+export type { LoadingOverlayClasses, LoadingOverlayProps } from "./loading-overlay/types.js";
 export { default as NumberInput } from "./number-input/number-input.svelte";
 export type {
   NumberInputChangeDetail,
@@ -110,6 +154,20 @@ export type {
   PasswordInputProps,
   PasswordInputRevealDetail,
 } from "./password-input/types.js";
+export { default as Popover } from "./popover/popover.svelte";
+export type {
+  PopoverChangeDetail,
+  PopoverClasses,
+  PopoverCloseReason,
+  PopoverContentArgs,
+  PopoverProps,
+} from "./popover/types.js";
+export { anchorTo, type AnchorToOptions } from "./positioning/anchor-to.js";
+export {
+  computeAnchorPosition,
+  type AnchorPositionOptions,
+  type AnchorRect,
+} from "./positioning/compute.js";
 export { default as Progress } from "./progress/progress.svelte";
 export type {
   ProgressClasses,
@@ -214,4 +272,15 @@ export type {
   Tone,
 } from "./types.js";
 export type { VisuallyHiddenProps } from "./visually-hidden/types.js";
+export { default as Tooltip } from "./tooltip/tooltip.svelte";
+export { tooltip } from "./tooltip/tooltip.js";
+export type {
+  TooltipChangeDetail,
+  TooltipCloseReason,
+  TooltipOptions,
+  TooltipProps,
+  TooltipRelation,
+} from "./tooltip/types.js";
 export { default as VisuallyHidden } from "./visually-hidden/visually-hidden.svelte";
+export { default as Truncate } from "./truncate/truncate.svelte";
+export type { TruncateProps } from "./truncate/types.js";

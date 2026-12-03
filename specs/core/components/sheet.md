@@ -1,6 +1,6 @@
 # Sheet
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: new
 
 ## Purpose
 
@@ -31,7 +31,7 @@ Use something else when:
 | Part        | `data-ui`           | Element        | Notes                                                     |
 | ----------- | ------------------- | -------------- | --------------------------------------------------------- |
 | Trigger     | —                   | the consumer's | Rendered by the `trigger` snippet. Not wrapped.           |
-| Surface     | `sheet`             | `<dialog>`     | The root and target element. Lives in the top layer.      |
+| Surface     | `sheet`             | `<div>`        | The root and target element. Lives in the top layer.      |
 | Backdrop    | `sheet.backdrop`    | —              | Covers the page behind.                                   |
 | Handle      | `sheet.handle`      | `<div>`        | The drag handle at the top edge.                          |
 | Header      | `sheet.header`      | `<div>`        | Holds title, description and close. Does not scroll.      |
@@ -117,7 +117,10 @@ This is the contract shared with every popup's sheet presentation.
   its content, up to `--ui-sheet-max-height`.
 - **Regions.** The handle and header stay at the top and the footer at the
   bottom. The body scrolls between them. Popups add their own fixed
-  regions (a search field under the header) the same way.
+  regions (a search field under the header) the same way. An edge of the
+  body that has more beyond it fades, and a gap stays clear between the
+  body and the header and footer (`--ui-modal-gap`), as in a
+  [`Drawer`](drawer.md#layout).
 - **Heading.** The `title` (for a form control's popup, the field's
   `label`) is shown as the sheet's heading, with the close button beside
   it.
@@ -135,14 +138,18 @@ This is the contract shared with every popup's sheet presentation.
   does not grow.
 - **Scrolling.** The body scrolls on its own and does not scroll the page
   or pull the browser's refresh gesture.
-- **Safe areas.** The bottom of the sheet (the footer, or the body's end)
-  is padded for the home indicator; the sides for notches in landscape.
-- **On-screen keyboard.** The sheet stays above the keyboard, shrinks if
-  it has to, and keeps the focused field visible. The keyboard resizes
-  only the visual viewport, which CSS units do not follow, so the sheet's
-  position and maximum height are taken from
-  `--ui-visual-viewport-height`, which the layers and positioning engines
-  publish from script.
+- **Safe areas.** The bottom of the sheet (the footer, or the body's end) is
+  padded for the home indicator; the sides for notches in landscape. Below its
+  edge the sheet goes on in its own color, by `--ui-modal-overhang`: a browser
+  that draws the page under its toolbar and around its keyboard has the sheet
+  there, and not the page. That part is paint only and is not part of the
+  sheet's size.
+- **On-screen keyboard.** The sheet stays above the keyboard, shrinks if it
+  has to, and keeps the focused field visible. The keyboard resizes only the
+  visual viewport, which CSS units and fixed positioning do not follow, and
+  the browser may pan it. The sheet's place and maximum height are taken from
+  `--ui-visual-viewport-top` and `--ui-visual-viewport-height`, which the
+  [layers engine](../engines/layers.md#modal-behavior) publishes.
 - **Rows** inside (options, menu items) are at least `--ui-hit-target`
   tall.
 - **A popup opened from inside a sheet** is itself a sheet on a compact
@@ -218,12 +225,9 @@ Nothing of a closed sheet is rendered except its trigger. A sheet whose
 ## Accessibility
 
 - Follows the ARIA dialog (modal) pattern.
-- The surface is a `<dialog>` element with `aria-modal="true"`. Whether
-  its modality is the browser's own (opened as a modal dialog) or built by
-  the layers engine (top layer plus an inert page) is decided in phase 3,
-  together with the mechanism that keeps toasts and announcements usable
-  over a modal ([layers](../engines/layers.md#the-top-layer)). The
-  behavior described here holds either way.
+- The surface is a `<div>` with `role="dialog"` and `aria-modal="true"`.
+  Its modality is the layers engine's: the top layer plus an inert page
+  ([layers](../engines/layers.md#modal-behavior)).
 - Named by its `title`, or by `aria-label` / `aria-labelledby`.
   Development warning when it has no name.
 - `description` is linked with `aria-describedby`.
@@ -261,7 +265,12 @@ restyles every bottom sheet in a project.
 
 **Tokens**: `--ui-sheet-max-height` (a
 [global token](../foundations/tokens.md#space-and-size)), and the component
-token `--ui-sheet-max-width`.
+tokens `--ui-sheet-max-width`, `--ui-modal-overhang` (a viewport's
+height; shared with `Drawer`) and `--ui-modal-gap` (shared with `Dialog`
+and `Drawer`).
+
+**Attributes on the body**: `data-shadows`, and `data-overflow-top` and
+`data-overflow-bottom` while that edge has more beyond it.
 
 ## Configuration
 
@@ -321,40 +330,76 @@ token `--ui-sheet-max-width`.
   sometimes something else would duplicate it (see SH2).
 - **No keyboard raised on open** unless asked for
   ([focus scope](../engines/focus-scope.md#initial-focus)).
+- **The surface is a `<div>` with the dialog role**, as every modal of the
+  library is: a `<dialog>` shown as a popover is focused by the browser's own
+  rules, after the library's. (Correction made while building, D30.)
+- **The header is the one `Dialog` and `Drawer` have**, with the handle above
+  it. The handle and the header are what a mouse drags the sheet by.
+- **A text field that would be first leaves focus on the sheet itself**, also
+  when another control follows it: starting on a later control would skip what
+  comes before it.
+- **The sheet stands on the bottom edge of the visual viewport**, and its
+  height is capped by that viewport less the top safe area as well as by
+  `--ui-sheet-max-height`.
+- **The sheet goes on below its edge, as paint.** An iPhone draws the page
+  under its toolbar and around its keyboard; a sheet that ended at the
+  keyboard's top left a strip of the page between the two. The part below is a
+  pseudo-element, so the sheet's own box, its size and its swipe distance are
+  what they were.
+- **Nothing of the sheet is clipped.** A popover scrolls by the browser's own
+  styles and would scroll down to the part below, so its overflow is said:
+  visible. Clipping one way only does not do, because WebKit then clips both
+  ways at the rounded corners.
+- **It moves to its place above the keyboard with its transition**, since a
+  browser reports the keyboard only when it is up.
+- **It rides the keyboard by standing on it.** It is placed and sized by the
+  visual viewport, where a dialog keeps its size and gets a smaller room. The
+  [layers engine](../engines/layers.md#modal-behavior) has both.
 
 ## Acceptance checklist
 
-- [ ] Opens from the trigger and from `bind:open`; a function binding can
+- [x] Opens from the trigger and from `bind:open`; a function binding can
       refuse a close.
-- [ ] `Escape`, backdrop press, close button, handle tap and swipe each
+- [x] `Escape`, backdrop press, close button, handle tap and swipe each
       close it with the right reason; `closeOnEscape` and
       `closeOnOutsidePress` work.
-- [ ] `onopenchange` does not fire for changes made through the prop.
-- [ ] Height follows the content up to the maximum; header and footer stay
+- [x] `onopenchange` does not fire for changes made through the prop.
+- [x] Height follows the content up to the maximum; header and footer stay
       fixed while the body scrolls.
-- [ ] Swipe: follows the finger, closes past the threshold, settles back
+- [x] Swipe: follows the finger, closes past the threshold, settles back
       otherwise and when refused; starts from the body only when it is at
       its top; the backdrop fades with it.
 - [ ] Scrolling the body never scrolls the page or triggers
       pull-to-refresh.
+      The body contains its overscroll and the page is locked, which is tested.
+      The pull to refresh itself is a phone's.
 - [ ] Safe areas are padded on a device with a home indicator.
+      Not measurable in the test browsers.
+      The part below the edge is tested: its size, its color, and that the sheet
+      is no taller for it.
 - [ ] With the on-screen keyboard open, the sheet stays above it and the
-      focused field is visible.
-- [ ] The close button follows the heading in reading and tab order and
+      focused field is visible. Tested against a faked visual viewport,
+      resized and panned, in the three engines. A real keyboard is looked at
+      by hand, on `/keyboard` in the playground.
+- [x] The close button follows the heading in reading and tab order and
       never takes initial focus while something else can.
-- [ ] A sheet whose first focusable element is a text input opens with
+- [x] A sheet whose first focusable element is a text input opens with
       focus on its surface, not on a later control.
-- [ ] Initial focus skips text inputs unless `autofocus` or
+- [x] Initial focus skips text inputs unless `autofocus` or
       `initialFocus` says otherwise; focus cycles and returns on close.
 - [ ] A `Select` inside a sheet opens as a second sheet above it on a
       compact viewport, and `Escape` closes only that one.
-- [ ] On a wide viewport it is centered at its maximum width.
-- [ ] The surface, behavior and look are identical to a `Popover` with
+      `Select` is phase 4.
+- [x] On a wide viewport it is centered at its maximum width.
+- [x] The surface, behavior and look are identical to a `Popover` with
       `presentation="sheet"`.
-- [ ] Named by `title` or `aria-label`; development warning without.
-- [ ] Renders nothing but the trigger on the server; hydrates without
+- [x] Named by `title` or `aria-label`; development warning without.
+- [x] Renders nothing but the trigger on the server; hydrates without
       warnings.
-- [ ] No sliding with reduced motion; dragging still works.
+- [x] No sliding with reduced motion; dragging still works.
+
+- [x] The body fades at an edge with more beyond it, with a gap to the
+      header and the footer, in a popup's sheet as well.
 
 ## Open questions
 

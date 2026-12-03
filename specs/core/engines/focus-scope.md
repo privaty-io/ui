@@ -1,6 +1,6 @@
 # Focus scope engine
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: new
 
 Internal. Where focus goes when a layer opens, where it may go while the
 layer is open, and where it returns when the layer closes. It implements
@@ -27,6 +27,7 @@ Exceptions, each stated in the component's spec:
 | A submenu inside a sheet-presented `Menu`        | Entering it focuses its first item. The back control returns focus to the row it was opened from.                                                                                                       |
 | `Tooltip`                                        | Never moves.                                                                                                                                                                                            |
 | `Toast`                                          | Never moves.                                                                                                                                                                                            |
+| `Drawer`, where the pointer is a finger          | The drawer itself when a text field would be first, as in a sheet. With a mouse, the field.                                                                                                             |
 | `ConfirmDialog`                                  | The least destructive action.                                                                                                                                                                           |
 | Date pickers                                     | The selected day in the grid, else today, else the first enabled day. Pickers open from their button or a key, never from focusing the field.                                                           |
 | `TimePicker`                                     | The selected time in its list, else the nearest one.                                                                                                                                                    |
@@ -39,7 +40,9 @@ Exceptions, each stated in the component's spec:
   unless the component exists to type in (a searchable list), so opening a
   sheet does not raise the on-screen keyboard by surprise. When the first
   focusable element is such a text input, the sheet's surface takes focus
-  instead, so reading starts at the heading and the fields follow.
+  instead, so reading starts at the heading and the fields follow. A
+  [`Drawer`](../components/drawer.md#small-screens-and-touch) does the same
+  where the pointer is a finger.
 - A surface's own close button is never the initial focus while anything
   else inside can take it.
 
@@ -114,25 +117,46 @@ layer opened (normally the trigger), with these rules:
   the user clicked into another field is the most common overlay
   annoyance.
 - **No keyboard raised by a sheet opening** unless typing is the point.
+- **The engine traps focus itself.** With no native modal dialog underneath,
+  `Tab` is handled on the window for the topmost modal: it cycles through the
+  surface's tab stops and comes back inside from nowhere. Focus that was on an
+  element which has left the page goes to the surface.
+- **The press that closes a layer is over before focus goes back.** A press on
+  a backdrop takes focus away from everything when it ends, in Chromium and
+  Firefox, and would undo a return made at its start.
+- **The focus ring follows the last input.** Focus the engine moves is given a
+  visible ring after a key and none after a press, in all three engines, by
+  `focusVisible` where `focus()` takes it and by the browser's own rule
+  elsewhere.
 
 ## Acceptance checklist
 
 - [ ] Initial focus follows the four-step order and every listed
       exception.
-- [ ] Modal: `Tab` cycles; focus cannot reach the page by keyboard,
+      The four steps, the close button rule and `ConfirmDialog` are tested. The
+      other exceptions belong to components of later phases.
+- [x] Modal: `Tab` cycles; focus cannot reach the page by keyboard,
       pointer or assistive technology.
-- [ ] Popup: tabbing past either end leaves in page order and closes it.
-- [ ] Removing the focused element inside a layer keeps focus in the
+      By `inert` on the page; no screen reader was run.
+- [x] Popup: tabbing past either end leaves in page order and closes it.
+      Past the last element it leaves and closes. Before the first it goes back
+      to the trigger, and the popup stays open: focus is still on what opened
+      it.
+- [x] Removing the focused element inside a layer keeps focus in the
       layer.
-- [ ] Focus returns to the trigger on `Escape`, close button and choosing
+- [x] Focus returns to the trigger on `Escape`, close button and choosing
       an item.
-- [ ] Focus is not pulled back after a press on another control or after
+      Choosing is tested with `ConfirmDialog`'s confirm action; menus come in
+      phase 4.
+- [x] Focus is not pulled back after a press on another control or after
       tabbing away.
-- [ ] A removed trigger falls back as specified.
-- [ ] The focus ring appears after keyboard-caused moves only.
-- [ ] Opening a non-searchable sheet does not raise the on-screen
+- [x] A removed trigger falls back as specified.
+- [x] The focus ring appears after keyboard-caused moves only.
+- [x] Opening a non-searchable sheet does not raise the on-screen
       keyboard.
-- [ ] Nested layers restore focus level by level.
+      By the rule that focus does not start in a text field there. No test
+      browser has an on-screen keyboard to show it.
+- [x] Nested layers restore focus level by level.
 
 ## Open questions
 

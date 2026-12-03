@@ -110,19 +110,19 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 
 ### Engines
 
-| Name         | What it does                                                                                                    | In v0                                          | Tier | Phase | Spec                                |
-| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---- | ----- | ----------------------------------- |
-| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Built](engines/field.md)           |
-| Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)                                      | New                                            | 1.0  | 2     | [Approved](engines/formatting.md)   |
-| Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                                                 | Exists                                         | 1.0  | 3     | [Approved](engines/positioning.md)  |
-| Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page                                 | New; v0 leans on native behavior per component | 1.0  | 3     | [Approved](engines/layers.md)       |
-| Focus scope  | Initial focus, focus trap, returning focus                                                                      | New                                            | 1.0  | 3     | [Approved](engines/focus-scope.md)  |
-| Presence     | Enter and exit transitions, reduced motion                                                                      | New                                            | 1.0  | 3     | [Approved](engines/presence.md)     |
-| Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public)                   | New                                            | 1.0  | 3     | [Approved](engines/presentation.md) |
-| Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)     |
-| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Approved](engines/collection.md)   |
-| Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Approved](engines/calendar.md)     |
-| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md)    |
+| Name         | What it does                                                                                                    | In v0                                          | Tier | Phase | Spec                              |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---- | ----- | --------------------------------- |
+| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Built](engines/field.md)         |
+| Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)                                      | New                                            | 1.0  | 2     | [Approved](engines/formatting.md) |
+| Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                                                 | Exists                                         | 1.0  | 3     | [Built](engines/positioning.md)   |
+| Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page                                 | New; v0 leans on native behavior per component | 1.0  | 3     | [Built](engines/layers.md)        |
+| Focus scope  | Initial focus, focus trap, returning focus                                                                      | New                                            | 1.0  | 3     | [Built](engines/focus-scope.md)   |
+| Presence     | Enter and exit transitions, reduced motion                                                                      | New                                            | 1.0  | 3     | [Built](engines/presence.md)      |
+| Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public)                   | New                                            | 1.0  | 3     | [Built](engines/presentation.md)  |
+| Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)   |
+| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Approved](engines/collection.md) |
+| Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Approved](engines/calendar.md)   |
+| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md)  |
 
 ### Surfaces and structure
 
@@ -206,28 +206,28 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 
 | Name            | What it is                                                                 | In v0   | Tier  | Phase | Spec                                     |
 | --------------- | -------------------------------------------------------------------------- | ------- | ----- | ----- | ---------------------------------------- |
-| `Popover`       | An interactive panel anchored to a trigger                                 | Exists  | 1.0   | 3     | [Approved](components/popover.md)        |
-| `Tooltip`       | A short hint on hover or focus; also a `tooltip` attachment for plain text | Exists  | 1.0   | 3     | [Approved](components/tooltip.md)        |
-| `Dialog`        | A modal surface in the center of the screen                                | `Modal` | 1.0   | 3     | [Approved](components/dialog.md)         |
-| `ConfirmDialog` | Asks before a consequential action                                         | New     | 1.0   | 3     | [Approved](components/confirm-dialog.md) |
-| `Drawer`        | A panel that slides in from an edge                                        | New     | 1.0   | 3     | [Approved](components/drawer.md)         |
-| `Sheet`         | A bottom sheet; also how every popup presents on a compact viewport        | New     | 1.0   | 3     | [Approved](components/sheet.md)          |
+| `Popover`       | An interactive panel anchored to a trigger                                 | Exists  | 1.0   | 3     | [Built](components/popover.md)           |
+| `Tooltip`       | A short hint on hover or focus; also a `tooltip` attachment for plain text | Exists  | 1.0   | 3     | [Built](components/tooltip.md)           |
+| `Dialog`        | A modal surface in the center of the screen                                | `Modal` | 1.0   | 3     | [Built](components/dialog.md)            |
+| `ConfirmDialog` | Asks before a consequential action                                         | New     | 1.0   | 3     | [Built](components/confirm-dialog.md)    |
+| `Drawer`        | A panel that slides in from an edge                                        | New     | 1.0   | 3     | [Built](components/drawer.md)            |
+| `Sheet`         | A bottom sheet; also how every popup presents on a compact viewport        | New     | 1.0   | 3     | [Built](components/sheet.md)             |
 | `Toast`         | Brief notifications: a `Toaster` region and a `toast()` function           | New     | 1.0   | 6     | [Approved](components/toast.md)          |
 | `HoverCard`     | A rich preview on hover, with a tap equivalent                             | New     | Later | 6     | [Outline](components/later.md#hovercard) |
 
 ### Feedback
 
-| Name             | What it is                                                                        | In v0                      | Tier | Phase | Spec                                      |
-| ---------------- | --------------------------------------------------------------------------------- | -------------------------- | ---- | ----- | ----------------------------------------- |
-| `Spinner`        | Something is in progress                                                          | Exists                     | 1.0  | 1     | [Built](components/spinner.md)            |
-| `Skeleton`       | A placeholder shaped like the content that is loading                             | Exists                     | 1.0  | 1     | [Built](components/skeleton.md)           |
-| `Badge`          | A small status label                                                              | Exists                     | 1.0  | 1     | [Built](components/badge.md)              |
-| `Alert`          | An inline message with a tone, title and optional actions                         | New                        | 1.0  | 1     | [Built](components/alert.md)              |
-| `EmptyState`     | What to show when there is nothing to show                                        | New; tables have their own | 1.0  | 1     | [Built](components/empty-state.md)        |
-| `Progress`       | A progress bar, measured or indeterminate                                         | New                        | 1.0  | 1     | [Built](components/progress.md)           |
-| `LoadingOverlay` | A veil over a region while it reloads                                             | The tables' loading veil   | 1.0  | 3     | [Approved](components/loading-overlay.md) |
-| `ProgressCircle` | A circular progress indicator. Not a component: it is `Progress variant="circle"` | New                        | —    | —     | [`Progress`](components/progress.md)      |
-| `StatusDot`      | A colored dot with a label. Not a component: it is `Badge variant="dot"`          | New                        | —    | —     | [`Badge`](components/badge.md)            |
+| Name             | What it is                                                                        | In v0                      | Tier | Phase | Spec                                   |
+| ---------------- | --------------------------------------------------------------------------------- | -------------------------- | ---- | ----- | -------------------------------------- |
+| `Spinner`        | Something is in progress                                                          | Exists                     | 1.0  | 1     | [Built](components/spinner.md)         |
+| `Skeleton`       | A placeholder shaped like the content that is loading                             | Exists                     | 1.0  | 1     | [Built](components/skeleton.md)        |
+| `Badge`          | A small status label                                                              | Exists                     | 1.0  | 1     | [Built](components/badge.md)           |
+| `Alert`          | An inline message with a tone, title and optional actions                         | New                        | 1.0  | 1     | [Built](components/alert.md)           |
+| `EmptyState`     | What to show when there is nothing to show                                        | New; tables have their own | 1.0  | 1     | [Built](components/empty-state.md)     |
+| `Progress`       | A progress bar, measured or indeterminate                                         | New                        | 1.0  | 1     | [Built](components/progress.md)        |
+| `LoadingOverlay` | A veil over a region while it reloads                                             | The tables' loading veil   | 1.0  | 3     | [Built](components/loading-overlay.md) |
+| `ProgressCircle` | A circular progress indicator. Not a component: it is `Progress variant="circle"` | New                        | —    | —     | [`Progress`](components/progress.md)   |
+| `StatusDot`      | A colored dot with a label. Not a component: it is `Badge variant="dot"`          | New                        | —    | —     | [`Badge`](components/badge.md)         |
 
 ### Display
 
@@ -238,7 +238,7 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 | `Avatar`          | A person or entity, as image or initials         | New                   | 1.x   | 6     | [Approved](components/avatar.md)           |
 | `DescriptionList` | Label and value pairs                            | New                   | 1.x   | 6     | [Approved](components/description-list.md) |
 | `Tree`            | A hierarchy that expands and selects             | New                   | 1.x   | 6     | [Approved](components/tree.md)             |
-| `Truncate`        | Clips text and offers the full text in a tooltip | Tables do this inline | 1.0   | 3     | [Approved](components/truncate.md)         |
+| `Truncate`        | Clips text and offers the full text in a tooltip | Tables do this inline | 1.0   | 3     | [Built](components/truncate.md)            |
 | `Highlight`       | Marks the matching part of a text                | New                   | 1.x   | 6     | [Approved](components/highlight.md)        |
 | `Stat`            | A headline number with a label                   | New                   | Later | 6     | [Outline](components/later.md#stat)        |
 | `CodeBlock`       | Preformatted code with a copy action             | New                   | Later | 6     | [Outline](components/later.md#codeblock)   |

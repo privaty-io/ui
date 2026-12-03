@@ -99,9 +99,7 @@ None. Focus it through `ref`.
   current state.
 - **Icon-only form**: square, named by `label`, with the tooltip behavior
   of `IconButton` (hover and keyboard focus, not on touch, not while
-  disabled). The component is built in phase 1; like `IconButton`, it shows
-  the tooltip from phase 3, when [`Tooltip`](./tooltip.md) exists. Until
-  then the label is the accessible name only.
+  disabled).
 - **Touch.** Hit area of at least 44 by 44 px on coarse pointers at every
   size.
 - **Small screens.** No special behavior.
@@ -220,9 +218,8 @@ Corrections made while building (D30):
       pressed button in the system's highlight colors: read from computed
       styles with the mode emulated in Chromium.)
 - [x] The width is the same in both states.
-- [ ] Icon-only form: square, `aria-label` from `label`, tooltip as
-      `IconButton`; a missing `label` warns in development. (Square, named
-      by `label`, and the warning. The tooltip is phase 3.)
+- [x] Icon-only form: square, `aria-label` from `label`, tooltip as
+      `IconButton`; a missing `label` warns in development.
 - [x] `disabled` and `loading` behave as on `Button` and keep showing the
       state.
 - [ ] Inside a `ButtonGroup`: joins, and takes the group's `variant` and

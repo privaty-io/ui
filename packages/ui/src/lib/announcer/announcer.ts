@@ -1,3 +1,4 @@
+import { exemptAttribute } from "../layers/modality.js";
 import { BROWSER } from "esm-env";
 
 // The live regions behind every "announced" statement. A region is only reliable when it is in
@@ -32,6 +33,8 @@ let settled = false;
 function createRegion(politeness: Politeness): HTMLElement {
   const region = document.createElement("div");
   region.dataset.ui = `announcer.${politeness}`;
+  // What is said has to be heard over a modal as well.
+  region.setAttribute(exemptAttribute, "");
   region.setAttribute("role", politeness === "assertive" ? "alert" : "status");
   region.setAttribute("aria-live", politeness);
   // Each message is an element of its own, and only the one added is read.

@@ -35,6 +35,7 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
       ["/tag", "Tag"],
       ["/kbd", "Kbd"],
       ["/empty-state", "EmptyState"],
+      ["/truncate", "Truncate"],
     ],
   },
   {
@@ -54,12 +55,29 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
     ],
   },
   {
+    group: "Overlays",
+    items: [
+      ["/popover", "Popover"],
+      ["/tooltip", "Tooltip"],
+      ["/dialog", "Dialog"],
+      ["/confirm-dialog", "ConfirmDialog"],
+      ["/drawer", "Drawer"],
+      ["/sheet", "Sheet"],
+    ],
+  },
+  {
     group: "Feedback",
     items: [
       ["/spinner", "Spinner"],
       ["/skeleton", "Skeleton"],
       ["/progress", "Progress"],
       ["/alert", "Alert"],
+      ["/loading-overlay", "LoadingOverlay"],
     ],
+  },
+  {
+    // Not components: pages for what can only be looked at on a device.
+    group: "Checks",
+    items: [["/keyboard", "On-screen keyboard"]],
   },
 ];

@@ -1,6 +1,6 @@
 # LoadingOverlay
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: the tables' loading veil,
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: the tables' loading veil,
 moved to core
 
 ## Purpose
@@ -95,8 +95,10 @@ None.
   a `Menu`) whose trigger is in the content is closed when loading starts:
   left open it would be inert but still painted, because a top-layer
   element keeps its place in the DOM. A modal (`Dialog`, `Drawer`,
-  `Sheet`) opened from inside stays open and usable; a modal dialog is not
-  made inert by an inert ancestor.
+  `Sheet`) opened from inside stays open and usable: the region gives up
+  its own inertness while the topmost modal stands inside it, and that
+  modal makes everything around itself inert, the rest of the region
+  included.
 - **Motion.** The veil fades with `--ui-duration-normal`. With reduced
   motion it appears and disappears at once.
 - **Server rendering.** A region rendered with `loading` already true is
@@ -118,7 +120,8 @@ None of its own. While loading, `Tab` skips the region's content.
   shorter than the spinner delay announces nothing. The status part holds
   the same text for as long as loading lasts; it is plain text with no
   live-region role.
-- When loading ends, `doneLabel` is announced the same way if it is given.
+- When a load that showed its veil ends, `doneLabel` is announced the same
+  way if it is given.
   Without it nothing is announced: the new content speaks for itself, but
   a user whose focus was elsewhere then gets no cue, which is what the
   prop is for.
@@ -145,9 +148,11 @@ applied to a region.
 ## Styling hooks
 
 **Attributes on the root**: `data-ui="loading-overlay"`, `data-loading`
-(from the moment loading starts). On the content part: `aria-busy` while
-loading. On the veil: `data-state`
-(`open` / `closed`), per the [presence engine](../engines/presence.md).
+(from the moment loading starts), `data-veiled` (from the moment the veil
+shows). On the content part: `aria-busy` while loading. On the veil:
+`data-state` (`open` / `closed`), per the
+[presence engine](../engines/presence.md), and `data-late` on one that came
+after the page did, which is the one that fades in.
 
 **Recipe** (`recipes.loadingOverlay`):
 
@@ -215,30 +220,55 @@ while loading; default `0.5`).
 - **`size` is the spinner's and defaults to `lg`**, not to density: the
   spinner stands alone in the middle of a region, not in a row of
   controls.
+- **The delay is a timer, not a transition delay.** The announcement has to
+  wait for the same moment as the veil, so one timer shows the veil, dims the
+  content (`data-veiled`) and announces. (Correction made while building, D30:
+  the recipe has no delay of its own.)
+- **A load that is over before the delay says nothing at its end either**,
+  `doneLabel` or not. Nothing was said to have started.
+- **A modal inside stays usable because the region steps back for it.** The
+  spec assumed a modal dialog is not made inert by an inert ancestor. That
+  holds for the browser's own modal dialogs; the library's modals are its own,
+  so the layers engine lifts the region's inertness while the topmost modal
+  stands inside it. (D30)
+- **The spinner is moved by script** to the middle of what the viewport and
+  every clipping ancestor leave of the region, on scroll and on resize, while
+  the veil shows. Before script, and where nothing of the region can be seen,
+  it is in the middle of the region.
+- **The root takes `tabindex="-1"` only while focus waits on it**, and gives
+  it up when focus moves on. Not loading, it is a plain wrapper. Focus that is
+  inside a modal opened from the region stays there.
+- **The veil has no color of its own.** The content is dimmed by its opacity,
+  and the veil carries the spinner. While it loads the content is its own
+  stacking context, so nothing in it is painted over the veil.
+- **One veil: an inner overlay shows none while one around it loads**, and
+  shows its own again if it is still loading when the outer one has finished.
 
 ## Acceptance checklist
 
-- [ ] Not loading: no visual or layout difference from the bare content.
-- [ ] Loading: content cannot be pressed, focused or reached by a screen
+- [x] Not loading: no visual or layout difference from the bare content.
+- [x] Loading: content cannot be pressed, focused or reached by a screen
       reader, from the first frame.
-- [ ] Veil, dimming and spinner appear only after `--ui-delay-spinner`; a
+- [x] Veil, dimming and spinner appear only after `--ui-delay-spinner`; a
       shorter load shows nothing.
-- [ ] Content keeps its scroll position, state and size through a load.
-- [ ] The spinner is centered in the visible part of a region taller than
+- [x] Content keeps its scroll position, state and size through a load.
+- [x] The spinner is centered in the visible part of a region taller than
       the viewport.
-- [ ] Focus inside the region moves to the root when loading starts and
+- [x] Focus inside the region moves to the root when loading starts and
       returns when it ends; a removed element leaves focus on the root.
-- [ ] `aria-busy` is set on the content part only; the label is announced
+- [x] `aria-busy` is set on the content part only; the label is announced
       once per load through the announcer, and not for a load shorter than
       the spinner delay; the end is announced only with `doneLabel`.
 - [ ] A named root is a `group` and is announced when focus is parked on
       it.
-- [ ] Controls inside are still submitted with their form.
-- [ ] Nested overlays show one veil.
-- [ ] A popup whose trigger is inside closes when loading starts; a modal
+      It is a `group` with its name, which is tested. What a screen reader says
+      of it is not verified here.
+- [x] Controls inside are still submitted with their form.
+- [x] Nested overlays show one veil.
+- [x] A popup whose trigger is inside closes when loading starts; a modal
       opened from inside stays usable.
-- [ ] Reduced motion: no fade.
-- [ ] Server-rendered with `loading`: inert with the veil shown; hydrates
+- [x] Reduced motion: no fade.
+- [x] Server-rendered with `loading`: inert with the veil shown; hydrates
       without warnings.
 
 ## Open questions

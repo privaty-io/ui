@@ -1,6 +1,6 @@
 # ConfirmDialog
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 3 · v0: new
 
 ## Purpose
 
@@ -25,21 +25,21 @@ Use something else when:
 The surface is a `Dialog` and keeps `Dialog`'s part names for everything
 they share.
 
-| Part         | `data-ui`                     | Element                          | Notes                                                                  |
-| ------------ | ----------------------------- | -------------------------------- | ---------------------------------------------------------------------- |
-| Trigger      | —                             | the consumer's                   | Rendered by the `trigger` snippet. Not wrapped.                        |
-| Surface      | `confirm-dialog`              | `<dialog>`                       | The root and target element.                                           |
-| Backdrop     | `dialog.backdrop`             | —                                |                                                                        |
-| Header       | `dialog.header`               | `<div>`                          |                                                                        |
-| Title        | `dialog.title`                | `<h2>`                           | The question.                                                          |
-| Description  | `dialog.description`          | `<p>`                            | Only when `description` is given.                                      |
-| Body         | `dialog.body`                 | `<div>`                          | Only when `children` or `confirmPhrase` is given.                      |
-| Phrase       | `confirm-dialog.phrase`       | `<div>`                          | Only with `confirmPhrase`. Last in the body; holds the next two parts. |
-| Phrase text  | `confirm-dialog.phrase-text`  | `<span>`                         | The phrase itself, as text that can be read, selected and copied.      |
-| Phrase field | `confirm-dialog.phrase-field` | a [`TextInput`](./text-input.md) | Where the phrase is typed. Its inner parts keep `TextInput`'s names.   |
-| Footer       | `dialog.footer`               | `<div>`                          | Holds the two actions.                                                 |
-| Cancel       | `confirm-dialog.cancel`       | `<button>`                       | A `Button`, `variant="secondary"`.                                     |
-| Confirm      | `confirm-dialog.confirm`      | `<button>`                       | A `Button`, `variant="primary"`, in the dialog's `tone`.               |
+| Part         | `data-ui`                    | Element                          | Notes                                                                                                               |
+| ------------ | ---------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Trigger      | —                            | the consumer's                   | Rendered by the `trigger` snippet. Not wrapped.                                                                     |
+| Surface      | `confirm-dialog`             | `<div>`                          | The root and target element.                                                                                        |
+| Backdrop     | `dialog.backdrop`            | —                                |                                                                                                                     |
+| Header       | `dialog.header`              | `<div>`                          |                                                                                                                     |
+| Title        | `dialog.title`               | `<h2>`                           | The question.                                                                                                       |
+| Description  | `dialog.description`         | `<p>`                            | Only when `description` is given.                                                                                   |
+| Body         | `dialog.body`                | `<div>`                          | Only when `children` or `confirmPhrase` is given.                                                                   |
+| Phrase       | `confirm-dialog.phrase`      | `<div>`                          | Only with `confirmPhrase`. Last in the body; holds the next two parts.                                              |
+| Phrase text  | `confirm-dialog.phrase-text` | `<span>`                         | The phrase itself, as text that can be read, selected and copied.                                                   |
+| Phrase field | `text-input`                 | a [`TextInput`](./text-input.md) | Where the phrase is typed. It keeps `TextInput`'s own names, root included; `classes.phraseField` reaches its root. |
+| Footer       | `dialog.footer`              | `<div>`                          | Holds the two actions.                                                                                              |
+| Cancel       | `confirm-dialog.cancel`      | `<button>`                       | A `Button`, `variant="secondary"`.                                                                                  |
+| Confirm      | `confirm-dialog.confirm`     | `<button>`                       | A `Button`, `variant="primary"`, in the dialog's `tone`.                                                            |
 
 There is no close button: the two actions are the ways out.
 
@@ -60,9 +60,9 @@ type ConfirmDialogCloseReason =
 
 ### Props
 
-Rest props go to the surface. The props type extends
-`HTMLDialogAttributes`; `open`, `oncancel` and `title` (the visible
-heading, not the HTML tooltip attribute) are redefined as below.
+Rest props go to the surface. The props type extends the attributes of a
+`<div>`; `oncancel` and `title` (the visible heading, not the HTML tooltip
+attribute) are redefined as below.
 
 | Prop                  | Type                                                                                                                              | Default                        | Notes                                                                                                                                                                     |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,7 +80,7 @@ heading, not the HTML tooltip attribute) are redefined as below.
 | `returnFocus`         | `boolean`                                                                                                                         | `true`                         | [Focus scope](../engines/focus-scope.md#returning-focus).                                                                                                                 |
 | `class`               | `ClassValue`                                                                                                                      | —                              | Surface.                                                                                                                                                                  |
 | `classes`             | parts: `backdrop`, `header`, `title`, `description`, `body`, `phrase`, `phraseText`, `phraseField`, `footer`, `cancel`, `confirm` | —                              |                                                                                                                                                                           |
-| `ref`                 | `HTMLDialogElement \| null`                                                                                                       | `null`                         | Bindable. `null` while closed.                                                                                                                                            |
+| `ref`                 | `HTMLDivElement \| null`                                                                                                          | `null`                         | Bindable. `null` while closed.                                                                                                                                            |
 
 Not available: `closeButton`, `initialFocus`, `keepMounted`, a `footer`
 snippet. A confirmation that needs them is a `Dialog`.
@@ -329,46 +329,64 @@ actions from `recipes.button`, and the phrase field from
 - **Close reasons reuse the shared set.** Cancel is `close-button` and
   confirm is `select` ("an item was chosen"). `onconfirm` and `oncancel`
   are the callbacks to act on; the reason is for logging.
-- **`oncancel` is redefined.** `<dialog>` has a native `cancel` event; this
-  callback replaces it, takes no arguments and also covers the cancel
-  action and the backdrop. It is fired by the component, not derived from
-  the native event: `Escape` is handled by the layers engine, as for
+- **`oncancel` is redefined.** The attribute types have an `oncancel` for
+  the native `cancel` event of a `<dialog>`; this callback replaces it,
+  takes no arguments and also covers the cancel action and the backdrop.
+  It is fired by the component, and no native event is behind it: `Escape` is handled by the layers engine, as for
   [`Dialog`](./dialog.md#opening-and-closing).
+- **The surface is a `<div>` with `role="alertdialog"`**, as
+  [`Dialog`](./dialog.md#decisions)'s is one with the dialog role.
+- **The phrase field keeps `TextInput`'s names.** There is no `confirm-
+  dialog.phrase-field` element: a selector reaches the field as the `text-
+  input` inside `confirm-dialog.phrase`, and the `phraseField` part of the
+  recipe and of `classes` styles its root.
+- **The parts shared with `Dialog` keep `Dialog`'s names** (`dialog.backdrop`,
+  `dialog.header`, `dialog.title`, `dialog.description`, `dialog.body`,
+  `dialog.footer`); the root and what only this component has are `confirm-
+  dialog…`.
+- **A rejection is not caught.** A promise from `onconfirm` that rejects ends
+  the busy state and leaves the dialog open, and the rejection goes on to the
+  page's own handling.
+- **The phrase is compared after Unicode normalization** as well as trimming,
+  so a phrase typed with composed characters matches one written with
+  combining ones.
 
 ## Acceptance checklist
 
-- [ ] Renders title, description, optional content and two actions with
+- [x] Renders title, description, optional content and two actions with
       the given or default labels.
-- [ ] Opens from the trigger and from `bind:open`.
-- [ ] Focus starts on cancel; `Tab` cycles; focus returns on close, with
+- [x] Opens from the trigger and from `bind:open`.
+- [x] Focus starts on cancel; `Tab` cycles; focus returns on close, with
       the fallback when the trigger is gone.
-- [ ] `confirmPhrase`: the phrase text and a labelled field are shown;
+- [x] `confirmPhrase`: the phrase text and a labelled field are shown;
       focus starts in the field; the field is empty on every opening.
-- [ ] `confirmPhrase`: the confirm action is `aria-disabled`, focusable
+- [x] `confirmPhrase`: the confirm action is `aria-disabled`, focusable
       and inert until the trimmed text equals the phrase exactly
       (case-sensitive); activating it before that does not call
       `onconfirm`.
-- [ ] `confirmPhrase`: `Enter` in the field does nothing before the match
+- [x] `confirmPhrase`: `Enter` in the field does nothing before the match
       and confirms after it; pasting the phrase works; no error or invalid
       state is shown while it does not match.
-- [ ] `confirmPhrase`: the field is read-only while confirming; an empty
+- [x] `confirmPhrase`: the field is read-only while confirming; an empty
       phrase behaves as if the prop were absent.
-- [ ] `onconfirm` returning nothing closes the dialog; returning or
+- [x] `onconfirm` returning nothing closes the dialog; returning or
       resolving `false` keeps it open.
-- [ ] A pending promise: confirm is loading, a second activation is
+- [x] A pending promise: confirm is loading, a second activation is
       ignored, cancel, `Escape` and backdrop do nothing; resolve closes;
       reject keeps it open and the rejection reaches the page.
-- [ ] While confirming, cancel is `aria-disabled` and still focusable.
-- [ ] `loading` behaves like a pending promise.
-- [ ] When the actions stack, they stack in DOM order (cancel, confirm).
-- [ ] Cancel, `Escape` and (when enabled) backdrop press call `oncancel`
+- [x] While confirming, cancel is `aria-disabled` and still focusable.
+- [x] `loading` behaves like a pending promise.
+- [x] When the actions stack, they stack in DOM order (cancel, confirm).
+- [x] Cancel, `Escape` and (when enabled) backdrop press call `oncancel`
       and report their reasons; confirm reports `select`.
-- [ ] Closing through the prop calls neither callback.
-- [ ] `tone="critical"` gives a critical primary confirm button.
-- [ ] `role="alertdialog"`, named and described; development warning for a
+- [x] Closing through the prop calls neither callback.
+- [x] `tone="critical"` gives a critical primary confirm button.
+- [x] `role="alertdialog"`, named and described; development warning for a
       critical dialog without a description.
-- [ ] Everything in `Dialog`'s checklist that concerns the modal layer
+- [x] Everything in `Dialog`'s checklist that concerns the modal layer
       holds.
+      It is the same frame and the same overlay controller as `Dialog`, whose
+      tests cover the layer.
 
 ## Open questions
 

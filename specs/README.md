@@ -23,7 +23,7 @@ component until its spec is approved.
 | 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                     |
 | 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                           |
 | 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                               |
-| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0, 1 and 2 built](#build-progress)         |
+| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0 to 3 built](#build-progress)             |
 
 ## Documents
 
@@ -186,18 +186,22 @@ What the review did not cover:
 One row per increment, newest last. The per-component state (`Approved` →
 `Built`) lives in each package's catalogue.
 
-| Phase | Increment                                                                                                                | State            |
-| ----- | ------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| 0     | Workspace: tooling, package skeletons, playground, test setup                                                            | Built 2026-12-02 |
-| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                             | Built 2026-12-02 |
-| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types             | Built 2026-12-02 |
-| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on            | Built 2026-12-02 |
-| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                                       | Built 2026-12-02 |
-| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                                 | Built 2026-12-02 |
-| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`                     | Built 2026-12-02 |
-| 2     | The field engine, as far as these need it; `Field`, `Fieldset`, `TextInput`                                              | Built 2026-12-02 |
-| 2     | The number half of the formatting engine; `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`                      | Built 2026-12-02 |
-| 2     | `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`; the option part of the collection engine; the field engine finished | Built 2026-12-02 |
+| Phase | Increment                                                                                                                                                                                               | State            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 0     | Workspace: tooling, package skeletons, playground, test setup                                                                                                                                           | Built 2026-12-02 |
+| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                                                                                                            | Built 2026-12-02 |
+| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types                                                                                            | Built 2026-12-02 |
+| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on                                                                                           | Built 2026-12-02 |
+| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                                                                                                                      | Built 2026-12-02 |
+| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                                                                                                                | Built 2026-12-02 |
+| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`                                                                                                    | Built 2026-12-02 |
+| 2     | The field engine, as far as these need it; `Field`, `Fieldset`, `TextInput`                                                                                                                             | Built 2026-12-02 |
+| 2     | The number half of the formatting engine; `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`                                                                                                     | Built 2026-12-02 |
+| 2     | `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`; the option part of the collection engine; the field engine finished                                                                                | Built 2026-12-02 |
+| 3     | The positioning, layers, focus scope and presence engines; `Popover`, `Tooltip`                                                                                                                         | Built 2026-12-03 |
+| 3     | The modal half of the layers engine; `Dialog`, `ConfirmDialog`, `Drawer`                                                                                                                                | Built 2026-12-03 |
+| 3     | The presentation engine and swipe to dismiss; `Sheet`, the sheet presentation of `Popover`, `LoadingOverlay`, `Truncate`; the way out of `Alert` and the tooltip of an icon-only `ToggleButton`         | Built 2026-12-03 |
+| 3     | Modals beside an on-screen keyboard: what is seen of the page (`visibleFrame`), a dialog that scrolls as a whole, the page held still under a finger, a body that fades at an edge with more beyond it. | Built 2026-12-03 |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -205,17 +209,21 @@ spec's Decisions, and for the theme file in
 rules for the repository are in `AGENTS.md` at its root.
 
 A built component can still have unticked items in its acceptance
-checklist. Each says why next to it: most wait for a later phase (tooltips,
-`ButtonGroup`, the exit transition of `Alert`), and the rest need a screen
-reader, a coarse pointer, the contrast themes of Windows, autofill or a
-phone's keyboard, which the test browsers do not have.
+checklist. Each says why next to it: most wait for a later phase
+(`ButtonGroup`, `Select`, `Toaster`), and the rest need a screen reader, a
+coarse pointer, a real finger outside Chromium, the contrast themes of
+Windows, autofill, or a phone's keyboard and safe areas, which the test
+browsers do not have.
 
-Two engines are built in parts. The formatting engine stays `Approved`:
+Three engines are built in parts. The formatting engine stays `Approved`:
 its numbers are built and public; its dates, times and segments take the
 calendar engine's values and are built with it in phase 5. The collection
 engine stays `Approved` too: its option types, `toOptions`, normalization
 and movement over enabled items are built, for the two groups of phase 2,
-and the rest is phase 4.
+and the rest is phase 4. The gestures engine is the third: swipe to
+dismiss is built, for `Sheet`, `Drawer` and the sheet presentation of the
+popups; dragging a value comes with `Slider` and `SplitPane`, and the long
+press with `ContextMenu`.
 
 Not decided yet: how a sibling package reaches the recipe mechanism
 (`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`

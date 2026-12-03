@@ -119,6 +119,49 @@ and is added to the rows of the packages below it.
 - In a component's markup, what a consumer may replace (`data-ui`, a default
   `target`) is written before `{...rest}`, and the component's own role and
   state attributes after it.
+- A layer (a popover, a dialog, the bubble of a tooltip) is an element with
+  `popover="manual"` that `Overlay` in `layers/overlay.svelte.ts` opens,
+  stacks, dismisses and gives focus. A modal is drawn by `ModalFrame`, with
+  the header all modals share; a new one is a recipe, a props type and a few
+  lines around the frame, as `Sheet` is. Its surface is a `<div
+  role="dialog">`, never a `<dialog>`: a browser focuses a `<dialog>` by rules
+  of its own, after the library's.
+- An option of `Overlay` that reads the overlay it is given to needs the
+  annotation `const overlay: Overlay = new Overlay(…)`. Without it the type
+  refers to itself.
+- What comes and goes with a transition is rendered while `Presence` says
+  `present`, with `data-state` from it. Presence is false on a server, so what
+  a server may render open is rendered by its own condition as well: `{#if
+  open || presence.present}`.
+- A height collapses from a length, never from `auto`. The measured height is
+  written as a custom property in an `$effect.pre`, a layout value is read to
+  make it the starting point, and the recipe takes it to zero. `Alert` does.
+- Whether the viewport is compact or the pointer coarse is asked of
+  `presentation/viewport.svelte.ts`. Markup that has to be right at first
+  paint uses the `max-ui-compact:` variant instead.
+- A part of the page that stops taking input is held with `holdRegion` from
+  `layers/modality.ts`, not with `inert` alone. A modal the library opened
+  from inside it would be inert with it.
+- A listener a component adds beside one the consumer may pass (`onclick`) is
+  added in an attachment, with `on` from `svelte/events`. An `onclick` written
+  after `{...rest}` replaces the consumer's.
+- An effect or an attachment that only sometimes returns a cleanup says so in
+  its type: `(): (() => void) | undefined`. A variable named `props` in a
+  component's script shadows `$props`.
+- What can be seen of the page is asked of `visibleFrame` in
+  `presentation/visible-frame.ts`, never of `visualViewport.offsetTop`
+  directly. WebKit counts `getBoundingClientRect` from the visual viewport
+  once the page is panned or pinched, and the `left` and `top` of a fixed
+  element from the layout viewport; the others count both from the layout
+  viewport.
+- A modal that starts with a text field says whether that field takes focus
+  on opening (`focusText` of `Overlay`). A sheet never lets it, a drawer not
+  where the pointer is a finger, a dialog always: a keyboard that comes up
+  with the modal takes half of one that fills a phone.
+- A listener on `document.fonts` is kept only while something refers to the
+  font set. WebKit collects the set as garbage otherwise, and the listener
+  with it; `truncate/clipping.ts` holds it in a variable. The visual viewport
+  and a media query list keep theirs.
 
 ## Styling
 
@@ -164,6 +207,45 @@ and is added to the rows of the packages below it.
   says whether it still reads.
 - The dark values are written twice, once for `[data-theme="dark"]` and once
   for the system setting. The tests fail when the copies differ.
+- A text that clips itself needs every box between it and the width limit to
+  be allowed to shrink: `min-w-0` on an item of a flex box or a grid. A
+  button's label has it.
+- An ancestor's `:hover` and `:focus-within` match while a layer written
+  inside it has the pointer or the focus, wherever the layer is drawn.
+- While it is dragged a surface has `data-dragging`, and its recipe moves it
+  by `--ui-drag-offset` with its transition off. A backdrop fades by `--ui-
+  drag-progress` the same way.
+- A modal rides an on-screen keyboard: the page stays where it is and the
+  modal moves, by the visual viewport that the layers engine publishes on the
+  root, its top and its height (`--ui-visual-viewport-top`, `--ui-visual-
+  viewport-height`), never by the height alone. A sheet or a drawer is placed
+  and sized by them. A dialog is never made smaller: its backdrop takes them
+  as padding, and scrolls the dialog as a whole.
+- A finger on a modal never moves the page, and no style sees to that on a
+  phone: not the scroll lock, not `overscroll-behavior` on a scroller with
+  nothing to scroll, and not `touch-action`, which stops at the nearest
+  scroller. `keepPageStill` in `layers/page-still.ts` refuses the drag at its
+  first move unless something under the finger scrolls for it. A scroller
+  inside a modal needs nothing for this; a part that takes a drag of its
+  own (a slider that is no `<input type="range">`) calls `preventDefault`
+  itself.
+- The body of a modal fades at an edge with more beyond it. `ModalFrame`
+  draws it with `scrollEdges` from `scroll-area/edges.ts` and `edgeFades` in
+  the recipes, and whatever draws a modal's body itself (the popover's sheet)
+  attaches the same. It is no `ScrollArea`, which becomes a tab stop and
+  wants a name. The header and the footer own the gap to it
+  (`--ui-modal-gap`), and the body's padding is less by that much where one
+  of them is its neighbor.
+- A scroller whose edges fade has the size of the fade as scroll padding
+  (`scroll-py-…`). `revealIn` in `layers/keyboard.ts` shows a field inside
+  the scroll padding of what it scrolls, so the field is never half faded.
+- A dialog's surface is written inside its backdrop (`scrollsWhole` on
+  `ModalFrame`), which is its one popover. Whether a dialog is open is asked
+  of the backdrop, or with `closest(":popover-open")` from the surface.
+- A popover scrolls by the browser's own styles (`overflow: auto`), so a
+  surface's recipe says what its overflow is. One that goes on below its edge
+  (`overhang` in `theme/recipes/modals.ts`) is `overflow-visible`: WebKit
+  clips both ways at a rounded corner when `overflow-x-clip` asks for one.
 
 ## Tests
 
@@ -193,7 +275,7 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in about half a minute. A test that waits does so
+- The whole suite runs in under a minute. A test that waits does so
   on a condition (`expect.poll`), and shortens a delay through its token or
   with fake timers.
 - A test does not `await` in a loop. Cases go through `it.for`, and several
@@ -244,6 +326,52 @@ and is added to the rows of the packages below it.
 - A module that is missing for a moment, as when a file is renamed before
   its imports are, leaves the dev server answering every page with an error
   as well. Saving a file that imports the module brings it back.
+- The test browsers are 1000 by 700, wider than the compact breakpoint. A test
+  of the compact case narrows the viewport with `page.viewport` from
+  `vitest/browser` and sets it back in `afterEach`.
+- A test file whose tests can end with a modal open calls `cleanup()` before
+  `pointerAway()` in `afterEach`.
+- A fixture's exported functions are reached with `screen.component as unknown
+  as { … }`. A fixture writes its default `children` before the spread, and
+  `markup()` takes one root.
+- A warning that is expected is caught with `vi.spyOn(console,
+  "warn").mockImplementation(silence)`, and the assertion is on the spy that
+  returns. A data attribute is read as `"loading" in element.dataset`; the
+  lint refuses `hasAttribute("data-…")`.
+- A tooltip shows after 300 ms. A test of that timing waits 320 ms, and every
+  other test sets `openDelay: 0`. A page that measures where a bubble stands
+  gives it room on every side, or it flips and shifts.
+- `tag()` from `testing/html.fixture.ts` gives a tag without its classes. A
+  class is looked for in the whole markup.
+- Whether a drag would move the page is asserted on the event: `swipeBy`
+  resolves to whether the browser was told not to scroll. The desktop
+  browsers do not move a locked page for a finger, so the page staying where
+  it is proves nothing there.
+- No test browser has a finger, and a pointer event a test made cannot be
+  captured. `gestures/swipe.fixture.ts` drags with events of its own: a mouse
+  through pointer events on the window, a finger through touch events with a
+  `touches` list. A real mouse is Playwright's against the playground, and a
+  real finger is Chromium's alone, through `Input.dispatchTouchEvent` of a CDP
+  session.
+- A `ResizeObserver` reports once when it starts to observe, a frame after the
+  component has mounted. A test that changes a style and expects nothing to
+  notice waits for that report first.
+- A coarse pointer is given to a test by answering the media query, as
+  `coarsePointer()` in `truncate/truncate.fixture.ts` does.
+- A script that edits a file the formatter has been over matches short strings
+  or slices by index. A long exact string no longer matches once its line has
+  been wrapped, and an assertion that stops such a script halfway leaves the
+  edits before it applied.
+- No test browser has an on-screen keyboard. `layers/keyboard.fixture.ts` puts
+  a fake visual viewport in the window's place, to be made smaller and panned,
+  can make the page say it is on iOS, and can make every element report its
+  place as WebKit does on a panned page (`countFromVisual`, whose second
+  argument is how far iOS has panned past the end of the page without
+  saying so). What reads the
+  visual viewport is tested both ways. What iOS itself does (it draws
+  nothing fixed below the end of the layout viewport, and the page shows
+  through around its keyboard) is looked at on a phone, on `/keyboard` in the
+  playground, whose numbers are read off a screenshot.
 
 ## Commits
 
