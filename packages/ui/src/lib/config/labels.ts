@@ -1,8 +1,10 @@
 // Declared as an interface so that another package of the family can add its own group of
 // labels by declaration merging.
 
+import type { DateLabels } from "./date-labels.js";
+
 /** Every string the library renders by itself, grouped by component. */
-export interface UiLabels {
+export interface UiLabels extends DateLabels {
   alert: {
     /** The name of the button that dismisses an alert. */
     close: string;

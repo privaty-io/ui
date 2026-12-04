@@ -47,6 +47,11 @@ export interface OverlayOptions {
    * beside a text field): a press there is no press outside.
    */
   box?: () => Element | null;
+  /**
+   * Where focus goes back to, in place of the trigger: the field of a picker, whose trigger
+   * is the button beside it. Asked as the overlay opens.
+   */
+  origin?: () => HTMLElement | null;
   closeOnEscape?: () => boolean;
   closeOnOutsidePress?: () => boolean;
   closeOnFocusOut?: () => boolean;
@@ -207,7 +212,7 @@ export class Overlay {
     const focused = active instanceof HTMLElement && active !== document.body ? active : null;
     const anchor = options.anchor?.() ?? null;
     // The trigger, as it was when the layer opened: a pressed button is not always focused.
-    const origin = originOf(this.trigger ?? focused);
+    const origin = originOf(options.origin?.() ?? this.trigger ?? focused);
     const from = this.trigger ?? anchor;
     // A dialog stands inside its backdrop, and shows with it: nothing hidden takes focus.
     if (this.backdrop?.contains(surface) === true) show(this.backdrop);

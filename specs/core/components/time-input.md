@@ -1,6 +1,6 @@
 # TimeInput
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: new
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: new
 
 ## Purpose
 
@@ -270,44 +270,66 @@ Draws on the shared `field` and `control` recipes.
 - **Wall-clock times only.** No time zone and no date; a zoned instant is
   an application concern ([calendar engine](../engines/calendar.md)).
 
+Corrections made while building (D30):
+
+- **The segment engine is `DateInput`'s.** What is corrected in [its
+  spec](./date-input.md#decisions) holds here: when a segment is editable,
+  what `beforeinput` refuses, read-only, `Enter`, reset and the clipboard.
+- **The day period is `data-segment="day-period"`,** a spinbutton of two
+  values whose text is the locale's. It has no numeric input mode, so on a
+  coarse pointer a tap switches it.
+- **An empty hour starts from this hour for an arrow, and empty minutes from
+  zero.**
+- **Midnight and noon are shown as twelve on twelve hours,** and switching the
+  day period leaves the hour as it is shown.
+- **A value is not rewritten to fit the control.** One without seconds in a
+  control that shows them is shown with `00` and stays as it came until it is
+  edited, as one with seconds does in a control that shows none.
+
 ## Acceptance checklist
 
-- [ ] Renders per the field contract; the `id` lands on the input group.
-- [ ] Segment order, separators and the default hour cycle follow the
+- [x] Renders per the field contract; the `id` lands on the input group.
+- [x] Segment order, separators and the default hour cycle follow the
       locale for `da`, `en-US`, `en-GB`, `de` and `ja`; `hourCycle`
       overrides it.
-- [ ] Every row of the key table behaves as written; the control is one
+- [x] Every row of the key table behaves as written; the control is one
       tab stop.
-- [ ] Early completion of hour, minute and second segments in both
+- [x] Early completion of hour, minute and second segments in both
       cycles; `00` in a 12-hour hour becomes 12.
-- [ ] 12:00 AM writes `00:00`; 12:00 PM writes `12:00`.
-- [ ] The minute segment steps to multiples of `step` and wraps without
+- [x] 12:00 AM writes `00:00`; 12:00 PM writes `12:00`.
+- [x] The minute segment steps to multiples of `step` and wraps without
       changing the hour.
-- [ ] `granularity="second"` shows, writes and submits seconds; a value
+- [x] `granularity="second"` shows, writes and submits seconds; a value
       with seconds in a minute control is untouched until edited.
-- [ ] `value` is `null` until complete; change, commit and `incomplete`
+- [x] `value` is `null` until complete; change, commit and `incomplete`
       behave as in `DateInput`.
-- [ ] A time outside `min` and `max` is kept and reported, including a
+- [x] A time outside `min` and `max` is kept and reported, including a
       span across midnight.
-- [ ] Day period: arrows, letters, and press-to-switch on a coarse
+- [x] Day period: arrows, letters, and press-to-switch on a coarse
       pointer.
-- [ ] Pasting an ISO time, a localized time and an ISO date-time (taking
+- [x] Pasting an ISO time, a localized time and an ISO date-time (taking
       its time); paste and copy reach the focused segment in Chromium,
       Firefox and WebKit.
-- [ ] Completing the last segment keeps focus on it.
-- [ ] Hidden input submits the documented string; reset restores the
+- [x] Completing the last segment keeps focus on it.
+- [x] Hidden input submits the documented string; reset restores the
       reset target; `Enter` submits the form.
 - [ ] Spinbutton wiring checked with a screen reader in each supported
       browser; the error is read when focus enters the first segment.
+      Each segment's role, name, value and text are tested, and so is the
+      error being described by the first segment. No screen reader has read
+      it.
 - [ ] Numeric on-screen keyboard on iOS and Android, also with a keyboard
       that composes its input; no native picker.
+      The segments ask for a numeric keyboard, and text an input method
+      composed is tested with events a test made. No phone has typed into it.
 - [ ] VoiceOver on iOS and TalkBack: a time can be typed digit by digit,
       a segment adjusted with the reader's increment and decrement
       gesture, and the day period switched.
-- [ ] Floating label is always floated.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      Not tried: no test browser has a screen reader.
+- [x] Floating label is always floated.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the value in the configured locale and hydrates
+- [x] Server-renders the value in the configured locale and hydrates
       without warnings.
 
 ## Open questions

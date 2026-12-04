@@ -7,6 +7,14 @@ import type {
   canvasRecipe,
   checkboxGroupRecipe,
   checkboxRecipe,
+  calendarRecipe,
+  dateInputRecipe,
+  datePickerRecipe,
+  dateRangePickerRecipe,
+  monthPickerRecipe,
+  weekPickerRecipe,
+  timeInputRecipe,
+  timePickerRecipe,
   collapsibleRecipe,
   comboboxRecipe,
   confirmDialogRecipe,
@@ -64,12 +72,16 @@ export interface UiRecipes {
   backdrop?: RecipeOverride<typeof backdropRecipe>;
   badge?: RecipeOverride<typeof badgeRecipe>;
   button?: RecipeOverride<typeof buttonRecipe>;
+  calendar?: RecipeOverride<typeof calendarRecipe>;
   canvas?: RecipeOverride<typeof canvasRecipe>;
   checkbox?: RecipeOverride<typeof checkboxRecipe>;
   collapsible?: RecipeOverride<typeof collapsibleRecipe>;
   checkboxGroup?: RecipeOverride<typeof checkboxGroupRecipe>;
   combobox?: RecipeOverride<typeof comboboxRecipe>;
   confirmDialog?: RecipeOverride<typeof confirmDialogRecipe>;
+  dateInput?: RecipeOverride<typeof dateInputRecipe>;
+  datePicker?: RecipeOverride<typeof datePickerRecipe>;
+  dateRangePicker?: RecipeOverride<typeof dateRangePickerRecipe>;
   dialog?: RecipeOverride<typeof dialogRecipe>;
   drawer?: RecipeOverride<typeof drawerRecipe>;
   sheet?: RecipeOverride<typeof sheetRecipe>;
@@ -88,6 +100,7 @@ export interface UiRecipes {
   menuGroup?: RecipeOverride<typeof menuGroupRecipe>;
   menuItem?: RecipeOverride<typeof menuItemRecipe>;
   menuSeparator?: RecipeOverride<typeof menuSeparatorRecipe>;
+  monthPicker?: RecipeOverride<typeof monthPickerRecipe>;
   multiSelect?: RecipeOverride<typeof multiSelectRecipe>;
   numberInput?: RecipeOverride<typeof numberInputRecipe>;
   passwordInput?: RecipeOverride<typeof passwordInputRecipe>;
@@ -111,9 +124,12 @@ export interface UiRecipes {
   textarea?: RecipeOverride<typeof textareaRecipe>;
   textInput?: RecipeOverride<typeof textInputRecipe>;
   themeToggle?: RecipeOverride<typeof themeToggleRecipe>;
+  timeInput?: RecipeOverride<typeof timeInputRecipe>;
+  timePicker?: RecipeOverride<typeof timePickerRecipe>;
   tile?: RecipeOverride<typeof tileRecipe>;
   tileHeader?: RecipeOverride<typeof tileHeaderRecipe>;
   toggleButton?: RecipeOverride<typeof toggleButtonRecipe>;
   tooltip?: RecipeOverride<typeof tooltipRecipe>;
+  weekPicker?: RecipeOverride<typeof weekPickerRecipe>;
   truncate?: RecipeOverride<typeof truncateRecipe>;
 }

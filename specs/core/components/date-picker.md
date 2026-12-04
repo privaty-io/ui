@@ -1,6 +1,6 @@
 # DatePicker
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: forms `DatePickerInput`, moved
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: forms `DatePickerInput`, moved
 to core and rebuilt without a native input
 
 ## Purpose
@@ -322,43 +322,81 @@ styled by the shared `sheet` recipe. The calendar inside is styled by
 - **`closeOnSelect` defaults to on.** Choosing a day is the end of the
   task in almost every use.
 
+Corrections made while building (D30):
+
+- **Focus returns to the segment it was on when the popup opened,** and to the
+  field's tab stop when it was opened from the button.
+- **The popup opens on the month of the value, else on today's, every time,**
+  wherever it was left the time before. That fires no `onvisiblemonthchange`.
+- **A pick settles at once:** it writes the value, replaces what was typed and
+  commits. Picking what is already chosen changes and commits nothing, and
+  still closes.
+- **The Today action is disabled while today is unknown** (before the
+  component has mounted, without `today`) and while today cannot be chosen.
+- **The button is named by `labels.datePicker.open`.** It is `disabled` with
+  the field. In a read-only field it stays a tab stop with
+  `aria-disabled="true"` and opens nothing. A press on it with a pointer never
+  takes focus from the segments.
+- **The segments name `Alt+ArrowDown` in `aria-keyshortcuts` only while the
+  field can be changed.** `Alt+ArrowUp` closes with the reason `"escape"`.
+- **In the sheet the footer is the sheet's (`sheet.footer`).** The Clear
+  action (`date-picker.clear-action`) is offered there only, and closes with
+  the reason `"select"`. Beside the box the clear button of the field is what
+  clears.
+- **The calendar in the popup is the `Calendar`'s panel without its field:**
+  `calendar` around `calendar.control`, a group. In a sheet it is as wide as
+  the sheet (`data-fill`), with days at least the hit target tall.
+- **A list of the calendar's header is a layer of its own.** It opens over the
+  popup, as a sheet over the sheet on a compact viewport, and choosing from it
+  leaves the picker open.
+- **After an outside press on a spot that takes no focus, focus goes back to
+  the field.** Chromium then reports the commit at once; Firefox and WebKit
+  report it when the field is left. The difference is known and not fixed.
+
 ## Acceptance checklist
 
 - [ ] Everything in the [`DateInput` checklist](./date-input.md#acceptance-checklist)
       holds for the field.
-- [ ] Opens from the button (pointer, `Enter`, `Space`) and
+      The field is drawn by the code that draws `DateInput`, and the tests of
+      both run it. What is open in that list is open here.
+- [x] Opens from the button (pointer, `Enter`, `Space`) and
       `Alt+ArrowDown`; not from focus or a press on the field.
-- [ ] Tab order: the segments (one stop), then the calendar button, then
+- [x] Tab order: the segments (one stop), then the calendar button, then
       out; the clear button is not a tab stop.
-- [ ] On open, the view shows the value's month (else today's) and focus
+- [x] On open, the view shows the value's month (else today's) and focus
       is on the active day.
-- [ ] A pick writes `value`, replaces typed leftovers, fires change and
+- [x] A pick writes `value`, replaces typed leftovers, fires change and
       commit, closes, and returns focus to the field.
-- [ ] A complete typed date selects that day in the open calendar and
+- [x] A complete typed date selects that day in the open calendar and
       moves its view; pressing the field does not close the popup.
-- [ ] Commit fires when focus leaves the field and the popup, not when it
+- [x] Commit fires when focus leaves the field and the popup, not when it
       moves between them.
-- [ ] `closeOnSelect={false}` keeps the popup open; `footer`'s `close()`
+- [x] `closeOnSelect={false}` keeps the popup open; `footer`'s `close()`
       closes it.
-- [ ] `todayButton` picks today and is disabled when today is ruled out.
-- [ ] `Escape` closes only this popup, also inside a `Dialog` or
+- [x] `todayButton` picks today and is disabled when today is ruled out.
+- [x] `Escape` closes only this popup, also inside a `Dialog` or
       `Popover`, and leaves the value unchanged.
-- [ ] `disabled` and `readonly` prevent opening; becoming either closes an
+- [x] `disabled` and `readonly` prevent opening; becoming either closes an
       open popup.
-- [ ] `bind:open` and `onopenchange` with every reason.
-- [ ] Calendar navigation inside a `<form>` fires no `input` or `change`
+- [x] `bind:open` and `onopenchange` with every reason.
+- [x] Calendar navigation inside a `<form>` fires no `input` or `change`
       event on the form.
 - [ ] Compact viewport: a sheet with the label as heading, 44 px cells, a
       fixed footer with Clear when clearable, and no keyboard raised. The
       sheet's chrome carries the `sheet.*` part names, and the sheet is the
       only dialog.
-- [ ] The month and year selects work inside the popup and inside the
+      All of it is tested but the keyboard itself, which no test browser has:
+      focus goes into the sheet and to no text field. On a phone it has not
+      been looked at.
+- [x] The month and year selects work inside the popup and inside the
       sheet.
 - [ ] ARIA wiring matches the Accessibility section in both
       presentations, checked with a screen reader.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      The wiring is tested in both presentations. No screen reader has read
+      it.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the closed field with the value and hydrates without
+- [x] Server-renders the closed field with the value and hydrates without
       warnings.
 
 ## Open questions

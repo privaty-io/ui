@@ -6,7 +6,7 @@
   import { useRecipe } from "../recipes/use-recipe.js";
   import { controlRecipe } from "../theme/recipes.js";
   import { pressBox, pressLabel } from "./target.js";
-  import type { FieldFrameProps } from "./types.js";
+  import type { FieldFrameProps, FieldSubmit } from "./types.js";
 
   let {
     name,
@@ -28,12 +28,17 @@
 
   const box = $derived(field.kind === "box");
   const controlClass = $derived(recipe.part("control", classes?.control));
+  // One hidden input for each value of each name that is given.
   const submitted = $derived(
-    submit?.name === undefined
-      ? []
-      : typeof submit.value === "string"
-        ? [submit.value]
-        : submit.value,
+    (Array.isArray(submit) ? submit : submit ? [submit] : []).flatMap((entry: FieldSubmit) =>
+      entry.name === undefined
+        ? []
+        : (typeof entry.value === "string" ? [entry.value] : entry.value).map((value) => ({
+            name: entry.name,
+            value,
+            form: entry.form,
+          })),
+    ),
   );
 </script>
 
@@ -107,12 +112,12 @@
   >
     {@render control()}
   </div>
-  {#each submitted as value, index (index)}
+  {#each submitted as entry, index (index)}
     <input
       type="hidden"
-      name={submit?.name}
-      {value}
-      form={submit?.form}
+      name={entry.name}
+      value={entry.value}
+      form={entry.form}
       disabled={field.disabled}
     />
   {/each}

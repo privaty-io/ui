@@ -1,6 +1,6 @@
 # DateRangePicker
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: new
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: new
 
 ## Purpose
 
@@ -351,40 +351,80 @@ calendar inside is styled by `recipes.calendar`.
 - **No `todayButton`.** Today is one day, not a range; "Today" as a range
   is a preset.
 
+Corrections made while building (D30):
+
+- **One tab stop for six segments: the date the keyboard was in last has it.**
+  The arrows and a completed last segment cross from the start into the end,
+  and `Backspace` on the end's empty first segment goes back.
+- **What is done to both dates is one change and one commit:** a second pick,
+  a preset, a paste of two dates, clearing, and settling a range typed in
+  reverse.
+- **The range is put in order when it is settled** (on leaving, on `Enter`,
+  with the second pick and with a preset). What is submitted is in order
+  whether it is settled or not, and so is what the calendar shows.
+- **A paste of two dates replaces both.** They may be parted by a dash, be an
+  ISO interval (`2026-04-01/2026-04-09`), or be six numbers in the locale's
+  order. One date is left to the date the focus is in. A copy of a complete
+  range gives `start – end` as the field writes it.
+- **`data-filled` is a complete range.** `focus()` goes to the end when the
+  start is complete and the end is not.
+- **The two dates are groups of their own,** `date-range-picker.start` and
+  `date-range-picker.end`, each with an id and a name from
+  `labels.dateRangePicker`. The error is described by the start's first
+  segment only.
+- **A preset that is a function is disabled until today is known:** after the
+  component has mounted, or with `today`. One whose range lies outside `min`
+  and `max` is disabled. The preset the value matches has
+  `aria-current="true"`.
+- **Presets are a column before the calendar, and a scrolling row over it in
+  the sheet.**
+- **The box may change height as it is left:** a range that wraps onto two
+  lines can become one. It settles when the press that left it ends (`resizes`
+  of `watchLeaving`), so a button that moved from under the pointer is still
+  clicked.
+- **The shell is `DatePicker`'s** in everything else: where focus returns,
+  where the popup opens, the button, the sheet's footer and its Clear action
+  ([its spec](./date-picker.md#decisions)).
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, description and error per the field contract;
+- [x] Renders label, box, description and error per the field contract;
       the `id` lands on the input group.
-- [ ] Six segments, one tab stop, and the calendar button as the next;
+- [x] Six segments, one tab stop, and the calendar button as the next;
       movement and auto-advance cross from the start into the end and
       back.
-- [ ] In a container too narrow for one line the end date wraps under the
+- [x] In a container too narrow for one line the end date wraps under the
       start; nothing scrolls sideways at a 320 CSS px viewport.
-- [ ] `value` is always a `{ start, end }` object; `null` and `undefined`
+- [x] `value` is always a `{ start, end }` object; `null` and `undefined`
       are accepted as empty.
-- [ ] One end set and the other empty is reported as `incomplete`.
-- [ ] Ends typed in reverse are swapped on commit and before submission.
-- [ ] Pasting one date, two dates, an ISO interval and an ISO date-time.
-- [ ] Calendar: first pick empties the end, preview on hover and keyboard,
+- [x] One end set and the other empty is reported as `incomplete`.
+- [x] Ends typed in reverse are swapped on commit and before submission.
+- [x] Pasting one date, two dates, an ISO interval and an ISO date-time.
+- [x] Calendar: first pick empties the end, preview on hover and keyboard,
       second pick commits and closes; reversed picks are swapped.
-- [ ] Closing after the first pick leaves the open-ended range.
-- [ ] Presets set the value, commit and close; relative presets use
+- [x] Closing after the first pick leaves the open-ended range.
+- [x] Presets set the value, commit and close; relative presets use
       today's date; the current preset is marked; out-of-bounds presets
       are disabled.
-- [ ] `onvaluecommit` fires in each of the five listed situations and not
+- [x] `onvaluecommit` fires in each of the five listed situations and not
       for the first pick.
-- [ ] `startName` and `endName` submit `YYYY-MM-DD` or an empty string;
+- [x] `startName` and `endName` submit `YYYY-MM-DD` or an empty string;
       `name` warns in development; reset restores the reset target.
-- [ ] `disabled` and `readonly` behave as in `DatePicker`.
+- [x] `disabled` and `readonly` behave as in `DatePicker`.
 - [ ] Compact viewport: a sheet with one month, presets as a row, a fixed
       footer with Clear when clearable, no keyboard raised; the sheet's
       chrome carries the `sheet.*` part names.
+      All of it is tested but the keyboard itself, which no test browser has:
+      focus goes into the sheet and to no text field. On a phone it has not
+      been looked at.
 - [ ] Group and segment names are announced as described, checked with a
       screen reader.
-- [ ] Floating label is always floated.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      The names of the two groups and of their segments are tested. No screen
+      reader has read them.
+- [x] Floating label is always floated.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the closed field with both dates and hydrates
+- [x] Server-renders the closed field with both dates and hydrates
       without warnings.
 
 ## Open questions

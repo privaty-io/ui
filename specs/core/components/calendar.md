@@ -1,6 +1,6 @@
 # Calendar
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: the `DatePicker`, `WeekPicker`
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: the `DatePicker`, `WeekPicker`
 and `MonthPicker` panels, merged into one component
 
 ## Purpose
@@ -438,51 +438,84 @@ control height), `--ui-calendar-gap`.
   comparison; focus is parked on the grid while cells are replaced so a
   fast key press is never lost.
 
+Corrections made while building (D30):
+
+- **Today is known once the calendar has mounted,** unless `today` is given. A
+  server does not know the reader's day and marks none, so nothing changes as
+  the page hydrates around midnight elsewhere.
+- **The state counts in dates whatever the unit is.** A week is its Monday and
+  a month its first day; the value keeps the format of its mode. One state
+  class serves the calendar and every picker with a calendar in its popup.
+- **Cells are keyed by their place in the grid, not by their date.** The cell
+  under the keyboard is not taken away when the month changes, and after a key
+  the calendar moves focus to the active cell whatever became of the old one.
+- **A day that two panels draw is a real day in the panel of its own month.**
+  Its copy among the neighbour's outside days (`data-twin`) is no tab stop, is
+  not marked as selected and cannot be chosen.
+- **The size of a cell is one property, `--calendar-cell`,** set from
+  `--ui-calendar-cell-size` (default: the control height of the size) and
+  never less than the hit target on a coarse pointer. The gap between cells is
+  `--ui-calendar-gap`.
+- **In a sheet a day is at least the hit target tall, whatever the pointer
+  says.** A sheet is what a phone gets, and a phone that reports a fine
+  pointer is still a finger.
+- **In a header that is squeezed, the month's name is what gives.** The year
+  is never cut.
+- **`form` is a prop:** the id of the form the hidden inputs belong to, for a
+  calendar that does not stand inside it.
+- **The horizontal arrows turn around where text runs from the right.**
+- **A value on a day that is ruled out, or a bound that cannot be read, is no
+  error.** The day shows as selected, and a malformed `min` or `max` is
+  ignored.
+
 ## Acceptance checklist
 
-- [ ] Renders label, description and error per the field contract; the
+- [x] Renders label, description and error per the field contract; the
       `id` lands on the control.
-- [ ] Each mode binds its value type and writes `null` (or an empty range)
+- [x] Each mode binds its value type and writes `null` (or an empty range)
       when empty.
-- [ ] Every row of every key table behaves as written, including clamping
+- [x] Every row of every key table behaves as written, including clamping
       at `min` and `max` and at short months.
-- [ ] Holding `PageDown` for many months never drops a key press or lets
+- [x] Holding `PageDown` for many months never drops a key press or lets
       focus fall to the page.
-- [ ] `visibleMonth` binds both ways; `onvisiblemonthchange` fires for
+- [x] `visibleMonth` binds both ways; `onvisiblemonthchange` fires for
       user navigation only; an outside change of `value` moves the view.
-- [ ] Month and year selects jump; out-of-bounds months are disabled; the
+- [x] Month and year selects jump; out-of-bounds months are disabled; the
       year list follows the bounds.
-- [ ] Previous and next at a bound are `aria-disabled`, keep focus and do
+- [x] Previous and next at a bound are `aria-disabled`, keep focus and do
       nothing; reaching the bound inside a picker's popup does not close
       it.
 - [ ] Grid roles: `grid`, `row`, `columnheader`, `rowheader` and focusable
       `gridcell`s; a screen reader's table navigation reads weekday and
       week number with each day.
-- [ ] `aria-selected` is on the selected day, and in `range` mode on every
+      The roles and the names of the cells, the rows and the headers are
+      tested. No screen reader has read the grid.
+- [x] `aria-selected` is on the selected day, and in `range` mode on every
       day from start to end, with `aria-multiselectable` on the grid.
-- [ ] At a 320 CSS px viewport the grid fits without scrolling sideways,
+- [x] At a 320 CSS px viewport the grid fits without scrolling sideways,
       with and without week numbers.
-- [ ] Range: first pick, preview on hover and on keyboard focus, second
+- [x] Range: first pick, preview on hover and on keyboard focus, second
       pick, reversed second pick, one-day range; commit fires only when
       complete.
-- [ ] Days outside the bounds are unreachable; `isDateDisabled` days are
+- [x] Days outside the bounds are unreachable; `isDateDisabled` days are
       reachable and cannot be chosen; a set value on such a day still
       shows as selected.
-- [ ] Week mode starts on Monday for every locale and shows ISO week
+- [x] Week mode starts on Monday for every locale and shows ISO week
       numbers; week numbers in `date` mode are right for a Sunday-first
       locale.
-- [ ] `months={2}`: both panels move together; an outside day is
+- [x] `months={2}`: both panels move together; an outside day is
       selectable in one panel only; one panel when the container is
       narrow.
-- [ ] Hidden input submits the documented string per mode; `startName`
+- [x] Hidden input submits the documented string per mode; `startName`
       and `endName` in range mode; reset restores the reset target.
-- [ ] `disabled` and `readonly` behave as specified.
+- [x] `disabled` and `readonly` behave as specified.
 - [ ] ARIA per mode matches the Accessibility section, checked with a
       screen reader in each supported browser.
-- [ ] 44 px cells on a coarse pointer.
-- [ ] Server-renders the month of the value with no hydration warning,
+      The wiring of each mode is tested. No screen reader has read it.
+- [x] 44 px cells on a coarse pointer.
+- [x] Server-renders the month of the value with no hydration warning,
       with and without `today`.
-- [ ] Light and dark; both densities; all three sizes.
+- [x] Light and dark; both densities; all three sizes.
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # DateInput
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: new (forms `DateInput` wrapped
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: new (forms `DateInput` wrapped
 a native date input)
 
 ## Purpose
@@ -386,50 +386,97 @@ width as they are edited.
   on `ArrowUp` makes a slip of the finger change two segments.
 - **No `locale` prop.** Config sets it, for a subtree if needed.
 
+Corrections made while building (D30):
+
+- **A segment is an editable element only once the component has mounted.** A
+  server writes the spinbuttons without `contenteditable`, so nothing can be
+  typed into a page that cannot take it yet.
+- **Every insertion is refused in `beforeinput`, and the segment writes its
+  own text.** Nothing a browser or an input method inserts stays. What an
+  input method composed is read for its digits when the composition ends, and
+  the segment's text is put back.
+- **The listeners are on the group,** one set for all segments.
+- **A year that is being typed is no year.** The date is incomplete, and
+  `value` is `null`, until the year has four digits or its segment is left.
+  Leaving a segment settles it: that is when a year of two digits is read, and
+  when a day its month does not have is lowered.
+- **The 29th of February waits for the whole year.** Until the year is known
+  it stands, since a leap year would have it.
+- **Years run from 0100 to 9999,** the range the calendar engine reads. The
+  arrows stop there.
+- **Digits are shown as Western digits in every locale,** and digits typed in
+  Western, Arabic-Indic, Persian and full-width numerals are read.
+- **A character that is no digit is a separator:** from a segment that has
+  content it moves to the next one, whichever character the locale writes
+  there.
+- **An empty segment starts from today for an arrow.**
+- **A press beside the segments, or on the label, goes to the first empty
+  segment,** and to the first one when none is empty. The tab stop is the
+  segment that was used last.
+- **Read-only keeps the segments editable elements, with `inputmode="none"`.**
+  They take focus, a copy and the keys that move, raise no keyboard, and
+  refuse every change.
+- **`Enter` settles the segment, commits and submits the form,** with
+  `requestSubmit()` after a `flushSync()`: Firefox submits before the page has
+  caught up.
+- **Reset goes through the field engine's `handleChoiceReset`,** as the choice
+  controls do. There is no native input for a form to reset.
+- **No `form` prop.** The hidden input stands in the field and belongs to the
+  form around it.
+- **Copy takes the date as the field shows it,** from whichever segment has
+  focus, and a paste replaces the whole date. Both were tried with the keys of
+  each browser, from one field into another.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, description and error per the field contract;
+- [x] Renders label, box, description and error per the field contract;
       the `id` lands on the input group.
-- [ ] Segment order and separators are right for `da`, `en-US`, `en-GB`,
+- [x] Segment order and separators are right for `da`, `en-US`, `en-GB`,
       `de`, `sv` and `ja`.
-- [ ] Every row of the key table behaves as written.
-- [ ] Digits fill, complete and advance as specified, including the
+- [x] Every row of the key table behaves as written.
+- [x] Digits fill, complete and advance as specified, including the
       early-completion and start-over cases.
-- [ ] `value` is `null` until complete; `onvaluechange` fires on
+- [x] `value` is `null` until complete; `onvaluechange` fires on
       completion, on each edit of a complete date, and on becoming
       incomplete; never while filling an incomplete date.
-- [ ] `onvaluecommit` fires on leaving the control, on `Enter` and on
+- [x] `onvaluecommit` fires on leaving the control, on `Enter` and on
       clear, not when moving between segments, and reports `incomplete`.
-- [ ] 31 April and 29 February in a common year are lowered to the last
+- [x] 31 April and 29 February in a common year are lowered to the last
       day of the month, and the corrected date is announced.
-- [ ] Completing the last segment keeps focus on it; typing never moves
+- [x] Completing the last segment keeps focus on it; typing never moves
       focus out of the control.
-- [ ] Two-digit years expand on leaving the segment.
-- [ ] A date outside `min`/`max` or ruled out by `isDateDisabled` is kept,
+- [x] Two-digit years expand on leaving the segment.
+- [x] A date outside `min`/`max` or ruled out by `isDateDisabled` is kept,
       marked `data-unavailable` and reported; no error is shown by the
       control.
-- [ ] Paste accepts an ISO date, a locale-formatted date and an ISO
+- [x] Paste accepts an ISO date, a locale-formatted date and an ISO
       date-time (taking its date), and ignores anything else.
-- [ ] The control is one tab stop; the clear button is not a tab stop.
-- [ ] `disabled` and `readonly` behave as specified.
-- [ ] Hidden input submits `YYYY-MM-DD`, an empty string when empty or
+- [x] The control is one tab stop; the clear button is not a tab stop.
+- [x] `disabled` and `readonly` behave as specified.
+- [x] Hidden input submits `YYYY-MM-DD`, an empty string when empty or
       incomplete; form reset restores the reset target.
-- [ ] `Enter` submits the owning form.
-- [ ] Floating label is always floated; top, start, end and hidden work.
+- [x] `Enter` submits the owning form.
+- [x] Floating label is always floated; top, start, end and hidden work.
 - [ ] Spinbutton wiring checked with a screen reader in each supported
       browser; the error is read when focus enters the first segment.
+      Each segment's role, name, value and text are tested, and so is the
+      error being described by the first segment. No screen reader has read
+      it.
 - [ ] Numeric on-screen keyboard on iOS and Android, also with a keyboard
       that composes its input; no native picker.
-- [ ] Paste and copy reach the focused segment in Chromium, Firefox and
+      The segments ask for a numeric keyboard, and text an input method
+      composed is tested with events a test made. No phone has typed into it.
+- [x] Paste and copy reach the focused segment in Chromium, Firefox and
       WebKit.
-- [ ] No caret, no partial selection and no browser-inserted text ever
+- [x] No caret, no partial selection and no browser-inserted text ever
       appears in a segment.
 - [ ] VoiceOver on iOS and TalkBack: a full date can be typed digit by
       digit, and a segment can be adjusted with the reader's increment and
       decrement gesture.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      Not tried: no test browser has a screen reader.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the value in the configured locale's order and
+- [x] Server-renders the value in the configured locale's order and
       hydrates without warnings.
 
 ## Open questions

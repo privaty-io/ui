@@ -7,5 +7,6 @@ export * from "./entry/surfaces.js";
 export * from "./entry/status.js";
 export * from "./entry/forms.js";
 export * from "./entry/choosers.js";
+export * from "./entry/dates.js";
 export * from "./entry/overlays.js";
 export * from "./entry/menus.js";

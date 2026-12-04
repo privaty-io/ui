@@ -25,6 +25,7 @@ import Sun from "@lucide/svelte/icons/sun";
 import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
 import Upload from "@lucide/svelte/icons/upload";
 import X from "@lucide/svelte/icons/x";
+import { dateLabels } from "./date-labels.js";
 import type { UiConfig } from "./types.js";
 
 /** The built-in defaults: what every component uses when no config is set. */
@@ -34,6 +35,7 @@ export const defaultUiConfig: UiConfig = {
     marker: "required",
   },
   labels: {
+    ...dateLabels,
     alert: {
       close: "Dismiss",
     },

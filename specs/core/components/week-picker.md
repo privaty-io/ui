@@ -1,6 +1,6 @@
 # WeekPicker
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: the `WeekPicker` panel (now
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: the `WeekPicker` panel (now
 `Calendar` in `week` mode) and forms `WeekPickerInput`, rebuilt as one core
 field
 
@@ -328,38 +328,50 @@ recipe. The list of weeks is styled by `recipes.calendar`.
 - **`todayButton` and `visibleMonth` are reused** from the other pickers
   with the same meaning.
 
+Corrections made while building (D30):
+
+- **The shell is `DatePicker`'s.** What is corrected in [its
+  spec](./date-picker.md#decisions) holds here, with `labels.weekPicker` and
+  the part names of this control.
+- **Week 53 is judged once the year is known.** Until then the week stands; a
+  year with 52 weeks lowers it, and the correction is announced.
+- **A pasted week is read in the order of the field's pattern,** so a pattern
+  with the year first reads the year first.
+
 ## Acceptance checklist
 
-- [ ] Renders per the field contract; the `id` lands on the input group.
-- [ ] The field follows `labels.weekPicker.pattern`, including a pattern
+- [x] Renders per the field contract; the `id` lands on the input group.
+- [x] The field follows `labels.weekPicker.pattern`, including a pattern
       that puts the year first; the segments are one tab stop and the
       calendar button is the next.
-- [ ] Every row of the three key tables behaves as written.
-- [ ] `value` is `YYYY-Www` or `null`; change, commit, `incomplete` and
+- [x] Every row of the three key tables behaves as written.
+- [x] `value` is `YYYY-Www` or `null`; change, commit, `incomplete` and
       `unavailable` behave as in `DateInput`.
-- [ ] Week 53 is accepted for 53-week years and lowered to 52 otherwise,
+- [x] Week 53 is accepted for 53-week years and lowered to 52 otherwise,
       with the correction announced.
-- [ ] The year is the week-numbering year: 1 January 2027 is `2026-W53`.
-- [ ] Pasting an ISO week, a week and year, a full date and a date-time.
-- [ ] The popup starts on Monday in a Sunday-first locale and shows ISO
+- [x] The year is the week-numbering year: 1 January 2027 is `2026-W53`.
+- [x] Pasting an ISO week, a week and year, a full date and a date-time.
+- [x] The popup starts on Monday in a Sunday-first locale and shows ISO
       week numbers.
-- [ ] The popup shows the month of the selected week's Thursday, focuses
+- [x] The popup shows the month of the selected week's Thursday, focuses
       the selected or current week, and every `week` mode key works.
-- [ ] A week shown in two months is selected in both.
-- [ ] Weeks outside `min` and `max` cannot be chosen.
-- [ ] A pick writes the value, commits, closes and returns focus.
-- [ ] Hidden input submits `YYYY-Www`, an empty string when empty; reset
+- [x] A week shown in two months is selected in both.
+- [x] Weeks outside `min` and `max` cannot be chosen.
+- [x] A pick writes the value, commits, closes and returns focus.
+- [x] Hidden input submits `YYYY-Www`, an empty string when empty; reset
       restores the reset target.
-- [ ] Opens only from the button (pointer, `Enter`, `Space`) and
+- [x] Opens only from the button (pointer, `Enter`, `Space`) and
       `Alt+ArrowDown`.
-- [ ] Compact viewport: a sheet with 44 px rows and a Clear action when
+- [x] Compact viewport: a sheet with 44 px rows and a Clear action when
       clearable; the sheet is the only dialog.
 - [ ] ARIA wiring matches the Accessibility section in both
       presentations, checked with a screen reader.
-- [ ] Works identically in Chromium, Firefox and WebKit.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      The wiring is tested in both presentations. No screen reader has read
+      it.
+- [x] Works identically in Chromium, Firefox and WebKit.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the closed field and hydrates without warnings.
+- [x] Server-renders the closed field and hydrates without warnings.
 
 ## Open questions
 

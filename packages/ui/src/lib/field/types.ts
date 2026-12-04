@@ -179,6 +179,13 @@ export interface FieldRecipe {
   ) => string;
 }
 
+/** Internal: one name a control submits under. `form` is the control's own `form` attribute. */
+export interface FieldSubmit {
+  name: string | undefined;
+  value: string | readonly string[];
+  form?: string | null;
+}
+
 /** Internal: what a form control gives the frame that every one of them is built in. */
 export interface FieldFrameProps {
   /** The `data-ui` name of the control: `text-input`. */
@@ -204,10 +211,10 @@ export interface FieldFrameProps {
   aside?: Snippet;
   /**
    * For a control that shows something else than it submits: the value as a form takes it. With
-   * a `name`, a hidden input carries it, or one hidden input each for a list of values; `form`
-   * is the control's own `form` attribute.
+   * a `name`, a hidden input carries it, or one hidden input each for a list of values. A
+   * control that submits under two names (the ends of a range) gives one for each.
    */
-  submit?: { name: string | undefined; value: string | readonly string[]; form?: string | null };
+  submit?: FieldSubmit | readonly FieldSubmit[];
   /** The root. Bindable. */
   ref?: HTMLDivElement | null;
 }

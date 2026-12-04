@@ -48,7 +48,7 @@ const tagsUnderLabel =
   "[[data-label-placement=floating]>*>&_[data-ui=tag]]:h-[calc(var(--ui-control-height)-0.75rem)]";
 
 // The rows of the list follow the size of the field.
-const rowSizes = {
+export const rowSizes = {
   sm: "[--ui-item-height:var(--ui-item-height-sm)]",
   md: "[--ui-item-height:var(--ui-item-height-md)]",
   lg: "[--ui-item-height:var(--ui-item-height-lg)]",
@@ -75,9 +75,9 @@ const chooserList = {
 };
 
 // In a sheet the sheet's body scrolls, and the rows line up with its heading.
-const listInSheet =
+export const listInSheet =
   "data-sheet:-mx-(--ui-item-padding) data-sheet:max-h-none data-sheet:flex-none data-sheet:overflow-visible data-sheet:p-0";
-const listScrolls =
+export const listScrolls =
   "min-h-0 flex-1 scroll-py-1 overflow-auto overscroll-contain p-1 outline-none empty:hidden";
 
 export const selectRecipe = defineRecipe("select", {

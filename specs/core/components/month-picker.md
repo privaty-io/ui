@@ -1,6 +1,6 @@
 # MonthPicker
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: the `MonthPicker` panel (now
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: the `MonthPicker` panel (now
 `Calendar` in `month` mode) and forms `MonthPickerInput`, rebuilt as one
 core field
 
@@ -278,34 +278,48 @@ recipe. The grid is styled by `recipes.calendar`.
 - **`visibleMonth` is reused** for the year on display, so the four
   pickers and `Calendar` share one name for the view.
 
+Corrections made while building (D30):
+
+- **The shell is `DatePicker`'s.** What is corrected in [its
+  spec](./date-picker.md#decisions) holds here, with `labels.monthPicker` and
+  the part names of this control: where focus returns, where the popup opens,
+  a pick that settles at once, the button, the sheet's footer and its Clear
+  action.
+- **The field's segments are numeric, in the locale's order of month and
+  year.** `{month}/{year}` in American English, `{year}-{month}` in Swedish.
+- **The popup opens on the year of the value, else on this year,** and the
+  Today action picks this month.
+
 ## Acceptance checklist
 
-- [ ] Renders per the field contract; the `id` lands on the input group.
-- [ ] Segment order follows the locale; the segments are one tab stop and
+- [x] Renders per the field contract; the `id` lands on the input group.
+- [x] Segment order follows the locale; the segments are one tab stop and
       the calendar button is the next.
-- [ ] Every row of the three key tables behaves as written.
-- [ ] `value` is `YYYY-MM` or `null`; change, commit, `incomplete` and
+- [x] Every row of the three key tables behaves as written.
+- [x] `value` is `YYYY-MM` or `null`; change, commit, `incomplete` and
       `unavailable` behave as in `DateInput`.
-- [ ] Pasting an ISO month, a localized month and year, a full date and a
+- [x] Pasting an ISO month, a localized month and year, a full date and a
       date-time.
-- [ ] The popup shows the value's year, focuses the selected or current
+- [x] The popup shows the value's year, focuses the selected or current
       month, and every `month` mode key works.
-- [ ] Months outside `min` and `max` cannot be chosen; previous and next
+- [x] Months outside `min` and `max` cannot be chosen; previous and next
       year stop at the bounds.
-- [ ] A pick writes the value, commits, closes and returns focus.
-- [ ] `todayButton` picks the current month.
-- [ ] Hidden input submits `YYYY-MM`, an empty string when empty; reset
+- [x] A pick writes the value, commits, closes and returns focus.
+- [x] `todayButton` picks the current month.
+- [x] Hidden input submits `YYYY-MM`, an empty string when empty; reset
       restores the reset target.
-- [ ] Opens only from the button (pointer, `Enter`, `Space`) and
+- [x] Opens only from the button (pointer, `Enter`, `Space`) and
       `Alt+ArrowDown`.
-- [ ] Compact viewport: a sheet with 44 px cells and a Clear action when
+- [x] Compact viewport: a sheet with 44 px cells and a Clear action when
       clearable; the sheet is the only dialog.
 - [ ] ARIA wiring matches the Accessibility section in both
       presentations, checked with a screen reader.
-- [ ] Works identically in Chromium, Firefox and WebKit.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      The wiring is tested in both presentations. No screen reader has read
+      it.
+- [x] Works identically in Chromium, Firefox and WebKit.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the closed field and hydrates without warnings.
+- [x] Server-renders the closed field and hydrates without warnings.
 
 ## Open questions
 

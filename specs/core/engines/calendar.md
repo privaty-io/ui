@@ -1,6 +1,6 @@
 # Calendar engine
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: exists; extended
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: exists; extended
 
 Public. Pure date math and ISO string handling: no DOM, no state, no clock
 unless asked. [`Calendar`](../components/calendar.md) and every date and
@@ -185,20 +185,37 @@ every date control accepts exactly these three props with these names.
   week is.
 - **Strings compare as dates.** That is why the year range stops at 9999.
 
+Corrections made while building (D30):
+
+- **A value that cannot be read gives nothing, and nothing throws.** A
+  function that returns a date gives an empty string, and one that returns a
+  number gives `NaN`, for a malformed value and for one outside the years 0100
+  to 9999.
+- **`parseIsoTime` gives `second: 0` for a time that names none,** and
+  `formatIsoTime` writes seconds only when it is given some. A control that
+  shows no seconds leaves the ones a value has alone.
+- **A row of a month is numbered by its Thursday,** whatever day the rows
+  start on. That is the ISO week most of its days are in.
+- **`firstDayOfWeek` asks `getWeekInfo()`, then the `weekInfo` getter engines
+  had first,** and answers Monday when neither says, and for a locale that
+  cannot be read.
+- **`today()` takes a time zone.** Without one it is the machine's day. It is
+  the one function whose result depends on where it runs.
+
 ## Acceptance checklist
 
-- [ ] Every parser round-trips with its formatter and rejects malformed
+- [x] Every parser round-trips with its formatter and rejects malformed
       and non-existent values.
-- [ ] ISO week numbers are right around every new year from 2020 to 2035,
+- [x] ISO week numbers are right around every new year from 2020 to 2035,
       including 53-week years.
-- [ ] `calendarMonth` returns four to six rows naturally and six with
+- [x] `calendarMonth` returns four to six rows naturally and six with
       `fixedWeeks`, for every first day of the week.
-- [ ] `addMonthsToDate` clamps (31 January plus one month is the last day
+- [x] `addMonthsToDate` clamps (31 January plus one month is the last day
       of February).
-- [ ] `min`, `max` and `isDateDisabled` mark days disabled as specified.
-- [ ] No function's result changes with the machine's time zone, except
+- [x] `min`, `max` and `isDateDisabled` mark days disabled as specified.
+- [x] No function's result changes with the machine's time zone, except
       `today()`.
-- [ ] `firstDayOfWeek` returns Monday for `da` and Sunday for `en-US`, and
+- [x] `firstDayOfWeek` returns Monday for `da` and Sunday for `en-US`, and
       Monday when the platform has no week information.
 
 ## Open questions

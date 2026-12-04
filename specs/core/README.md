@@ -110,19 +110,19 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 
 ### Engines
 
-| Name         | What it does                                                                                                    | In v0                                          | Tier | Phase | Spec                              |
-| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---- | ----- | --------------------------------- |
-| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Built](engines/field.md)         |
-| Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)                                      | New                                            | 1.0  | 2     | [Approved](engines/formatting.md) |
-| Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                                                 | Exists                                         | 1.0  | 3     | [Built](engines/positioning.md)   |
-| Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page                                 | New; v0 leans on native behavior per component | 1.0  | 3     | [Built](engines/layers.md)        |
-| Focus scope  | Initial focus, focus trap, returning focus                                                                      | New                                            | 1.0  | 3     | [Built](engines/focus-scope.md)   |
-| Presence     | Enter and exit transitions, reduced motion                                                                      | New                                            | 1.0  | 3     | [Built](engines/presence.md)      |
-| Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public)                   | New                                            | 1.0  | 3     | [Built](engines/presentation.md)  |
-| Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)   |
-| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Built](engines/collection.md)    |
-| Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Approved](engines/calendar.md)   |
-| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md)  |
+| Name         | What it does                                                                                                    | In v0                                          | Tier | Phase | Spec                             |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---- | ----- | -------------------------------- |
+| Field        | Ids, label/description/error wiring, label placements, the hidden form input, reset handling                    | `FieldFrame` plus code in each control         | 1.0  | 2     | [Built](engines/field.md)        |
+| Formatting   | Displaying and parsing numbers and dates through `Intl` (public functions)                                      | New                                            | 1.0  | 2     | [Built](engines/formatting.md)   |
+| Positioning  | `anchorTo` and `computeAnchorPosition` (public)                                                                 | Exists                                         | 1.0  | 3     | [Built](engines/positioning.md)  |
+| Layers       | Opening in the top layer, the overlay stack, dismissal, scroll lock, inert page                                 | New; v0 leans on native behavior per component | 1.0  | 3     | [Built](engines/layers.md)       |
+| Focus scope  | Initial focus, focus trap, returning focus                                                                      | New                                            | 1.0  | 3     | [Built](engines/focus-scope.md)  |
+| Presence     | Enter and exit transitions, reduced motion                                                                      | New                                            | 1.0  | 3     | [Built](engines/presence.md)     |
+| Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public)                   | New                                            | 1.0  | 3     | [Built](engines/presentation.md) |
+| Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)  |
+| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Built](engines/collection.md)   |
+| Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Built](engines/calendar.md)     |
+| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md) |
 
 ### Surfaces and structure
 
@@ -187,18 +187,18 @@ All of these follow the [field contract](../conventions.md#8-the-field-contract)
 
 ### Date and time
 
-| Name              | What it is                                                    | In v0                                                | Tier  | Phase | Spec                                        |
-| ----------------- | ------------------------------------------------------------- | ---------------------------------------------------- | ----- | ----- | ------------------------------------------- |
-| `Calendar`        | An inline grid for choosing a day, a week, a range or a month | The `DatePicker`, `WeekPicker`, `MonthPicker` panels | 1.0   | 5     | [Approved](components/calendar.md)          |
-| `DateInput`       | Typed date entry in segments, no popup                        | New; v0 uses native date inputs                      | 1.0   | 5     | [Approved](components/date-input.md)        |
-| `DatePicker`      | `DateInput` plus a `Calendar` popup                           | Forms `DatePickerInput`                              | 1.0   | 5     | [Approved](components/date-picker.md)       |
-| `DateRangePicker` | Start and end date in one control                             | New                                                  | 1.0   | 5     | [Approved](components/date-range-picker.md) |
-| `MonthPicker`     | Field plus popup for a month                                  | Panel exists; field is forms `MonthPickerInput`      | 1.0   | 5     | [Approved](components/month-picker.md)      |
-| `WeekPicker`      | Field plus popup for an ISO week                              | Panel exists; field is forms `WeekPickerInput`       | 1.0   | 5     | [Approved](components/week-picker.md)       |
-| `TimeInput`       | Typed time entry in segments                                  | New                                                  | 1.0   | 5     | [Approved](components/time-input.md)        |
-| `TimePicker`      | `TimeInput` plus a popup                                      | New                                                  | 1.0   | 5     | [Approved](components/time-picker.md)       |
-| `DateTimePicker`  | Date and time in one control                                  | New                                                  | 1.x   | 6     | [Approved](components/date-time-picker.md)  |
-| `YearPicker`      | Field plus popup for a year                                   | New                                                  | Later | 6     | [Outline](components/later.md#yearpicker)   |
+| Name              | What it is                                                    | In v0                                                | Tier  | Phase | Spec                                       |
+| ----------------- | ------------------------------------------------------------- | ---------------------------------------------------- | ----- | ----- | ------------------------------------------ |
+| `Calendar`        | An inline grid for choosing a day, a week, a range or a month | The `DatePicker`, `WeekPicker`, `MonthPicker` panels | 1.0   | 5     | [Built](components/calendar.md)            |
+| `DateInput`       | Typed date entry in segments, no popup                        | New; v0 uses native date inputs                      | 1.0   | 5     | [Built](components/date-input.md)          |
+| `DatePicker`      | `DateInput` plus a `Calendar` popup                           | Forms `DatePickerInput`                              | 1.0   | 5     | [Built](components/date-picker.md)         |
+| `DateRangePicker` | Start and end date in one control                             | New                                                  | 1.0   | 5     | [Built](components/date-range-picker.md)   |
+| `MonthPicker`     | Field plus popup for a month                                  | Panel exists; field is forms `MonthPickerInput`      | 1.0   | 5     | [Built](components/month-picker.md)        |
+| `WeekPicker`      | Field plus popup for an ISO week                              | Panel exists; field is forms `WeekPickerInput`       | 1.0   | 5     | [Built](components/week-picker.md)         |
+| `TimeInput`       | Typed time entry in segments                                  | New                                                  | 1.0   | 5     | [Built](components/time-input.md)          |
+| `TimePicker`      | `TimeInput` plus a popup                                      | New                                                  | 1.0   | 5     | [Built](components/time-picker.md)         |
+| `DateTimePicker`  | Date and time in one control                                  | New                                                  | 1.x   | 6     | [Approved](components/date-time-picker.md) |
+| `YearPicker`      | Field plus popup for a year                                   | New                                                  | Later | 6     | [Outline](components/later.md#yearpicker)  |
 
 ### Overlays
 

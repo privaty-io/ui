@@ -108,7 +108,7 @@ and is added to the rows of the packages below it.
   initializing or rendering. A component passes `config.locale` on to
   anything it calls later, from an event handler or an effect.
 - An invisible or look-alike character in source (a no-break space, a
-  direction mark, U+2212) is written as `\uXXXX` with upper-case hex, never
+  direction mark, U+2212, an en dash) is written as `\uXXXX` with upper-case hex, never
   as the character. A script that writes a source file can decode the
   escape on the way; grep the file for the escape afterwards.
 - A component's props type lives in a `types.ts` next to the component, not
@@ -295,6 +295,37 @@ and is added to the rows of the packages below it.
   font set. WebKit collects the set as garbage otherwise, and the listener
   with it; `truncate/clipping.ts` holds it in a variable. The visual viewport
   and a media query list keep theirs.
+- A value that is typed in parts (a date, a time, a month, a week) is built
+  on the segment engine in `segments/`: an adapter for its kind of value,
+  one `SegmentedEntry`, and `SegmentGroup` inside `SegmentedBox`. A segment
+  is a spinbutton that becomes an editable element once the component has
+  mounted. Every insertion is refused in `beforeinput` and the segment
+  writes its own text; the listeners are on the group.
+- Two values in one box (a range) are two entries behind one state class,
+  which holds back their reports and reports once, as `RangeEntry` in
+  `date-range-picker/` does.
+- What a calendar shows is kept by `CalendarState` in `calendar/`: one for
+  a `Calendar`, one for each picker with a calendar in its popup. It counts
+  in dates whatever the unit is, and its cells are keyed by their place, so
+  the cell under the keyboard stays when the month changes. After a key it
+  moves focus whatever became of the old cell.
+- A field with a button and a popup creates one `Picker`
+  (`picker/picker.svelte.ts`) and renders `PickerPopup`, which draws the
+  popup, the sheet and the footer. One with a calendar in it is a `setup`
+  around `CalendarPicker`, as `DatePicker` is.
+- What an option of `Picker` reads as the popup opens (`onopen`, `into`) is
+  created before the `Picker`. Its `$effect.pre` runs at once, for a popup
+  that starts open.
+- A layer that is opened from somewhere else than focus returns to (a key
+  in a field, where the trigger is a button beside it) says where focus
+  goes back with `origin` of `Overlay`.
+- A list with focus on its rows that is no `Menu` (the times of a
+  `TimePicker`) follows the pointer as a menu does, and marks with
+  `data-keyboard` that a key put the focus where it is.
+- What scrolls in a sheet is the sheet's body, not the list inside it.
+  `closest()` with two selectors finds the nearer of them, which is the
+  list: ask which presentation it is.
+- The playground imports its own modules by `#lib/…`.
 
 ## Styling
 
@@ -357,6 +388,12 @@ and is added to the rows of the packages below it.
 - A field whose root is as wide as its control (`SegmentedControl`) says
   `w-fit max-w-full` on the root and gives its description and its error
   `w-0 min-w-full`: they wrap in the control's width and add nothing to it.
+- A calendar in a sheet has days as tall as the hit target whatever the
+  pointer says (`data-fill`). A sheet is what a phone gets, and a phone can
+  report a fine pointer.
+- A row that may be squeezed says which of its parts gives: `min-w-0` on
+  that one and `shrink-0` on the one that has to stay whole, as the month
+  and the year in a calendar's header.
 - A tag in a box under a floating label is lower, and stands under the
   label's line (`tagsUnderLabel` in `theme/recipes/lists.ts`). At its
   usual height it reaches into the label.
@@ -429,8 +466,8 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in about a minute on twelve cores, and stays under
-  two. It is run once an increment is finished; while working, run the
+- The whole suite runs in about a minute and a half on twelve cores (95 s
+  after phase 5), and stays under two. It is run once an increment is finished; while working, run the
   folders that were touched. A test that waits does so on a condition
   (`expect.poll`), and shortens a delay through its token or with fake
   timers.
@@ -553,7 +590,7 @@ and is added to the rows of the packages below it.
 - A press needs something that can be pressed. An element with
   `pointer-events: none` (a chevron) and one that stands under an open
   layer time out: press the box at a `position`, or `document.body` at a
-  point that is free.
+  point that is free. Where focus is what is tested, give it with `focus()`.
 - An anchored layer is placed a frame after it is shown. A test that
   measures where it stands waits for `data-placement` first; WebKit is the
   one that shows the difference.
@@ -575,6 +612,18 @@ and is added to the rows of the packages below it.
 - `ariaSnapshot()` is worked out from the page by Playwright, the same way
   in every browser. It shows that roles and names are wired as meant, and
   is no browser's accessibility tree.
+- Whether a ring shows is read from `outlineWidth`. `outlineStyle` says
+  `solid` at a width of nothing.
+- What `Intl` writes is kept as a table in a `.fixture.ts` and checked in
+  Node and in the browsers, as `formatting/date.fixture.ts` is. A server and
+  a browser that disagree change the page as it hydrates.
+- A copy and a paste by the keys of the browser (`ControlOrMeta+c`,
+  `ControlOrMeta+v`) go from one field into another in Playwright's three
+  browsers. A script fills and reads the machine's clipboard in Chromium
+  only, with the permissions for it. What a copy took is read in a `copy`
+  listener on the document, which runs after the control's own.
+- A press beside a dialog closes every layer it is outside of: a popup that
+  was opened from the dialog, and the dialog.
 - Tailwind's `rotate-…`, `translate-…` and `scale-…` write the `rotate`,
   `translate` and `scale` properties. A check reads those: `transform`
   says `none`.

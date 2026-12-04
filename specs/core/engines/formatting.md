@@ -1,6 +1,6 @@
 # Formatting engine
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: new
+Status: Built (2026-12-04) · Tier 1.0 · Phase 2 · v0: new
 
 Turns locale-independent values into what the user sees, and what the user
 types back into values. Everything goes through the platform's `Intl` APIs;
@@ -173,6 +173,34 @@ server's on hydration instead of raising a mismatch.
 - **Numbers are built in phase 2 and dates in phase 5.** The date
   functions take the calendar engine's values, which do not exist yet.
 
+Corrections made while building (D30):
+
+- **The date functions take the calendar engine's values, never a `Date`.**
+  `formatDate`, `formatTime`, `formatDateTime`, `formatMonth`, `formatWeek`
+  and `formatDateRange` read `"2026-03-07"`, `"14:30"`, `"2026-03"` and
+  `"2026-W12"`, and format in UTC, so no result changes with the machine's
+  time zone.
+- **`formatWeek` writes by a label.** `Intl` has no format for a week. Where a
+  component is, the label is `labels.calendar.weekOf`; anywhere, it is the
+  `label` option; with neither the text is English ("Week 12, 2026").
+- **`formatDateRange` writes what its two dates share once** ("Mar 3 – 7,
+  2026"), with `Intl`'s own range format. A range with one end is an empty
+  string.
+- **The segments of a format are read off what `Intl` writes for it,** as the
+  symbols of a number are: their order, the text between them, the hour cycle
+  and the words for the two halves of the day. Nothing is listed by hand.
+- **Pasted text is read as a whole.** An ISO string of the control's kind is
+  taken as it is, an ISO string of a neighbouring kind is converted (a
+  date-time gives its date, a date gives its month or its week), and anything
+  else is read as numbers in the order the locale writes them. What cannot be
+  read is `null`, and the control keeps what it has.
+- **A year of one or two digits is read into the hundred years that end twenty
+  years after today.** `26` is 2026 and `89` is 1989, in 2026.
+- **One table for dates, as for numbers.** What the date functions and the
+  segment orders give for six locales is written down once and checked in Node
+  and in the three browsers, so that a page a server rendered does not change
+  as it hydrates.
+
 ## Acceptance checklist
 
 - [x] `parseNumber(formatNumber(x, o), o)` is `x` (to the displayed
@@ -181,16 +209,15 @@ server's on hydration instead of raising a mismatch.
 - [x] The separator leniency rules behave as written, with tests for the
       ambiguous three-digit case.
 - [x] Partial input returns `null` without throwing.
-- [ ] Date segment order and separators are right for `da`, `en-US`,
-      `en-GB`, `de`, `sv` and `ja`. (With the calendar engine, phase 5.)
-- [ ] The hour cycle follows the locale and the override. (Phase 5.)
-- [ ] Pasting an ISO string and a locale-formatted string both work;
-      garbage leaves the value unchanged. (Phase 5.)
-- [ ] Formatting an empty or malformed value returns an empty string.
-      (Numbers do; dates in phase 5.)
-- [ ] Server and client output are identical for a fixed locale. (For
-      numbers: one table of numbers and their text is checked in Node 26
-      and in Chromium, Firefox and WebKit. Dates in phase 5.)
+- [x] Date segment order and separators are right for `da`, `en-US`,
+      `en-GB`, `de`, `sv` and `ja`.
+- [x] The hour cycle follows the locale and the override.
+- [x] Pasting an ISO string and a locale-formatted string both work;
+      garbage leaves the value unchanged.
+- [x] Formatting an empty or malformed value returns an empty string.
+- [x] Server and client output are identical for a fixed locale. (One
+      table of numbers and their text, and one of dates, times and segment
+      orders, is checked in Node 26 and in Chromium, Firefox and WebKit.)
 
 ## Open questions
 

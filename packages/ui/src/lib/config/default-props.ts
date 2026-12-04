@@ -3,6 +3,13 @@ import type { BadgeProps } from "../badge/types.js";
 import type { ButtonProps } from "../button/types.js";
 import type { CheckboxGroupProps } from "../checkbox-group/types.js";
 import type { CheckboxProps } from "../checkbox/types.js";
+import type { CalendarProps } from "../calendar/types.js";
+import type { DateInputProps } from "../date-input/types.js";
+import type { datePickerDefaultable, DatePickerProps } from "../date-picker/types.js";
+import type {
+  dateRangePickerDefaultable,
+  DateRangePickerProps,
+} from "../date-range-picker/types.js";
 import type { CollapsibleProps } from "../collapsible/types.js";
 import type { ComboboxProps } from "../combobox/types.js";
 import type { ConfirmDialogProps } from "../confirm-dialog/types.js";
@@ -44,6 +51,10 @@ import type { TagsInputProps } from "../tags-input/types.js";
 import type { TextInputProps } from "../text-input/types.js";
 import type { TextareaProps } from "../textarea/types.js";
 import type { ThemeToggleProps } from "../theming/types.js";
+import type { monthPickerDefaultable, MonthPickerProps } from "../month-picker/types.js";
+import type { TimeInputProps } from "../time-input/types.js";
+import type { timePickerDefaultable, TimePickerProps } from "../time-picker/types.js";
+import type { weekPickerDefaultable, WeekPickerProps } from "../week-picker/types.js";
 import type { TileHeaderProps } from "../tile-header/types.js";
 import type { TileProps } from "../tile/types.js";
 import type { ToggleButtonDefaults } from "../toggle-button/types.js";
@@ -67,6 +78,10 @@ export interface UiDefaults {
   Button?: Pick<ButtonProps, "variant" | "tone" | "size" | "type">;
   Checkbox?: Pick<CheckboxProps, "labelPlacement" | "size">;
   CheckboxGroup?: Pick<CheckboxGroupProps, "labelPlacement" | "size" | "orientation">;
+  Calendar?: Pick<
+    CalendarProps,
+    "labelPlacement" | "size" | "months" | "weekNumbers" | "fixedWeeks" | "firstDayOfWeek"
+  >;
   Collapsible?: Pick<CollapsibleProps, "keepMounted">;
   Combobox?: Pick<
     ComboboxProps,
@@ -84,6 +99,9 @@ export interface UiDefaults {
     ConfirmDialogProps,
     "tone" | "size" | "closeOnEscape" | "closeOnOutsidePress"
   >;
+  DateInput?: Pick<DateInputProps, "labelPlacement" | "size" | "clearable">;
+  DatePicker?: Pick<DatePickerProps, (typeof datePickerDefaultable)[number]>;
+  DateRangePicker?: Pick<DateRangePickerProps, (typeof dateRangePickerDefaultable)[number]>;
   Dialog?: ModalDefaults<DialogProps>;
   Divider?: Pick<DividerProps, "orientation">;
   Drawer?: ModalDefaults<DrawerProps> & Pick<DrawerProps, "side">;
@@ -106,6 +124,7 @@ export interface UiDefaults {
   MenuCheckboxItem?: Pick<MenuCheckboxItemProps, "closeOnSelect">;
   MenuItem?: Pick<MenuItemProps, "closeOnSelect">;
   MenuRadioItem?: Pick<MenuRadioItemProps, "closeOnSelect">;
+  MonthPicker?: Pick<MonthPickerProps, (typeof monthPickerDefaultable)[number]>;
   MultiSelect?: Pick<
     MultiSelectProps,
     | "labelPlacement"
@@ -162,10 +181,16 @@ export interface UiDefaults {
   TagsInput?: Pick<TagsInputProps, "labelPlacement" | "size" | "clearable" | "separators">;
   Textarea?: Pick<TextareaProps, "labelPlacement" | "size" | "rows" | "maxRows" | "counter">;
   TextInput?: Pick<TextInputProps, "labelPlacement" | "size" | "clearable" | "counter">;
+  TimeInput?: Pick<
+    TimeInputProps,
+    "labelPlacement" | "size" | "clearable" | "hourCycle" | "granularity"
+  >;
+  TimePicker?: Pick<TimePickerProps, (typeof timePickerDefaultable)[number]>;
   ThemeToggle?: Pick<ThemeToggleProps, "variant" | "size" | "tooltip">;
   Tile?: Pick<TileProps, "variant" | "headingLevel" | "flush">;
   TileHeader?: Pick<TileHeaderProps, "headingLevel">;
   ToggleButton?: ToggleButtonDefaults;
   Tooltip?: Pick<TooltipProps, "openDelay" | "closeDelay" | "placement" | "offset">;
+  WeekPicker?: Pick<WeekPickerProps, (typeof weekPickerDefaultable)[number]>;
   Truncate?: Pick<TruncateProps, "lines" | "tooltip" | "focusable" | "placement">;
 }

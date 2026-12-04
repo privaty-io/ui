@@ -23,7 +23,7 @@ component until its spec is approved.
 | 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                     |
 | 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                           |
 | 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                               |
-| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0 to 4 built](#build-progress)             |
+| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0 to 5 built](#build-progress)             |
 
 ## Documents
 
@@ -210,6 +210,10 @@ One row per increment, newest last. The per-component state (`Approved` →
 | 4     | `SegmentedControl`: a group of radios as segments in a bar, with an indicator that is measured and slides; a field whose root is as wide as its control; a bar that scrolls only when its segments do not fit                                                                        | Built 2026-12-03 |
 | 4     | `Tabs` and `Tab`: one component for a tab and its panel, rendered in three passes so that a server writes the list and the selected panel in one render; a panel that is a tab stop while it holds none; the indicator and the scrolling of the segmented control, along either axis | Built 2026-12-03 |
 | 4     | `Collapsible`: a section whose height runs between nothing and what its content needs, and is held to a length only while it moves; the collection engine finished; no bindable prop of the library has a fallback any more                                                          | Built 2026-12-03 |
+| 5     | The calendar engine and the date half of the formatting engine (dates, times and ranges as text, the segments of a format, pasted text); `Calendar` in its four modes, with one state class for it and for every calendar in a popup                                                 | Built 2026-12-04 |
+| 5     | The segment engine: a value typed into spinbuttons that are editable elements, with an adapter for each kind of value; `DateInput`, `TimeInput`                                                                                                                                      | Built 2026-12-04 |
+| 5     | The picker shell: a field with a button and a popup that is a sheet on a compact viewport; `DatePicker`, `MonthPicker`, `WeekPicker`, each a setup around one calendar picker                                                                                                        | Built 2026-12-04 |
+| 5     | `DateRangePicker`: two dates as one control that reports once, with presets; `TimePicker`: a list of times with the focus on its rows; the formatting engine finished                                                                                                                | Built 2026-12-04 |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -223,14 +227,14 @@ coarse pointer, a real finger outside Chromium, the contrast themes of
 Windows, autofill, or a phone's keyboard and safe areas, which the test
 browsers do not have.
 
-Two engines are built in parts. The formatting engine stays `Approved`:
-its numbers are built and public; its dates, times and segments take the
-calendar engine's values and are built with it in phase 5. The gestures
-engine is the other: swipe to dismiss is built, for `Sheet`, `Drawer` and
-the sheet presentation of the popups; dragging a value comes with `Slider`
-and `SplitPane`, and the long press with `ContextMenu`. The collection
-engine is built: the components of phase 6 that stand on it (`Listbox`,
-`ContextMenu`, `Toolbar`, `Tree`) add what only they need.
+One engine is built in parts, the gestures engine: swipe to dismiss is
+built, for `Sheet`, `Drawer` and the sheet presentation of the popups;
+dragging a value comes with `Slider` and `SplitPane`, and the long press
+with `ContextMenu`. The formatting engine was the other, and is built: its
+numbers in phase 2, its dates, times and segments with the calendar engine
+in phase 5. The collection engine is built: the components of phase 6
+that stand on it (`Listbox`, `ContextMenu`, `Toolbar`, `Tree`) add what
+only they need.
 
 Not decided yet: how a sibling package reaches the recipe mechanism
 (`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`

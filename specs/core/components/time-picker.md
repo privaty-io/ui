@@ -1,6 +1,6 @@
 # TimePicker
 
-Status: Approved · Tier 1.0 · Phase 5 · v0: new
+Status: Built (2026-12-04) · Tier 1.0 · Phase 5 · v0: new
 
 ## Purpose
 
@@ -279,37 +279,65 @@ shared `sheet` recipe.
 - **No disabled times in 1.0.** `min` and `max` bound the list; ruling out
   single slots is what a `Select` of slots is for. See TP3.
 
+Corrections made while building (D30):
+
+- **Beside the box the popup has no role.** The list is the listbox, and it is
+  what the button's `aria-controls` names. In a sheet the sheet is the dialog,
+  and the list is named by the sheet's heading.
+- **The row under a pointer that moves takes focus,** as in a `Menu`: a finger
+  does not hover, and the first place the pointer is seen at is no move. A row
+  shows a ring only when a key put the focus there (`data-keyboard` on the
+  list).
+- **The row the list starts on is put in the middle of what scrolls:** the
+  list beside the box, the sheet's body in a sheet.
+- **Picking the time that is already the value changes and commits nothing,**
+  and still closes.
+- **More than 300 rows is the development warning.**
+- **`Space` belongs to a typeahead that is under way,** and chooses otherwise.
+- **No `footer` snippet.** The list has no footer beside the box. In a sheet
+  the footer is the sheet's and holds the Clear action.
+- **The shell is `DatePicker`'s** in everything else: where focus returns, the
+  button, `Alt+ArrowDown` and `Alt+ArrowUp`, and what an outside press does
+  ([its spec](./date-picker.md#decisions)).
+
 ## Acceptance checklist
 
 - [ ] Everything in the [`TimeInput` checklist](./time-input.md#acceptance-checklist)
       holds for the field.
-- [ ] The list runs from `min` to `max` in `step` minutes, across midnight
+      The field is drawn by the code that draws `TimeInput`, and the tests of
+      both run it. What is open in that list is open here.
+- [x] The list runs from `min` to `max` in `step` minutes, across midnight
       when `min` is later than `max`, formatted like the field.
-- [ ] Opens from the button (pointer, `Enter`, `Space`) and
+- [x] Opens from the button (pointer, `Enter`, `Space`) and
       `Alt+ArrowDown`; not from focus or a press on the field.
-- [ ] Tab order: the segments (one stop), then the clock button, then out;
+- [x] Tab order: the segments (one stop), then the clock button, then out;
       the clear button is not a tab stop.
-- [ ] On open, focus lands on the selected, nearest or current time, and
+- [x] On open, focus lands on the selected, nearest or current time, and
       it is scrolled into view.
-- [ ] Every row of the list's key table behaves as written, including
+- [x] Every row of the list's key table behaves as written, including
       typeahead on digits.
-- [ ] A pick writes `value`, fires change and commit, closes and returns
+- [x] A pick writes `value`, fires change and commit, closes and returns
       focus to the field.
-- [ ] A value off the step selects nothing and still opens near it.
-- [ ] A complete typed time updates the selection in the open list.
-- [ ] `Escape`, outside press and focus leaving close without changing the
+- [x] A value off the step selects nothing and still opens near it.
+- [x] A complete typed time updates the selection in the open list.
+- [x] `Escape`, outside press and focus leaving close without changing the
       value; `Escape` closes only this popup inside a `Dialog`.
-- [ ] `disabled` and `readonly` prevent opening.
-- [ ] `bind:open` and `onopenchange` with every reason.
+- [x] `disabled` and `readonly` prevent opening.
+- [x] `bind:open` and `onopenchange` with every reason.
 - [ ] Compact viewport: a sheet with the label as heading, 44 px rows, a
       Clear action when clearable, and no keyboard raised; `Tab` cycles
       through the list, Clear and the close button; the sheet's chrome
       carries the `sheet.*` part names.
+      All of it is tested but the keyboard itself, which no test browser has:
+      focus goes into the sheet and to no text field. On a phone it has not
+      been looked at.
 - [ ] Listbox wiring matches the Accessibility section, checked with a
       screen reader.
-- [ ] Same height as `TextInput` at each size; light and dark; both
+      The wiring is tested in both presentations. No screen reader has read
+      it.
+- [x] Same height as `TextInput` at each size; light and dark; both
       densities.
-- [ ] Server-renders the closed field with the value and hydrates without
+- [x] Server-renders the closed field with the value and hydrates without
       warnings.
 
 ## Open questions
