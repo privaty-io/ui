@@ -9,7 +9,7 @@
   import type { DrawerProps } from "./types.js";
 
   let {
-    open = $bindable(false),
+    open: openProp = $bindable(),
     title,
     description,
     side: sideProp,
@@ -26,9 +26,10 @@
     onopenchange,
     class: className,
     classes,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: DrawerProps = $props();
+  const open = $derived(openProp ?? false);
 
   const uid = $props.id();
   const config = getUiConfig();
@@ -60,7 +61,7 @@
     popup: "dialog",
     open: () => open,
     write: (next) => {
-      open = next;
+      openProp = next;
     },
     onopenchange: () => onopenchange,
     closeOnEscape: () => closeOnEscape,

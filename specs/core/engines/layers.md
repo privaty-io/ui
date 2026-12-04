@@ -74,7 +74,8 @@ had focus when it was opened from script.
 Details:
 
 - **A press is "outside"** when it starts outside the layer's surface,
-  outside its trigger, and outside all of its descendant layers. Where the
+  outside its trigger, outside the box its trigger stands in where it has
+  one (`box`), and outside all of its descendant layers. Where the
   press ends does not matter, so selecting text from inside a popup and
   releasing outside does not close it.
 - **Outside presses on a popup pass through**: the control that was
@@ -348,6 +349,26 @@ type CloseReason =
   in every modal that holds text alone. What is left of the body's padding
   is the room a focus ring at its edge needs. (Correction made while
   building, D30. Asked for on 2026-12-03.)
+- **A layer can name the box its trigger stands in** (`box` of `Overlay`).
+  The trigger of a `Combobox` is its input, and the chevron and the clear
+  button stand beside it in the control's box: a press on them is not an
+  outside press, or the list would close under the button that opens it.
+  (Correction made while building `Combobox`, D30.)
+- **What watches a scrolling body observes new content a frame later.** A
+  layer inside a modal's body measures its gap with a probe from the report
+  of its own `ResizeObserver`, and the body's watcher took that change for
+  new content and observed everything again there and then. A browser calls
+  that a loop and reports an error on the page. Only a change of the body's
+  own children is new content now, and it is observed from the next frame.
+  (Found with a `Combobox` in a `Dialog`, D30.)
+- **A trigger's props can carry a key handler** (`onkeydown`), and an
+  element can be made a layer's trigger without the props
+  (`holdTrigger`). `ArrowDown` and `ArrowUp` open a `Menu` from its
+  button, and the row of a submenu is the trigger of its layer, with the
+  wiring of a menu item and not of a button. (Building `Menu`, D30.)
+- **The header of a modal has a place before its title** (`lead` of the
+  header). The way back out of a submenu stands there in a menu that is a
+  sheet. (Building `Menu`, D30.)
 
 ## Acceptance checklist
 

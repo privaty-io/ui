@@ -1,6 +1,6 @@
 # Menu
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -64,6 +64,15 @@ shared `sheet` recipe
 `Menu` has no parts of its own for them; only the back control is the
 menu's.
 
+As a sheet the element in the top layer is named `sheet` and has the dialog
+role, and `menu` is a plain container inside the sheet's body, as in
+[`Popover`](./popover.md). `class` lands on the element named `menu` in
+both presentations.
+
+A row with neither a mark nor an icon renders an empty indicator while
+another row of its list has one, so the labels of a list start on one
+line.
+
 ## API
 
 ### Types
@@ -85,7 +94,9 @@ type MenuItemTone = "neutral" | "critical";
 
 Rest props go to the surface. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined: ours names the
-menu, it is not the HTML tooltip attribute).
+menu, it is not the HTML tooltip attribute). `aria-label` and
+`aria-labelledby` are the exception: they name the list, and as a sheet
+the dialog.
 
 **From the overlay contract**, with these defaults: `open` (bindable,
 `false`), `placement` (`"bottom-start"`), `offset`, `flip`, `shift`,
@@ -116,24 +127,30 @@ Rest props go to the item element. Native handlers pass through;
 activation is handled with `onclick`, which fires for pointer and keyboard
 activation alike.
 
-| Prop            | Type                                                          | Default          | Notes                                                                                                 |
-| --------------- | ------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
-| `children`      | `Snippet`                                                     | required         | The label.                                                                                            |
-| `icon`          | `IconSource`                                                  | —                | Leading icon.                                                                                         |
-| `description`   | `string \| Snippet`                                           | —                | A second, muted line.                                                                                 |
-| `shortcut`      | `string`                                                      | —                | A keyboard shortcut shown at the end of the row ("⌘K"). A hint only; it binds no key.                 |
-| `tone`          | `MenuItemTone`                                                | `"neutral"`      | `critical` for destructive actions.                                                                   |
-| `disabled`      | `boolean`                                                     | `false`          | Skipped by the keyboard, cannot be activated, stays visible.                                          |
-| `href`          | `string`                                                      | —                | Makes the item a link: an `<a>` with the menu item role. `target`, `rel` and `download` pass through. |
-| `closeOnSelect` | `boolean`                                                     | the menu's       | Whether activating this item closes the menu.                                                         |
-| `textValue`     | `string`                                                      | the label's text | The text used for typeahead, when the label is not plain text.                                        |
-| `class`         | `ClassValue`                                                  | —                | Item root.                                                                                            |
-| `classes`       | parts: `icon`, `label`, `description`, `shortcut`, `trailing` | —                |                                                                                                       |
-| `ref`           | `HTMLElement \| null`                                         | `null`           | Bindable.                                                                                             |
+| Prop            | Type                                                          | Default          | Notes                                                                                                   |
+| --------------- | ------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `children`      | `Snippet`                                                     | required         | The label.                                                                                              |
+| `icon`          | `IconSource`                                                  | —                | Leading icon.                                                                                           |
+| `description`   | `string \| Snippet`                                           | —                | A second, muted line.                                                                                   |
+| `shortcut`      | `string`                                                      | —                | A keyboard shortcut shown at the end of the row ("⌘K"). A hint only; it binds no key.                   |
+| `tone`          | `MenuItemTone`                                                | `"neutral"`      | `critical` for destructive actions.                                                                     |
+| `disabled`      | `boolean`                                                     | `false`          | Skipped by the keyboard, cannot be activated, stays visible.                                            |
+| `href`          | `string`                                                      | —                | Makes the item a link: an `<a>` with the menu item role. The attributes of a link pass through (below). |
+| `closeOnSelect` | `boolean`                                                     | see below        | Whether activating this item closes the menu.                                                           |
+| `textValue`     | `string`                                                      | the label's text | The text used for typeahead, when the label is not plain text.                                          |
+| `class`         | `ClassValue`                                                  | —                | Item root.                                                                                              |
+| `classes`       | parts: `icon`, `label`, `description`, `shortcut`, `trailing` | —                |                                                                                                         |
+| `ref`           | `HTMLElement \| null`                                         | `null`           | Bindable.                                                                                               |
 
 | Snippet    | Argument | Notes                                                 |
 | ---------- | -------- | ----------------------------------------------------- |
 | `trailing` | —        | Free content at the end of the row: a badge, a count. |
+
+With `href` these go to the anchor: `target`, `rel`, `download`,
+`hreflang`, `referrerpolicy`, `ping` and `type`.
+
+`closeOnSelect` is taken from the item, else from the default props of the
+item's kind in config, else from the menu.
 
 ### `MenuCheckboxItem`
 
@@ -208,8 +225,9 @@ bindable). Rest props go to the root.
 | -------------- | -------------------- | ------------------------- |
 | `onopenchange` | `(open, { reason })` | User-caused changes only. |
 
-Rest props go to the row. Submenus nest to any depth; more than two levels
-is discouraged.
+Rest props go to the row, `onclick` included: a press on the row opens the
+submenu and runs it. Submenus nest to any depth; more than two levels is
+discouraged.
 
 ### Exported methods
 
@@ -257,13 +275,16 @@ None, on any of the components.
 
 - A submenu opens when its row is activated, on `ArrowRight`, and when
   the pointer rests on the row for a short moment.
-- It opens to the side of its row (`right-start`), flipping to the other
-  side when there is no room, and is a child layer of its parent menu
-  ([layers](../engines/layers.md#the-stack)).
+- It opens to the side of its row (`right-start`, and `left-start` where
+  text runs from right to left), flipping to the other side when there is
+  no room, and is a child layer of its parent menu
+  ([layers](../engines/layers.md#the-stack)). Its edge stands on the edge
+  of its parent, and its first row is level with the row that opened it.
 - Opened by keyboard, focus moves to its first enabled item. Opened by
   pointer, focus stays on the row until the pointer enters the submenu.
 - It closes on `ArrowLeft` or `Escape` (focus returns to its row), and
-  when the pointer settles on a different row of the parent.
+  when the pointer settles on a different row of the parent. A press on
+  the row of an open submenu leaves it open.
 - Moving the pointer diagonally from the row toward the open submenu does
   not close it, even though the pointer crosses other rows on the way.
 - Activating an item in a submenu closes the whole chain.
@@ -332,13 +353,17 @@ items (a roving tab stop); arrow keys wrap
 | `Tab`, `Shift+Tab`                                                            | Cycle through what the sheet holds: the menu (one tab stop), the back control, the close button. They do not close the sheet. |
 | `Escape`                                                                      | In a submenu level: back to the parent level. At the top level: closes the sheet and returns focus to the trigger.            |
 
+Where text runs from right to left, `ArrowLeft` and `ArrowRight` change
+places in all three tables. A menu without a trigger leaves `Tab` to the
+browser: there is nothing to move on from.
+
 ## Accessibility
 
 - The trigger receives `aria-haspopup="menu"`, `aria-expanded`, and
   `aria-controls` while open, through the trigger props.
-- The list has `role="menu"`, named by the `title`, else by its trigger
-  (`aria-labelledby`), else by `aria-label`. Development warning when it
-  has no name. A submenu is named by its row. The trigger's `aria-controls`
+- The list has `role="menu"`, named by an `aria-label` or
+  `aria-labelledby` given to the menu, else by the `title`, else by its
+  trigger. Development warning when it has no name. A submenu is named by its row. The trigger's `aria-controls`
   points at the list.
 - Items have `role="menuitem"`, `menuitemcheckbox` or `menuitemradio`;
   the last two carry `aria-checked`. A submenu row has
@@ -373,8 +398,11 @@ state; to submit a choice with a form, use a form control.
 ## Styling hooks
 
 **Attributes**: `data-ui` as listed under Anatomy. On a menu surface:
-`data-state`, `data-placement`, `data-presentation`. On items:
-`data-tone`, `data-active` on the focused item, plus `aria-checked`,
+`data-state`, `data-placement`, `data-presentation`. On a list:
+`data-keyboard` while a key put focus where it is, which is when the
+focused row shows a ring, and `data-sheet` in the sheet presentation. On
+items: `data-tone`, `data-active` on the focused item and on the row of an
+open submenu, `data-roomy` in the sheet presentation, plus `aria-checked`,
 `aria-expanded` and `aria-disabled`.
 
 **Recipes**:
@@ -390,12 +418,19 @@ Shared recipes: `popup` and `sheet` for the surface, so a menu matches
 `Popover` and the popup of `Select`; `item` for the rows, so menu items
 match options.
 
-**Component tokens**: `--ui-menu-min-width`, `--ui-menu-max-width`,
-`--ui-menu-padding`.
+**Component tokens**: `--ui-menu-min-width` (`10rem`),
+`--ui-menu-max-width` (`20rem`), `--ui-menu-padding` (`0.25rem`), and
+`--ui-menu-offset` for the gap to the trigger, which is
+`--ui-popup-offset` without it.
 
 ## Configuration
 
-- `defaults.Menu`, `defaults.MenuItem` and so on — default props.
+- `defaults.Menu` — `placement`, `offset`, `closeOnEscape`,
+  `closeOnOutsidePress`, `closeOnFocusOut`, `closeOnSelect`,
+  `keepMounted`.
+- `defaults.MenuItem`, `defaults.MenuCheckboxItem`,
+  `defaults.MenuRadioItem` — `closeOnSelect`, so a project can keep its
+  menus open for checkable items in one place.
 - Labels: `labels.menu.back` ("Back"). The sheet's close button uses the
   shared `labels.sheet.close`.
 - Icons: `check` (the indicator of checkbox and radio items),
@@ -482,47 +517,129 @@ one defined elsewhere as an attribute.
 - **Submenus in a sheet replace the content** (presentation engine). Two
   stacked sheets for one menu is disorienting on a phone.
 
+Corrections made while building (D30):
+
+- **One surface for both presentations, as in `Popover`.** Beside its
+  button the surface is `menu`. As a sheet it is the `sheet`, with the
+  dialog role, and `menu` is a container in its body. The lists stand in
+  the same two boxes in both, so a menu that is kept mounted keeps its
+  state from one presentation to the next.
+- **A name the consumer gives wins.** `aria-label` and `aria-labelledby`
+  on the menu name the list before the `title` and the trigger do, and
+  they are taken off the surface, which has no role beside its button.
+- **The `title` is in the page in the popover presentation too**, hidden,
+  so the list can be named by it. A trigger without an id is given one for
+  the same reason.
+- **The horizontal arrows follow the direction of the text**, and so does
+  the side a submenu opens on.
+- **`Tab` without a trigger is left to the browser.** A menu at a point
+  has nothing to move on from; focus leaves it and it closes for that.
+- **`closeOnSelect` has three levels**: the item, the default props of the
+  item's kind, the menu. MN2 keeps one default, and a project that wants
+  checkable items to keep its menus open sets
+  `defaults.MenuCheckboxItem` and `defaults.MenuRadioItem` once.
+- **Plain rows keep the column of the marks.** In a list where any row has
+  a check or an icon, a row with neither leaves that room empty. The
+  labels of a list start on one line.
+- **A press on a submenu's row only opens.** It does not close an open
+  submenu: a pointer that rested on the row has opened it already, and the
+  press that follows would close it again.
+- **Whether a key made the click is read from the click** (`detail` is 0).
+  One handler, `onclick`, then knows whether focus goes into the submenu
+  and whether the ring shows.
+- **The first place a pointer is seen at is no move.** A menu that opens
+  under the pointer would hand focus to the row it happens to open on.
+  WebKit reports a move for a pointer that stood still.
+- **A disabled row takes no focus**, from a press either: a `<div>` with a
+  tab index is focused by a press unless the press is refused.
+- **A focused row that is removed hands focus to the first row**, so the
+  keyboard stays in the menu.
+- **The listeners of the rows are on the list.** A handler written on a
+  row after the consumer's attributes would replace the consumer's.
+- **What a submenu reports**: `trigger` when it opens, `escape` for
+  `Escape` and the arrow back, `focus-out` when another row takes the
+  pointer or `Tab` leaves, `select` when an item closes the chain, and
+  `close-button` for the back control of a sheet.
+- **The back control stands over the heading** of the sheet, as a quiet
+  button with an arrow and `labels.menu.back`.
+- **A submenu stands on its parent's edge.** It is offset by the menu's
+  padding, so the two borders are one line, and lifted by as much, so the
+  row that opens it and its first row are level.
+- **The hover delays are constants**: a pointer rests 150 ms on a row
+  before its submenu opens, and a row crossed on the way to an open
+  submenu takes over after 300 ms. Neither is a prop or a token until
+  somebody needs one.
+- **Groups, separators and a radio item outside its group render
+  nothing**, with a development warning, as items outside a menu do.
+- **A menu's rows are as tall as `--ui-item-height`.** Building this
+  showed every list row to be 2 to 3 px taller than its token, the options
+  of the choosers included; the `item` recipe's own padding is smaller
+  now.
+- **A list that is scrolled keeps its place when its layer is placed
+  again.** A long menu opened on its last item was pulled back up. The
+  cause was in [positioning](../engines/positioning.md), and is fixed
+  there for every anchored layer.
+
+Not verified, and why:
+
+- **A screen reader.** The roles, names and states were read as
+  Playwright works them out from the page, in the three browsers: the menu
+  is named, a disabled item says so, radio items are in named groups, an
+  item with a description is named by its label alone, and the shortcut is
+  not in the name. That is the standard's algorithm, and no browser's own
+  accessibility tree. How a screen reader speaks them, and how many items
+  it counts in a sheet, was not heard.
+- **A phone.** The sheet was tried at a phone's width with Chromium's
+  emulated finger. On iOS nothing was tried.
+- **Forced colors, a coarse pointer** in Chromium only, by emulation.
+
 ## Acceptance checklist
 
-- [ ] Trigger toggles; `aria-haspopup`, `aria-expanded` and
+- [x] Trigger toggles; `aria-haspopup`, `aria-expanded` and
       `aria-controls` follow.
-- [ ] Every row of every key table behaves as written, including wrap,
+- [x] Every row of every key table behaves as written, including wrap,
       typeahead and `Space` during typeahead.
-- [ ] Sheet presentation with a keyboard: `Tab` reaches the menu, the back
+- [x] Sheet presentation with a keyboard: `Tab` reaches the menu, the back
       control and the close button; entering a submenu focuses its first
       item; going back focuses the row it came from.
 - [ ] In the sheet the dialog and the menu are separate elements, and a
       screen reader reports the right number of items.
+      They are two elements, and the menu holds only its rows, which is
+      tested. No screen reader has counted them.
 - [ ] An item with a description is read as label, then description, once
       each.
-- [ ] `onclick` fires once for pointer and once for keyboard activation.
-- [ ] `closeOnSelect` on the menu and per item; activating an item in a
+      The item is named by its label alone and described by its
+      description alone, which is tested. Not heard with a screen reader.
+- [x] `onclick` fires once for pointer and once for keyboard activation.
+- [x] `closeOnSelect` on the menu and per item; activating an item in a
       submenu closes the whole chain; `onopenchange` reports `select`.
-- [ ] Checkbox items toggle `checked`; radio items set the group's
+- [x] Checkbox items toggle `checked`; radio items set the group's
       `value`; both fire their change callbacks for user changes only.
-- [ ] Link items navigate by click, keyboard, middle click and modifier
+- [x] Link items navigate by click, keyboard, middle click and modifier
       click.
-- [ ] Disabled items are skipped by keys and typeahead, do nothing when
+- [x] Disabled items are skipped by keys and typeahead, do nothing when
       pressed, and are exposed as disabled.
-- [ ] Submenus open by click, `ArrowRight` and hover; close by
+- [x] Submenus open by click, `ArrowRight` and hover; close by
       `ArrowLeft`, `Escape` and hovering another row; survive a diagonal
       pointer path; flip when there is no room.
-- [ ] `Escape` closes one level; `Tab` closes everything and moves focus
+- [x] `Escape` closes one level; `Tab` closes everything and moves focus
       on.
-- [ ] Focus returns to the trigger on close; not pulled back after a
+- [x] Focus returns to the trigger on close; not pulled back after a
       press on another control.
-- [ ] Items added and removed while open keep document order in
+- [x] Items added and removed while open keep document order in
       navigation.
 - [ ] Roles and names match the Accessibility section, checked with a
       screen reader in each supported browser.
-- [ ] Inside a `Dialog` and inside a `Popover`, the menu works and
+      They match as Playwright works them out from the page in each
+      browser. No screen reader has read them.
+- [x] Inside a `Dialog` and inside a `Popover`, the menu works and
       `Escape` closes only the menu.
-- [ ] Compact viewport: sheet with 44 px rows; a submenu replaces the
+- [x] Compact viewport: sheet with 44 px rows; a submenu replaces the
       content with a back control; closing closes every level.
-- [ ] A long menu scrolls and keeps the focused item in view.
-- [ ] Matches `Popover` and `Select` popups in surface and row style;
+- [x] A long menu scrolls and keeps the focused item in view.
+- [x] Matches `Popover` and `Select` popups in surface and row style;
       light and dark; both densities.
-- [ ] Renders nothing on the server while closed and hydrates without
+- [x] Renders nothing on the server while closed and hydrates without
       warnings.
 
 ## Open questions

@@ -129,6 +129,22 @@ layer opened (normally the trigger), with these rules:
   `focusVisible` where `focus()` takes it and by the browser's own rule
   elsewhere.
 
+Corrections made while building phase 4 (D30):
+
+- **A text field always shows its ring when the engine moves focus to it**,
+  as the rule at the top has it. Chromium and Firefox showed none after a
+  press, where the engine had asked for none.
+- **A `Tab` that a control inside a popup has handled is left alone.** A
+  list with a footer moves focus itself, and the popup's own rule for the
+  last tab stop would move it again.
+- **Where focus goes on from a trigger is asked of the engine**
+  (`tabStopBeside`): the tab stop after it in the page, or before it,
+  outside the popup that was opened from it.
+- **Whether the last thing the user did was a key can be asked**
+  (`usingKeyboard`). A `Menu` moves focus from row to row itself and shows
+  a ring only for a key: it asks as it opens, and decides for every move
+  after that from the event that caused it.
+
 ## Acceptance checklist
 
 - [ ] Initial focus follows the four-step order and every listed

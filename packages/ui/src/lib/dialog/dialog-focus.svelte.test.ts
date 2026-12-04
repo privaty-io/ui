@@ -130,4 +130,11 @@ describe("Dialog and the focus ring", () => {
     await expect.poll(() => document.activeElement).toBe(page.get("trigger"));
     expect(page.get("trigger").matches(":focus-visible")).toBe(false);
   });
+
+  it("shows it on a text field whatever opened the dialog, as a press on the field does", async () => {
+    const page = await dialogPage();
+    await userEvent.click(page.get("trigger"));
+    expect(document.activeElement).toBe(page.get("first"));
+    expect(page.get("first").matches(":focus-visible")).toBe(true);
+  });
 });

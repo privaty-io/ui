@@ -1,6 +1,6 @@
 # Collapsible
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -19,13 +19,13 @@ Use something else when:
 
 ## Anatomy
 
-| Part    | `data-ui`             | Element    | Notes                                                                 |
-| ------- | --------------------- | ---------- | --------------------------------------------------------------------- |
-| Root    | `collapsible`         | `<div>`    | The target element.                                                   |
-| Trigger | `collapsible.trigger` | `<button>` | The built-in trigger. Not rendered when a `trigger` snippet is given. |
-| Chevron | `collapsible.chevron` | icon       | Inside the built-in trigger. Turns when open. Decorative.             |
-| Title   | `collapsible.title`   | `<span>`   | Inside the built-in trigger. The `title`.                             |
-| Content | `collapsible.content` | `<div>`    | The part that opens and closes. Holds `children`.                     |
+| Part    | `data-ui`             | Element    | Notes                                                                                                                            |
+| ------- | --------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Root    | `collapsible`         | `<div>`    | The target element.                                                                                                              |
+| Trigger | `collapsible.trigger` | `<button>` | The built-in trigger. Not rendered when a `trigger` snippet is given.                                                            |
+| Chevron | `collapsible.chevron` | `<span>`   | Inside the built-in trigger, before the title. Holds the icon. Points at the title while closed and down while open. Decorative. |
+| Title   | `collapsible.title`   | `<span>`   | Inside the built-in trigger. The `title`.                                                                                        |
+| Content | `collapsible.content` | `<div>`    | The part that opens and closes. Holds `children`.                                                                                |
 
 ## API
 
@@ -69,22 +69,27 @@ None. Open and close through `open`.
 - Activating the trigger toggles the section.
 - **Mounting.** The content is mounted when the section opens and removed
   when its closing transition ends ([presence](../engines/presence.md)).
-  With `keepMounted` it stays in the DOM while closed: hidden, not
-  focusable, out of the accessibility tree, with its inner state intact.
-- **Motion.** The content's height runs between zero and its natural
-  height (`--ui-content-height`), using motion tokens. Reversing mid-way
-  continues from the current height. With reduced motion it opens and
-  closes at once.
-- Content that changes size while open is not clipped: the height is only
-  constrained during the transition.
+  With `keepMounted` it stays in the DOM while closed: `hidden`, so not
+  focusable and out of the accessibility tree, with its inner state intact.
+  Content on its way out is `inert`.
+- **Motion.** The content's height runs between zero and the height its
+  content needs, using motion tokens. The component measures that height
+  and writes it on the content as `--ui-content-height` for as long as the
+  height moves; that long the content carries `data-sizing` and is clipped.
+  Reversing mid-way continues from the current height. With reduced motion
+  it opens and closes at once.
+- Content that changes size while open is not clipped: once the section is
+  open and has arrived, nothing holds its height.
 - `open` changes immediately when toggled; only the pixels take time.
 - **The trigger.** The built-in trigger is a full-width row: a chevron,
   then the `title`. A `trigger` snippet replaces all of it and is rendered
   in the same place, before the content, with no wrapper added. With both
   `title` and `trigger` given, `trigger` wins.
-- **Disabled.** The trigger is disabled and dimmed. An open section stays
-  open and its content stays usable; `open` can still be changed from
-  outside.
+- **Disabled.** The built-in trigger is disabled and dimmed. A `trigger`
+  snippet is handed `aria-disabled` in its `props`, and its press does
+  nothing; whether that element still takes focus is the snippet's to
+  decide. An open section stays open and its content stays usable; `open`
+  can still be changed from outside.
 - **Server rendering.** A section with `open` set is rendered open on the
   server and does not animate on hydration.
 - **Small screens and touch.** No special behavior. The trigger has a hit
@@ -127,7 +132,7 @@ not submitted. A form section that must submit while collapsed needs
 **Attributes**: `data-ui` on every part as listed under Anatomy.
 `data-state` (`open` / `closed`) on the root and on the content, for the
 whole enter and exit lifecycle. `aria-expanded` and `:disabled` on the
-trigger.
+trigger. `data-sizing` on the content while its height is held.
 
 **Recipe** (`recipes.collapsible`): `base`; `parts.trigger`, `chevron`,
 `title`, `content`.
@@ -135,8 +140,9 @@ trigger.
 Shared recipes: `pressable` for the built-in trigger.
 
 **Component tokens**: `--ui-collapsible-gap` (between trigger and
-content). The content publishes `--ui-content-height` for the height
-transition ([tokens](../foundations/tokens.md#set-by-the-library-read-by-styles)).
+content, `0.5rem`). The gap is part of the content, and opens and closes
+with it. The content publishes `--ui-content-height` while its height moves
+([tokens](../foundations/tokens.md#set-by-the-library-read-by-styles)).
 
 ## Configuration
 
@@ -200,27 +206,78 @@ transition ([tokens](../foundations/tokens.md#set-by-the-library-read-by-styles)
 - **Built for reuse by `Accordion`**, which is a set of these sharing
   `expanded` state.
 
+Corrections made while building (D30):
+
+- **The height is held only while it moves.** `--ui-content-height` is
+  written on the content as a transition starts, and taken away when the
+  way in has arrived. The way in starts from zero, or from where the way
+  out had got to; the way out starts from the height the content has,
+  which is written before the closed state is. No height runs to or from
+  `auto`. Open and at rest the content has no height of ours and is not
+  clipped, so content that grows is not held and a focus ring that reaches
+  out of it is whole.
+- **The gap to the trigger belongs to the content.** A closed section is
+  exactly as tall as its trigger, and the gap opens and closes with the
+  content. A gap on the root would stay behind for a moment, or need a
+  transition of its own.
+- **The chevron is `chevronDown`, turned.** Closed it points at the title,
+  toward the end of the line, and the other way where text runs from right
+  to left. Open it points down, at the content. The spec said only that it
+  turns.
+- **A `trigger` snippet of a disabled section gets `aria-disabled`.** The
+  library cannot disable an element it did not write. The press is refused
+  in the component, so the section stays as it is whatever the element
+  does with the attribute. `TriggerProps` gained `aria-disabled` for it.
+- **Content on its way out is `inert`**, kept or not: nothing in it is
+  reached while it shrinks. Kept content is `hidden` once it is closed.
+- **`onopenchange` is not called for a change the page refused** through a
+  function binding.
+- **`aria-controls` is there whenever the content is in the page**, which
+  with `keepMounted` is always.
+- **A section that is open as the page loads runs no transition and is held
+  to no height**, on a server and through hydration. The way in is run only
+  for a change from closed to open.
+- **No bindable prop has a fallback**, as
+  [conventions §4](../../conventions.md#4-state-and-bindings) say. Building
+  this found 39 declarations across the library that had one (`ref` in 21
+  components, and `open`, `query`, `checked`, `value` and `revealed` in 14):
+  binding a variable that was still `undefined` to any of them threw as the
+  component was created. All are corrected, each component reads
+  `undefined` as the default itself, and `bindings.test.ts` fails on a new
+  one.
+
+Not verified, and why:
+
+- **How a screen reader says the trigger and its change of state.** The
+  role, the name and `aria-expanded` are checked in the page in the three
+  browsers; no screen reader runs here.
+- **A coarse pointer and forced colors** are emulated, in Chromium only.
+- **A phone.** Nothing here is specific to touch, and it has not been
+  looked at on one.
+- **Find-in-page opening kept content** (CL1) is not built: kept content is
+  `hidden`, not `hidden="until-found"`.
+
 ## Acceptance checklist
 
-- [ ] The trigger toggles; `aria-expanded` and `aria-controls` follow.
-- [ ] `bind:open` works both ways; a function binding can refuse a
+- [x] The trigger toggles; `aria-expanded` and `aria-controls` follow.
+- [x] `bind:open` works both ways; a function binding can refuse a
       change; `onopenchange` fires for user changes only.
-- [ ] Content is absent while closed, present during the closing
+- [x] Content is absent while closed, present during the closing
       transition, and removed when it ends.
-- [ ] `keepMounted` content keeps its state while closed and cannot be
+- [x] `keepMounted` content keeps its state while closed and cannot be
       focused or read.
-- [ ] Height animates both ways and reverses smoothly when toggled
+- [x] Height animates both ways and reverses smoothly when toggled
       mid-way; no animation with reduced motion.
-- [ ] Content that grows while open is not clipped.
-- [ ] A `trigger` snippet replaces the built-in trigger, gets the ARIA
+- [x] Content that grows while open is not clipped.
+- [x] A `trigger` snippet replaces the built-in trigger, gets the ARIA
       attributes through `props`, and is not wrapped.
-- [ ] `disabled` blocks the trigger and leaves open content usable.
-- [ ] Closing with focus inside the content moves focus to the trigger.
-- [ ] Rendered open on the server when `open`; hydrates without warnings
+- [x] `disabled` blocks the trigger and leaves open content usable.
+- [x] Closing with focus inside the content moves focus to the trigger.
+- [x] Rendered open on the server when `open`; hydrates without warnings
       and without animating.
-- [ ] Rest props reach the root; `ref` is the root.
-- [ ] Light and dark; both densities; 44 px trigger hit area on coarse
-      pointers.
+- [x] Rest props reach the root; `ref` is the root.
+- [x] Light and dark; both densities; 44 px trigger hit area on coarse
+      pointers (a coarse pointer emulated, in Chromium).
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # Collection engine
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: new (`toSelectOptions` exists)
+Status: Built (2026-12-03) · Tier 1.0 · Phase 4 · v0: new (`toSelectOptions` exists)
 
 One implementation of "a list of items you move through and pick from".
 `Select`, `MultiSelect`, `Combobox`, `Listbox`, `Menu`, `ContextMenu`,
@@ -11,9 +11,11 @@ behave the same in all of them.
 Public from this engine: `toOptions` and the option types. The rest is
 internal.
 
-Built so far, in phase 2, for `CheckboxGroup` and `RadioGroup`: the option
-types, `toOptions`, normalization, and movement over the enabled items of
-a list. Everything else here is phase 4.
+Built in two phases: the option types, `toOptions`, normalization and
+movement over the enabled items of a list in phase 2, for `CheckboxGroup`
+and `RadioGroup`, and everything else in phase 4. `Listbox`, `ContextMenu`,
+`Toolbar` and `Tree` are built on it in phase 6, and the time list of
+`TimePicker` in phase 5.
 
 ## Items
 
@@ -287,26 +289,105 @@ Corrections made while building the phase 2 part (D30):
 - **Only text becomes text.** The first build turned whatever a property
   held into a string.
 
+Corrections made while building the phase 4 part, with `Select` (D30):
+
+- **Typing ahead takes a space as part of what is typed** while a search is
+  under way, so "new y" finds "New York". `Space` chooses only when nothing
+  was typed in the last half second.
+- **Matches that touch or overlap are marked as one.** "ana nan" marks
+  "anana" in "Banana", and not three pieces of it.
+- **A filter of the consumer's own takes the option as it was given** and
+  the query as it was typed. `filter={false}` and an empty query leave the
+  collection as it is, the same object.
+- **The first match is the active row until a key has moved it.** That is
+  what `Tab` in a search field goes by: a row the list made active was
+  never looked at.
+- **The count of matches is announced half a second after the last
+  change**, and not while options are loading.
+- **A row is activated by a pointer that moves**, a mouse or a pen. A
+  finger activates nothing, and neither does a pointer that rests while
+  the list scrolls under it.
+- **The row a key went to is marked on the list** (`data-keyboard`), and
+  shows a focus ring. The row under a pointer has the fill alone.
+- **A list that has no focus of its own never takes it for a press.** The
+  keyboard stays where it is, on a trigger or in a search field, with the
+  active row named by `aria-activedescendant`.
+- **One popup for every chooser.** The surface in both presentations, the
+  search field, the list, the loading and empty rows and the footer are
+  built once (`Chooser` and its popup), for `Select`, `MultiSelect` and
+  `Combobox`.
+
+Corrections made while building `Combobox` (D30):
+
+- **The popup takes whatever fills it** (`PopupSource`): its layer, its
+  list, what the search field writes to and the keys of the search field
+  and the list. `Select` and `MultiSelect` hand it their `Chooser`;
+  `Combobox` hands it a state of its own, because its trigger is typed
+  into and its text is settled, which no other chooser does.
+- **A list that narrowed can be left with no active row.** With `freeText`
+  and in an emptied field `Enter` has to mean the text, so nothing is
+  made active until an arrow key goes to a row.
+- **The empty message can be left out** (`quiet`), for a list of
+  suggestions that has none.
+- **The popup's search field can be named by an element**
+  (`aria-labelledby`) and can be given its clear button: whether it is
+  there, what it is called and what it does. In a `Combobox` it clears the
+  value as well as the text.
+- **Marking goes by what the list is narrowed by**, which is not always
+  the text of the field: a `Combobox` that was opened in full holds the
+  label of its value.
+
+Corrections made while building `Menu` (D30):
+
+- **A roving list finds its items in the page.** The rows of a menu are
+  components the consumer writes, in groups and conditions of their own,
+  so they are not registered: they are the elements with an item role
+  whose nearest list is this one, in document order, read when a key
+  needs them. Items that come and go are in their place by themselves.
+- **The step is one function for every roving list** (`rovingIndex` in
+  `collection/roving.ts`): the arrows of one orientation, `Home` and
+  `End`, wrapping or not, mirrored where text runs from right to left,
+  skipping what is disabled. It works on anything that says whether it is
+  disabled, so it is tested in Node.
+
+Corrections made while building `SegmentedControl` and `Tabs` (D30):
+
+- **The mark of the chosen item** (`collection/indicator.ts`) is shared by
+  the two: `placeIndicator` writes where the chosen item stands on the
+  mark, `overflowsAlong` says whether the items fit their box, and
+  `revealAlong` scrolls the box, and nothing else, to an item. All three
+  work along either axis.
+- **`Tab` does not register in the browser and order by position.** Its
+  `Tabs` renders the children in passes, and the pass that collects the
+  tabs is what a server and a browser both go by. Only the order of tabs
+  that came later is read from the page.
+- **`SegmentedControl` takes its items from `options`**, like a chooser,
+  and steps through them with `rovingIndex`.
+
 ## Acceptance checklist
 
 - [ ] Every component listed at the top uses this engine for navigation
-      and selection.
-- [ ] Arrows, `Home`, `End`, `PageUp`, `PageDown` behave as specified in
-      both orientations and both focus strategies.
-- [ ] Wrap and stop behavior matches the table.
-- [ ] Disabled items are skipped by keys and typeahead and stay in the
+      and selection. The eight that are built do (`Select`, `MultiSelect`,
+      `Combobox`, `Menu`, `RadioGroup`, `CheckboxGroup`, `SegmentedControl`,
+      `Tabs`). `Listbox`, `ContextMenu`, `Toolbar` and `Tree` are phase 6.
+- [x] Arrows, `Home`, `End`, `PageUp`, `PageDown` behave as specified in
+      both orientations and both focus strategies. No built component has
+      a horizontal list with an active descendant.
+- [x] Wrap and stop behavior matches the table.
+- [x] Disabled items are skipped by keys and typeahead and stay in the
       accessibility tree.
-- [ ] Typeahead: multi-character search, half-second reset, single
+- [x] Typeahead: multi-character search, half-second reset, single
       character cycling, case and diacritics ignored.
-- [ ] Pointer movement activates; scrolling under a resting pointer does
+- [x] Pointer movement activates; scrolling under a resting pointer does
       not.
-- [ ] The active item stays in view; it survives item changes when its key
+- [x] The active item stays in view; it survives item changes when its key
       survives.
-- [ ] Default filter: word-based, case and diacritics ignored, keywords
+- [x] Default filter: word-based, case and diacritics ignored, keywords
       matched, empty groups hidden, result count announced.
-- [ ] `toOptions` with property names and functions, with grouping, and
+- [x] `toOptions` with property names and functions, with grouping, and
       with `null`.
 - [ ] 500 items open, filter and navigate smoothly on a mid-range phone.
+      Measured in the desktop engines only, with `Select`.
 
 ## Open questions
 

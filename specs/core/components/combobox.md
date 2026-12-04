@@ -1,6 +1,6 @@
 # Combobox
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -33,7 +33,9 @@ Use something else when:
 | Clear        | `combobox.clear`        | `<button>`       | Only when clearable and the field has text or a value.                                                                                                                      |
 | Chevron      | `combobox.chevron`      | `<button>`       | Opens and closes the full list.                                                                                                                                             |
 | Popup        | `combobox.popup`        | `<div>`          | Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added (see [Small screens and touch](#small-screens-and-touch)). |
-| Sheet input  | `combobox.sheet-input`  | `<input>`        | Sheet presentation only: the text field inside the sheet.                                                                                                                   |
+| Search box   | `combobox.search-box`   | `<div>`          | Sheet presentation only: the box of the sheet's text field.                                                                                                                 |
+| Search       | `combobox.search`       | `<input>`        | Sheet presentation only: the text field inside the sheet.                                                                                                                   |
+| Search clear | `combobox.search-clear` | `<button>`       | Sheet presentation only, when the field can be cleared and has text or a value.                                                                                             |
 | Listbox      | `combobox.listbox`      | `<div>`          | The scrolling list.                                                                                                                                                         |
 | Group        | `combobox.group`        | `<div>`          | One per option group.                                                                                                                                                       |
 | Group label  | `combobox.group-label`  | `<div>`          |                                                                                                                                                                             |
@@ -225,7 +227,7 @@ it ([presentation](../engines/presentation.md#choosing-a-presentation)):
   [`Sheet`](./sheet.md)'s chrome: backdrop, handle, heading and close
   button are the sheet's parts, named `sheet.*`, styled by the shared
   `sheet` recipe and present only in this presentation. `Combobox` adds
-  only its own `sheet-input`.
+  only its own text field (`search`).
 - The sheet has the field's `label` as its heading, then a text input
   (focused, with the current text selected), then the list. The input
   stays fixed at the top and the sheet stays above the keyboard.
@@ -279,8 +281,7 @@ and so does a printable character (see
 **Sheet presentation** (focus is in the sheet's input)
 
 The keys of the open popup, except that `Tab` and `Shift+Tab` cycle through
-what the sheet holds (the input, its clear button, a footer, the close
-button) and never close it, and `Escape` closes the sheet and settles the
+what the sheet holds (the input, a footer, the close button) and never close it, and `Escape` closes the sheet and settles the
 text.
 
 There is no typeahead: typing is the filter.
@@ -348,7 +349,7 @@ root: `data-field` and the other
 
 **Recipe** (`recipes.combobox`): `base`; `sizes.sm` / `md` / `lg`; and one
 entry per part under `parts` (`control`, `leading`, `input`, `clear`,
-`chevron`, `popup`, `sheetInput`, `listbox`, `group`, `groupLabel`,
+`chevron`, `popup`, `searchBox`, `search`, `listbox`, `group`, `groupLabel`,
 `option`, `optionCheck`, `loading`, `empty`, `footer`).
 
 Shared recipes: `field`; `control` for the box, so it matches `TextInput`
@@ -361,7 +362,7 @@ and `Select` exactly; `popup` and `sheet` for the popup; `item` for rows.
 
 - `defaults.Combobox` — default props.
 - Labels: `labels.combobox.open` ("Show suggestions"), `clear` ("Clear"),
-  `noMatches` ("No matches"), `loading` ("Loading…"), `matches`
+  `empty` ("No options"), `noMatches` ("No matches"), `loading` ("Loading…"), `matches`
   (`(count) => "12 results"`, the announced count), `restored`
   (`(label, value) => "Country: restored to Denmark"`; with no value,
   "Country: cleared").
@@ -453,52 +454,114 @@ and `Select` exactly; `popup` and `sheet` for the popup; `item` for rows.
   field at the bottom of a phone screen with suggestions hidden under the
   keyboard does not work.
 
+Corrections made while building (D30):
+
+- **The sheet's text field is `combobox.search`**, in a box
+  `combobox.search-box` with a clear button `combobox.search-clear`, and
+  not `sheet-input`. It is the search field every chooser's popup has, so
+  the parts and the recipe entries (`searchBox`, `search`) are the same as
+  on `Select`.
+- **The clear button in the sheet is no tab stop**, as the one in the box
+  is not. It does what the box's does, and the sheet stays open with focus
+  in its field.
+- **A press opens the list when it began on the field.** A click that a
+  label passes on moves focus and opens nothing, and neither does a press
+  that ends on the field after it began elsewhere.
+- **The box counts as inside the list's layer.** The chevron, the clear
+  button and the leading content stand beside the input, which is the
+  trigger; a press on them is not an outside press. The layers engine has
+  a `box` for this.
+- **Opening by typing reports the reason `trigger`**, like every other
+  way the user opens it.
+- **The text is settled when the control as a whole is left**: focus goes
+  to something outside the box and the popup, or the list closes for an
+  outside press or for focus that left. `Escape`, the chevron and what a
+  footer is handed (`close`) close the list and leave the text as typed
+  while the popup stands beside the box.
+- **A sheet settles the text however it closes**, `Escape` included:
+  when it is gone the user is back on a field that takes no text.
+- **Focus that only went away is not leaving.** Safari gives a button
+  that is pressed no focus, and a window that loses focus takes it from
+  the field; neither settles anything.
+- **`Enter` with no active row closes with the reason `select`.**
+- **`Enter` with the list closed settles before the form reads its
+  values.** The key is not used up, and the value is in the page by the
+  time the form submits.
+- **With `freeText` the list goes away and comes back.** It closes, with
+  nothing reported to `onopenchange`, when it has nothing to list, and
+  opens again when typing gives it something. It stays while options are
+  loading, and it never closes as a sheet. No empty message is shown with
+  `freeText`.
+- **`labels.combobox.empty`** ("No options") is what the list says when
+  it has no options at all and nothing was typed. `matches(0)` says "No
+  matches".
+- **The text follows the value only while the user has typed nothing.** A
+  value set from outside, or an option that arrives for a value that had
+  none, sets the text when the field is not being edited. An option that
+  goes away (options that come per query) takes nothing out of the field.
+- **Text typed before the page is alive is kept**, and settled like any
+  other when the field is left.
+- **Marking, and the `query` an `option` or `empty` snippet is given, go
+  by what the list is narrowed by**: the text typed since it opened, and
+  not the label the field holds.
+- **On a compact viewport the page field has `inputmode="none"`**, so no
+  on-screen keyboard comes up for it, and what is typed or pasted into it
+  goes on to the sheet's field through `beforeinput`.
+- **Opening the sheet by a press selects the text in its field**; opening
+  it by typing puts the cursor after what was typed.
+- **No key handling for `Tab`.** The popup is written after the box, so
+  `Tab` reaches a footer by itself, and leaving the control closes the
+  list and settles the text.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, description and error per the field contract;
+- [x] Renders label, box, description and error per the field contract;
       the `id` lands on the input.
-- [ ] `value` set from outside shows the option's label; an unmatched
+- [x] `value` set from outside shows the option's label; an unmatched
       value is kept and shows an empty field (the value itself with
       `freeText`).
-- [ ] Typing opens the popup and narrows the list; opening by arrow,
+- [x] Typing opens the popup and narrows the list; opening by arrow,
       chevron or pointer shows the full list with the current option
       active.
-- [ ] Without `freeText` the first match is active after each keystroke;
+- [x] Without `freeText` the first match is active after each keystroke;
       with it no row is active until arrowed to.
-- [ ] Every row of every key table behaves as written; `Enter` with the
+- [x] Every row of every key table behaves as written; `Enter` with the
       popup closed still submits a surrounding form.
-- [ ] With a `footer`, every control in it is reachable and operable by
+- [x] With a `footer`, every control in it is reachable and operable by
       keyboard, and the text is not settled while focus is in the footer.
-- [ ] Moving the text cursor clears the active row.
-- [ ] A restore on leaving the field is announced with the field's label.
-- [ ] Compact viewport with a keyboard, at 320 CSS px wide: a printable
+- [x] Moving the text cursor clears the active row.
+- [x] A restore on leaving the field is announced with the field's label.
+- [x] Compact viewport with a keyboard, at 320 CSS px wide: a printable
       character on the page field opens the sheet and appears in its
       input; choosing, clearing and closing work; focus returns to the
       page field.
-- [ ] Every cell of the leaving-the-field table behaves as written, for
+- [x] Every cell of the leaving-the-field table behaves as written, for
       `Tab`, an outside press and `Enter` with no active row.
-- [ ] `value` never changes while typing; `onvaluechange` and
+- [x] `value` never changes while typing; `onvaluechange` and
       `onvaluecommit` fire together, for user commits only.
-- [ ] `onquerychange` reports `input`, `select`, `clear` and `restore`
+- [x] `onquerychange` reports `input`, `select`, `clear` and `restore`
       correctly.
-- [ ] Clearing: button, and empty text plus leave; absent when not
+- [x] Clearing: button, and empty text plus leave; absent when not
       clearable and when read-only.
-- [ ] `filter={false}` leaves the list alone; `loading` shows the loading
+- [x] `filter={false}` leaves the list alone; `loading` shows the loading
       row.
-- [ ] `freeText` with no matches closes the popup; without it the empty
+- [x] `freeText` with no matches closes the popup; without it the empty
       message shows.
-- [ ] `Escape` with the popup closed reaches a surrounding `Dialog`.
-- [ ] Hidden input submits the value; uncommitted text is not submitted;
+- [x] `Escape` with the popup closed reaches a surrounding `Dialog`.
+- [x] Hidden input submits the value; uncommitted text is not submitted;
       form reset restores value and text.
 - [ ] ARIA wiring matches the Accessibility section, checked with a screen
       reader in each supported browser; match counts are announced.
+      The wiring and the announced counts are tested; no screen reader was used.
 - [ ] Compact viewport: pressing the field opens a sheet with its own
       focused input above the list; the list stays visible above the
       on-screen keyboard; closing settles the text.
+      Tested except for the on-screen keyboard, which no browser here has: that is looked at on a phone.
 - [ ] The browser's autocomplete list does not appear.
-- [ ] Same height as `TextInput` and `Select` at each size; floating label
+      `autocomplete="off"` is asserted; no test browser offers a list to see.
+- [x] Same height as `TextInput` and `Select` at each size; floating label
       works; light and dark; both densities.
-- [ ] Smooth with 500 options.
+- [x] Smooth with 500 options.
 
 ## Open questions
 

@@ -11,7 +11,7 @@
   import type { ConfirmDialogChangeDetail, ConfirmDialogProps } from "./types.js";
 
   let {
-    open = $bindable(false),
+    open: openProp = $bindable(),
     title,
     description,
     confirmLabel,
@@ -30,9 +30,10 @@
     onopenchange,
     class: className,
     classes,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: ConfirmDialogProps = $props();
+  const open = $derived(openProp ?? false);
 
   const uid = $props.id();
   const config = getUiConfig();
@@ -62,7 +63,7 @@
     popup: "dialog",
     open: () => open,
     write: (next) => {
-      open = next;
+      openProp = next;
     },
     onopenchange: () => changed,
     // Nothing dismisses it while it is confirming.

@@ -18,13 +18,21 @@ export function watchModality(): void {
   window.addEventListener("pointerdown", note, { capture: true });
 }
 
+/** Whether the last thing the user did was a key. False until `watchModality` has noted one. */
+export function usingKeyboard(): boolean {
+  return keyboard;
+}
+
 let moving = false;
 
-/** Focuses without scrolling the page, with the ring only when the keyboard is in use. */
+/**
+ * Focuses without scrolling the page, with the ring only when the keyboard is in use. A field
+ * that is typed into always has it, as it has for a press: the ring says where the text goes.
+ */
 export function focusQuietly(element: HTMLElement): void {
   moving = true;
   try {
-    element.focus({ preventScroll: true, focusVisible: keyboard });
+    element.focus({ preventScroll: true, focusVisible: keyboard || takesText(element) });
   } finally {
     moving = false;
   }
@@ -133,23 +141,37 @@ export function focusBack(origin: FocusOrigin, fallback?: HTMLElement | null): v
 }
 
 /**
+ * The tab stop that follows `origin` in the page, or the one before it: neither inside
+ * `origin` nor inside `surface`, which is a layer that was opened from it.
+ */
+export function tabStopBeside(
+  origin: HTMLElement,
+  surface: HTMLElement,
+  back: boolean,
+): HTMLElement | undefined {
+  const outside = tabStopsIn(document).filter(
+    (stop) => !surface.contains(stop) && !origin.contains(stop),
+  );
+  const side = back ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+  const beside = outside.filter((stop) => (origin.compareDocumentPosition(stop) & side) !== 0);
+  return back ? beside.at(-1) : beside[0];
+}
+
+/**
  * For `keydown` on a surface the page stays live behind. `Tab` past its last stop goes to what
  * follows `origin` in the page, and `Shift+Tab` before its first goes back to `origin` (or,
  * where that takes no focus, to what comes before it), wherever in the document the surface
- * itself is written.
+ * itself is written. A control inside that has handled the key is left alone.
  */
 export function tabOutOf(event: KeyboardEvent, surface: HTMLElement, origin: HTMLElement): void {
-  if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== "Tab" || event.defaultPrevented) return;
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
   const stops = tabStopsIn(surface);
   const active = document.activeElement;
   const edge = event.shiftKey ? (stops[0] ?? surface) : (stops.at(-1) ?? surface);
   if (active !== edge && !(event.shiftKey && active === surface)) return;
-  const outside = tabStopsIn(document).filter(
-    (stop) => !surface.contains(stop) && !origin.contains(stop),
-  );
-  const side = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
-  const beside = outside.filter((stop) => (origin.compareDocumentPosition(stop) & side) !== 0);
-  const next = event.shiftKey ? (takesFocus(origin) ? origin : beside.at(-1)) : beside[0];
+  const beside = tabStopBeside(origin, surface, event.shiftKey);
+  const next = event.shiftKey && takesFocus(origin) ? origin : beside;
   if (!next) return;
   event.preventDefault();
   focusQuietly(next);

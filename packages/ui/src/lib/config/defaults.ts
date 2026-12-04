@@ -40,6 +40,21 @@ export const defaultUiConfig: UiConfig = {
     button: {
       loading: "Loading",
     },
+    combobox: {
+      open: "Show suggestions",
+      clear: "Clear",
+      empty: "No options",
+      noMatches: "No matches",
+      loading: "Loading\u2026",
+      matches: (count) => {
+        if (count === 0) return "No matches";
+        return count === 1 ? "1 result" : `${count} results`;
+      },
+      restored: (label, value) => {
+        const said = value === "" ? "cleared" : `restored to ${value}`;
+        return label === "" ? said : `${label}: ${said}`;
+      },
+    },
     confirmDialog: {
       confirm: "Confirm",
       cancel: "Cancel",
@@ -73,6 +88,31 @@ export const defaultUiConfig: UiConfig = {
     searchInput: {
       clear: "Clear search",
     },
+    menu: {
+      back: "Back",
+    },
+    multiSelect: {
+      placeholder: "Select\u2026",
+      clear: "Clear all",
+      selected: (count) => `${count} selected`,
+      empty: "No options",
+      noMatches: "No matches",
+      search: "Search",
+      loading: "Loading\u2026",
+      matches: (count) => (count === 1 ? "1 result" : `${count} results`),
+      readonly: "read-only",
+    },
+    select: {
+      placeholder: "Select\u2026",
+      clear: "Clear selection",
+      empty: "No options",
+      noMatches: "No matches",
+      search: "Search",
+      loading: "Loading\u2026",
+      matches: (count) => (count === 1 ? "1 result" : `${count} results`),
+      clearAction: "Clear",
+      readonly: "read-only",
+    },
     sheet: {
       close: "Close",
     },
@@ -88,6 +128,17 @@ export const defaultUiConfig: UiConfig = {
     },
     tag: {
       remove: "Remove",
+    },
+    tagsInput: {
+      tags: "Entered values",
+      clear: "Clear all",
+      added: (tag) => `${tag} added`,
+      removed: (tag) => `${tag} removed`,
+      addedCount: (count) => `${count} added`,
+      cleared: "All values removed",
+      rejectedInvalid: "That value is not allowed",
+      rejectedDuplicate: "Already added",
+      rejectedLimit: (max) => (max === 1 ? "No more than 1 value" : `No more than ${max} values`),
     },
     textarea: {
       counter: (count, limit) => (limit === undefined ? `${count}` : `${count} / ${limit}`),

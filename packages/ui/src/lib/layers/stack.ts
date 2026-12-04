@@ -11,6 +11,11 @@ export interface Layer {
   kind: LayerKind;
   surface: () => HTMLElement | null;
   trigger: () => HTMLElement | null;
+  /**
+   * The box the trigger stands in, where the buttons beside it work the layer too: a press on
+   * one of them is no press outside.
+   */
+  box?: () => Element | null;
   /** A modal's backdrop. A press on it is the press outside the modal. */
   backdrop?: () => HTMLElement | null;
   /** Closes the layer. False when it stayed open: a function binding refused. */
@@ -42,12 +47,14 @@ function ancestry(entry: Entry | null): Entry[] {
   return chain;
 }
 
-// Inside a layer: in its surface, on its trigger, or inside a layer that was opened from it.
+// Inside a layer: in its surface, on its trigger or in the trigger's box, or inside a layer
+// that was opened from it.
 function holds(entry: Entry, target: Node): boolean {
   const { layer } = entry;
   return (
     (layer.surface()?.contains(target) ?? false) ||
     (layer.trigger()?.contains(target) ?? false) ||
+    (layer.box?.()?.contains(target) ?? false) ||
     entries.some((other) => other.parent === entry && holds(other, target))
   );
 }

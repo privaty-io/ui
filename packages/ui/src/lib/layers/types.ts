@@ -25,9 +25,13 @@ export interface TriggerProps {
   "aria-haspopup"?: "dialog" | "menu" | "listbox" | "tree" | "grid";
   "aria-expanded"?: boolean;
   "aria-controls"?: string;
+  /** Where the component can be disabled and the element is the page's own: a collapsible. */
+  "aria-disabled"?: boolean;
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
   onclick?: (event: MouseEvent) => void;
+  /** Where an arrow key opens it as well: a menu. */
+  onkeydown?: (event: KeyboardEvent) => void;
   [attachment: symbol]: (node: HTMLElement) => void | (() => void);
 }
 
@@ -144,5 +148,7 @@ export interface ModalHeaderProps {
   closeLabel?: string;
   /** Whether a mouse can drag the surface by it. */
   grip?: boolean;
+  /** What stands over the title: the way back out of a submenu. */
+  lead?: Snippet;
   part: (name: "header" | "title" | "description" | "close") => string;
 }

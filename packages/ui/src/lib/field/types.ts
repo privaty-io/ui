@@ -193,6 +193,11 @@ export interface FieldFrameProps {
   attributes?: Record<string, unknown>;
   /** The control's own axes for the root's classes: a group's `orientation`. */
   axes?: RecipeAxes;
+  /**
+   * Attributes of the element around the control, for a control whose box has state of its
+   * own: a bar that scrolls. An attachment goes in under a key from `createAttachmentKey`.
+   */
+  controlAttributes?: Record<string | symbol, unknown>;
   /** The control. `field.controlProps` goes on its target, after the control's own attributes. */
   control: Snippet;
   /** A part of the control's own under the box, at the end of the line: a counter. */

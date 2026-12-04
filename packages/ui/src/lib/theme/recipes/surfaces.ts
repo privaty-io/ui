@@ -69,3 +69,31 @@ export const scrollAreaRecipe = defineRecipe("scrollArea", {
     both: "overflow-x-scroll overflow-y-auto [scrollbar-gutter:stable]",
   },
 });
+
+/** One section that opens and closes in place. */
+export const collapsibleRecipe = defineRecipe("collapsible", {
+  base: "",
+  parts: {
+    // A row as wide as the section, with the chevron before the text.
+    trigger: [
+      "flex min-h-(--ui-control-height) w-full items-center gap-(--ui-control-gap) rounded-ui-control text-start",
+      "text-ui-control font-ui-medium text-ui-text disabled:opacity-50",
+      "forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100",
+    ],
+    // It points at the text while closed, and down at the content while open.
+    chevron: [
+      "inline-flex shrink-0 -rotate-90 text-ui-muted transition-transform duration-ui-fast motion-reduce:transition-none rtl:rotate-90",
+      "[[aria-expanded=true]>&]:rotate-0",
+    ],
+    title: "min-w-0",
+    // The height runs between zero and what the content needs, which the component measures
+    // and writes: no height runs to or from `auto`. It is clipped only while it is held to
+    // that height, so that a focus ring inside is whole the rest of the time. The gap to the
+    // trigger is inside it, and goes with it.
+    content: [
+      "h-(--ui-content-height,auto) transition-[height] duration-ui-normal ease-ui-out motion-reduce:transition-none",
+      "before:block before:h-(--ui-collapsible-gap,0.5rem)",
+      "data-sizing:overflow-y-clip data-[state=closed]:h-0 data-[state=closed]:overflow-y-clip",
+    ],
+  },
+});

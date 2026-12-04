@@ -6,12 +6,12 @@
   import type { TooltipProps } from "./types.js";
 
   let {
-    open = $bindable(false),
+    open = $bindable(),
     relation = "description",
     disabled = false,
     trigger,
     children,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: TooltipProps = $props();
 
@@ -52,6 +52,6 @@
   }
 </script>
 
-{@render trigger({ props: triggerProps, open })}
+{@render trigger({ props: triggerProps, open: open ?? false })}
 {#if linked}<span id={uid} hidden>{@render children()}</span>{/if}
 <TooltipHint {target} content={children} {disabled} {...rest} bind:open bind:ref />

@@ -17,7 +17,7 @@
     focusable: focusableProp,
     placement: placementProp,
     class: className,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: TruncateProps = $props();
 

@@ -28,6 +28,13 @@ export function tabStopsIn(root: ParentNode): HTMLElement[] {
   );
 }
 
+/** Whether `Tab` stops anywhere inside `root`. */
+export function hasTabStop(root: ParentNode): boolean {
+  return [...root.querySelectorAll<HTMLElement>(focusableSelector)].some((element) =>
+    isReachable(element),
+  );
+}
+
 /** Whether `element` takes focus as it is, without a `tabindex` being added. */
 export function isFocusable(element: HTMLElement): boolean {
   return element.matches(focusableSelector) && !element.matches(":disabled");

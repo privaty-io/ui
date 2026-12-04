@@ -86,6 +86,17 @@ export function px(length: string): number {
   return Number(length.replace("px", ""));
 }
 
+/**
+ * Takes the motion out of everything inside `root`, by its tokens. For a test of something
+ * that opens and closes, where the transition is not what is tested: a press waits for what
+ * it is aimed at to stand still.
+ */
+export function still(root: HTMLElement): void {
+  for (const speed of ["fast", "normal", "slow"]) {
+    root.style.setProperty(`--ui-duration-${speed}`, "0s");
+  }
+}
+
 export function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, milliseconds);

@@ -1,6 +1,6 @@
 # Select
 
-Status: Approved · Tier 1.0 ·
+Status: Built (2026-12-03) · Tier 1.0 ·
 Phase 4 · v0: `Select` (a native `<select>`), rebuilt as a custom control
 
 ## Purpose
@@ -24,27 +24,29 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`             | Element          | Notes                                                                                                                                                                       |
-| ------------ | --------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root         | `select`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                           |
-| Control      | `select.control`      | `<div>`          | The box: border, background, focus ring. Holds the next five parts.                                                                                                         |
-| Trigger      | `select.trigger`      | `<button>`       | Fills the box. The target element. Holds leading and value.                                                                                                                 |
-| Leading      | `select.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                            |
-| Value        | `select.value`        | `<span>`         | The selected option's label, or the placeholder.                                                                                                                            |
-| Clear        | `select.clear`        | `<button>`       | Only when clearable and a value is set. Beside the trigger, not inside it.                                                                                                  |
-| Chevron      | `select.chevron`      | icon             | Decorative.                                                                                                                                                                 |
-| Popup        | `select.popup`        | `<div>`          | Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added (see [Small screens and touch](#small-screens-and-touch)). |
-| Search       | `select.search`       | `<input>`        | Only when `searchable`.                                                                                                                                                     |
-| Listbox      | `select.listbox`      | `<div>`          | The scrolling list.                                                                                                                                                         |
-| Group        | `select.group`        | `<div>`          | One per option group.                                                                                                                                                       |
-| Group label  | `select.group-label`  | `<div>`          |                                                                                                                                                                             |
-| Option       | `select.option`       | `<div>`          |                                                                                                                                                                             |
-| Option check | `select.option-check` | icon             | Marks the selected option.                                                                                                                                                  |
-| Loading      | `select.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                                                                                                                            |
-| Empty        | `select.empty`        | `<div>`          | Shown when there is nothing to list.                                                                                                                                        |
-| Footer       | `select.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                    |
-| Clear action | `select.clear-action` | `<button>`       | Sheet presentation only, when clearable and a value is set.                                                                                                                 |
-| Form input   | —                     | `<input hidden>` | Only when `name` is given.                                                                                                                                                  |
+| Part         | `data-ui`             | Element          | Notes                                                                                                                                                                                                         |
+| ------------ | --------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `select`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                                                             |
+| Control      | `select.control`      | `<div>`          | The box: border, background, focus ring. Holds the next five parts.                                                                                                                                           |
+| Trigger      | `select.trigger`      | `<button>`       | Fills the box. The target element. Holds leading and value.                                                                                                                                                   |
+| Leading      | `select.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                                                              |
+| Value        | `select.value`        | `<span>`         | The selected option's label, or the placeholder.                                                                                                                                                              |
+| Clear        | `select.clear`        | `<button>`       | Only when clearable and a value is set. Beside the trigger, not inside it.                                                                                                                                    |
+| Chevron      | `select.chevron`      | icon             | Decorative.                                                                                                                                                                                                   |
+| Popup        | `select.popup`        | `<div>`          | Beside the box it is the surface in the top layer. As a bottom sheet the surface is the `sheet`, and this is a plain container in the sheet's body (see [Small screens and touch](#small-screens-and-touch)). |
+| Search box   | `select.search-box`   | `<div>`          | Only when `searchable`. The box around the search field, above the list.                                                                                                                                      |
+| Search       | `select.search`       | `<input>`        | Only when `searchable`.                                                                                                                                                                                       |
+| Search clear | `select.search-clear` | `<button>`       | Only while the search field holds text.                                                                                                                                                                       |
+| Listbox      | `select.listbox`      | `<div>`          | The list. It scrolls beside the box; in a sheet the sheet's body does.                                                                                                                                        |
+| Group        | `select.group`        | `<div>`          | One per option group.                                                                                                                                                                                         |
+| Group label  | `select.group-label`  | `<div>`          |                                                                                                                                                                                                               |
+| Option       | `select.option`       | `<div>`          |                                                                                                                                                                                                               |
+| Option check | `select.option-check` | icon             | Marks the selected option.                                                                                                                                                                                    |
+| Loading      | `select.loading`      | `<div>`          | The loading row, while `loading`. Not an option, and outside the listbox.                                                                                                                                     |
+| Empty        | `select.empty`        | `<div>`          | Shown when there is nothing to list. Outside the listbox.                                                                                                                                                     |
+| Footer       | `select.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                                                      |
+| Clear action | `select.clear-action` | `<button>`       | Sheet presentation only, when clearable and a value is set.                                                                                                                                                   |
+| Form input   | —                     | `<input hidden>` | Only when `name` is given.                                                                                                                                                                                    |
 
 ## API
 
@@ -333,12 +335,14 @@ on the list)
 
 **Attributes**: `data-ui` on every part as listed under Anatomy. On the
 root: `data-size`, `data-field`. On the popup: `data-state`,
-`data-placement`, `data-presentation`. On options: `data-active` plus the
-ARIA states.
+`data-placement`, `data-presentation`. On the listbox: `data-keyboard` while
+a key put the active row where it is, and `data-sheet` in the sheet. On
+options: `data-active` plus the ARIA states.
 
 **Recipe** (`recipes.select`): `base`; `sizes.sm` / `md` / `lg`; and one
 entry per part under `parts` (`control`, `trigger`, `leading`, `value`,
-`clear`, `chevron`, `popup`, `search`, `listbox`, `group`, `groupLabel`,
+`clear`, `chevron`, `popup`, `searchBox`, `search`, `listbox`, `group`,
+`groupLabel`,
 `option`, `optionCheck`, `loading`, `empty`, `footer`, `clearAction`). The
 placeholder is the `value` part while nothing is selected, marked
 `data-placeholder`.
@@ -349,8 +353,10 @@ for the sheet presentation, so it matches `Popover` and `Menu`; `item` for
 the rows, so options match menu items
 ([recipes](../foundations/recipes.md#shared-recipes)).
 
-**Component tokens**: `--ui-select-popup-max-height`,
-`--ui-select-popup-max-width`, `--ui-select-option-padding`.
+**Component tokens**: `--ui-select-popup-max-height` (of the list beside
+the box, by default eight and a half rows; the search field and a footer
+stay outside it), `--ui-select-popup-max-width` (24rem),
+`--ui-select-option-padding`.
 
 ## Configuration
 
@@ -432,56 +438,115 @@ the rows, so options match menu items
 - **No virtualization in 1.0.** The popup must stay smooth with 500
   options. Beyond that, use search with `filter={false}`.
 
+Corrections made while building (D30):
+
+- **The popup is written inside the field's root.** It is drawn in the top
+  layer, so nothing clips it, and it takes the field's size, density and
+  tokens from where it is written.
+- **One surface for both presentations, as in `Popover`.** Beside the box
+  the surface is `select.popup`. As a sheet it is the `sheet`, with the
+  dialog role, and `select.popup` is a plain container in the sheet's body.
+  The Anatomy had one element named `select.popup` in both.
+- **The search field is not a `SearchInput`.** It is an input with the
+  combobox role in a box of its own (`select.search-box`), with a clear
+  button (`select.search-clear`, named by `labels.searchInput.clear`). It
+  has no name and is never submitted, and `Enter` in it never submits the
+  form the select is in.
+- **The list is what scrolls beside the box**, and
+  `--ui-select-popup-max-height` limits the list and not the popup: the
+  search field and a footer stay where they are. In a sheet the sheet's
+  body scrolls, under the search field.
+- **The loading row and the empty message are outside the listbox.** A
+  listbox holds options and groups and nothing else.
+- **The row a key went to has a focus ring.** The listbox says so with
+  `data-keyboard`. The fill alone, which the row under a pointer has, is
+  too faint to say where the keyboard is.
+- **A press in the list never takes focus.** The keyboard stays where it
+  was: on the trigger, or in the search field. What is pressed in a footer
+  does take it.
+- **A character typed on a closed searchable select goes into the search
+  field.** The key table had typeahead for it, which a search field has no
+  use for.
+- **`onquerychange` reports the empty text too** when the list closes and
+  the query is cleared.
+- **`Tab` in the search field forgets an arrow key once the text changes
+  again.** The row that is active then is one the list put there.
+- **`Shift+Tab` from the search field goes to what stands before the
+  trigger**, and `Tab` to what stands after it: focus leaves the control,
+  as it does from a closed select.
+- **The close reason of `Tab` is `select` when it chose, and `focus-out`
+  when it only closed.**
+- **The clear action of the sheet clears and closes.**
+- **`aria-controls` is written only while the list is in the page.** A
+  server renders no list, whatever `open` says.
+- **A text field the library moves focus to always shows its ring**, as it
+  does when it is pressed. The search field did not in Chromium and
+  Firefox after a press on the trigger; the
+  [focus scope](../engines/focus-scope.md) engine was corrected.
+
 ## Acceptance checklist
 
-- [ ] Renders label, trigger, description and error per the field
+- [x] Renders label, trigger, description and error per the field
       contract; the `id` lands on the trigger.
-- [ ] Options as bare values, objects and groups all render; `value` is
+- [x] Options as bare values, objects and groups all render; `value` is
       typed from the options.
-- [ ] Every row of every key table behaves as written, including the
+- [x] Every row of every key table behaves as written, including the
       footer and sheet tables.
-- [ ] With a `footer`, every control in it is reachable and operable by
+- [x] With a `footer`, every control in it is reachable and operable by
       keyboard in the popover and in the sheet.
-- [ ] Searchable: `Tab` after typing only closes; `Tab` after an arrow key
+- [x] Searchable: `Tab` after typing only closes; `Tab` after an arrow key
       chooses.
-- [ ] Sheet presentation at 320 CSS px wide, keyboard only: open, move,
+- [x] Sheet presentation at 320 CSS px wide, keyboard only: open, move,
       choose, clear and close all work, and focus returns to the trigger.
+      Against the playground, in the three engines.
 - [ ] A searchable select's trigger is announced with its label, its
       value, and "required" or "read-only" when they apply.
-- [ ] `bind:value` works both ways; `onvaluechange` and `onvaluecommit`
+      The name is built and tested as written. How a screen reader says
+      it has not been heard.
+- [x] `bind:value` works both ways; `onvaluechange` and `onvaluecommit`
       fire only for user changes, with the chosen option.
-- [ ] Clearing: button, `Backspace`/`Delete`, and the sheet action; absent
+- [x] Clearing: button, `Backspace`/`Delete`, and the sheet action; absent
       when not clearable, when required, and when readonly.
-- [ ] `disabled`: not focusable, does not open, not submitted. `readonly`:
+- [x] `disabled`: not focusable, does not open, not submitted. `readonly`:
       focusable, does not open, submitted.
-- [ ] A `value` with no matching option is kept and shows the empty state;
+- [x] A `value` with no matching option is kept and shows the empty state;
       it resolves when the option arrives.
-- [ ] Duplicate option values warn in development.
-- [ ] Search narrows by label and keywords, ignoring case and accents;
+- [x] Duplicate option values warn in development.
+- [x] Search narrows by label and keywords, ignoring case and accents;
       empty groups disappear; the query clears on close; `filter={false}`
       leaves the list alone and `onquerychange` fires.
-- [ ] `loading` shows the loading row; the empty and no-match messages
+- [x] `loading` shows the loading row; the empty and no-match messages
       appear when they should.
-- [ ] Hidden input submits the value as a string, an empty string when
+- [x] Hidden input submits the value as a string, an empty string when
       empty; form reset returns to the reset target.
 - [ ] ARIA wiring matches the Accessibility section in both modes, checked
       with a screen reader in each supported browser.
-- [ ] Popup: at least trigger width, flips and shifts at viewport edges,
+      The wiring is tested in both modes and both presentations. No
+      screen reader has read it.
+- [x] Popup: at least trigger width, flips and shifts at viewport edges,
       scrolls the selected option into view, follows the trigger on scroll.
-- [ ] Inside a `Popover` or `Dialog`, Escape closes only the select's
+      Following is the positioning engine's, and tested there.
+- [x] Inside a `Popover` or `Dialog`, Escape closes only the select's
       popup.
 - [ ] Compact viewport: opens as a sheet with the label as heading, 44 px
       rows, search fixed on top, and no keyboard raised unless searchable.
-- [ ] Smooth with 500 options.
-- [ ] Same height as `TextInput` and `Button` at each size; light and dark;
+      All of it is tested but the keyboard itself, which no test browser
+      has: without search, focus goes to the list and to no text field.
+      What a phone does with the search field in the sheet is still to be
+      looked at.
+- [x] Smooth with 500 options.
+      In the desktop engines, against the playground: the list opens in
+      140 to 320 ms and twenty-one key presses take 60 to 220 ms. Not
+      measured on a phone.
+- [x] Same height as `TextInput` and `Button` at each size; light and dark;
       both densities.
-- [ ] Server-renders the closed control with the selected label; hydrates
+- [x] Server-renders the closed control with the selected label; hydrates
       without warnings.
 
 ## Open questions
 
 | #   | Question                                                                                                              | Leaning                                                                                                                                                                                                    |
 | --- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S1  | `Tab` with the popup open: choose the active option (the ARIA pattern, proposed) or close without changing the value? | Choose it, as native selects do, but in `searchable` mode only when the user moved the highlight with the arrow keys. Worth trying in the playground before it is final.                                   |
+| S1  | `Tab` with the popup open: choose the active option (the ARIA pattern, proposed) or close without changing the value? | Choose it, as native selects do, but in `searchable` mode only when the user moved the highlight with the arrow keys. Built this way. Still to be tried by hand in the playground before it is final.      |
 | S2  | Should search switch on by itself for long lists (for example more than 10 options)?                                  | No. A control that changes behavior with its data is hard to predict. Use default props.                                                                                                                   |
 | S3  | Browser autofill needs a real form control with `autocomplete`. Worth doing in 1.0?                                   | Not in 1.0; recorded as an exception in conventions §12, with `TextInput` plus `autocomplete` as the way to build such a field meanwhile. Specify an autofill bridge when the first address form needs it. |

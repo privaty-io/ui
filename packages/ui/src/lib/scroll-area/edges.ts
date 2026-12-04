@@ -47,17 +47,28 @@ export function edgesOf(area: HTMLElement, orientation: ScrollAreaOrientation): 
  */
 export function watchScrolling(area: HTMLElement, update: () => void): () => void {
   const resize = new ResizeObserver(update);
+  let frame = 0;
   const observeContent = (): void => {
     resize.disconnect();
     resize.observe(area);
     for (const child of area.children) resize.observe(child);
-    update();
   };
-  const content = new MutationObserver(observeContent);
+  // What is observed is the area and its own children: what changes further in changes their
+  // size. Other children are observed a frame later. This can run between two reports of a
+  // ResizeObserver (a layer inside measures with a probe there), and an element that is
+  // observed again at that moment is a loop to a browser, which reports an error.
+  const content = new MutationObserver((records) => {
+    update();
+    if (!records.some((record) => record.target === area)) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(observeContent);
+  });
   content.observe(area, { childList: true, subtree: true });
   observeContent();
+  update();
   area.addEventListener("scroll", update, { passive: true });
   return () => {
+    cancelAnimationFrame(frame);
     resize.disconnect();
     content.disconnect();
     area.removeEventListener("scroll", update);

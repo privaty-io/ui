@@ -23,7 +23,7 @@ component until its spec is approved.
 | 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                     |
 | 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                           |
 | 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                               |
-| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0 to 3 built](#build-progress)             |
+| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0 to 4 built](#build-progress)             |
 
 ## Documents
 
@@ -186,22 +186,30 @@ What the review did not cover:
 One row per increment, newest last. The per-component state (`Approved` →
 `Built`) lives in each package's catalogue.
 
-| Phase | Increment                                                                                                                                                                                               | State            |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| 0     | Workspace: tooling, package skeletons, playground, test setup                                                                                                                                           | Built 2026-12-02 |
-| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                                                                                                            | Built 2026-12-02 |
-| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types                                                                                            | Built 2026-12-02 |
-| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on                                                                                           | Built 2026-12-02 |
-| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                                                                                                                      | Built 2026-12-02 |
-| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                                                                                                                | Built 2026-12-02 |
-| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`                                                                                                    | Built 2026-12-02 |
-| 2     | The field engine, as far as these need it; `Field`, `Fieldset`, `TextInput`                                                                                                                             | Built 2026-12-02 |
-| 2     | The number half of the formatting engine; `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`                                                                                                     | Built 2026-12-02 |
-| 2     | `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`; the option part of the collection engine; the field engine finished                                                                                | Built 2026-12-02 |
-| 3     | The positioning, layers, focus scope and presence engines; `Popover`, `Tooltip`                                                                                                                         | Built 2026-12-03 |
-| 3     | The modal half of the layers engine; `Dialog`, `ConfirmDialog`, `Drawer`                                                                                                                                | Built 2026-12-03 |
-| 3     | The presentation engine and swipe to dismiss; `Sheet`, the sheet presentation of `Popover`, `LoadingOverlay`, `Truncate`; the way out of `Alert` and the tooltip of an icon-only `ToggleButton`         | Built 2026-12-03 |
-| 3     | Modals beside an on-screen keyboard: what is seen of the page (`visibleFrame`), a dialog that scrolls as a whole, the page held still under a finger, a body that fades at an edge with more beyond it. | Built 2026-12-03 |
+| Phase | Increment                                                                                                                                                                                                                                                                            | State            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| 0     | Workspace: tooling, package skeletons, playground, test setup                                                                                                                                                                                                                        | Built 2026-12-02 |
+| 0     | `theme.css`: tokens, Tailwind registration, breakpoint, density scopes; `cn`                                                                                                                                                                                                         | Built 2026-12-02 |
+| 0     | Config, the recipe mechanism, `Icon`, `VisuallyHidden`, theme switching without the toggle, the shared types                                                                                                                                                                         | Built 2026-12-02 |
+| 1     | The announcer engine; default props from config (`useDefaults`); the shared stage the browser tests render on                                                                                                                                                                        | Built 2026-12-02 |
+| 1     | Actions: `Button`, `IconButton`, `Link`, `ToggleButton`, `ThemeToggle`, `SkipLink`                                                                                                                                                                                                   | Built 2026-12-02 |
+| 1     | Surfaces: `Canvas`, `Tile` with its inset variant, `TileHeader`, `Divider`, `ScrollArea`                                                                                                                                                                                             | Built 2026-12-02 |
+| 1     | Status and feedback: `Badge`, `Tag`, `Kbd`, `EmptyState`, `Spinner`, `Skeleton`, `Progress`, `Alert`                                                                                                                                                                                 | Built 2026-12-02 |
+| 2     | The field engine, as far as these need it; `Field`, `Fieldset`, `TextInput`                                                                                                                                                                                                          | Built 2026-12-02 |
+| 2     | The number half of the formatting engine; `Textarea`, `PasswordInput`, `SearchInput`, `NumberInput`                                                                                                                                                                                  | Built 2026-12-02 |
+| 2     | `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`; the option part of the collection engine; the field engine finished                                                                                                                                                             | Built 2026-12-02 |
+| 3     | The positioning, layers, focus scope and presence engines; `Popover`, `Tooltip`                                                                                                                                                                                                      | Built 2026-12-03 |
+| 3     | The modal half of the layers engine; `Dialog`, `ConfirmDialog`, `Drawer`                                                                                                                                                                                                             | Built 2026-12-03 |
+| 3     | The presentation engine and swipe to dismiss; `Sheet`, the sheet presentation of `Popover`, `LoadingOverlay`, `Truncate`; the way out of `Alert` and the tooltip of an icon-only `ToggleButton`                                                                                      | Built 2026-12-03 |
+| 3     | Modals beside an on-screen keyboard: what is seen of the page (`visibleFrame`), a dialog that scrolls as a whole, the page held still under a finger, a body that fades at an edge with more beyond it.                                                                              | Built 2026-12-03 |
+| 4     | The rest of the collection engine as far as a single choice needs it (typeahead, filtering and marking, paging, the list's state, the shared chooser and its popup); `Select`                                                                                                        | Built 2026-12-03 |
+| 4     | `MultiSelect`, on the same chooser: several choices, the tags of the box on one line with a count of the rest                                                                                                                                                                        | Built 2026-12-03 |
+| 4     | `Combobox`: a text field with the chooser's popup, its text settled when the field is left; the box of a control as part of its layer; scroll edges that observe new content a frame later                                                                                           | Built 2026-12-03 |
+| 4     | `TagsInput`: a list of typed values as tags in a box that grows; a control that is left by a press settles as the press ends; tags under a floating label stand clear of it                                                                                                          | Built 2026-12-03 |
+| 4     | `Menu` and its items: rows that take focus, found in the page; submenus beside their row, and in the menu's place in a sheet; a list that is scrolled keeps its place when its layer is placed again                                                                                 | Built 2026-12-03 |
+| 4     | `SegmentedControl`: a group of radios as segments in a bar, with an indicator that is measured and slides; a field whose root is as wide as its control; a bar that scrolls only when its segments do not fit                                                                        | Built 2026-12-03 |
+| 4     | `Tabs` and `Tab`: one component for a tab and its panel, rendered in three passes so that a server writes the list and the selected panel in one render; a panel that is a tab stop while it holds none; the indicator and the scrolling of the segmented control, along either axis | Built 2026-12-03 |
+| 4     | `Collapsible`: a section whose height runs between nothing and what its content needs, and is held to a length only while it moves; the collection engine finished; no bindable prop of the library has a fallback any more                                                          | Built 2026-12-03 |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -215,15 +223,14 @@ coarse pointer, a real finger outside Chromium, the contrast themes of
 Windows, autofill, or a phone's keyboard and safe areas, which the test
 browsers do not have.
 
-Three engines are built in parts. The formatting engine stays `Approved`:
+Two engines are built in parts. The formatting engine stays `Approved`:
 its numbers are built and public; its dates, times and segments take the
-calendar engine's values and are built with it in phase 5. The collection
-engine stays `Approved` too: its option types, `toOptions`, normalization
-and movement over enabled items are built, for the two groups of phase 2,
-and the rest is phase 4. The gestures engine is the third: swipe to
-dismiss is built, for `Sheet`, `Drawer` and the sheet presentation of the
-popups; dragging a value comes with `Slider` and `SplitPane`, and the long
-press with `ContextMenu`.
+calendar engine's values and are built with it in phase 5. The gestures
+engine is the other: swipe to dismiss is built, for `Sheet`, `Drawer` and
+the sheet presentation of the popups; dragging a value comes with `Slider`
+and `SplitPane`, and the long press with `ContextMenu`. The collection
+engine is built: the components of phase 6 that stand on it (`Listbox`,
+`ContextMenu`, `Toolbar`, `Tree`) add what only they need.
 
 Not decided yet: how a sibling package reaches the recipe mechanism
 (`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`

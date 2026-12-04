@@ -1,6 +1,6 @@
 # TagsInput
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -22,16 +22,18 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part        | `data-ui`             | Element          | Notes                                                                        |
-| ----------- | --------------------- | ---------------- | ---------------------------------------------------------------------------- |
-| Root        | `tags-input`          | `<div>`          | The field wrapper. Takes `class`.                                            |
-| Control     | `tags-input.control`  | `<div>`          | The box. Grows in height as tags wrap.                                       |
-| Leading     | `tags-input.leading`  | wrapper          | The `icon`, or the `leading` snippet.                                        |
-| Tags        | `tags-input.tags`     | `<ul>`           | One `<li>` holding a [`Tag`](./tag.md) per value.                            |
-| Input       | `tags-input.input`    | `<input>`        | Where the next value is typed. The target element. Flows after the last tag. |
-| Trailing    | `tags-input.trailing` | wrapper          | The `trailing` snippet.                                                      |
-| Clear       | `tags-input.clear`    | `<button>`       | Only when `clearable` and there is at least one tag.                         |
-| Form inputs | —                     | `<input hidden>` | One per value, when `name` is given.                                         |
+| Part        | `data-ui`             | Element          | Notes                                                                                                                                                   |
+| ----------- | --------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root        | `tags-input`          | `<div>`          | The field wrapper. Takes `class`.                                                                                                                       |
+| Control     | `tags-input.control`  | `<div>`          | The box. Grows in height as tags wrap.                                                                                                                  |
+| Leading     | `tags-input.leading`  | wrapper          | The `icon`, or the `leading` snippet.                                                                                                                   |
+| Content     | `tags-input.content`  | `<div>`          | The area the tags and the input wrap in.                                                                                                                |
+| Tags        | `tags-input.tags`     | `<ul>`           | One `<li>` holding a [`Tag`](./tag.md) per value. It has no box of its own: the tags and the input are in one flow. Rendered only while there is a tag. |
+| Values      | —                     | `<span>`         | The tags as one text, for assistive technology only. It describes the input.                                                                            |
+| Input       | `tags-input.input`    | `<input>`        | Where the next value is typed. The target element. Flows after the last tag.                                                                            |
+| Trailing    | `tags-input.trailing` | wrapper          | The `trailing` snippet.                                                                                                                                 |
+| Clear       | `tags-input.clear`    | `<button>`       | Only when `clearable` and there is at least one tag.                                                                                                    |
+| Form inputs | —                     | `<input hidden>` | One per value, when `name` is given.                                                                                                                    |
 
 ## API
 
@@ -57,17 +59,17 @@ text), `size` (the shared `Size`).
 
 **Its own:**
 
-| Prop              | Type                                                                                                                    | Default       | Notes                                                                                                                               |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `value`           | `string[]`                                                                                                              | `[]`          | Bindable. In the order the tags were added. `undefined` is read as `[]`.                                                            |
-| `defaultValue`    | `string[]`                                                                                                              | initial value | Reset target.                                                                                                                       |
-| `separators`      | `readonly string[]`                                                                                                     | `[","]`       | Characters that end a tag while typing, in addition to `Enter`. Pasted text is also split on them.                                  |
-| `normalize`       | `(text: string) => string \| null`                                                                                      | trims         | Turns what was typed into the tag to add, or returns `null` to refuse it. The default trims whitespace and refuses an empty result. |
-| `allowDuplicates` | `boolean`                                                                                                               | `false`       | Whether a value already in the list can be added again.                                                                             |
-| `maxTags`         | `number`                                                                                                                | —             | The most tags the control accepts.                                                                                                  |
-| `clearable`       | `boolean`                                                                                                               | `true`        | Shows the button that removes every tag.                                                                                            |
-| `classes`         | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `tags`, `input`, `trailing`, `clear` | —             |                                                                                                                                     |
-| `ref`             | `HTMLInputElement \| null`                                                                                              | `null`        | Bindable.                                                                                                                           |
+| Prop              | Type                                                                                                                               | Default       | Notes                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`           | `string[]`                                                                                                                         | `[]`          | Bindable. In the order the tags were added. `undefined` is read as `[]`.                                                            |
+| `defaultValue`    | `string[]`                                                                                                                         | initial value | Reset target.                                                                                                                       |
+| `separators`      | `readonly string[]`                                                                                                                | `[","]`       | Characters that end a tag while typing, in addition to `Enter`. Pasted text is also split on them.                                  |
+| `normalize`       | `(text: string) => string \| null`                                                                                                 | trims         | Turns what was typed into the tag to add, or returns `null` to refuse it. The default trims whitespace and refuses an empty result. |
+| `allowDuplicates` | `boolean`                                                                                                                          | `false`       | Whether a value already in the list can be added again.                                                                             |
+| `maxTags`         | `number`                                                                                                                           | —             | The most tags the control accepts.                                                                                                  |
+| `clearable`       | `boolean`                                                                                                                          | `true`        | Shows the button that removes every tag.                                                                                            |
+| `classes`         | field parts (`label`, `marker`, `description`, `error`) plus `control`, `leading`, `content`, `tags`, `input`, `trailing`, `clear` | —             |                                                                                                                                     |
+| `ref`             | `HTMLInputElement \| null`                                                                                                         | `null`        | Bindable.                                                                                                                           |
 
 ### Snippets
 
@@ -102,13 +104,19 @@ becomes a tag. A draft becomes a tag when:
 
 - `Enter` is pressed,
 - one of the `separators` is typed,
-- the input loses focus (so a typed value is never silently left out of a
-  form),
+- the control is left (so a typed value is never silently left out of a
+  form). Focus on one of its tags, and a press on a remove button, on the
+  clear button or on an empty part of the box, is not leaving it,
 - text is pasted: it is split on the separators, line breaks and tabs, and
   every piece is added in order.
 
 Each piece goes through `normalize`, then the duplicate and limit checks.
 What passes is appended to `value` and the input is emptied.
+
+Left by a press, the control takes the draft when the press ends, and
+before the click. A new tag can wrap and make the box a line taller, and a
+button under it that moved while the pointer was down would not be clicked.
+A form that the button submits has the tag.
 
 ### Refusals
 
@@ -125,18 +133,24 @@ dropped silently: the user is told why, in text.
 
 The reasons:
 
-| Reason      | When                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------ |
-| `invalid`   | `normalize` returned `null`. An empty or all-whitespace draft is dropped silently and is not reported. |
-| `duplicate` | The value is already in the list and `allowDuplicates` is off. Comparison is exact, after `normalize`. |
-| `limit`     | The list already holds `maxTags` tags.                                                                 |
+| Reason      | When                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid`   | `normalize` returned `null` or an empty string. An empty or all-whitespace draft is dropped silently, before `normalize` is asked, and is not reported. |
+| `duplicate` | The value is already in the list and `allowDuplicates` is off. Comparison is exact, after `normalize`.                                                  |
+| `limit`     | The list already holds `maxTags` tags.                                                                                                                  |
 
-Refused text stays in the input so it can be corrected. After a paste, the
-pieces that were refused stay, joined by the first separator.
+Refused text stays in the input so it can be corrected, without the space
+around it. After a paste, the pieces that were refused stay, joined by the
+first separator; each is reported through `onreject`, and the message is
+the one for the first. A separator that is left in the input this way ends
+nothing while the text is corrected: the text is split again when it is
+added.
 
 ### Removing
 
-- Each tag's remove button removes that tag.
+- Each tag's remove button removes that tag. Pressed with a pointer it
+  takes no focus: focus stays where it was, and on a touch screen no
+  keyboard comes up for it.
 - `Backspace` in an empty input removes the last tag.
 - The clear button removes every tag and keeps focus in the input.
 - Removing never changes the draft.
@@ -160,7 +174,9 @@ pieces that were refused stay, joined by the first separator.
   or removed; tags have no remove buttons; is submitted.
 - `invalid`: the box takes the invalid style; the error text is linked.
 - Floating label: rests in the box while there are no tags, no draft and
-  no focus; floated otherwise.
+  no focus; floated otherwise. Under it the tags and the input are lower
+  than elsewhere (`control height − 0.75rem`) and start below the label's
+  line, so no tag reaches into the label.
 
 ### Small screens and touch
 
@@ -172,33 +188,34 @@ physical keyboard. Remove buttons keep a 44 px hit area on coarse pointers.
 
 **In the input**
 
-| Key                   | Action                                                                                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Enter`               | With a draft: adds it. With an empty input: submits the owning form, as a text input does ([field engine](../engines/field.md#form-participation)). |
-| A separator character | Adds the draft. The character is not inserted.                                                                                                      |
-| `Backspace`           | With an empty input: removes the last tag. Otherwise edits the draft.                                                                               |
-| `ArrowLeft`           | With the cursor at the start: moves focus to the last tag.                                                                                          |
-| `Tab`, `Shift+Tab`    | Adds the draft and moves focus on.                                                                                                                  |
-| `Escape`              | With a draft: empties it, and the key is consumed. With an empty input: not handled, so it reaches whatever contains the field (a dialog closes).   |
+| Key                   | Action                                                                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Enter`               | With a draft: adds it. With an empty input: submits the owning form, as a text input does ([field engine](../engines/field.md#form-participation)).                    |
+| A separator character | Adds the draft. The character is not inserted.                                                                                                                         |
+| `Backspace`           | With an empty input: removes the last tag. Otherwise edits the draft.                                                                                                  |
+| `ArrowLeft`           | With the cursor at the start: moves focus to the last tag. Where text runs from right to left it is `ArrowRight`, and the arrows on a tag are the other way round too. |
+| `Tab`, `Shift+Tab`    | Adds the draft and moves focus on.                                                                                                                                     |
+| `Escape`              | With a draft: empties it, and the key is consumed. With an empty input: not handled, so it reaches whatever contains the field (a dialog closes).                      |
 
 **On a tag** (reached with `ArrowLeft` from the input)
 
-| Key                       | Action                                                                   |
-| ------------------------- | ------------------------------------------------------------------------ |
-| `ArrowLeft`, `ArrowRight` | Previous or next tag. `ArrowRight` on the last tag returns to the input. |
-| `Home`, `End`             | First tag; back to the input.                                            |
-| `Backspace`, `Delete`     | Removes the tag. Focus returns to the input.                             |
-| Printable characters      | Return to the input and type there.                                      |
+| Key                                     | Action                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------ |
+| `ArrowLeft`, `ArrowRight`               | Previous or next tag. `ArrowRight` on the last tag returns to the input. |
+| `Home`, `End`                           | First tag; back to the input.                                            |
+| `Backspace`, `Delete`, `Enter`, `Space` | Removes the tag. Focus returns to the input.                             |
+| Printable characters                    | Return to the input and type there.                                      |
 
 The input is the control's one tab stop. Tags and the clear button are not
-tab stops.
+tab stops. While focus is on a tag the ring is drawn around the whole tag.
 
 ## Accessibility
 
 - The input is a text field named by the field label and described by the
-  error, the description and the list of tags (`aria-describedby` includes
-  the tag list's id), so focusing the field reads the values it already
-  holds, not just an empty text field. `aria-required`, `aria-invalid` and
+  error, the description and the values it holds: `aria-describedby`
+  includes the id of a hidden text that lists the tags (`{id}-values`), so
+  focusing the field reads the values, not just an empty text field. It is
+  not the list itself, which would read every remove button as well. `aria-required`, `aria-invalid` and
   `aria-readonly` reflect the state.
 - The tags are a list (`<ul>`) named from config. Focus on a tag is focus
   on its remove button, which is named "Remove" plus the tag's text
@@ -207,7 +224,7 @@ tab stops.
 - Each tag added or removed is announced politely
   (`labels.tagsInput.added`, `removed`) through the
   [announcer](../engines/announcer.md); a paste that adds several
-  announces the count.
+  announces the count, and the clear button announces `cleared`.
 - The clear button has a name from config. It is not a tab stop:
   `Backspace` repeated does the same from the keyboard. It stays reachable
   by pointer, touch and screen-reader navigation.
@@ -238,7 +255,7 @@ root: the [field attributes](../engines/field.md#attributes);
 `data-filled` while there is a tag or a draft.
 
 **Recipe** (`recipes.tagsInput`): `base`; `sizes.sm` / `md` / `lg`;
-`parts.control`, `leading`, `tags`, `input`, `trailing`, `clear`.
+`parts.control`, `leading`, `content`, `tags`, `input`, `trailing`, `clear`.
 
 Shared recipes: `field`; `control` for the box. Tags are `Tag` components
 and take their skin from `recipes.tag`.
@@ -248,11 +265,13 @@ and take their skin from `recipes.tag`.
 
 ## Configuration
 
-- `defaults.TagsInput` — default props.
+- `defaults.TagsInput` — default props: `labelPlacement`, `size`,
+  `clearable`, `separators`.
 - Labels: `labels.tagsInput.tags` ("Entered values", the list's name),
   `clear` ("Clear all"), `added` (`(tag) => tag + " added"`), `removed`
   (`(tag) => tag + " removed"`), `addedCount`
-  (`(count) => count + " added"`), and the default refusal messages
+  (`(count) => count + " added"`), `cleared` ("All values removed"), and
+  the default refusal messages
   `rejectedInvalid` ("That value is not allowed"), `rejectedDuplicate`
   ("Already added") and `rejectedLimit`
   (`(max) => "No more than 5 values"`). Remove buttons use
@@ -324,42 +343,99 @@ and take their skin from `recipes.tag`.
   `onreject` and the `tag` snippet are outside the shared vocabulary; each
   names what it holds or turns on. `onreject` is shared with `FileInput`.
 
+Corrections made while building (D30):
+
+- **A part `tags-input.content`** holds the tags and the input, and is
+  what wraps. The `<ul>` has no box (`display: contents`), so the input
+  flows after the last tag on the same line, and it says `role="list"`
+  itself: a list without a box or its markers is not always one to
+  assistive technology.
+- **The input is described by a text, not by the list.** A description
+  that points at the `<ul>` reads "Remove" for every tag.
+- **The draft is taken when the control is left**, not when the input
+  loses focus. Focus on a tag is still in the control. That is what keeps
+  "removing never changes the draft" true with the keyboard.
+- **Left by a press, it is taken as the press ends.** Found with a real
+  mouse against the playground, in all three browsers: the new tag wrapped,
+  the box grew by a line under the pointer that was still down, and the
+  Submit button below was never clicked. A finger is lifted before focus
+  moves (its tap is made into mouse events afterwards), so the end of a
+  press is the mouse's as well as the pointer's.
+- **A press in the box takes no focus from the input**: on a remove
+  button, on the clear button, on a tag, on an empty part. A control of
+  the consumer's own in `leading` or `trailing` keeps its press.
+- **A separator is caught before it is inserted** (`beforeinput`). A
+  keyboard that composes is caught after, where the text has one piece
+  more than it had.
+- **`normalize` returning an empty string refuses**, as `null` does. An
+  empty tag is none.
+- **The control starts watching whether the keyboard is in use**, which
+  the layers engine otherwise does when a layer first opens. Focus that an
+  arrow key moves to a tag shows its ring on a page that never opened one.
+- **`autocomplete="off"` by default.** A browser's list of earlier entries
+  over a field whose `Enter` adds a tag is in the way. Rest props can set
+  another value.
+- **Tags under a floating label are lower.** At the height they have
+  elsewhere they reached into the label's line and touched its text. The
+  same holds in `MultiSelect`.
+- **The default message leaves `invalid` alone.** It goes into the field's
+  error slot; `data-invalid` and `aria-invalid` are the consumer's, through
+  `error` or `invalid`.
+- **A form that is submitted from script while the input has focus does
+  not take the draft.** Nothing was left. `Enter` and a press on a button
+  both take it first.
+
+Not verified, and why:
+
+- **A screen reader.** What Chromium's accessibility tree says was read:
+  the input is a text box named by the label and described by the
+  description and the values, the list is named, and a remove button is
+  "Remove" plus the tag. How a screen reader speaks that was not heard.
+- **An on-screen keyboard.** `enterkeyhint`, and a separator typed on a
+  keyboard that composes, were not tried on a phone. A tap on a remove
+  button and on Submit were tried with Chromium's emulated finger only.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, error and description per the field contract;
+- [x] Renders label, box, error and description per the field contract;
       the `id` lands on the input.
-- [ ] `Enter`, each separator, blur and paste turn the draft into tags;
+- [x] `Enter`, each separator, blur and paste turn the draft into tags;
       paste splits on separators, line breaks and tabs.
-- [ ] `normalize` transforms and refuses; the default trims and drops
+- [x] `normalize` transforms and refuses; the default trims and drops
       empty drafts silently.
-- [ ] Duplicates and `maxTags` are refused; refused text stays in the
+- [x] Duplicates and `maxTags` are refused; refused text stays in the
       input; `onreject` reports the text and the reason; the consumer's
       `error` is shown when set, otherwise the default message for the
       reason is shown and announced, and cleared by the next edit.
-- [ ] Focusing the input reads the tags it already holds.
-- [ ] `Escape` with a draft empties it and stays in a surrounding dialog;
+- [ ] Focusing the input reads the tags it already holds. (The wiring is
+      tested, and Chromium's accessibility tree describes the input by its
+      values. Not heard with a screen reader.)
+- [x] `Escape` with a draft empties it and stays in a surrounding dialog;
       with an empty input it closes the dialog.
-- [ ] `Backspace` in an empty input removes the last tag; the clear button
+- [x] `Backspace` in an empty input removes the last tag; the clear button
       removes all; remove buttons remove one.
-- [ ] Both key tables behave as written; the control is one tab stop.
-- [ ] `bind:value` works both ways, including from `undefined`; the
+- [x] Both key tables behave as written; the control is one tab stop.
+- [x] `bind:value` works both ways, including from `undefined`; the
       component writes `[]`, never `null`.
-- [ ] `onvaluechange` and `onvaluecommit` fire together for user changes
+- [x] `onvaluechange` and `onvaluecommit` fire together for user changes
       only, with the action and the tags.
-- [ ] The box wraps and grows; an empty one is as tall as a `TextInput` of
+- [x] The box wraps and grows; an empty one is as tall as a `TextInput` of
       the same size.
-- [ ] `disabled` and `readonly` behave per the conventions table; neither
+- [x] `disabled` and `readonly` behave per the conventions table; neither
       shows remove buttons.
-- [ ] Hidden inputs: one per tag, in order; none when empty; the draft is
+- [x] Hidden inputs: one per tag, in order; none when empty; the draft is
       not submitted; reset restores the reset target.
-- [ ] `Enter` with an empty input submits the form; with a draft it does
+- [x] `Enter` with an empty input submits the form; with a draft it does
       not.
-- [ ] Additions and removals are announced; a tag reached with the arrow
-      keys reads "Remove" plus its text.
-- [ ] Floating label rests only when there are no tags, no draft and no
+- [x] Additions and removals are announced; a tag reached with the arrow
+      keys reads "Remove" plus its text. (The name, not a screen reader.)
+- [x] Floating label rests only when there are no tags, no draft and no
       focus.
-- [ ] Light and dark; both densities; 44 px remove buttons on coarse
-      pointers.
+- [x] Light and dark; both densities; 44 px remove buttons on coarse
+      pointers. (The coarse pointer is Chromium's emulated one.)
+- [x] A press on a button under the box arrives although the draft's tag
+      makes the box taller, with a mouse in the three browsers and with
+      Chromium's emulated finger. (Not tried on a phone.)
 
 ## Open questions
 

@@ -37,3 +37,24 @@ export function firstEnabled(items: readonly Skippable[]): number {
 export function lastEnabled(items: readonly Skippable[]): number {
   return items.findLastIndex((item) => !item.disabled);
 }
+
+/**
+ * The index a page away from `from`: `size` items on in the direction of `step`, or as far as
+ * the list goes, on the nearest enabled item there. `from` when there is nowhere to go.
+ */
+export function pageFrom(
+  items: readonly Skippable[],
+  from: number,
+  step: 1 | -1,
+  size = 10,
+): number {
+  const last = items.length - 1;
+  if (last < 0) return from;
+  const start = from === -1 && step === -1 ? items.length : from;
+  const target = Math.min(Math.max(start + step * size, 0), last);
+  if (!items[target]?.disabled) return target;
+  const onward = stepFrom(items, target, step, false);
+  if (onward !== target) return onward;
+  const back = stepFrom(items, target, step === 1 ? -1 : 1, false);
+  return back === target ? from : back;
+}

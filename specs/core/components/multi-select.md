@@ -1,6 +1,6 @@
 # MultiSelect
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: new
+Status: Built (2026-12-03) · Tier 1.0 · Phase 4 · v0: new
 
 ## Purpose
 
@@ -25,29 +25,31 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`                   | Element          | Notes                                                                                                                                                                       |
-| ------------ | --------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root         | `multi-select`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                           |
-| Control      | `multi-select.control`      | `<div>`          | The box. Holds the next seven parts.                                                                                                                                        |
-| Trigger      | `multi-select.trigger`      | `<button>`       | Fills the box. The target element.                                                                                                                                          |
-| Leading      | `multi-select.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                            |
-| Placeholder  | `multi-select.placeholder`  | `<span>`         | Shown while nothing is selected.                                                                                                                                            |
-| Tags         | `multi-select.tags`         | `<div>`          | One [`Tag`](./tag.md) per selected option. Beside the trigger, not inside it, because each tag holds a remove button.                                                       |
-| Overflow     | `multi-select.overflow`     | `<span>`         | "+3": the count of selected options that did not fit.                                                                                                                       |
-| Clear        | `multi-select.clear`        | `<button>`       | Only when clearable and something is selected. Beside the trigger.                                                                                                          |
-| Chevron      | `multi-select.chevron`      | icon             | Decorative.                                                                                                                                                                 |
-| Popup        | `multi-select.popup`        | `<div>`          | Top layer. One element in both presentations: shown anchored, or as a bottom sheet with the sheet's chrome added (see [Small screens and touch](#small-screens-and-touch)). |
-| Search       | `multi-select.search`       | `<input>`        | Only when `searchable`.                                                                                                                                                     |
-| Listbox      | `multi-select.listbox`      | `<div>`          | The scrolling list.                                                                                                                                                         |
-| Group        | `multi-select.group`        | `<div>`          | One per option group.                                                                                                                                                       |
-| Group label  | `multi-select.group-label`  | `<div>`          |                                                                                                                                                                             |
-| Option       | `multi-select.option`       | `<div>`          |                                                                                                                                                                             |
-| Option check | `multi-select.option-check` | box with icon    | A checkbox-style indicator on every row, checked when selected.                                                                                                             |
-| Loading      | `multi-select.loading`      | `<div>`          | The loading row, while `loading`. Not an option.                                                                                                                            |
-| Empty        | `multi-select.empty`        | `<div>`          | Shown when there is nothing to list.                                                                                                                                        |
-| Footer       | `multi-select.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                    |
-| Clear action | `multi-select.clear-action` | `<button>`       | Sheet presentation only, when clearable and something is selected.                                                                                                          |
-| Form inputs  | —                           | `<input hidden>` | One per selected value, when `name` is given.                                                                                                                               |
+| Part         | `data-ui`                   | Element             | Notes                                                                                                                                                       |
+| ------------ | --------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `multi-select`              | `<div>`             | The field wrapper. Takes `class`.                                                                                                                           |
+| Control      | `multi-select.control`      | `<div>`             | The box. Holds the next seven parts.                                                                                                                        |
+| Trigger      | `multi-select.trigger`      | `<button>`          | The target element. Its hit area is the whole box, and with tags in the box it fills the box under them. Holds the placeholder.                             |
+| Leading      | `multi-select.leading`      | wrapper             | The `icon` or `leading` content. Before the trigger, not inside it.                                                                                         |
+| Placeholder  | `multi-select.placeholder`  | `<span>`            | Shown while nothing is selected. Inside the trigger.                                                                                                        |
+| Tags         | `multi-select.tags`         | `<div role="list">` | One [`Tag`](./tag.md) per selected option. Beside the trigger, not inside it, because each tag holds a remove button. Named by the field's label.           |
+| Overflow     | `multi-select.overflow`     | `<span>`            | "+3": the count of selected options that did not fit. Inside the tags, after the last one shown.                                                            |
+| Clear        | `multi-select.clear`        | `<button>`          | Only when clearable and something is selected. Beside the trigger.                                                                                          |
+| Chevron      | `multi-select.chevron`      | icon                | Decorative.                                                                                                                                                 |
+| Popup        | `multi-select.popup`        | `<div>`             | As on `Select`: beside the box it is the surface in the top layer; as a bottom sheet the surface is the `sheet`, and this is a plain container in its body. |
+| Search box   | `multi-select.search-box`   | `<div>`             | Only when `searchable`. The box around the search field, above the list.                                                                                    |
+| Search       | `multi-select.search`       | `<input>`           | Only when `searchable`.                                                                                                                                     |
+| Search clear | `multi-select.search-clear` | `<button>`          | Only while the search field holds text.                                                                                                                     |
+| Listbox      | `multi-select.listbox`      | `<div>`             | The scrolling list.                                                                                                                                         |
+| Group        | `multi-select.group`        | `<div>`             | One per option group.                                                                                                                                       |
+| Group label  | `multi-select.group-label`  | `<div>`             |                                                                                                                                                             |
+| Option       | `multi-select.option`       | `<div>`             |                                                                                                                                                             |
+| Option check | `multi-select.option-check` | box with icon       | A checkbox-style indicator on every row, checked when selected.                                                                                             |
+| Loading      | `multi-select.loading`      | `<div>`             | The loading row, while `loading`. Not an option.                                                                                                            |
+| Empty        | `multi-select.empty`        | `<div>`             | Shown when there is nothing to list.                                                                                                                        |
+| Footer       | `multi-select.footer`       | `<div>`             | Only when the `footer` snippet is given.                                                                                                                    |
+| Clear action | `multi-select.clear-action` | `<button>`          | Sheet presentation only, when clearable and something is selected.                                                                                          |
+| Form inputs  | —                           | `<input hidden>`    | One per selected value, when `name` is given.                                                                                                               |
 
 ## API
 
@@ -55,7 +57,8 @@ Use something else when:
 
 `OptionValue`, `OptionItem` and `OptionGroup` come from the
 [option contract](../../conventions.md#9-the-option-contract).
-`MultiSelect` is generic over the value type `V` and the option type `O`.
+`MultiSelect` is generic over the entry of `options`, as `Select` is; `V`
+and `O` below are the value and the option that follow from it.
 
 ```ts
 type MultiSelectCloseReason =
@@ -335,16 +338,18 @@ root: `data-field` and the other
 
 **Recipe** (`recipes.multiSelect`): `base`; `sizes.sm` / `md` / `lg`; and
 one entry per part under `parts` (`control`, `trigger`, `leading`,
-`placeholder`, `tags`, `overflow`, `clear`, `chevron`, `popup`, `search`,
-`listbox`, `group`, `groupLabel`, `option`, `optionCheck`, `loading`,
+`placeholder`, `tags`, `overflow`, `clear`, `chevron`, `popup`,
+`searchBox`, `search`, `listbox`, `group`, `groupLabel`, `option`, `optionCheck`, `loading`,
 `empty`, `footer`, `clearAction`).
 
 Shared recipes: `field`; `control` for the box; `popup` and `sheet` for the
 popup; `item` for rows. Tags are `Tag` components and take their skin from
 `recipes.tag`.
 
-**Component tokens**: `--ui-multi-select-popup-max-height`,
-`--ui-multi-select-popup-max-width`, `--ui-multi-select-tag-max-width`.
+**Component tokens**: `--ui-multi-select-popup-max-height` (of the list
+beside the box, as on `Select`), `--ui-multi-select-popup-max-width`
+(24rem), `--ui-multi-select-tag-max-width` (12rem: the width at which one
+tag is cut off).
 
 ## Configuration
 
@@ -423,47 +428,101 @@ popup; `item` for rows. Tags are `Tag` components and take their skin from
   keeps unmatched values; dropping them from the form would lose data when
   options load late.
 
+Corrections made while building (D30):
+
+- **The trigger lies under the tags.** With tags in the box the trigger
+  fills the box, and the tags stand over it, so a press on a tag is a press
+  on the trigger. Only a tag's button takes a press of its own. The leading
+  content stands before the trigger and the placeholder inside it; the
+  Anatomy had both as parts of the box without saying where.
+- **The count is inside the tags**, after the last one shown, so the row
+  measures what room it has by itself.
+- **Tags that are not shown stay in the page**, hidden, inert and out of
+  the line, because their widths are what the count is worked out from.
+  How many fit is measured again when the box changes size, when the tags
+  or their texts change, and when a font arrives.
+- **No more than 24 tags are drawn.** What is chosen beyond them is in the
+  count. No box shows more, and five hundred choices would otherwise be
+  five hundred tags.
+- **`Backspace` takes away the last value that has a tag.** A value with
+  no option has none and stays. `Delete` does nothing: there is no caret
+  for it to work forward from.
+- **Removing from the box announces how many values are left**, counting
+  those with no tag as well.
+- **The clear button is there while `value` holds anything**, also when
+  none of it has a tag, as on `Select`.
+- **`Alt+ArrowUp` closes with the reason `trigger`, and `Tab` with
+  `focus-out`.**
+- **The clear action of the sheet leaves the sheet open**, and moves focus
+  to the list or the search field: the action goes with what it cleared.
+- **`labels.multiSelect.clear` is both the clear button's name and the
+  text of the sheet's action.** There is no `clearAction` label here.
+- **A disabled control's tags are dimmed with the box**, and not a second
+  time as tags.
+- **The remove button of a tag in the box is no tab stop** because the
+  control says so to the tags it renders; `Tag` has no prop for it.
+- **`defaultValue` is only read.** Every change writes a new list to
+  `value`.
+- **The popup's parts and the search field are `Select`'s**, with its
+  corrections: `multi-select.search-box`, `multi-select.search-clear`, the
+  loading row and the empty message outside the listbox, and the list as
+  what `--ui-multi-select-popup-max-height` limits.
+
+- **Tags under a floating label are lower** (`control height − 0.75rem`),
+  and stand at the foot of the box. At the height they have elsewhere they
+  reached into the label's line and touched its text. Found while building
+  `TagsInput`, which has the same.
+
 ## Acceptance checklist
 
-- [ ] Renders label, box, description and error per the field contract;
+- [x] Renders label, box, description and error per the field contract;
       the `id` lands on the trigger.
-- [ ] `bind:value` works both ways with an array; `undefined` is accepted
+- [x] `bind:value` works both ways with an array; `undefined` is accepted
       as empty; the component writes `[]`, never `null`.
-- [ ] Choosing toggles; `value` is in selection order; the popup stays
+- [x] Choosing toggles; `value` is in selection order; the popup stays
       open; `closeOnSelect` closes it after each choice.
-- [ ] `onvaluechange` and `onvaluecommit` fire for user changes only, with
+- [x] `onvaluechange` and `onvaluecommit` fire for user changes only, with
       the option and the action.
-- [ ] Tags: one per selected option, removable by pointer; removal keeps
+- [x] Tags: one per selected option, removable by pointer; removal keeps
       focus on the trigger and does not open the popup.
-- [ ] Overflow: tags that do not fit collapse into a count; at least one
+- [x] Overflow: tags that do not fit collapse into a count; at least one
       tag stays; the box height never changes; server markup hydrates
       without a size change.
-- [ ] Every row of every key table behaves as written, including the
+      The last against the playground, in the three engines.
+- [x] Every row of every key table behaves as written, including the
       footer and sheet tables; `Tab` and `Escape` toggle nothing.
-- [ ] With a `footer`, every control in it is reachable and operable by
+      The keys that are `Select`'s are tested there; the ones that differ
+      here.
+- [x] With a `footer`, every control in it is reachable and operable by
       keyboard in the popover and in the sheet.
-- [ ] Sheet presentation at 320 CSS px wide, keyboard only: open, move,
+- [x] Sheet presentation at 320 CSS px wide, keyboard only: open, move,
       toggle, clear and close all work, and focus returns to the trigger.
-- [ ] `Backspace` on the closed trigger removes the last tag; in the
+      Against the playground, in the three engines.
+- [x] `Backspace` on the closed trigger removes the last tag; in the
       search field it only edits the query.
-- [ ] Clear-all: button and sheet action; absent when `clearable` is
+- [x] Clear-all: button and sheet action; absent when `clearable` is
       `false`, when read-only and when nothing is selected.
-- [ ] `disabled` and `readonly` behave per the conventions table; neither
+- [x] `disabled` and `readonly` behave per the conventions table; neither
       shows remove buttons.
-- [ ] A value with no matching option is kept and submitted, and gets its
+- [x] A value with no matching option is kept and submitted, and gets its
       tag when the option arrives.
-- [ ] Search narrows the list and keeps the query across toggles; the
+- [x] Search narrows the list and keeps the query across toggles; the
       query clears on close.
-- [ ] Hidden inputs: one per value, in order; none when empty; form reset
+- [x] Hidden inputs: one per value, in order; none when empty; form reset
       returns to the reset target.
 - [ ] ARIA wiring matches the Accessibility section in both modes; the
       full selection is read with the trigger; removals are announced.
-- [ ] Compact viewport: sheet with the label as heading, 44 px rows, stays
+      The wiring, the text of the selection and the announcements are
+      tested. No screen reader has read them.
+- [x] Compact viewport: sheet with the label as heading, 44 px rows, stays
       open across toggles, offers "Clear all".
-- [ ] Floating label floats when focused, open or non-empty.
-- [ ] Same height as `Select` and `TextInput` at each size, with zero, one
+- [x] Floating label floats when focused, open or non-empty.
+- [x] Same height as `Select` and `TextInput` at each size, with zero, one
       and many values; light and dark; both densities.
-- [ ] Smooth with 500 options.
+- [x] Smooth with 500 options.
+      In the desktop engines, against the playground: the list opens in
+      150 to 370 ms and narrows for two typed characters in 100 to 150 ms.
+      Not measured on a phone.
 
 ## Open questions
 

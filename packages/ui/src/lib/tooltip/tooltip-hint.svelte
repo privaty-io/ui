@@ -25,7 +25,7 @@
     target,
     anchor,
     content,
-    open = $bindable(false),
+    open: openProp = $bindable(),
     disabled = false,
     openDelay,
     closeDelay,
@@ -36,9 +36,10 @@
     viewportPadding,
     onopenchange,
     class: className,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: Props = $props();
+  const open = $derived(openProp ?? false);
 
   const defaults = useDefaults("Tooltip", ["openDelay", "closeDelay", "placement", "offset"]);
   const recipe = useRecipe(tooltipRecipe);
@@ -51,7 +52,7 @@
     target: () => target,
     open: () => open,
     write: (next) => {
-      open = next;
+      openProp = next;
     },
     disabled: () => disabled,
     openDelay: () => openDelay ?? defaults()?.openDelay ?? 300,

@@ -28,7 +28,7 @@
     children,
     class: className,
     classes,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: LoadingOverlayProps = $props();
 

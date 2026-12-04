@@ -49,12 +49,17 @@ and is added to the rows of the packages below it.
 - Formatting is oxfmt at its defaults, for code and for the specs. Do not
   add style options.
 - Linting is type-aware oxlint; correctness findings fail `pnpm lint` and the
-  rest warn. Fix a finding in the code first. A rule goes to `off` in
+  rest warn. A run with warnings still exits with 0: read the `Found` line
+  of every package. Fix a finding in the code first. A rule goes to `off` in
   `oxlint.config.ts` only when a library's types leave no way to satisfy it,
   with a comment saying which. The gate is no warnings, not only no errors.
 - A package's public surface is its entry points in `package.json`. Folders
   under `src/lib` are internal and free to move. Exports are named, and
   relative imports end in `.js`.
+- The main entry of core, `index.ts`, lists nothing itself. A component's
+  exports go into the file of its group in `entry/`. The config types are
+  split the same way for the lint's 300 lines: a component's labels go into
+  `config/labels.ts` and its default props into `config/default-props.ts`.
 - Library code runs in browsers and on a server. It does not use Node's APIs;
   the Node types in a package's `tsconfig.json` are there for its tests.
 - What runs while a component initializes runs on a server too. A browser
@@ -116,6 +121,12 @@ and is added to the rows of the packages below it.
 - A component that uses its own element holds it in state of its own, and
   sets `ref` beside it in a function `bind:this`. A `ref` the consumer did
   not bind is reset whenever props spread onto the component change.
+- No bindable prop has a fallback in its declaration: `open = $bindable()`,
+  never `$bindable(false)`, and `ref` the same. Svelte throws when a
+  variable that is still `undefined` is bound to a prop that has one. The
+  component reads `undefined` as the default itself (`open: openProp =
+  $bindable()` and `const open = $derived(openProp ?? false)`), and writes
+  to the prop. `bindings.test.ts` fails on a fallback.
 - In a component's markup, what a consumer may replace (`data-ui`, a default
   `target`) is written before `{...rest}`, and the component's own role and
   state attributes after it.
@@ -129,6 +140,120 @@ and is added to the rows of the packages below it.
 - An option of `Overlay` that reads the overlay it is given to needs the
   annotation `const overlay: Overlay = new Overlay(…)`. Without it the type
   refers to itself.
+- A chooser with a list in a popup creates one `Chooser`
+  (`collection/chooser.svelte.ts`), puts its handlers on its trigger and
+  renders `ChooserPopup`, which draws both presentations, the search field,
+  the list, the loading and empty rows and the footer. The popup is handed
+  to `FieldFrame` as its `aside`, so it is written inside the field's root
+  and takes the field's size and tokens.
+- Focus is never on a row of such a list. The keyboard stays on the trigger
+  or in the search field, the active row is named by
+  `aria-activedescendant`, and a press in the list is kept from taking
+  focus. The list says with `data-keyboard` that a key put the active row
+  where it is, and only then does the row show a ring.
+- A `Menu` is the other kind of list: focus is on its rows. They are
+  components the consumer writes, so nothing registers them. A level
+  (`menu/menu-level.svelte.ts`) finds the elements with an item role whose
+  nearest list it is, in document order, when a key needs them, and
+  `rovingIndex` in `collection/roving.ts` says where the key leads. `Tabs`
+  and `SegmentedControl` step with the same function.
+- What a list does for every row (a key, the pointer, a press that is
+  refused) is listened for on the list. A handler written on a row after
+  `{...rest}` replaces the consumer's.
+- A press focuses an element that has a tab index, a `<div>` with `-1`
+  included. A row that is disabled refuses the press on `mousedown`.
+- A layer that opens under the pointer is told of a move in WebKit, though
+  nothing moved. What follows the pointer takes the first place it is seen
+  at as no move.
+- Whether a key made a click is read from the click: its `detail` is 0.
+- A chooser whose trigger is typed into creates no `Chooser`. It hands
+  `ChooserPopup` a `PopupSource` of its own, as `Combo` in `combobox/` does:
+  its text is settled when the control is left (`settleText`), which no
+  other chooser has.
+- A layer whose trigger stands in a box beside other buttons names that box
+  (`box` of `Overlay`). A press on a button there is an outside press
+  otherwise, and the list closes under the button that opens it.
+- Whether a control was left is asked of `watchLeaving` in
+  `field/leaving.svelte.ts`. A `focusout` with nowhere to go is not
+  leaving by itself: Safari focuses nothing for a press on a button, and a
+  window that loses focus takes it from the field.
+- A control whose box may change size as it is left (a draft becomes a tag,
+  and wraps) says so to `watchLeaving` (`resizes`). It settles when the
+  press that left it ends: a button that moved from under a pointer that is
+  down is never clicked. A playground page puts no log above its buttons
+  for the same reason.
+- A finger is lifted before its tap moves focus: the mouse events a
+  browser makes of the tap come after `pointerup`. What waits for a press
+  to end listens for `mouseup` as well.
+- A control that moves focus by itself for a key calls `watchModality()`
+  while it initializes. `focusQuietly` shows a ring only when the last
+  thing the user did was a key, and nobody notes that before a layer has
+  opened.
+- What a key handler writes for a form to read on that same key (`Enter` in
+  a field) is flushed there, with `flushSync`. Firefox submits before the
+  page has caught up.
+- The gap of an anchored layer that comes from a token is handed to
+  `anchorTo` as a function. `lengthAt` measures a length where an element
+  stands, and a popover that is closed is not rendered: the token measures
+  as zero there.
+- What measures the size an element would like gives it all the room for
+  a moment. Firefox and WebKit pull back the scroll position of a list
+  inside it that stood at its end. `anchorTo` reads the positions before
+  it measures and writes them back (`scrolledIn`); anything else that
+  measures that way does the same.
+- A `ResizeObserver` whose callback changes the size of something it
+  observes stops observing that first, and observes it again a frame later.
+  A browser calls the other way a loop, and WebKit reports it as an error
+  on the page. A `MutationObserver` reports between two reports of a
+  `ResizeObserver`, so observing from one is left to the next frame as
+  well, as `watchScrolling` does.
+- The lint allows one class to a file. State that is more than one thing
+  is a file for each: the menu has its root, a level and a submenu.
+- A mark that slides to the chosen item of a row (the indicator of a
+  `SegmentedControl`, the line under a tab) is placed by `placeIndicator`
+  in `collection/indicator.ts`, from what it measures. Until it has
+  measured, on a server too, the chosen item draws the mark itself.
+- Whether the items of a row fit their box is asked of the items
+  (`overflowsAlong`), not of `scrollWidth`: a hit area that reaches out of
+  a low box counts as content there. A row that keeps an item in view
+  scrolls itself (`revealAlong`). `scrollIntoView` moves the page as well.
+- An effect that acts on what a child component has yet to write into the
+  page (the attribute that makes a box a scroller) waits for `tick()`.
+- A control whose box has state of its own hands it to `FieldFrame` as
+  `controlAttributes`. An attachment goes in under a key from
+  `createAttachmentKey()`.
+- A computed length becomes a number by cutting off its `px`. The lint
+  refuses `parseFloat` and offers `Number("12px")`, which is no number.
+- A component that is two things in two places (a `Tab`: its button in the
+  list, its panel after it) is rendered by its parent once for each, and
+  once before to learn which there are, each time inside a small component
+  that says by context which run it is (`tabs/tabs-pass.svelte`).
+  Registration alone gives a server nothing: the parent has rendered
+  before its children register. The component is created once per run, so
+  nothing in it depends on being created once, and its ids come from its
+  `value`.
+- A server works a `$derived` out once, when it is first read. What
+  depends on children that are still to render (which tab shows) is a
+  getter that works it out each time.
+- Children a parent collects are met in the order they are created: one
+  that is added later is met last, wherever it is written. Their order in
+  the page is read from the page.
+- While focus is in a list with one tab stop, the stop is the item focus
+  is on, not the chosen one. `Tab` goes on from where focus is to the next
+  stop in the page, and a chosen item that stands later would be it.
+- A box that is a tab stop only while nothing in it is one (the panel of a
+  tab) watches its content with `hasTabStop` from `internal/focusable.ts`.
+  A server writes it as a stop.
+- An index that may be missing is read with `.at()`, whose type says so.
+  `list[index]` claims the element is there.
+- What works out what fits a box (the tags of a `MultiSelect`) measures
+  through `watchClipping` in `truncate/clipping.ts`: when the box changes
+  size, when its content changes, and when a font arrives, which changes
+  what fits and no box. It asks an element that may be squeezed for the
+  width it would like, with its `flex-shrink` off for the reading.
+- A control that renders tags in its box calls `tagsInControl()` from
+  `tag/in-control.ts` while it initializes. Their remove buttons are then
+  no tab stops: the control has a key for removing.
 - What comes and goes with a transition is rendered while `Presence` says
   `present`, with `data-state` from it. Presence is false on a server, so what
   a server may render open is rendered by its own condition as well: `{#if
@@ -136,6 +261,14 @@ and is added to the rows of the packages below it.
 - A height collapses from a length, never from `auto`. The measured height is
   written as a custom property in an `$effect.pre`, a layout value is read to
   make it the starting point, and the recipe takes it to zero. `Alert` does.
+- A height that opens as well goes through `collapsible/height.ts`: `grow`
+  after the open state is written, `holdHeight` before the closed one. The
+  property is taken away once the way in has arrived, so that content that
+  grows later is not held to an old height, and the content is clipped
+  only while the property is there.
+- What waits for a transition that may be turned back waits with
+  `Promise.allSettled`: the `finished` of an animation that is cancelled
+  rejects.
 - Whether the viewport is compact or the pointer coarse is asked of
   `presentation/viewport.svelte.ts`. Markup that has to be right at first
   paint uses the `max-ui-compact:` variant instead.
@@ -212,6 +345,21 @@ and is added to the rows of the packages below it.
   button's label has it.
 - An ancestor's `:hover` and `:focus-within` match while a layer written
   inside it has the pointer or the focus, wherever the layer is drawn.
+- A trigger that fills its box does so with `after:absolute after:inset-0`.
+  What is positioned and written after it stands over it: a built-in button
+  takes its own presses that way. A positioned part that should not (the
+  row of tags) has `pointer-events-none`, with the buttons inside it set
+  back to `auto`.
+- A row of a list is as tall as `--ui-item-height` when it holds one
+  line: the padding of the `item` recipe leaves the line its room. A size
+  that comes from a token is checked against the token, measured with a
+  probe element, and not against a number.
+- A field whose root is as wide as its control (`SegmentedControl`) says
+  `w-fit max-w-full` on the root and gives its description and its error
+  `w-0 min-w-full`: they wrap in the control's width and add nothing to it.
+- A tag in a box under a floating label is lower, and stands under the
+  label's line (`tagsUnderLabel` in `theme/recipes/lists.ts`). At its
+  usual height it reaches into the label.
 - While it is dragged a surface has `data-dragging`, and its recipe moves it
   by `--ui-drag-offset` with its transition off. A backdrop fades by `--ui-
   drag-progress` the same way.
@@ -259,6 +407,12 @@ and is added to the rows of the packages below it.
 - A prop of a fixture is never named `props`. `render` takes that name for
   an option of its own and throws.
 - A test that renders on the server is a Node test, named `*.ssr.test.ts`.
+- A Node test imports no fixture that imports `vitest/browser`, and
+  `testing/stage.fixture.ts` does. It casts the component itself.
+- `nameOf` in the stage reads a name that comes by `aria-labelledby`. An
+  `aria-label` is read from the attribute.
+- `hidden` of an element is `boolean | "until-found"`, and the lint
+  refuses `!element.hidden`. Compare it with `false`.
 - `testing/stage.fixture.ts` renders any component inside config and density
   of the test's choosing, and has the helpers for parts, announcements and
   computed lengths. A file that reads `announced()` waits for
@@ -275,9 +429,23 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in under a minute. A test that waits does so
-  on a condition (`expect.poll`), and shortens a delay through its token or
-  with fake timers.
+- The whole suite runs in about a minute on twelve cores, and stays under
+  two. It is run once an increment is finished; while working, run the
+  folders that were touched. A test that waits does so on a condition
+  (`expect.poll`), and shortens a delay through its token or with fake
+  timers.
+- The suite's time is its volume: a single render, key or press costs 5 to
+  50 ms, three browsers over. What several components share is tested once,
+  on the first of them, and the others test what differs: the choosers
+  after `Select` do not repeat its keys, its popup or its sheet.
+- Vitest is run from the workspace root, with a path:
+  `pnpm exec vitest run packages/ui/src/lib/select`. From a package's
+  folder a browser test lands in the Node project and fails on its first
+  import. `--reporter=json --outputFile=…` gives the time of each test.
+- A fixture that opens a layer takes the motion out of it, with `still()`
+  from `testing/stage.fixture.ts` or the three `--ui-duration-*` tokens at
+  `0s` on its root, unless the motion is what is tested. A sheet measured
+  right after it opened is still on its way otherwise.
 - A test does not `await` in a loop. Cases go through `it.for`, and several
   fields are filled with `fillEach` from `field/hosts.fixture.ts`. That file
   also has a bound host and a form host for any control, and
@@ -321,6 +489,8 @@ and is added to the rows of the packages below it.
     with `page.mouse`.
   - The shell sets `BROWSER`, for the editor. A script that takes its
     browser from the environment uses another name.
+  - Firefox says "scroll-linked positioning effect" in the console of every
+    anchored layer that follows a scroll. A check leaves that message out.
 - The dev server has to be restarted after dependencies change. It answers
   every page with an error until then.
 - A module that is missing for a moment, as when a file is renamed before
@@ -343,6 +513,8 @@ and is added to the rows of the packages below it.
   gives it room on every side, or it flips and shifts.
 - `tag()` from `testing/html.fixture.ts` gives a tag without its classes. A
   class is looked for in the whole markup.
+- A class that goes by a data attribute names it, so server markup is asked
+  for `data-hidden=""` and never for the bare name.
 - Whether a drag would move the page is asserted on the event: `swipeBy`
   resolves to whether the browser was told not to scroll. The desktop
   browsers do not move a locked page for a finger, so the page staying where
@@ -372,6 +544,45 @@ and is added to the rows of the packages below it.
   nothing fixed below the end of the layout viewport, and the page shows
   through around its keyboard) is looked at on a phone, on `/keyboard` in the
   playground, whose numbers are read off a screenshot.
+- The props of a fixture's page are written out as an interface in the
+  `.fixture.ts` and imported into the `.fixture.svelte`. The type-aware lint
+  reads `ComponentProps` of a `.svelte` file as `any`, and everything built
+  on it warns.
+- A mock that is passed as a callback is typed as the callback:
+  `vi.fn<Changed>()`, with `Changed` exported by the fixture.
+- A press needs something that can be pressed. An element with
+  `pointer-events: none` (a chevron) and one that stands under an open
+  layer time out: press the box at a `position`, or `document.body` at a
+  point that is free.
+- An anchored layer is placed a frame after it is shown. A test that
+  measures where it stands waits for `data-placement` first; WebKit is the
+  one that shows the difference.
+- An open popover that is moved in the document closes. A test that wants a
+  control inside a form renders it there (`formOf`), and does not move it.
+- A paste is a `ClipboardEvent` with a `DataTransfer`. Firefox fills the
+  clipboard of an event a script made from `dataType` and `data` in the
+  init, and ignores `clipboardData` there: pass both, as `paste` in
+  `tags-input/tags-input.fixture.ts` does.
+- Whether a press survives the page moving under it is checked with the
+  mouse held down: `page.mouse.down()`, a look at where the button is, and
+  `up()`. A locator's `click` finds the button again first.
+- A test that hovers a row of a menu to give it focus hovers another
+  first: the first place the pointer is seen at is no move.
+- Playwright's `:text-is()` matches the smallest element that holds the
+  text. The label of a `Button` is in a `<span>`, so
+  `button:text-is("Save")` finds nothing: `getByRole("button", { name,
+  exact: true })` does.
+- `ariaSnapshot()` is worked out from the page by Playwright, the same way
+  in every browser. It shows that roles and names are wired as meant, and
+  is no browser's accessibility tree.
+- Tailwind's `rotate-…`, `translate-…` and `scale-…` write the `rotate`,
+  `translate` and `scale` properties. A check reads those: `transform`
+  says `none`.
+- Whether motion is smooth is asked of the frames: a check reads the size
+  on every animation frame and compares the largest step of a run that was
+  turned back with that of a plain one.
+- Node has no `KeyboardEvent`. A function that only reads a key event is
+  given a plain object, cast.
 
 ## Commits
 

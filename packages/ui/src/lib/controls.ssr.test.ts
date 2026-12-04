@@ -1,9 +1,13 @@
+import type { Component } from "svelte";
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 import Amount from "./number-input/number-input-bound.fixture.svelte";
 import PasswordInput from "./password-input/password-input.svelte";
 import SearchInput from "./search-input/search-input.svelte";
-import { attribute, tag } from "./testing/html.fixture.js";
+import SegmentedControl from "./segmented-control/segmented-control.svelte";
+import type { SegmentedControlProps } from "./segmented-control/types.js";
+import TagsInput from "./tags-input/tags-input.svelte";
+import { attribute, tag, tags } from "./testing/html.fixture.js";
 import Textarea from "./textarea/textarea.svelte";
 
 // What a server sends for the controls built on a text input: the value as the user will read
@@ -116,5 +120,84 @@ describe("a textarea on the server", () => {
     expect(root).toContain('data-floated=""');
     expect(body).toMatch(/data-ui="textarea.counter"[^>]*>\s*3 \/ 5\s*</u);
     expect(attribute(tag(body, 'data-ui="textarea.input"'), "rows")).toBe("3");
+  });
+});
+
+describe("a tags input on the server", () => {
+  it("renders its tags as a list beside the field that is described by them", () => {
+    const props = { label: "Keywords", id: "k", name: "k", value: ["a", "b"], placeholder: "Add" };
+    const { body } = render(TagsInput, { props });
+    const list = tag(body, 'data-ui="tags-input.tags"');
+    expect(list.startsWith("<ul")).toBe(true);
+    expect(attribute(list, "role")).toBe("list");
+    expect(attribute(list, "aria-label")).toBe("Entered values");
+    expect(tags(body, 'data-ui="tag"')).toHaveLength(2);
+    expect(
+      tags(body, 'data-ui="tag.remove"').map((button) => attribute(button, "tabindex")),
+    ).toEqual(["-1", "-1"]);
+    const input = tag(body, 'data-ui="tags-input.input"');
+    expect(attribute(input, "id")).toBe("k");
+    expect(attribute(input, "name")).toBeUndefined();
+    expect(attribute(input, "aria-describedby")).toBe("k-values");
+    expect(attribute(input, "placeholder")).toBeUndefined();
+    expect(body).toContain('<span id="k-values" class="sr-only">a, b</span>');
+    expect(tag(body, 'data-ui="tags-input"')).toContain('data-filled=""');
+    const sent = tags(body, 'type="hidden"').map((hidden) => attribute(hidden, "value"));
+    expect(sent).toEqual(["a", "b"]);
+  });
+
+  it("renders no list, no hidden input and no clear button while it holds nothing", () => {
+    const props = { label: "Keywords", name: "k", placeholder: "Add" };
+    const { body } = render(TagsInput, { props });
+    expect(body).not.toContain('data-ui="tags-input.tags"');
+    expect(body).not.toContain('type="hidden"');
+    expect(body).not.toContain('data-ui="tags-input.clear"');
+    expect(attribute(tag(body, 'data-ui="tags-input.input"'), "placeholder")).toBe("Add");
+    expect(tag(body, 'data-ui="tags-input"')).not.toContain("data-filled");
+  });
+});
+
+describe("a tags input on the server, its states", () => {
+  it("rests a floating label over an empty box, and floats it over tags", () => {
+    const props = { label: "Keywords", labelPlacement: "floating" as const };
+    const empty = render(TagsInput, { props }).body;
+    expect(tag(empty, 'data-ui="tags-input"')).not.toContain("data-floated");
+    const filled = render(TagsInput, { props: { ...props, value: ["a"] } }).body;
+    expect(tag(filled, 'data-ui="tags-input"')).toContain("data-floated");
+  });
+
+  it("renders tags that cannot be removed while it is read-only or disabled", () => {
+    const locked = render(TagsInput, { props: { label: "K", value: ["a"], readonly: true } }).body;
+    expect(locked).not.toContain('data-ui="tag.remove"');
+    expect(tag(locked, 'data-ui="tags-input.input"')).toContain("readonly");
+    const off = render(TagsInput, {
+      props: { label: "K", name: "k", value: ["a"], disabled: true },
+    });
+    expect(off.body).not.toContain('data-ui="tag.remove"');
+    expect(tag(off.body, 'type="hidden"')).toContain("disabled");
+  });
+});
+
+// The component is generic over its options, which a component type cannot say.
+const Bar = SegmentedControl as unknown as Component<SegmentedControlProps>;
+
+describe("a segmented control on the server", () => {
+  it("renders the chosen segment marked, as the one tab stop, with nothing placed yet", () => {
+    const props = { label: "Period", id: "period", name: "period", options: ["Day", "Week"] };
+    const { body } = render(Bar, { props: { ...props, value: "Week" } });
+    const root = tag(body, 'data-ui="segmented-control"');
+    expect(attribute(root, "role")).toBe("radiogroup");
+    expect(attribute(root, "aria-labelledby")).toBe("period-label");
+    expect(root).not.toContain("data-indicator");
+    const segments = tags(body, 'data-ui="segmented-control.segment"');
+    expect(segments.map((segment) => attribute(segment, "aria-checked"))).toEqual([
+      "false",
+      "true",
+    ]);
+    expect(segments.map((segment) => attribute(segment, "tabindex"))).toEqual(["-1", "0"]);
+    expect(tag(body, 'data-ui="segmented-control.control"')).not.toContain("data-scrolls");
+    expect(attribute(tag(body, 'type="hidden"'), "value")).toBe("Week");
+    const empty = render(Bar, { props }).body;
+    expect(attribute(tag(empty, 'type="hidden"'), "value")).toBe("");
   });
 });

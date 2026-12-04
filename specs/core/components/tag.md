@@ -223,6 +223,18 @@ Corrections made while building (D30):
   below its control's, and at `sm` in the compact density that step fell
   below `--ui-font-size-xs`.
 
+Corrections made while building phase 4 (D30):
+
+- **A control tells the tags it renders that they are its own.**
+  `MultiSelect` and `TagsInput` own the keyboard for their tags, so the
+  remove button of a tag inside one is no tab stop. It is said through
+  context, and `Tag` has no prop for it: a hand-built list of tags keeps
+  its buttons in the tab order, which is where a keyboard reaches them.
+
+- **A control can make its tags lower.** Under a floating label
+  `MultiSelect` and `TagsInput` do, by `0.25rem`, from their own recipes:
+  the label's line needs the room.
+
 ## Acceptance checklist
 
 - [x] Renders a `<span>` with the label; no button without `onremove`.
@@ -230,10 +242,8 @@ Corrections made while building (D30):
       click, `Enter`, `Space`, `Backspace` and `Delete` call `onremove`.
 - [x] `disabled`: dimmed; the remove button is not focusable and does not
       call `onremove`.
-- [ ] A `sm`, `md` and `lg` tag fits inside a `MultiSelect` of the same size
-      without changing its height; without `size` it follows density. (Fits
-      a box of the control height at every size, and follows density.
-      `MultiSelect` is phase 4.)
+- [x] A `sm`, `md` and `lg` tag fits inside a `MultiSelect` of the same size
+      without changing its height; without `size` it follows density.
 - [x] Long text truncates with an ellipsis at the maximum width.
 - [x] Tags wrap as a row.
 - [ ] Remove button hit area meets the minimums on fine and coarse pointers.

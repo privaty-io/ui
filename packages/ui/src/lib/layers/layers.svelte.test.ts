@@ -36,8 +36,8 @@ describe("A layer written inside a box that clips, is transformed and contains i
     // under its trigger.
     const trigger = get(`${kind}-trigger`).getBoundingClientRect();
     const off =
-      kind === "dialog" ? middle[0] - window.innerWidth / 2 : rect.top - trigger.bottom - 20;
-    expect(Math.abs(off)).toBeLessThan(kind === "dialog" ? 2 : 20);
+      kind === "dialog" ? middle[0] - window.innerWidth / 2 : rect.top - trigger.bottom - 24;
+    expect(Math.abs(off)).toBeLessThan(kind === "dialog" ? 2 : 24);
   });
 
   it.for(["dialog", "popover"])("takes theme and density from there: a %s", async (kind) => {

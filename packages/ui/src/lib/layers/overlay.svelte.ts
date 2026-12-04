@@ -42,6 +42,11 @@ export interface OverlayOptions {
   onopenchange: () => OpenChange | undefined;
   /** What it is attached to when it has no trigger. */
   anchor?: () => Element | null;
+  /**
+   * The box the trigger stands in, where other buttons in it work the overlay too (the chevron
+   * beside a text field): a press there is no press outside.
+   */
+  box?: () => Element | null;
   closeOnEscape?: () => boolean;
   closeOnOutsidePress?: () => boolean;
   closeOnFocusOut?: () => boolean;
@@ -173,6 +178,9 @@ export class Overlay {
     };
   };
 
+  /** The attachment for a trigger its component wires itself: the row that opens a submenu. */
+  holdTrigger = (node: HTMLElement): (() => void) => this.#keep(node);
+
   /** The attachment for a modal's backdrop. */
   holdBackdrop = (node: HTMLElement): (() => void) => {
     this.backdrop = node;
@@ -209,6 +217,7 @@ export class Overlay {
         kind: this.#kind,
         surface: () => this.surface,
         trigger: () => this.trigger,
+        box: () => options.box?.() ?? null,
         backdrop: () => this.backdrop,
         close: (reason) => this.request(false, reason),
         closeOnEscape: () => options.closeOnEscape?.() ?? true,

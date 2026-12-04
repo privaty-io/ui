@@ -18,7 +18,7 @@
     defaultValue,
     onvaluechange,
     onvaluecommit,
-    revealed = $bindable(false),
+    revealed: revealedProp = $bindable(),
     revealable: revealableProp,
     onrevealedchange,
     autocomplete,
@@ -45,6 +45,7 @@
     onblur,
     ...rest
   }: PasswordInputProps = $props();
+  const revealed = $derived(revealedProp ?? false);
 
   const uid = $props.id();
   const config = getUiConfig();
@@ -70,7 +71,7 @@
     onchange: (next, reason) => onvaluechange?.(next, { reason }),
     oncommit: (next, reason) => onvaluecommit?.(next, { reason }),
     onreset: () => {
-      revealed = false;
+      revealedProp = false;
     },
   });
 
@@ -113,7 +114,7 @@
       (event) => {
         if (!input || input.form !== event.target || !revealed) return;
         input.type = "password";
-        revealed = false;
+        revealedProp = false;
       },
       { capture: true },
     ),
@@ -142,7 +143,7 @@
       end: input.selectionEnd,
       direction: input.selectionDirection ?? undefined,
     };
-    revealed = !revealed;
+    revealedProp = !revealed;
     onrevealedchange?.(revealed, {});
     await tick();
     if (input && selection) {

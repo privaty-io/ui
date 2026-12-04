@@ -5,6 +5,7 @@ import ConfirmPage from "./confirm-dialog/confirm-dialog.fixture.svelte";
 import DialogPage from "./dialog/dialog.fixture.svelte";
 import DrawerPage from "./drawer/drawer.fixture.svelte";
 import IconButton from "./icon-button/icon-button.svelte";
+import MenuPage from "./menu/menu.fixture.svelte";
 import PopoverPage from "./popover/popover.fixture.svelte";
 import ViewportPage from "./presentation/viewport.fixture.svelte";
 import SheetPage from "./sheet/sheet.fixture.svelte";
@@ -22,6 +23,19 @@ describe("a popover on the server", () => {
     expect(attribute(trigger, "aria-expanded")).toBe(String(initial));
     expect(body).not.toContain('data-ui="popover"');
     expect(body).not.toContain('data-test="first"');
+  });
+});
+
+describe("a menu on the server", () => {
+  it("renders its trigger and none of its items, kept mounted or not", () => {
+    const { body } = render(MenuPage, { props: { menu: { keepMounted: true } } });
+    const trigger = tag(body, 'data-test="trigger"');
+    expect(attribute(trigger, "aria-haspopup")).toBe("menu");
+    expect(attribute(trigger, "aria-expanded")).toBe("false");
+    expect(trigger).not.toContain("aria-controls");
+    expect(body).not.toContain('role="menu"');
+    expect(body).not.toContain('data-ui="menu-item"');
+    expect(body).not.toContain("popover=");
   });
 });
 

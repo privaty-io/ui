@@ -1,7 +1,8 @@
 import type { ComponentProps } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import Page from "./anchor-to.fixture.svelte";
+import { lengthAt } from "./anchor-to.js";
 
 type Props = ComponentProps<typeof Page>;
 
@@ -138,5 +139,103 @@ describe("anchorTo, following", () => {
     page.floating.showPopover();
     await expect.poll(() => [page.at().left, page.at().top]).toEqual([100, 130]);
     page.floating.hidePopover();
+  });
+});
+
+describe("anchorTo, an offset that is measured", () => {
+  it("asks for an offset that is a function once, when the element is first shown", async () => {
+    // A length measures as zero inside a popover that is closed.
+    const offset = vi.fn(() => lengthAt(find("floating"), "0.5rem"));
+    const page = await place({ layer: true, options: { placement: "bottom-end", offset } });
+    expect(offset).not.toHaveBeenCalled();
+    page.floating.showPopover();
+    await expect.poll(() => [page.at().left, page.at().top]).toEqual([60, 138]);
+    page.anchor.style.width = "100px";
+    await expect.poll(() => page.at().left).toBe(80);
+    expect(offset).toHaveBeenCalledOnce();
+    page.floating.hidePopover();
+  });
+});
+
+// Two frames: the element is observed again a frame after it was placed.
+function frames(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
+}
+
+describe("anchorTo, what its own placing changes", () => {
+  it("changes the element's size without the browser reporting a loop", async () => {
+    const errors: string[] = [];
+    const note = (event: ErrorEvent): void => {
+      errors.push(event.message);
+      event.preventDefault();
+    };
+    window.addEventListener("error", note);
+    const page = await place({
+      layer: true,
+      anchorSize: { width: 200, height: 30 },
+      options: { placement: "bottom-start", matchAnchorWidth: true },
+    });
+    page.floating.showPopover();
+    await expect.poll(() => page.at().width).toBe(200);
+    await frames();
+    window.removeEventListener("error", note);
+    expect(errors).toEqual([]);
+    page.floating.hidePopover();
+  });
+
+  it("still follows a size that changes after it was placed", async () => {
+    const page = await place({ options: { placement: "top-start" } });
+    await expect.poll(() => page.at().top).toBe(40);
+    await frames();
+    page.floating.style.height = "80px";
+    await expect.poll(() => page.at().top).toBe(20);
+  });
+
+  it("is not placed again for what scrolls inside it", async () => {
+    const page = await place({ options: { placement: "bottom-start" } });
+    await expect.poll(() => page.at().top).toBe(130);
+    await frames();
+    const tall = document.createElement("div");
+    tall.style.height = "400px";
+    page.floating.append(tall);
+    const written = vi.spyOn(page.floating.style, "setProperty");
+    page.floating.scrollTop = 40;
+    await frames();
+    expect(page.floating.scrollTop).toBe(40);
+    expect(written).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("scroll"));
+    expect(written).toHaveBeenCalled();
+    written.mockRestore();
+  });
+});
+
+describe("anchorTo, what is scrolled inside it", () => {
+  it("leaves a list that is scrolled to its end where it is when it is placed again", async () => {
+    // Taller than the room under its anchor: it is cut down to that, and scrolls inside.
+    const page = await place({
+      options: { placement: "bottom-start" },
+      size: { width: 120, height: 2000 },
+    });
+    await expect.poll(() => page.floating.dataset.placement).toBe("bottom-start");
+    await frames();
+    const list = document.createElement("div");
+    list.style.cssText = "height: 100%; overflow: auto";
+    const content = document.createElement("div");
+    content.style.height = "3000px";
+    list.append(content);
+    page.floating.append(list);
+    const end = 3000 - page.at().height;
+    list.scrollTop = end;
+    expect(list.scrollTop).toBe(end);
+    // The page scrolls: the element is placed again, and measured with more room for that.
+    window.dispatchEvent(new Event("scroll"));
+    expect(list.scrollTop).toBe(end);
+    expect(list.clientHeight).toBe(page.at().height);
   });
 });

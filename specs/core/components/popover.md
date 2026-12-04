@@ -288,7 +288,10 @@ bottom sheet in a project looks the same.
   then as well.
 - **The default offset is a token.** With `offset` left out the gap is `--ui-
   popover-offset`, and `--ui-popup-offset` where that is not set, read where
-  the panel stands. A number given as the prop is in pixels.
+  the panel stands. A number given as the prop is in pixels. (Until phase 4
+  the token measured as zero, because it was read while the panel was still
+  closed, and a popover stood against its trigger. See the
+  [positioning](../engines/positioning.md) engine's corrections.)
 - **Tabbing out goes on in page order from the trigger**: past the last
   element to what follows the trigger, and before the first element back to
   the trigger, where the popover stays open. The panel is rendered beside its

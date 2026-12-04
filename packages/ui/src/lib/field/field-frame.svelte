@@ -16,6 +16,7 @@
     classes,
     attributes,
     axes,
+    controlAttributes,
     control,
     aside,
     submit,
@@ -88,6 +89,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions (the same press a label takes: it only
        moves focus to the control, which the keyboard reaches by itself) -->
   <div
+    {...controlAttributes}
     data-ui="{name}.control"
     class={box ? boxRecipe.root({ size: field.size }, controlClass) : controlClass}
     onmousedown={box && !field.disabled

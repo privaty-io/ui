@@ -8,7 +8,7 @@
   import type { DialogProps } from "./types.js";
 
   let {
-    open = $bindable(false),
+    open: openProp = $bindable(),
     title,
     description,
     size: sizeProp,
@@ -24,9 +24,10 @@
     onopenchange,
     class: className,
     classes,
-    ref = $bindable(null),
+    ref = $bindable(),
     ...rest
   }: DialogProps = $props();
+  const open = $derived(openProp ?? false);
 
   const uid = $props.id();
   const config = getUiConfig();
@@ -54,7 +55,7 @@
     popup: "dialog",
     open: () => open,
     write: (next) => {
-      open = next;
+      openProp = next;
     },
     onopenchange: () => onopenchange,
     closeOnEscape: () => closeOnEscape,

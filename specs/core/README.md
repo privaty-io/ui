@@ -120,7 +120,7 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 | Presence     | Enter and exit transitions, reduced motion                                                                      | New                                            | 1.0  | 3     | [Built](engines/presence.md)      |
 | Presentation | Choosing popover or sheet; compact-viewport and pointer detection (`getUiViewport` is public)                   | New                                            | 1.0  | 3     | [Built](engines/presentation.md)  |
 | Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)   |
-| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Approved](engines/collection.md) |
+| Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Built](engines/collection.md)    |
 | Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Approved](engines/calendar.md)   |
 | Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md)  |
 
@@ -132,8 +132,8 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 | `Tile`        | A surface: one pane of a page                                                    | Exists                      | 1.0         | 1     | [Built](components/tile.md)              |
 | `TileHeader`  | A tile's title row, with room for actions                                        | `TileTitle`                 | 1.0         | 1     | [Built](components/tile-header.md)       |
 | `Divider`     | A separator line, optionally labelled                                            | Exists                      | 1.0         | 1     | [Built](components/divider.md)           |
-| `Collapsible` | One section that opens and closes                                                | New                         | 1.0         | 4     | [Approved](components/collapsible.md)    |
-| `Tabs`        | Switch between panels                                                            | New                         | 1.0         | 4     | [Approved](components/tabs.md)           |
+| `Collapsible` | One section that opens and closes                                                | New                         | 1.0         | 4     | [Built](components/collapsible.md)       |
+| `Tabs`        | Switch between panels                                                            | New                         | 1.0         | 4     | [Built](components/tabs.md)              |
 | `Accordion`   | A set of collapsibles                                                            | New                         | 1.x         | 6     | [Approved](components/accordion.md)      |
 | `Card`        | A grouping surface inside content. Not a component: it is `Tile variant="inset"` | New                         | 1.x         | 1     | [Built](components/card.md)              |
 | `Toolbar`     | A row of controls with arrow-key navigation                                      | New                         | 1.x         | 6     | [Approved](components/toolbar.md)        |
@@ -147,7 +147,7 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 | `Button`         | Triggers an action                                              | Exists                       | 1.0   | 1     | [Built](components/button.md)                 |
 | `IconButton`     | A button showing only an icon, with a required label            | New (v0: `Button` + classes) | 1.0   | 1     | [Built](components/icon-button.md)            |
 | `Link`           | Navigates; shares the button's look                             | Exists                       | 1.0   | 1     | [Built](components/link.md)                   |
-| `Menu`           | A dropdown of actions: items, checkable items, groups, submenus | New                          | 1.0   | 4     | [Approved](components/menu.md)                |
+| `Menu`           | A dropdown of actions: items, checkable items, groups, submenus | New                          | 1.0   | 4     | [Built](components/menu.md)                   |
 | `ButtonGroup`    | Buttons joined into one unit                                    | New                          | 1.x   | 6     | [Approved](components/button-group.md)        |
 | `ToggleButton`   | A button that stays pressed                                     | New                          | 1.0   | 1     | [Built](components/toggle-button.md)          |
 | `ContextMenu`    | A menu on right-click or long-press                             | New                          | 1.x   | 6     | [Approved](components/context-menu.md)        |
@@ -159,31 +159,31 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 
 All of these follow the [field contract](../conventions.md#8-the-field-contract).
 
-| Name               | What it is                                                                 | In v0                                   | Tier  | Phase | Spec                                        |
-| ------------------ | -------------------------------------------------------------------------- | --------------------------------------- | ----- | ----- | ------------------------------------------- |
-| `Field`            | The label, description and error frame, for wrapping a custom control      | `FieldFrame`                            | 1.0   | 2     | [Built](components/field.md)                |
-| `Fieldset`         | A group of fields with a legend; shared disabled state and label placement | New                                     | 1.0   | 2     | [Built](components/fieldset.md)             |
-| `TextInput`        | Single-line text: text, email, URL, phone                                  | `Input`                                 | 1.0   | 2     | [Built](components/text-input.md)           |
-| `Textarea`         | Multi-line text that grows with its content                                | Exists                                  | 1.0   | 2     | [Built](components/textarea.md)             |
-| `PasswordInput`    | Text input with a reveal toggle                                            | New                                     | 1.0   | 2     | [Built](components/password-input.md)       |
-| `SearchInput`      | Text input with a search icon and a clear button                           | New                                     | 1.0   | 2     | [Built](components/search-input.md)         |
-| `NumberInput`      | Localized number entry with steppers; no browser spinner                   | Forms `NumberInput` over a native input | 1.0   | 2     | [Built](components/number-input.md)         |
-| `Checkbox`         | On/off, including the mixed state                                          | Exists, native box                      | 1.0   | 2     | [Built](components/checkbox.md)             |
-| `CheckboxGroup`    | Several checkboxes sharing one array value                                 | New                                     | 1.0   | 2     | [Built](components/checkbox-group.md)       |
-| `RadioGroup`       | Pick one, all options visible                                              | New                                     | 1.0   | 2     | [Built](components/radio-group.md)          |
-| `Switch`           | On/off that takes effect immediately                                       | New                                     | 1.0   | 2     | [Built](components/switch.md)               |
-| `SegmentedControl` | Pick one of a few, shown as joined segments                                | New                                     | 1.0   | 4     | [Approved](components/segmented-control.md) |
-| `Select`           | Pick one from a popup list                                                 | Exists as a native `<select>`           | 1.0   | 4     | [Approved](components/select.md)            |
-| `MultiSelect`      | Pick several from a popup list, shown as tags                              | New                                     | 1.0   | 4     | [Approved](components/multi-select.md)      |
-| `Combobox`         | Type to filter suggestions                                                 | New                                     | 1.0   | 4     | [Approved](components/combobox.md)          |
-| `Listbox`          | An always-visible list to select from                                      | New                                     | 1.x   | 6     | [Approved](components/listbox.md)           |
-| `TagsInput`        | A free-form list of typed values                                           | New                                     | 1.0   | 4     | [Approved](components/tags-input.md)        |
-| `Slider`           | Pick a number by dragging                                                  | New                                     | 1.x   | 6     | [Approved](components/slider.md)            |
-| `FileInput`        | Choose or drop files; lists what was chosen                                | New                                     | 1.x   | 6     | [Approved](components/file-input.md)        |
-| `RangeSlider`      | Pick a numeric range                                                       | New                                     | Later | 6     | [Outline](components/later.md#rangeslider)  |
-| `PinInput`         | One box per character, for codes                                           | New                                     | Later | 6     | [Outline](components/later.md#pininput)     |
-| `ColorPicker`      | Pick a color                                                               | New                                     | Later | 6     | [Outline](components/later.md#colorpicker)  |
-| `Rating`           | Pick a score                                                               | New                                     | Later | 6     | [Outline](components/later.md#rating)       |
+| Name               | What it is                                                                 | In v0                                   | Tier  | Phase | Spec                                       |
+| ------------------ | -------------------------------------------------------------------------- | --------------------------------------- | ----- | ----- | ------------------------------------------ |
+| `Field`            | The label, description and error frame, for wrapping a custom control      | `FieldFrame`                            | 1.0   | 2     | [Built](components/field.md)               |
+| `Fieldset`         | A group of fields with a legend; shared disabled state and label placement | New                                     | 1.0   | 2     | [Built](components/fieldset.md)            |
+| `TextInput`        | Single-line text: text, email, URL, phone                                  | `Input`                                 | 1.0   | 2     | [Built](components/text-input.md)          |
+| `Textarea`         | Multi-line text that grows with its content                                | Exists                                  | 1.0   | 2     | [Built](components/textarea.md)            |
+| `PasswordInput`    | Text input with a reveal toggle                                            | New                                     | 1.0   | 2     | [Built](components/password-input.md)      |
+| `SearchInput`      | Text input with a search icon and a clear button                           | New                                     | 1.0   | 2     | [Built](components/search-input.md)        |
+| `NumberInput`      | Localized number entry with steppers; no browser spinner                   | Forms `NumberInput` over a native input | 1.0   | 2     | [Built](components/number-input.md)        |
+| `Checkbox`         | On/off, including the mixed state                                          | Exists, native box                      | 1.0   | 2     | [Built](components/checkbox.md)            |
+| `CheckboxGroup`    | Several checkboxes sharing one array value                                 | New                                     | 1.0   | 2     | [Built](components/checkbox-group.md)      |
+| `RadioGroup`       | Pick one, all options visible                                              | New                                     | 1.0   | 2     | [Built](components/radio-group.md)         |
+| `Switch`           | On/off that takes effect immediately                                       | New                                     | 1.0   | 2     | [Built](components/switch.md)              |
+| `SegmentedControl` | Pick one of a few, shown as joined segments                                | New                                     | 1.0   | 4     | [Built](components/segmented-control.md)   |
+| `Select`           | Pick one from a popup list                                                 | Exists as a native `<select>`           | 1.0   | 4     | [Built](components/select.md)              |
+| `MultiSelect`      | Pick several from a popup list, shown as tags                              | New                                     | 1.0   | 4     | [Built](components/multi-select.md)        |
+| `Combobox`         | Type to filter suggestions                                                 | New                                     | 1.0   | 4     | [Built](components/combobox.md)            |
+| `Listbox`          | An always-visible list to select from                                      | New                                     | 1.x   | 6     | [Approved](components/listbox.md)          |
+| `TagsInput`        | A free-form list of typed values                                           | New                                     | 1.0   | 4     | [Built](components/tags-input.md)          |
+| `Slider`           | Pick a number by dragging                                                  | New                                     | 1.x   | 6     | [Approved](components/slider.md)           |
+| `FileInput`        | Choose or drop files; lists what was chosen                                | New                                     | 1.x   | 6     | [Approved](components/file-input.md)       |
+| `RangeSlider`      | Pick a numeric range                                                       | New                                     | Later | 6     | [Outline](components/later.md#rangeslider) |
+| `PinInput`         | One box per character, for codes                                           | New                                     | Later | 6     | [Outline](components/later.md#pininput)    |
+| `ColorPicker`      | Pick a color                                                               | New                                     | Later | 6     | [Outline](components/later.md#colorpicker) |
+| `Rating`           | Pick a score                                                               | New                                     | Later | 6     | [Outline](components/later.md#rating)      |
 
 ### Date and time
 

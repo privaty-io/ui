@@ -16,7 +16,7 @@
   import type { PopoverProps } from "./types.js";
 
   let {
-    open = $bindable(false),
+    open: openProp = $bindable(),
     anchor,
     title,
     placement: placementProp,
@@ -37,10 +37,11 @@
     onopenchange,
     class: className,
     classes,
-    ref = $bindable(null),
+    ref = $bindable(),
     id: idProp,
     ...rest
   }: PopoverProps = $props();
+  const open = $derived(openProp ?? false);
 
   const uid = $props.id();
   const defaults = useDefaults("Popover", [
@@ -70,7 +71,7 @@
     popup: "dialog",
     open: () => open,
     write: (next) => {
-      open = next;
+      openProp = next;
     },
     onopenchange: () => onopenchange,
     anchor: () => (anchor instanceof HTMLElement ? anchor : null),
@@ -95,7 +96,10 @@
         })(node)
       : anchorTo(anchored, {
           placement,
-          offset: offset ?? lengthAt(node, "var(--ui-popover-offset, var(--ui-popup-offset, 0px))"),
+          // Asked once it is shown: a token measures as zero in a popover that is closed.
+          offset:
+            offset ??
+            (() => lengthAt(node, "var(--ui-popover-offset, var(--ui-popup-offset, 0px))")),
           flip,
           shift,
           viewportPadding,

@@ -14,6 +14,7 @@
     description,
     closeLabel,
     grip = false,
+    lead,
     part,
   }: ModalHeaderProps = $props();
 
@@ -22,6 +23,7 @@
 
 {#if title !== undefined || description !== undefined || closeLabel !== undefined}
   <div data-ui="{partsName}.header" data-swipe-grip={grip ? "" : undefined} class={part("header")}>
+    {#if lead}{@render lead()}{/if}
     {#if title !== undefined}
       <h2 id="{id}-title" data-ui="{partsName}.title" class={part("title")}>
         <Content value={title} />

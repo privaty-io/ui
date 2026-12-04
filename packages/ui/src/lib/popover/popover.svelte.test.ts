@@ -52,6 +52,24 @@ describe("Popover and its trigger", () => {
   });
 });
 
+describe("Popover and the gap to its trigger", () => {
+  it("stands off its trigger by the token when it is given no offset", async () => {
+    const page = await popoverPage();
+    const gap = (): number => {
+      const [panel] = page.panels();
+      return panel.getBoundingClientRect().top - page.get("trigger").getBoundingClientRect().bottom;
+    };
+    await userEvent.click(page.get("trigger"));
+    await expect.poll(gap).toBeCloseTo(4, 0);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => page.panels()).toHaveLength(0);
+    page.container.style.setProperty("--ui-popover-offset", "10px");
+    await userEvent.click(page.get("trigger"));
+    await expect.poll(gap).toBeCloseTo(10, 0);
+    page.container.style.removeProperty("--ui-popover-offset");
+  });
+});
+
 describe("Popover and its binding", () => {
   it("opens and closes through the binding, and reports nothing for it", async () => {
     const onopenchange = vi.fn();

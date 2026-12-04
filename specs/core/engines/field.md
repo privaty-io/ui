@@ -565,6 +565,28 @@ Settled with the third set of controls (2026-12-02):
   input to go by.
 - **`Checkbox` and `Switch` share one piece for their state**, and the two
   groups share one list for their options.
+- **Whether a control was left is the engine's to say** (`watchLeaving`),
+  for `Combobox` and `TagsInput`, which both do something with text that
+  was typed and not taken. Focus that moves between the parts of a control
+  has not left it, and neither has focus that only went away for a press
+  on one of its buttons (Safari) or with the window.
+- **A control whose box may change size as it settles is settled when the
+  press that left it ends** (`resizes`). A button that moved from under a
+  pointer that is down is not clicked. The press is the pointer's or the
+  mouse's: a finger is lifted before its tap takes focus away. It is still
+  before the click, and what was settled is flushed, so a form that the
+  button submits has it.
+
+Corrections made while building `SegmentedControl` (D30):
+
+- **The frame takes attributes for the element around the control**
+  (`controlAttributes`), for a control whose box has state of its own: the
+  bar of a `SegmentedControl` says whether it scrolls and which edge has
+  more beyond it. An attachment goes in under a key of its own.
+- **A field's root can be as wide as its control.** The recipe of the
+  control says so on the root, and gives the description and the error no
+  width of their own (`w-0 min-w-full`), so that they wrap in the control's
+  width and add nothing to it.
 
 ## Acceptance checklist
 

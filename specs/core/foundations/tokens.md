@@ -269,7 +269,7 @@ effect.
 | `--ui-transform-origin`       | anchored overlays       | The corner or edge facing the anchor, for transitions.                                                |
 | `--ui-drag-offset`            | sheets, drawers, toasts | How far the surface is currently dragged.                                                             |
 | `--ui-drag-progress`          | their backdrops         | How far the surface is dragged toward its edge, from 0 to 1.                                          |
-| `--ui-content-height`         | collapsible content     | The content's natural height, for height transitions.                                                 |
+| `--ui-content-height`         | collapsible content     | The height the content's transition runs to or from. Written only while the height moves.             |
 | `--ui-visual-viewport-height` | the root element        | Height of the visual viewport, which shrinks when an on-screen keyboard opens.                        |
 | `--ui-visual-viewport-top`    | the root element        | Where the visual viewport starts in the layout viewport: a browser pans it for an on-screen keyboard. |
 | `--ui-compact-breakpoint`     | the root element        | The compact breakpoint, for script to read ([Breakpoint](#breakpoint)).                               |

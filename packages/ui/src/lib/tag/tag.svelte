@@ -4,6 +4,7 @@
   import Icon from "../icon/icon.svelte";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { pressableRecipe, tagRecipe } from "../theme/recipes.js";
+  import { inControl } from "./in-control.js";
   import type { TagProps } from "./types.js";
 
   let {
@@ -24,6 +25,8 @@
   const defaults = useDefaults("Tag", ["size"]);
   const recipe = useRecipe(tagRecipe);
   const pressable = useRecipe(pressableRecipe);
+  // In the box of a control the keyboard is the control's: it has a key for removing.
+  const owned = inControl();
 
   const size = $derived(sizeProp ?? defaults()?.size);
   const labelId = $derived(`${rest.id ?? uid}-label`);
@@ -81,6 +84,7 @@
       type="button"
       data-ui="tag.remove"
       aria-labelledby="{uid}-remove {labelId}"
+      tabindex={owned ? -1 : undefined}
       {disabled}
       class={pressable.root(undefined, recipe.part("remove", classes?.remove))}
       onclick={() => onremove?.()}

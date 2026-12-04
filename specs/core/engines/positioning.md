@@ -32,6 +32,12 @@ interface AnchorPositionOptions {
   matchAnchorWidth?: boolean; // default false
 }
 
+// `anchorTo` takes the same, with an offset that may be a function. It is asked once,
+// when the element is first shown.
+interface AnchorToOptions extends Omit<AnchorPositionOptions, "offset"> {
+  offset?: number | (() => number);
+}
+
 type AnchorToOptions = AnchorPositionOptions;
 
 function anchorTo(
@@ -171,6 +177,31 @@ keyboard-aware viewport cannot be reported from it. See
 - **While focus is inside it, the element is not hidden** when its anchor
   leaves the view: it stays at the nearest edge of the viewport, so that what
   the user is typing into does not vanish.
+
+Corrections made while building phase 4 (D30):
+
+- **An offset that comes from a token is measured once the element is
+  shown.** `lengthAt` measures a length where an element stands, and a
+  popover that is closed is not rendered, so the token measured as zero:
+  `Popover` stood against its trigger whenever it was given no `offset`.
+  `anchorTo` takes the offset as a function too, and asks it when the
+  element is first placed.
+- **The element is not observed while it is placed.** Placing changes its
+  size: the room it has, and its least width beside a wider anchor. A size
+  that changes while sizes are being reported is what a browser calls a
+  loop, and WebKit reported the error on every opening of a list as wide as
+  its box. The element is observed again a frame later.
+- **What scrolls inside the element does not place it again.** Only what
+  scrolls around it can move its anchor.
+- **What is scrolled inside the element stays where it is while the element
+  is placed.** To learn the size the element would like, it is given all
+  the room for a moment. A list inside it that is scrolled to its end is
+  then taller than its content needs, and Firefox and WebKit pull its
+  scroll position back with it: a long `Menu` opened on its last item
+  showed its first ones, and so did the list of a `Select` whenever it was
+  placed again. The scroll positions are read before the measuring and
+  written back after it, and only where the room had been limited before.
+  (Found with `Menu`.)
 
 ## Acceptance checklist
 

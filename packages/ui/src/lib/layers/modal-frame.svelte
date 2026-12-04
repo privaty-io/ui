@@ -39,7 +39,7 @@
     swipe,
     body,
     footer,
-    ref = $bindable(null),
+    ref = $bindable(),
   }: ModalFrameProps = $props();
 
   const swiping: Attachment<HTMLElement> | undefined = $derived(
