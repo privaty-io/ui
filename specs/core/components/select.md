@@ -498,20 +498,22 @@ Corrections made while building (D30):
   in `classes`, for `MultiSelect` and `Combobox` as well. Found at the close
   of tier 1.0.
 - **Without a search field the trigger is a `<div>` with the combobox role,
-  not a `<button>`.** VoiceOver with WebKit reads the value of a
-  `<button role="combobox">` cut short and after a comma (", Banan Fruit",
-  ", Sele Fruit"), whatever stands inside the button: plain text, a span, a
-  hidden text beside `aria-valuetext`. A `<span>` or `<div>` with the same
-  role and a tab index is read whole ("Banana Fruit, list box pop up
-  collapsed combo box"), and NVDA reads both the same. Heard on GitHub's
-  runners on 2026-12-05, with a page of eleven ways to write it. What
-  follows from it: the label names the trigger by id, a press on the label
-  is answered by the field engine, `Enter` and `Space` are the chooser's
-  own keys as they were, the disabled state is `aria-disabled` without a
-  tab stop, the text in the box is not selected by a double press, and
-  `form` is a prop of the select, where it was an attribute of the button
-  before. With `searchable` the trigger stays a `<button>`: it has no
-  combobox role there, and is read right.
+  not a `<button>`.** VoiceOver with WebKit reads the value of a `<button
+  role="combobox">` cut short and after a comma (", Banan Fruit", ", Sele
+  Fruit"), whatever stands inside the button: plain text, a span, a hidden
+  text beside `aria-valuetext`. A `<span>` or `<div>` with the same role and a
+  tab index is read whole ("Banana Fruit, list box pop up collapsed combo
+  box"), and NVDA reads both the same. Heard on GitHub's runners on
+  2026-12-05, with a page of eleven ways to write it. What follows from it:
+  the label names the trigger by id, a press on the label is answered by the
+  field engine, `Enter` and `Space` are the chooser's own keys as they were,
+  the disabled state is `aria-disabled` without a tab stop, the text in the
+  box is not selected by a double press, and `form` is a prop of the select,
+  where it was an attribute of the button before. As a `<div>` the select of
+  the playground is read whole: "Select… Fruit Optional, so it can be cleared,
+  list box pop up collapsed combo box", and "Express Delivery required" for
+  one with a value. With `searchable` the trigger stays a `<button>`: it has
+  no combobox role there, and is read right.
 
 ## Acceptance checklist
 

@@ -22,7 +22,7 @@ jobs:
   spoken:
     name: ${{ matrix.reader }} with ${{ matrix.browser }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -57,6 +57,18 @@ jobs:
             pnpm exec guidepup install
             pnpm exec playwright install --with-deps ${{ matrix.browser }}
           } 2>&1 | tee -a ../../steps.log
+      # A try: where VoiceOver keeps whether it speaks its hints, which are half of the run.
+      - name: What VoiceOver is set to say
+        if: runner.os == 'macOS'
+        run: |
+          for file in "$HOME/Library/Preferences/com.apple.VoiceOver4/default.plist" "$HOME/Library/Group Containers/group.com.apple.VoiceOver/Library/Preferences/com.apple.VoiceOver4/default.plist"; do
+            if [ -f "$file" ]; then
+              echo "== $file"
+              plutil -p "$file" | grep -i -E "hint|verbos|delay|instruct" | head -60 || true
+            else
+              echo "no $file"
+            fi
+          done
       - name: What the screen reader says
         working-directory: apps/checks
         run: |

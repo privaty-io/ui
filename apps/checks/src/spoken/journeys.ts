@@ -43,7 +43,8 @@ export const journeys: readonly Journey[] = [
     name: "multi-select",
     path: "/multi-select",
     start: part("multi-select.trigger"),
-    keys: ["Enter", "ArrowDown", "Space", "ArrowDown", "Space", "Escape"],
+    // Twice: NVDA takes the first Escape for itself, to leave its focus mode.
+    keys: ["Enter", "ArrowDown", "Space", "ArrowDown", "Space", "Escape", "Escape"],
     heard: [{ at: -1, says: /Fruit/u, never: /^\s*,|\bBanan\b/u }],
   },
   {
@@ -183,7 +184,14 @@ export const journeys: readonly Journey[] = [
     start: 'main button[aria-haspopup="dialog"]',
     keys: ["Enter", "Tab", "Tab", "Escape"],
   },
-  { name: "tooltip", path: "/tooltip", start: part("button"), keys: ["Tab", "Tab"] },
+  {
+    name: "tooltip",
+    path: "/tooltip",
+    start: part("button"),
+    keys: ["Tab", "Tab"],
+    // The attachment on the second button once had its parent listened on for a click.
+    heard: [{ at: -1, says: /Save/u, never: /clickable/iu }],
+  },
   { name: "icon-button", path: "/icon-button", start: part("icon-button"), keys: ["Tab", "Tab"] },
   {
     name: "collapsible",

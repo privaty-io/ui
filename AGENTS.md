@@ -280,9 +280,16 @@ and is added to the rows of the packages below it.
   VoiceOver reads one that has only `aria-valuenow` and a range as a
   percentage of the range.
 - What repeats for the eye a text that is in the page already (the bubble
-  of a `Truncate`, the number in a calendar cell that has a name) is
-  `aria-hidden`. Inside an element that is named by its content, the copy
-  is read as part of the name; after a name, VoiceOver reads it as well.
+  of a `Truncate`) is `aria-hidden`. Inside an element that is named by
+  its content, the copy is read as part of the name.
+- A grid cell that says more than it shows (a day of a calendar) is named
+  by its content: the full text visually hidden, and what is seen
+  `aria-hidden`. VoiceOver reads what a cell holds after an `aria-label`,
+  and "blank" where that is hidden.
+- An element with the combobox role is no `<button>`. VoiceOver reads the
+  value of a `<button role="combobox">` cut short, after a comma. The
+  trigger of a `Select` is a `<div>` with a tab index, which the label
+  names by id (`labelable: false`) and which says `aria-disabled`.
 - Focus never waits on the body. A modal says when it starts to leave
   (`modalLeaves` in `layers/modality.ts`): the page takes input again and
   the trigger has the focus back at once, while the scroll lock and the
@@ -823,10 +830,12 @@ and is added to the rows of the packages below it.
   `pnpm --filter checks silent`, which prints what has the focus after
   each key. `Tab` leaves a control that is one tab stop (the segments of a
   date), and a key that leads elsewhere than was meant costs a run.
-- NVDA writes a long announcement down in parts, the landmark first and
-  the control seconds later. What listens waits for the word that names
-  what has the focus (`quiet` in `src/spoken/journey.ts`), not for the
-  first silence.
+- Guidepup keeps the first phrase after a key and no more, unless it is
+  asked for all of them (`screenReaderStartOptions: { capture: true }`).
+  NVDA says an arrival in parts, the landmark first and the control after
+  it, and the first part alone is "main landmark". The log holds one entry
+  for a key, and nothing is added to it afterwards: waiting on it brings
+  nothing.
 - What a reader says of a date or a time follows the clock of its machine.
   A `says` there asks for a digit, not for a month.
 - A server a check started is stopped by the id that listens on its port

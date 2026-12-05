@@ -110,9 +110,9 @@ Rest props go to the control (`calendar.control`).
 
 ### Snippets
 
-| Snippet | Argument                                                   | Replaces                                                                                                                  |
-| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `day`   | `{ day, selected, active, inRange, rangeStart, rangeEnd }` | The content of one day cell (`day` is a `CalendarDay`). The cell, its role and its states stay. Not used in `month` mode. |
+| Snippet | Argument                                                   | Replaces                                                                                                                                                                                                                                                            |
+| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `day`   | `{ day, selected, active, inRange, rangeStart, rangeEnd }` | The content of one day cell (`day` is a `CalendarDay`). The cell, its role and its states stay. The cell's full date stays its name, and what the snippet renders is read after it: a number that only repeats the date is `aria-hidden`. Not used in `month` mode. |
 
 ### Callbacks
 
@@ -275,14 +275,14 @@ last day of that month. A move past `min` or `max` lands on the bound.
   ([field engine](../engines/field.md#groups)).
 - **`date` and `range` mode**, the structure of each month:
 
-  | Part                   | Role           | Notes                                                                                                                 |
-  | ---------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------- |
-  | `calendar.grid`        | `grid`         | Named by its month and year.                                                                                          |
-  | `calendar.weekdays`    | `row`          |                                                                                                                       |
-  | `calendar.weekday`     | `columnheader` | Its accessible name is the full weekday name.                                                                         |
-  | `calendar.week`        | `row`          |                                                                                                                       |
-  | `calendar.week-number` | `rowheader`    | Named by `labels.calendar.weekOf`.                                                                                    |
-  | `calendar.cell`        | `gridcell`     | Focusable itself (the roving tab stop), not a button inside a cell. Named by its full date ("Saturday 7 March 2026"). |
+  | Part                   | Role           | Notes                                                                                                                                                                                |
+  | ---------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | `calendar.grid`        | `grid`         | Named by its month and year.                                                                                                                                                         |
+  | `calendar.weekdays`    | `row`          |                                                                                                                                                                                      |
+  | `calendar.weekday`     | `columnheader` | Its accessible name is the full weekday name.                                                                                                                                        |
+  | `calendar.week`        | `row`          |                                                                                                                                                                                      |
+  | `calendar.week-number` | `rowheader`    | Named by `labels.calendar.weekOf`.                                                                                                                                                   |
+  | `calendar.cell`        | `gridcell`     | Focusable itself (the roving tab stop), not a button inside a cell. Named by its full date ("Saturday 7 March 2026"), which is visually hidden text in the cell and no `aria-label`. |
 
   A cell has `aria-selected="true"` when it is the selected day, and
   `aria-selected="false"` otherwise. Today has `aria-current="date"`. A day
@@ -421,13 +421,17 @@ control height), `--ui-calendar-gap`.
   rows of cells that can carry `aria-selected`; a button role cannot, and
   a button nested in every cell doubles what a screen reader steps
   through. v0 used buttons.
-- **The number in a cell is hidden from assistive technology.** The cell's
-  name says the day whole, and VoiceOver reads what a cell holds after its
-  name: "Sunday, March 8, 2026 8". The same holds for the short month in
-  a cell of the year view. What a `day` snippet renders is the project's
-  and is left as it is written; NVDA reads the name alone, VoiceOver the
-  name and then the snippet's content. (Found by the screen reader check,
-  2026-12-05.)
+- **A cell is named by its content, and the number in it is hidden from
+  assistive technology.** The cell holds its full date as visually hidden
+  text and has no `aria-label`. VoiceOver reads what a cell holds after an
+  `aria-label`: "Sunday, March 8, 2026 8" with the number in it, and
+  "Sunday, March 8, 2026 blank" with the number hidden. Named by its
+  content it says "Sunday, March 8, 2026", once, and NVDA says the same
+  with the state and the place ("not selected, row 3, Sunday, column 1").
+  The same holds for a month in the year view. What a `day` snippet renders
+  comes after the date in the cell's name, for every reader alike: what
+  only repeats the number is marked `aria-hidden` by the snippet. (Heard by
+  the screen reader check, 2026-12-05.)
 - **Navigation buttons at a bound are `aria-disabled`, not disabled**, so
   holding "next" until the last month never drops focus out of the
   calendar.

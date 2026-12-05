@@ -79,12 +79,33 @@ async function step(reader: Reader, key: string): Promise<void> {
   else await reader.press(key);
 }
 
+// On its way into a page the tooling presses the middle of it, for NVDA, and whatever stands
+// there is pressed: a checkbox of the page was checked that way, and NVDA said so. Something
+// lies over the page while the tooling goes in, and the pointer is taken to a corner after.
+const SHIELD = `(() => {
+  const shield = document.createElement("div");
+  shield.id = "journey-shield";
+  shield.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+  document.body.append(shield);
+})()`;
+const UNSHIELD = `document.getElementById("journey-shield")?.remove()`;
+
+async function enter(page: Page, reader: Reader): Promise<void> {
+  await page.evaluate(SHIELD);
+  try {
+    await reader.navigateToWebContent();
+  } finally {
+    await page.evaluate(UNSHIELD);
+  }
+  await page.mouse.move(2, 2);
+}
+
 /** Goes through a journey and gives what was said after each key. */
 export async function walk(page: Page, reader: Reader, journey: Journey): Promise<Said[]> {
   await page.goto(journey.path, { waitUntil: "load" });
   const start = page.locator(journey.start).first();
   await start.waitFor({ timeout: 10_000 });
-  await reader.navigateToWebContent();
+  await enter(page, reader);
   await start.focus();
   await pause(600);
   const said: Said[] = [];
@@ -98,11 +119,17 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
   return said;
 }
 
+// VoiceOver ends what it says of a control with how to use one: "You are currently on a
+// button. To click this button, press Control-Option-Space." It says nothing of the page,
+// and is left out of the lines that are read. `journeys.json` has all of it.
+const hint = /\s*You are currently on .*$/u;
+
 /** A journey as lines of text: the key, what has the focus, and what was said. */
 export function transcript(journey: Journey, said: readonly Said[]): string {
-  const lines = said.map(
-    (entry) => `  ${entry.after} [${entry.focused}]: ${entry.since.join(" | ")}`,
-  );
+  const lines = said.map((entry) => {
+    const told = entry.since.map((phrase) => phrase.replace(hint, "")).join(" | ");
+    return `  ${entry.after} [${entry.focused}]: ${told}`;
+  });
   return `${journey.name} (${journey.path})\n${lines.join("\n")}`;
 }
 

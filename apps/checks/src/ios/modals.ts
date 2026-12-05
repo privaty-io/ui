@@ -207,16 +207,27 @@ async function behindTheBar(safari: Safari, modal: Modal, name: string): Promise
 // moved up on it has to bring more of it into sight. One that fits has nothing to scroll,
 // and the numbers are only written down.
 async function scrolledWhole(safari: Safari, modal: Modal): Promise<void> {
-  const [frame, bar] = [await one(safari, surface), await one(safari, { type: "Toolbar" })];
-  const keys = await one(safari, { type: "Keyboard" });
-  const before = await safari.page(BACKDROP);
+  const frame = await one(safari, surface);
   if (frame === null) return;
-  const floor = Math.min(bottom(frame), bar?.y ?? bottom(frame), keys?.y ?? bottom(frame));
+  // The finger starts on the dialog, above everything of the phone's own that lies over its
+  // foot: the keyboard, its bar, and Safari's address, which takes a finger moved up from it
+  // for a gesture of its own.
+  const over = [
+    await one(safari, { type: "Toolbar" }),
+    await one(safari, { type: "Keyboard" }),
+    await one(safari, { where: 'label == "Address"' }),
+  ];
+  const floor = Math.min(bottom(frame), ...over.map((it) => it?.y ?? bottom(frame)));
+  const before = await safari.page(BACKDROP);
   const from = floor - 40;
   await safari.drag(frame.x + 60, from, Math.max(from - 160, frame.y + 20));
   await pause(1200);
   const after = await safari.page(BACKDROP);
-  say(`${modal.name}, more: a finger moved up on it`, JSON.stringify({ before, after, from }));
+  const seen = at(await safari.page(READ), "seen");
+  say(
+    `${modal.name}, more: a finger moved up on it`,
+    JSON.stringify({ before, after, from, seen }),
+  );
   const more = (numberAt(before, "content") ?? 0) > (numberAt(before, "room") ?? 0);
   const scrolled = (numberAt(after, "scrolled") ?? 0) > (numberAt(before, "scrolled") ?? 0);
   if (more) {

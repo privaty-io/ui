@@ -47,7 +47,8 @@ test.use({ screenReaderStartOptions: { capture: true } });
 // something was not heard as it has to be, fails the test at the end, after the others have
 // had their turn.
 test("the journeys", async ({ page, screenReader }) => {
-  test.setTimeout(40 * 60 * 1000);
+  // VoiceOver takes half an hour over them: it is listened to until it has said its hints.
+  test.setTimeout(70 * 60 * 1000);
   mkdirSync("test-results/spoken", { recursive: true });
   const all: Record<string, Said[]> = {};
   const texts: string[] = [];
