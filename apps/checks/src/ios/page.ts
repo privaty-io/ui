@@ -50,3 +50,11 @@ export const focusOn = (label: string): string =>
   `document.activeElement?.labels?.[0]?.textContent.trim() === ${JSON.stringify(label)}`;
 
 export const MODAL_OPEN = `document.querySelector('[role="dialog"]') !== null`;
+
+/** How large the button with this text in the open modal is, as the page has it. */
+export const sizeInModal = (text: string): string => `
+  const button = [...document.querySelectorAll('[role="dialog"] button')].find(
+    (entry) => entry.textContent.trim() === ${JSON.stringify(text)},
+  );
+  const box = button?.getBoundingClientRect();
+  return box ? { width: box.width, height: box.height } : null;`;

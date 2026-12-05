@@ -33,7 +33,7 @@ function heard(said: readonly Said[], label: string): string {
   return said.find((entry) => entry.focused.includes(label))?.phrase ?? "(never focused)";
 }
 
-// VoiceOver says "check box" and "half checked", NVDA "checkbox" and "mixed", Orca "check box"
+// NVDA says "check box" and "half checked", VoiceOver "checkbox" and "mixed", Orca "check box"
 // and "partially checked".
 function expectCheckboxes(said: readonly Said[]): void {
   const described = heard(said, "Send me product updates");

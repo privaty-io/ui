@@ -272,11 +272,11 @@ importers:
   apps/checks:
     devDependencies:
       '@guidepup/guidepup':
-        specifier: ^0.40.0
-        version: 0.40.0(supports-color@7.2.0)
+        specifier: 0.39.0
+        version: 0.39.0(supports-color@7.2.0)
       '@guidepup/playwright':
         specifier: ^0.21.0
-        version: 0.21.0(@guidepup/guidepup@0.40.0(supports-color@7.2.0))(@playwright/test@1.65.1)
+        version: 0.21.0(@guidepup/guidepup@0.39.0(supports-color@7.2.0))(@playwright/test@1.65.1)
       '@guidepup/setup':
         specifier: ^0.29.3
         version: 0.29.3(supports-color@7.2.0)
@@ -535,8 +535,8 @@ packages:
   '@fontsource-variable/inter@5.3.0':
     resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
 
-  '@guidepup/guidepup@0.40.0':
-    resolution: {integrity: sha512-Rnrs6FCOa+v9q2jMyXeBTOHNIaMv3lCcE8Uq1HN8JIymbqpx59wct3VRyvhQYIStqW7uhmSjHiFE8ERCV3cc0w==}
+  '@guidepup/guidepup@0.39.0':
+    resolution: {integrity: sha512-yA/9CHMfoOytWstSIVJDhB5HexJnnzlJpMJGx7Jir9Dg08KZ8x14zIdY1Mw0pG3onqZWz1cnQpvt73rbanCH8g==}
 
   '@guidepup/playwright@0.21.0':
     resolution: {integrity: sha512-1sXOcSgfTz8pNEfGWcpeihmc6I+jr9CTbBnwypLlFHlHxDA5im3dJk6QJp8GBhh31K/VOtiwZ3/ZZy6hDYxi5w==}
@@ -3001,7 +3001,7 @@ snapshots:
 
   '@fontsource-variable/inter@5.3.0': {}
 
-  '@guidepup/guidepup@0.40.0(supports-color@7.2.0)':
+  '@guidepup/guidepup@0.39.0(supports-color@7.2.0)':
     dependencies:
       dbus-native: 0.15.2
       debug: 4.4.3(supports-color@7.2.0)
@@ -3009,9 +3009,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.40.0(supports-color@7.2.0))(@playwright/test@1.65.1)':
+  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.39.0(supports-color@7.2.0))(@playwright/test@1.65.1)':
     dependencies:
-      '@guidepup/guidepup': 0.40.0(supports-color@7.2.0)
+      '@guidepup/guidepup': 0.39.0(supports-color@7.2.0)
       '@playwright/test': 1.65.1
 
   '@guidepup/record@0.3.0(supports-color@7.2.0)':

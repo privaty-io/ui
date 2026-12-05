@@ -168,6 +168,25 @@ function frames(): Promise<void> {
   });
 }
 
+// What starts with a layer reports once by itself, the observer of its size and the one of
+// its anchor, and on a machine under load that is more than two frames later. Resolves once
+// nothing has been written for a few frames in a row.
+async function settled(node: HTMLElement): Promise<void> {
+  const written = vi.spyOn(node.style, "setProperty");
+  let quiet = 0;
+  let before = -1;
+  await expect
+    .poll(async () => {
+      await frames();
+      const calls = written.mock.calls.length;
+      quiet = calls === before ? quiet + 1 : 0;
+      before = calls;
+      return quiet;
+    })
+    .toBeGreaterThanOrEqual(3);
+  written.mockRestore();
+}
+
 describe("anchorTo, what its own placing changes", () => {
   it("changes the element's size without the browser reporting a loop", async () => {
     const errors: string[] = [];
@@ -200,10 +219,10 @@ describe("anchorTo, what its own placing changes", () => {
   it("is not placed again for what scrolls inside it", async () => {
     const page = await place({ options: { placement: "bottom-start" } });
     await expect.poll(() => page.at().top).toBe(130);
-    await frames();
     const tall = document.createElement("div");
     tall.style.height = "400px";
     page.floating.append(tall);
+    await settled(page.floating);
     const written = vi.spyOn(page.floating.style, "setProperty");
     page.floating.scrollTop = 40;
     await frames();

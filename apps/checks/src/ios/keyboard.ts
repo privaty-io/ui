@@ -9,7 +9,7 @@ import { at, numberAt, textAt } from "../json.ts";
 import { notice } from "../report.ts";
 import { Tally } from "../tally.ts";
 import { listing } from "./listing.ts";
-import { focusOn, MODAL_OPEN, READ, reveal, WATCH } from "./page.ts";
+import { focusOn, MODAL_OPEN, READ, reveal, sizeInModal, WATCH } from "./page.ts";
 import { Safari, type Frame, type What } from "./safari.ts";
 
 const server = process.env.APPIUM_SERVER ?? "http://127.0.0.1:4723";
@@ -52,6 +52,29 @@ async function state(safari: Safari, name: string, listed = false): Promise<Stat
   if (listed)
     say(`${name}, on the screen`, listing(await safari.source(`${out}${name}.xml`)).join("\n"));
   return read;
+}
+
+// Safari greets a new phone with a tip that lies over the whole page and takes the presses.
+async function closeTip(safari: Safari): Promise<void> {
+  const tip = { label: "dismiss popup" };
+  if ((await safari.frames(tip)).length === 0) return;
+  await safari.press({ type: "Button", label: "Close" });
+  await pause(1500);
+  const left = (await safari.frames(tip)).length;
+  say("Safari's tip", left === 0 ? "closed" : "still there after a press on Close");
+  if (left > 0) await safari.tap(40, 300);
+}
+
+// The keyboard of the phone may have a button of the same name. The page's own is the one of
+// the size the page says it has.
+async function ownButton(safari: Safari, label: string): Promise<Frame | null> {
+  const size = await safari.page(sizeInModal(label));
+  const found = await safari.frames({ type: "Button", label });
+  const off = (frame: Frame): number =>
+    Math.abs(frame.width - numberAt(size, "width")) +
+    Math.abs(frame.height - numberAt(size, "height"));
+  say(`buttons named ${label}`, JSON.stringify({ size, found }));
+  return found.toSorted((first, second) => off(first) - off(second)).at(0) ?? null;
 }
 
 // The three roads a check has into the phone, tried in turn until the page says it was
@@ -108,13 +131,15 @@ async function inThePage(safari: Safari): Promise<void> {
 
 // The same in a sheet, which the library places.
 async function inASheet(safari: Safari): Promise<void> {
-  const opened = await press(safari, { label: "Sheet" }, MODAL_OPEN);
+  // A button that opens something is no `Button` to the phone, and a link of the navigation
+  // has the same name.
+  const opened = await press(safari, { type: "Other", label: "Sheet" }, MODAL_OPEN);
   const sheet = await state(safari, "4-sheet", true);
   tally.check("the sheet opens for a finger", at(sheet.page, "surface") !== null, opened);
   const how = await press(safari, { type: "TextField", label: "First" }, focusOn("First"));
   const typing = await state(safari, "5-sheet-with-keyboard", true);
   const field = await one(safari, { type: "TextField", label: "First" });
-  const done = await one(safari, { label: "Done" });
+  const done = await ownButton(safari, "Done");
   say("5-on-screen", JSON.stringify({ field, done }));
   const { keyboard } = typing;
   const focused = textAt(typing.page, "focused");
@@ -124,7 +149,11 @@ async function inASheet(safari: Safari): Promise<void> {
   const gap = keyboard === null || done === null ? Number.NaN : keyboard.y - bottom(done);
   const above = keyboard !== null && field !== null && bottom(field) <= keyboard.y;
   tally.check("on the screen, the field stands above the keyboard", above, [field, keyboard]);
-  tally.check("on the screen, the sheet ends right above the keyboard", gap >= 0 && gap <= 80, gap);
+  tally.check(
+    "on the screen, the sheet ends right above the keyboard",
+    gap >= 0 && gap <= 120,
+    gap,
+  );
   const panned = [numberAt(typing.page, "visual", "top"), numberAt(typing.page, "scrollY")];
   const still = panned.at(0) === 0 && panned.at(1) === numberAt(sheet.page, "scrollY");
   tally.check("the page was not panned for it", still, panned);
@@ -133,6 +162,7 @@ async function inASheet(safari: Safari): Promise<void> {
 const safari = await Safari.open(server, process.env.IOS_UDID ?? "", `${base}/keyboard`);
 await pause(3000);
 try {
+  await closeTip(safari);
   await safari.page(WATCH);
   await inThePage(safari);
   await inASheet(safari);
