@@ -18,6 +18,9 @@ jobs:
     name: Format, types, tests, build and lint
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -29,10 +32,23 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm fmt:check
-      - run: pnpm check
+      - run: pnpm check 2>&1 | tee -a steps.log
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm test 2>&1 | tee -a steps.log
+      - run: pnpm build 2>&1 | tee -a steps.log
       # A run with warnings exits with 0 by itself, and the gate is no warnings.
       - run: pnpm exec oxlint --deny-warnings *.config.ts
       - run: pnpm exec turbo run lint -- --deny-warnings
+      - name: The playground under a content security policy
+        if: always()
+        run: |
+          PLAYGROUND_CSP=strict pnpm --filter playground build
+          nohup pnpm --filter playground preview --host 127.0.0.1 --port 4174 > csp-preview.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4174/ && break
+            sleep 1
+          done
+          node apps/playground/checks/csp.mjs 2>&1 | tee csp.log
+      - name: Say how it went
+        if: always()
+        run: node apps/playground/checks/ios/report.mjs steps.log csp.log

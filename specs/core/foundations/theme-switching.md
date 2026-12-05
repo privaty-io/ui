@@ -198,6 +198,20 @@ Corrections made while building (D30):
   the CSS for the built-in preferences reads too.
 - **The page's `onclick` runs before the step** and can prevent it.
 
+- **The switch turns transitions off with a constructed stylesheet**
+  (`adoptedStyleSheets`), not with a `<style>` element. A content security
+  policy without inline styles refuses the element, and the page then
+  faded piece by piece on every switch. Found when the playground was
+  first built under a policy (2026-12-05).
+- **What a content security policy has to allow.** The library needs no
+  inline script and no inline `<style>` element: `script-src 'self'` with
+  a nonce and `style-src 'self'` are enough. It does need style
+  attributes (`style-src-attr 'unsafe-inline'`). A value that follows a
+  prop is written as one (the fill of a `Progress`, the rows of a
+  `Textarea`, the lines of a `Truncate`), and SvelteKit writes one on its
+  own wrapper. With style attributes refused, every page of the
+  playground has something refused.
+
 ## Acceptance checklist
 
 - [x] First paint is in the right theme with the server hook, with only
@@ -212,10 +226,11 @@ Corrections made while building (D30):
       restored.
 - [x] `data-theme` on a region themes its subtree and popups opened from
       it.
-- [ ] `headScript={false}` plus a hand-placed nonce script works under a
-      strict content security policy. (That the provider writes no script
-      then is tested on a server. Under a content security policy it is not
-      checked: the playground sets none.)
+- [x] `headScript={false}` plus a hand-placed nonce script works under a
+      strict content security policy. (Checked against the playground
+      built with `PLAYGROUND_CSP=strict`, in Chromium, Firefox and WebKit:
+      the theme is set before the app loads, the toggle switches it, and
+      the policy refuses nothing on any page.)
 - [x] The toggle is operable by keyboard and announces the current
       preference.
 

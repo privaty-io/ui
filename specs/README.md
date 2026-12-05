@@ -227,7 +227,7 @@ A built component can still have unticked items in its acceptance
 checklist. Each says why next to it: a few wait for a component of tier
 1.x (`ButtonGroup`), and the rest need a screen reader, a
 coarse pointer, a real finger outside Chromium, the contrast themes of
-Windows, autofill, a content security policy, or a phone's keyboard and
+Windows, autofill, or a phone's keyboard and
 safe areas, which the test browsers and the playground do not have. They
 were gone through at the close of tier 1.0, and what a later phase had
 made testable is ticked.

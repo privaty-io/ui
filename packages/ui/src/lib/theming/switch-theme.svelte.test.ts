@@ -85,6 +85,24 @@ describe("switchTheme", () => {
   });
 });
 
+describe("switchTheme under a content security policy", () => {
+  it("adds no style element, which a policy without inline styles refuses", async () => {
+    const sheets = document.adoptedStyleSheets.length;
+    const elements = document.querySelectorAll("style").length;
+    let during = { elements: -1, sheets: -1 };
+
+    switchTheme(() => {
+      during = {
+        elements: document.querySelectorAll("style").length,
+        sheets: document.adoptedStyleSheets.length,
+      };
+    });
+
+    await expect.poll(() => during).toEqual({ elements, sheets: sheets + 1 });
+    await expect.poll(() => document.adoptedStyleSheets.length).toBe(sheets);
+  });
+});
+
 function failing(): void {
   throw new Error("a restyle that fails");
 }

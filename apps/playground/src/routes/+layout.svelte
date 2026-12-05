@@ -20,7 +20,7 @@
   let density = $state<Density>("comfortable");
 </script>
 
-<ThemeProvider />
+<ThemeProvider headScript={PLAYGROUND_CSP === ""} />
 <SkipLink />
 <Toaster placement={toaster.placement} maxVisible={toaster.maxVisible} />
 

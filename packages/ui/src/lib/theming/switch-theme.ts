@@ -25,9 +25,11 @@ let crossfading = false;
 let waiting: (() => void)[] | undefined;
 
 function applyAtOnce(apply: () => void): void {
-  const suppressor = document.createElement("style");
-  suppressor.textContent = "*, *::before, *::after { transition: none !important; }";
-  document.head.append(suppressor);
+  // A constructed sheet, not a style element: a content security policy without inline styles
+  // refuses the element, and the page would fade piece by piece.
+  const suppressor = new CSSStyleSheet();
+  suppressor.replaceSync("*, *::before, *::after { transition: none !important; }");
+  document.adoptedStyleSheets.push(suppressor);
   try {
     apply();
   } finally {
@@ -36,7 +38,9 @@ function applyAtOnce(apply: () => void): void {
     void document.documentElement.offsetWidth;
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        suppressor.remove();
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+          (sheet) => sheet !== suppressor,
+        );
       });
     });
   }

@@ -19,6 +19,7 @@ export function notice(title, text) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const file of process.argv.slice(2)) {
-    if (existsSync(file)) notice(basename(file), readFileSync(file, "utf8").slice(-3500));
+    const text = existsSync(file) ? readFileSync(file, "utf8").slice(-3500) : "(no such file)";
+    notice(basename(file), text.trim() === "" ? "(empty)" : text);
   }
 }
