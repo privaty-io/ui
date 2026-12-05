@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dateLabels } from "../config/date-labels.js";
 import { kindsOf } from "../formatting/segments.js";
 import { dateAdapter } from "./date-adapter.js";
+import { described } from "./segment-edits.js";
 import { timeAdapter, timeUnavailable } from "./time-adapter.js";
 
 const dates = (locale: string, min?: string) =>
@@ -108,5 +109,21 @@ describe("a time in segments", () => {
     expect(timeUnavailable("12:00", "22:00", "06:00")).toBe(true);
     expect(timeUnavailable("05:59:59", "22:00", "06:00")).toBe(false);
     expect(timeUnavailable("12:00")).toBe(false);
+  });
+});
+
+describe("what a segment says its value is", () => {
+  it("is the adapter's words, the number itself, the digits typed so far, or that it is empty", () => {
+    const day = times("en-GB", 24);
+    expect(described(day, "hour", { hour: 19, minute: 5 }, null).spoken).toBe("19");
+    expect(described(day, "minute", { hour: 19 }, null).spoken).toBe(dateLabels.timeInput.empty);
+    expect(described(day, "minute", { hour: 19 }, { kind: "minute", digits: "4" }).spoken).toBe(
+      "4",
+    );
+    expect(described(times("en-US"), "hour", { hour: 3, dayPeriod: 1 }, null).spoken).toBe("3 PM");
+    // On twelve hours with no day period yet, the hour is still a number that is said.
+    expect(described(times("en-US"), "hour", { hour: 7 }, null).spoken).toBe("7");
+    expect(described(dates("en-US"), "month", { month: 3 }, null).spoken).toBe("March");
+    expect(described(dates("en-US"), "year", { year: 2026 }, null).spoken).toBe("2026");
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
-import { pointerAway, silence } from "../testing/stage.fixture.js";
+import { nameOf, pointerAway, silence } from "../testing/stage.fixture.js";
 import "../testing/tailwind.css";
 import { selectPage, type Changed, type Opened } from "./select.fixture.js";
 
@@ -11,13 +11,26 @@ afterEach(async () => {
   await pointerAway();
 });
 
+describe("Select, its trigger", () => {
+  it("is no button, named by its label, and takes the focus for a press on the label", async () => {
+    const page = await selectPage();
+    // VoiceOver reads the value of a button with the combobox role cut short. A `<div>`
+    // takes no label's `for`: the label names it by id.
+    const label = page.root.querySelector("label");
+    expect([page.trigger.tagName, page.trigger.tabIndex]).toEqual(["DIV", 0]);
+    expect([label?.htmlFor, nameOf(page.trigger)]).toEqual(["", "Fruit"]);
+    // As a native select does it: the focus, and nothing opens.
+    await userEvent.click(label as HTMLElement);
+    expect([document.activeElement, page.isOpen()]).toEqual([page.trigger, false]);
+  });
+});
+
 describe("Select, closed", () => {
   it("is a field: label, box, description and error, with the id on the trigger", async () => {
     const page = await selectPage({
       select: { id: "fruit", description: "Pick one", error: "Required" },
     });
     expect(page.trigger.id).toBe("fruit");
-    expect(page.root.querySelector("label")?.htmlFor).toBe("fruit");
     expect(page.part("field.description")?.textContent.trim()).toBe("Pick one");
     expect(page.part("field.error")?.textContent.trim()).toBe("Required");
     expect("invalid" in page.root.dataset).toBe(true);

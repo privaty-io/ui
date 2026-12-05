@@ -93,7 +93,7 @@
   ]);
   const recipe = useRecipe(fieldRecipe, selectRecipe);
   const box = useRecipe(controlRecipe);
-  let trigger = $state<HTMLButtonElement | null>(null);
+  let trigger = $state<HTMLElement | null>(null);
 
   const collection = $derived(normalizeOptions(options, "Select"));
   const chosen = $derived(value ?? null);
@@ -125,7 +125,11 @@
     component: "Select",
     uid,
     kind: () => "box",
-    labelable: true,
+    // With a search field the trigger is a button, which a label's `for` names. Without one
+    // it is a `<div>`, which the label names by id.
+    get labelable() {
+      return searchable;
+    },
     // A button has no state for it: with a search field the trigger is one.
     get requiredInName() {
       return searchable;
@@ -210,10 +214,11 @@
 </script>
 
 {#snippet control()}
-  <button
-    type="button"
+  <!-- Without a search field the trigger is a `<div>` with the combobox role, not a button:
+       VoiceOver reads the value of a `<button role="combobox">` cut short, after a comma. -->
+  <svelte:element
+    this={searchable ? "button" : "div"}
     data-ui="select.trigger"
-    {form}
     {...rest}
     {...overlay.triggerProps}
     bind:this={
@@ -224,7 +229,10 @@
       }
     }
     {...field.groupProps}
+    type={searchable ? "button" : undefined}
+    form={searchable ? form : undefined}
     role={searchable ? undefined : "combobox"}
+    tabindex={searchable ? rest.tabindex : field.disabled ? undefined : (rest.tabindex ?? 0)}
     aria-haspopup={searchable ? "dialog" : "listbox"}
     aria-controls={controls}
     aria-activedescendant={open && !searchable && !chooser.sheet ? list.activeId : undefined}
@@ -232,18 +240,19 @@
     aria-invalid={!searchable && field.invalid ? true : undefined}
     aria-required={!searchable && field.required ? true : undefined}
     aria-readonly={!searchable && field.readonly ? true : undefined}
+    aria-disabled={!searchable && field.disabled ? true : undefined}
     aria-keyshortcuts={canClear ? "Backspace Delete" : undefined}
-    disabled={field.disabled}
+    disabled={searchable ? field.disabled : undefined}
     class={recipe.part("trigger", classes?.trigger)}
-    onclick={(event) => {
+    onclick={(event: MouseEvent & { currentTarget: EventTarget & HTMLElement }) => {
       onclick?.(event);
       chooser.press();
     }}
-    onkeydown={(event) => {
+    onkeydown={(event: KeyboardEvent & { currentTarget: EventTarget & HTMLElement }) => {
       onkeydown?.(event);
       chooser.triggerKey(event);
     }}
-    onkeyup={(event) => {
+    onkeyup={(event: KeyboardEvent & { currentTarget: EventTarget & HTMLElement }) => {
       onkeyup?.(event);
       chooser.triggerKeyUp(event);
     }}
@@ -275,7 +284,7 @@
     {#if searchable && field.readonly}
       <span id={readonlyId} class="sr-only">{labels.readonly}</span>
     {/if}
-  </button>
+  </svelte:element>
   {#if canClear}
     <!-- Not a tab stop: with a keyboard, Backspace and Delete on the trigger clear. -->
     <ControlButton

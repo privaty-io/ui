@@ -47,6 +47,11 @@ function getUiViewport(): {
   need the same breakpoint, so nothing defines its own.
 - Styles that only need the pointer type use the media query directly and
   need no script.
+- Inside the library, a listener that has no business on a page with a
+  mouse is added through `whileCoarse`: it is there while the primary
+  pointer is a finger, and taken away when it stops being one. The tap that
+  opens a [`Truncate`](../components/truncate.md) is listened for that way,
+  because NVDA calls text that listens for a click "clickable".
 
 ## Choosing a presentation
 

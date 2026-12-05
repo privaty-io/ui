@@ -119,7 +119,8 @@ describe("Select with a search field, its text", () => {
 describe("Select with a search field, the trigger", () => {
   it("is a button that opens a dialog, named by the label and by what it shows", async () => {
     const page = await selectPage({ initial: "Banana", select: { searchable: true } });
-    expect(page.trigger.getAttribute("role")).toBeNull();
+    expect([page.trigger.tagName, page.trigger.getAttribute("role")]).toEqual(["BUTTON", null]);
+    expect(page.root.querySelector("label")?.htmlFor).toBe(page.trigger.id);
     expect(page.trigger.getAttribute("aria-haspopup")).toBe("dialog");
     const names = (page.trigger.getAttribute("aria-labelledby") ?? "").split(" ");
     expect(names.map((id) => document.querySelector(`[id="${id}"]`)?.textContent.trim())).toEqual([

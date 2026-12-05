@@ -50,6 +50,11 @@ const version = versionOf(runtime).join(".");
 console.log(`${phone.name}, iOS ${version}, ${phone.udid}`);
 
 if (!phone.booted) simctl("boot", phone.udid);
+// With its window: Appium shuts a phone that has none down and boots it again, and on a
+// machine under load that second boot has not come to an end.
+const xcode = execFileSync("xcode-select", ["-p"], { encoding: "utf8" }).trim();
+const app = `${xcode}/Applications/Simulator.app`;
+execFileSync("open", ["-a", app, "--args", "-CurrentDeviceUDID", phone.udid]);
 simctl("bootstatus", phone.udid, "-b");
 
 if (process.env.GITHUB_ENV !== undefined) {

@@ -18,7 +18,7 @@ function inert(element: Element | null): boolean {
 }
 
 describe("Dialog and the page behind it", () => {
-  it("makes the page inert while it can be seen, and gives it back", async () => {
+  it("makes the page inert while it is open, and holds it still until it has left", async () => {
     const page = await dialogPage({ duration: "150ms" });
     await userEvent.click(page.get("trigger"));
     expect([inert(page.get("before")), inert(page.get("trigger"))]).toEqual([true, true]);
@@ -27,9 +27,15 @@ describe("Dialog and the page behind it", () => {
 
     await userEvent.keyboard("{Escape}");
     expect(page.state()).toBe("false false false");
-    expect(inert(page.get("before"))).toBe(true);
+    // The trigger has the focus back at once, so the page is given back as the way out
+    // begins. The dialog itself takes nothing more, and its veil is still over the page.
+    expect([inert(page.get("before")), inert(page.get("trigger"))]).toEqual([false, false]);
+    expect(page.root()?.inert).toBe(true);
+    expect(page.part("backdrop")).not.toBeNull();
+    expect(getComputedStyle(document.documentElement).overflowY).toBe("hidden");
     await expect.poll(() => page.root()).toBeNull();
     expect(document.querySelector("[inert]")).toBeNull();
+    expect(getComputedStyle(document.documentElement).overflowY).not.toBe("hidden");
   });
 
   it("keeps the page from scrolling, and moves nothing sideways", async () => {

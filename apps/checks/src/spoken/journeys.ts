@@ -1,0 +1,203 @@
+// The journeys a screen reader is taken on. A new one is a row here: the page, the control
+// to start at, and the keys.
+import type { Journey } from "./journey.ts";
+
+const part = (name: string): string => `main [data-ui="${name}"]`;
+
+export const journeys: readonly Journey[] = [
+  {
+    name: "checkbox-group",
+    path: "/checkbox-group",
+    start: part("checkbox-group.input"),
+    keys: ["Tab", "Space", "Tab", "Tab", "Tab", "Tab"],
+  },
+  {
+    name: "radio-group",
+    path: "/radio-group",
+    start: part("radio-group.input"),
+    keys: ["ArrowDown", "ArrowDown", "Tab"],
+  },
+  { name: "switch", path: "/switch", start: part("switch.input"), keys: ["Space", "Space", "Tab"] },
+  {
+    name: "select",
+    path: "/select",
+    start: part("select.trigger"),
+    keys: ["Enter", "ArrowDown", "ArrowDown", "Enter", "Tab", "Tab", "Tab"],
+    // VoiceOver read the value of a button with the combobox role cut short, after a comma:
+    // ", Sele Fruit".
+    heard: [{ at: -1, says: /Fruit/u, never: /^\s*,|\bSele\b/u }],
+  },
+  {
+    name: "select-searchable",
+    path: "/select",
+    start: `${part("select.trigger")}[aria-haspopup="dialog"]`,
+    keys: ["Enter", "type:de", "ArrowDown", "Enter"],
+  },
+  {
+    name: "combobox",
+    path: "/combobox",
+    start: part("combobox.input"),
+    keys: ["type:a", "ArrowDown", "ArrowDown", "Enter", "Tab"],
+  },
+  {
+    name: "multi-select",
+    path: "/multi-select",
+    start: part("multi-select.trigger"),
+    // Escape twice: NVDA takes the first for itself, to leave its focus mode. Backspace then
+    // takes the last of the chosen away, which is said.
+    keys: ["Enter", "ArrowDown", "Space", "ArrowDown", "Space", "Escape", "Escape", "Backspace"],
+    heard: [{ at: -1, says: /Fruit/u, never: /^\s*,|\bBanan\b/u }],
+  },
+  {
+    name: "tags-input",
+    path: "/tags-input",
+    start: part("tags-input.input"),
+    keys: ["type:alpha", "Enter", "type:beta", "Enter", "Shift+Tab", "Tab", "Backspace"],
+    heard: [
+      { at: 1, says: /alpha added/iu },
+      { at: 3, says: /beta added/iu },
+      { at: 6, says: /beta removed/iu },
+    ],
+  },
+  {
+    name: "menu",
+    path: "/menu",
+    start: 'main button[aria-haspopup="menu"]',
+    keys: ["Enter", "ArrowDown", "ArrowDown", "ArrowDown", "Escape"],
+  },
+  {
+    name: "segmented-control",
+    path: "/segmented-control",
+    start: part("segmented-control.segment"),
+    keys: ["ArrowRight", "ArrowRight", "Tab"],
+  },
+  { name: "tabs", path: "/tabs", start: part("tab"), keys: ["ArrowRight", "ArrowRight", "Tab"] },
+  {
+    name: "date-input",
+    path: "/date-input",
+    start: part("date-input.segment"),
+    keys: ["ArrowUp", "ArrowUp", "ArrowRight", "ArrowUp", "ArrowRight", "type:2027", "Tab"],
+    heard: [{ at: 0, says: /\S/u, never: /%/u }],
+  },
+  {
+    name: "time-input",
+    path: "/time-input",
+    start: part("time-input.segment"),
+    keys: ["ArrowUp", "ArrowRight", "ArrowUp", "ArrowRight", "ArrowUp", "Tab", "ArrowUp"],
+    // VoiceOver made a percentage of an hour that said no more than its number: "54.5%".
+    heard: [
+      { at: 0, says: /\d/u, never: /%/u },
+      { at: 2, never: /%/u },
+      { at: 6, says: /\d/u, never: /%/u },
+    ],
+  },
+  {
+    name: "date-picker",
+    path: "/date-picker",
+    start: part("date-picker.button"),
+    keys: ["Enter", "ArrowRight", "ArrowDown", "Enter"],
+  },
+  {
+    name: "calendar",
+    path: "/calendar",
+    start: `${part("calendar.cell")}[tabindex="0"]`,
+    keys: ["ArrowRight", "ArrowDown", "ArrowLeft", "Enter"],
+    // VoiceOver reads what a cell holds after its label: the number once more, or "blank".
+    heard: [{ at: 0, says: /March 8/u, never: /blank|2026,? 8\b/iu }],
+  },
+  {
+    name: "time-picker",
+    path: "/time-picker",
+    start: part("time-picker.button"),
+    keys: ["Enter", "ArrowDown", "ArrowDown", "Enter"],
+  },
+  {
+    name: "date-range-picker",
+    path: "/date-range-picker",
+    start: part("date-range-picker.segment"),
+    keys: ["Tab", "Tab", "Tab", "Tab"],
+  },
+  {
+    name: "number-input",
+    path: "/number-input",
+    start: part("number-input.input"),
+    keys: ["ArrowUp", "ArrowUp", "type:5", "Tab"],
+  },
+  { name: "fieldset", path: "/fieldset", start: part("text-input.input"), keys: ["Tab", "Tab"] },
+  {
+    name: "toast",
+    path: "/toast",
+    start: part("button"),
+    keys: ["Enter", "wait:1500", "Tab", "Enter", "wait:1500"],
+    heard: [
+      { at: 0, says: /Saved/u },
+      { at: 3, says: /Link copied.*Anyone with the link can view the report/isu },
+    ],
+  },
+  {
+    name: "pagination",
+    path: "/pagination",
+    start: part("pagination.item"),
+    keys: ["Tab", "Enter", "wait:1200", "Tab"],
+    heard: [
+      { at: -1, says: /Page 1.*current page/isu },
+      { at: 1, says: /Page 2 of 20/iu },
+    ],
+  },
+  {
+    name: "truncate",
+    path: "/truncate",
+    start: 'main button[data-ui="button"]',
+    keys: ["Tab"],
+    // The bubble with the whole text stands inside the button, and was read as its name
+    // too. NVDA says "clickable" of text that listens for a click.
+    heard: [{ at: -1, says: /Copenhagen/u, never: /Copenhagen.*Copenhagen|clickable/iu }],
+  },
+  {
+    name: "dialog",
+    path: "/dialog",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+    // Focus that waited on the body for the dialog to leave was "blank" to NVDA.
+    heard: [{ at: 3, says: /Invite/u, never: /blank/iu }],
+  },
+  {
+    name: "confirm-dialog",
+    path: "/confirm-dialog",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Escape"],
+  },
+  {
+    name: "sheet",
+    path: "/sheet",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+  },
+  {
+    name: "popover",
+    path: "/popover",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+  },
+  {
+    name: "drawer",
+    path: "/drawer",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+  },
+  {
+    name: "tooltip",
+    path: "/tooltip",
+    start: part("button"),
+    keys: ["Tab", "Tab"],
+    // The attachment on the second button once had its parent listened on for a click.
+    heard: [{ at: -1, says: /Save/u, never: /clickable/iu }],
+  },
+  { name: "icon-button", path: "/icon-button", start: part("icon-button"), keys: ["Tab", "Tab"] },
+  {
+    name: "collapsible",
+    path: "/collapsible",
+    start: part("collapsible.trigger"),
+    keys: ["Enter", "Tab", "Shift+Tab", "Enter"],
+  },
+];

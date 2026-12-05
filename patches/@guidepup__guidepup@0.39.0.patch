@@ -1,0 +1,89 @@
+diff --git a/lib/windows/NVDA/NVDAClient.js b/lib/windows/NVDA/NVDAClient.js
+index 5b86945099f5c1b144843f34780d8372f8174f42..ed0ce787b54b8dbd211be25210d6832c51649db8 100644
+--- a/lib/windows/NVDA/NVDAClient.js
++++ b/lib/windows/NVDA/NVDAClient.js
+@@ -114,37 +114,16 @@ class NVDAClient extends node_events_1.EventEmitter {
+             }
+             onError(new Error(errors_1.ERR_NVDA_CANNOT_CONNECT, { cause }));
+         });
++        // A message is a line of JSON. Several can arrive at once, and one can arrive in parts:
++        // parsing what arrived as one message lost every phrase that came with another.
++        let pending = "";
+         this.#socket.on("data", (data) => {
+-            if (!data.trim().length) {
+-                return;
+-            }
+-            let parsedData;
+-            try {
+-                parsedData = JSON.parse(data);
+-            }
+-            catch {
+-                return;
+-            }
+-            if (isChannelJoinedMessage(parsedData)) {
+-                this.emit(CHANNEL_JOINED);
+-                return;
+-            }
+-            if (isCancelMessage(parsedData)) {
+-                this.emit(CANCEL);
+-                return;
+-            }
+-            if (!isSpeakMessage(parsedData)) {
+-                return;
++            pending += data;
++            const lines = pending.split("\n");
++            pending = lines.pop() ?? "";
++            for (const line of lines) {
++                this.#message(line);
+             }
+-            const spokenPhraseParts = [];
+-            for (const spokenPhrasePart of parsedData.sequence) {
+-                if (typeof spokenPhrasePart !== "string") {
+-                    continue;
+-                }
+-                spokenPhraseParts.push(spokenPhrasePart.trim().replaceAll(/\s\s+/g, " "));
+-            }
+-            const spokenPhrase = spokenPhraseParts.join(", ");
+-            this.emit(SPEAK, spokenPhrase);
+         });
+     }
+     /**
+@@ -210,6 +189,38 @@ class NVDAClient extends node_events_1.EventEmitter {
+         this.#processQueue();
+         return promise;
+     }
++    #message(data) {
++        if (!data.trim().length) {
++            return;
++        }
++        let parsedData;
++        try {
++            parsedData = JSON.parse(data);
++        }
++        catch {
++            return;
++        }
++        if (isChannelJoinedMessage(parsedData)) {
++            this.emit(CHANNEL_JOINED);
++            return;
++        }
++        if (isCancelMessage(parsedData)) {
++            this.emit(CANCEL);
++            return;
++        }
++        if (!isSpeakMessage(parsedData)) {
++            return;
++        }
++        const spokenPhraseParts = [];
++        for (const spokenPhrasePart of parsedData.sequence) {
++            if (typeof spokenPhrasePart !== "string") {
++                continue;
++            }
++            spokenPhraseParts.push(spokenPhrasePart.trim().replaceAll(/\s\s+/g, " "));
++        }
++        const spokenPhrase = spokenPhraseParts.join(", ");
++        this.emit(SPEAK, spokenPhrase);
++    }
+     async #waitForAllActions() {
+         const allPromises = this.#queue.map(({ promise }) => promise);
+         if (this.#inFlight) {

@@ -18,12 +18,15 @@
     target: HTMLElement | null;
     /** What the bubble stands beside, where that is not the target. */
     anchor?: HTMLElement | null;
+    /** Whether the target is something that is pressed. Default `true`. */
+    pressable?: boolean;
     content: string | Snippet;
   }
 
   let {
     target,
     anchor,
+    pressable = true,
     content,
     open: openProp = $bindable(),
     disabled = false,
@@ -55,6 +58,7 @@
       openProp = next;
     },
     disabled: () => disabled,
+    pressable: () => pressable,
     openDelay: () => openDelay ?? defaults()?.openDelay ?? 300,
     closeDelay: () => closeDelay ?? defaults()?.closeDelay ?? 100,
     onopenchange: () => onopenchange,

@@ -32,7 +32,9 @@ function contextsHere(): Map<unknown, unknown> {
  * It adds listeners of its own and takes no props, so it goes on an element that is already
  * another overlay's trigger. The text reaches assistive technology as the element's
  * description (`relation: "label"`: as its name, `"none"`: not at all), from the moment the
- * page has hydrated. The bubble is put in the page beside the element while it shows.
+ * page has hydrated. The bubble is put in the page beside the element while it shows, in a box
+ * of its own that takes no room and is hidden from assistive technology: the text is said
+ * already.
  */
 export function tooltip(
   text: string | null | undefined,
@@ -50,15 +52,23 @@ export function tooltip(
     const { relation = "description", disabled = false, ...rest } = options;
     const attribute = relation === "label" ? "aria-label" : "aria-description";
     const unlend = disabled || relation === "none" ? undefined : lend(node, attribute, text);
+    // Svelte listens for `click` on whatever it mounts into. On the element's parent that
+    // makes NVDA say "clickable" of everything in it, so the bubble has a box of its own.
+    const holder = document.createElement("span");
+    holder.dataset.ui = "tooltip.holder";
+    holder.setAttribute("aria-hidden", "true");
+    holder.style.display = "contents";
+    node.after(holder);
     const hint = mount(TooltipHint, {
-      target: parent,
-      anchor: node.nextSibling ?? undefined,
+      target: holder,
       props: { target: node, content: text, disabled, ...rest },
       context: contextsHere(),
     });
     return () => {
       unlend?.();
-      void unmount(hint);
+      void unmount(hint).then(() => {
+        holder.remove();
+      });
     };
   };
 }

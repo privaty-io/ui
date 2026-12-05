@@ -90,7 +90,6 @@
           data-ui="calendar.cell"
           data-unit={twin ? undefined : day.iso}
           tabindex={reachable ? (active ? 0 : -1) : undefined}
-          aria-label={cellName(calendar.locale, day.iso, calendar.labels, flags)}
           aria-selected={selected}
           aria-current={day.today ? "date" : undefined}
           aria-disabled={!reachable || calendar.unavailable(day.iso) ? true : undefined}
@@ -104,6 +103,10 @@
           data-preview={!twin && flags.preview ? "" : undefined}
           class={part("cell", classes?.cell)}
         >
+          <!-- The day whole, as content and not as an `aria-label`: VoiceOver reads what a
+               cell holds after its label, the number once more, or "blank" where the number
+               is hidden. -->
+          <span class="sr-only">{cellName(calendar.locale, day.iso, calendar.labels, flags)}</span>
           {#if content}
             {@render content({
               day,
@@ -114,7 +117,7 @@
               rangeEnd: flags.rangeEnd,
             })}
           {:else}
-            {day.day}
+            <span aria-hidden="true">{day.day}</span>
           {/if}
         </div>
       {/each}

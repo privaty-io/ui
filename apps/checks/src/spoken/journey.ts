@@ -1,0 +1,147 @@
+// A journey: a page of the playground, a control on it, and the keys a keyboard user would
+// press there. What the screen reader says after each of them comes back as text.
+import type { Page } from "@playwright/test";
+import { inTurn, pause } from "../in-turn.ts";
+
+/** What a journey needs of a screen reader, VoiceOver and NVDA alike. */
+export interface Reader {
+  press(key: string): Promise<void>;
+  type(text: string): Promise<void>;
+  lastSpokenPhrase(): Promise<string>;
+  spokenPhraseLog(): Promise<string[]>;
+  clearSpokenPhraseLog(): Promise<void>;
+  navigateToWebContent(): Promise<void>;
+}
+
+export interface Journey {
+  /** The name of its transcript. */
+  name: string;
+  /** The playground's page. */
+  path: string;
+  /**
+   * The control it starts at, as a selector. The keyboard leaves it and comes back, so that
+   * it is arrived at by a key, from outside whatever group it is in.
+   */
+  start: string;
+  /** The keys after that. `type:` before a text types it, `wait:` before a number waits. */
+  keys: readonly string[];
+  /** What has to be heard on the way, whichever screen reader it is. */
+  heard?: readonly Heard[];
+}
+
+export interface Heard {
+  /** After which key, counted from the first of `keys`. -1 is the arrival at the start. */
+  at: number;
+  says?: RegExp;
+  never?: RegExp;
+}
+
+export interface Said {
+  after: string;
+  /** What has the focus then, as the page knows it. */
+  focused: string;
+  /** The last thing the screen reader said. */
+  phrase: string;
+  /** Everything it said after the key, until it fell silent. */
+  since: string[];
+}
+
+// What has the focus: the tag, the role or type, the label, and the row a list is at. What
+// is hidden from a screen reader is left out of the label, as a calendar cell's number is.
+export const FOCUSED = `(() => {
+  const element = document.activeElement;
+  if (!element) return "nothing";
+  const told = (node) => [...node.childNodes].map((child) => {
+    if (child.nodeType === 3) return child.textContent;
+    return child.nodeType === 1 && child.getAttribute("aria-hidden") !== "true" ? told(child) : "";
+  }).join("");
+  const ids = (element.getAttribute("aria-labelledby") ?? "").split(" ").filter(Boolean);
+  const named = ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+  const label = element.labels?.[0]?.textContent ?? element.getAttribute("aria-label") ?? (named || told(element));
+  const active = document.getElementById(element.getAttribute("aria-activedescendant") ?? "");
+  const kind = element.getAttribute("role") ?? element.getAttribute("type") ?? "";
+  const row = active ? active.textContent.trim().replace(/\\s+/g, " ").slice(0, 30) : "";
+  const name = label.trim().replace(/\\s+/g, " ").slice(0, 40);
+  return [element.tagName.toLowerCase(), kind, name].join(" ") + (row ? " at " + row : "");
+})()`;
+
+// Both readers are listened to while a key is pressed, and until they have fallen silent
+// after it: the log holds one entry for the key, and nothing is added to it later. A phrase
+// that comes after that, a toast that is slow, is not heard at all.
+async function heardAfter(reader: Reader): Promise<string[]> {
+  await pause(300);
+  return (await reader.spokenPhraseLog()).filter((phrase) => phrase !== "");
+}
+
+async function step(reader: Reader, key: string): Promise<void> {
+  if (key.startsWith("type:")) await reader.type(key.slice(5));
+  else if (key.startsWith("wait:")) await pause(Number(key.slice(5)));
+  else await reader.press(key);
+}
+
+// On its way into a page the tooling presses the middle of it, for NVDA, and whatever stands
+// there is pressed: a checkbox of the page was checked that way, and NVDA said so. Something
+// lies over the page while the tooling goes in, and the pointer is taken to a corner after.
+const SHIELD = `(() => {
+  const shield = document.createElement("div");
+  shield.id = "journey-shield";
+  shield.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+  document.body.append(shield);
+})()`;
+const UNSHIELD = `document.getElementById("journey-shield")?.remove()`;
+
+async function enter(page: Page, reader: Reader): Promise<void> {
+  await page.evaluate(SHIELD);
+  try {
+    await reader.navigateToWebContent();
+  } finally {
+    await page.evaluate(UNSHIELD);
+  }
+  await page.mouse.move(2, 2);
+}
+
+/** Goes through a journey and gives what was said after each key. */
+export async function walk(page: Page, reader: Reader, journey: Journey): Promise<Said[]> {
+  await page.goto(journey.path, { waitUntil: "load" });
+  const start = page.locator(journey.start).first();
+  await start.waitFor({ timeout: 10_000 });
+  await enter(page, reader);
+  await start.focus();
+  await pause(600);
+  const said: Said[] = [];
+  await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key) => {
+    await reader.clearSpokenPhraseLog();
+    await step(reader, key);
+    const since = await heardAfter(reader);
+    const focused = await page.evaluate<string>(FOCUSED);
+    said.push({ after: key, focused, phrase: since.at(-1) ?? "", since });
+  });
+  return said;
+}
+
+// VoiceOver ends what it says of a control with how to use one: "You are currently on a
+// button. To click this button, press Control-Option-Space." It says nothing of the page,
+// and is left out of the lines that are read. `journeys.json` has all of it.
+const hint = /\s*You are currently on .*$/u;
+
+/** A journey as lines of text: the key, what has the focus, and what was said. */
+export function transcript(journey: Journey, said: readonly Said[]): string {
+  const lines = said.map((entry) => {
+    const told = entry.since.map((phrase) => phrase.replace(hint, "")).join(" | ");
+    return `  ${entry.after} [${entry.focused}]: ${told}`;
+  });
+  return `${journey.name} (${journey.path})\n${lines.join("\n")}`;
+}
+
+/** What a journey was to hear and did not, or heard and was not to. */
+export function misheard(journey: Journey, said: readonly Said[]): string[] {
+  const found: string[] = [];
+  for (const { at, says, never } of journey.heard ?? []) {
+    const entry = said.at(at + 2);
+    const text = entry?.since.join(" | ") ?? "";
+    const where = `${journey.name}, after ${entry?.after ?? "?"} (${String(at)})`;
+    if (says && !says.test(text)) found.push(`${where}: no ${String(says)} in "${text}"`);
+    if (never?.test(text) === true) found.push(`${where}: ${String(never)} in "${text}"`);
+  }
+  return found;
+}

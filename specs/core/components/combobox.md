@@ -550,9 +550,14 @@ Corrections made while building (D30):
 - [x] `Escape` with the popup closed reaches a surrounding `Dialog`.
 - [x] Hidden input submits the value; uncommitted text is not submitted;
       form reset restores value and text.
-- [ ] ARIA wiring matches the Accessibility section, checked with a screen
+- [x] ARIA wiring matches the Accessibility section, checked with a screen
       reader in each supported browser; match counts are announced.
-      The wiring and the announced counts are tested; no screen reader was used.
+      The wiring and the announced counts are tested. Heard on GitHub's
+      runners on 2026-12-05, under VoiceOver with WebKit and NVDA with
+      Chromium and with Firefox: the field as a combo box with its label,
+      value, state and description; "20 results" as the list opens for a
+      letter; each option with its place ("Brazil, 2 of 20"); the chosen value
+      after `Enter`.
 - [ ] Compact viewport: pressing the field opens a sheet with its own
       focused input above the list; the list stays visible above the
       on-screen keyboard; closing settles the text.

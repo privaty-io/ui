@@ -141,6 +141,10 @@ describe("Truncate inside something pressable", () => {
       await expect.poll(() => page.bubble()?.textContent.trim()).toBe(long);
       const left = Math.round(page.bubble()?.getBoundingClientRect().left ?? -1);
       expect(left).toBe(Math.round(page.root().getBoundingClientRect().left));
+      // The bubble stands inside the host, whose name is its content: both screen readers
+      // read the text twice while a bubble that is not hidden shows.
+      expect(page.get("host").contains(page.bubble())).toBe(true);
+      expect(page.bubble()?.getAttribute("aria-hidden")).toBe("true");
       await userEvent.keyboard("{Tab}");
       expect(document.activeElement).toBe(page.get("after"));
     },
@@ -183,8 +187,14 @@ describe("Truncate on a coarse pointer", () => {
     expect("expanded" in fitting.root().dataset).toBe(false);
   });
 
-  it("does not open for a press with a mouse", async () => {
+  it("does not open for a press with a mouse, and listens for none", async () => {
+    // NVDA calls whatever listens for a click "clickable", and says so before the text.
+    const added = vi.spyOn(EventTarget.prototype, "addEventListener");
     const page = await truncatePage();
+    const listening = added.mock.calls.filter(
+      ([type], index) => type === "click" && added.mock.contexts.at(index) === page.root(),
+    );
+    expect(listening).toEqual([]);
     await userEvent.click(page.root());
     expect("expanded" in page.root().dataset).toBe(false);
   });

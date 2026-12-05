@@ -47,8 +47,12 @@ describe("Calendar, a range", () => {
       ["2026-03-10"],
       ["2026-03-12"],
     ]);
-    expect(page.cell("2026-03-10").getAttribute("aria-label")).toContain("Start of range");
-    expect(page.cell("2026-03-12").getAttribute("aria-label")).toContain("End of range");
+    expect(page.cell("2026-03-10").querySelector(".sr-only")?.textContent).toContain(
+      "Start of range",
+    );
+    expect(page.cell("2026-03-12").querySelector(".sr-only")?.textContent).toContain(
+      "End of range",
+    );
     expect(onvaluechange).toHaveBeenCalledTimes(2);
     expect(onvaluecommit.mock.calls).toEqual([[whole, {}]]);
     await expect

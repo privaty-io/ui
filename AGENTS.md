@@ -272,6 +272,32 @@ and is added to the rows of the packages below it.
 - Whether the viewport is compact or the pointer coarse is asked of
   `presentation/viewport.svelte.ts`. Markup that has to be right at first
   paint uses the `max-ui-compact:` variant instead.
+- A listener for `click` on something that is no control makes NVDA say
+  "clickable" before it. One that only a finger needs is added with
+  `whileCoarse`, and a tooltip on text that nothing presses is told so
+  (`pressable` of `TooltipHint`).
+- Svelte listens for `click` on whatever `mount` is given as its target, and
+  that counts as such a listener. What the library mounts by itself (the
+  bubble of the `tooltip` attachment) is mounted into an element of its own,
+  never into a parent of the page's content.
+- A spinbutton says its value in `aria-valuetext`, a plain number too.
+  VoiceOver reads one that has only `aria-valuenow` and a range as a
+  percentage of the range.
+- What repeats for the eye a text that is in the page already (the bubble
+  of a `Truncate`) is `aria-hidden`. Inside an element that is named by
+  its content, the copy is read as part of the name.
+- A grid cell that says more than it shows (a day of a calendar) is named
+  by its content: the full text visually hidden, and what is seen
+  `aria-hidden`. VoiceOver reads what a cell holds after an `aria-label`,
+  and "blank" where that is hidden.
+- An element with the combobox role is no `<button>`. VoiceOver reads the
+  value of a `<button role="combobox">` cut short, after a comma. The
+  trigger of a `Select` is a `<div>` with a tab index, which the label
+  names by id (`labelable: false`) and which says `aria-disabled`.
+- Focus never waits on the body. A modal says when it starts to leave
+  (`modalLeaves` in `layers/modality.ts`): the page takes input again and
+  the trigger has the focus back at once, while the scroll lock and the
+  backdrop stay until it has left. NVDA says "blank" of focus on the body.
 - A part of the page that stops taking input is held with `holdRegion` from
   `layers/modality.ts`, not with `inert` alone. A modal the library opened
   from inside it would be inert with it.
@@ -465,6 +491,11 @@ and is added to the rows of the packages below it.
 - A dialog's surface is written inside its backdrop (`scrollsWhole` on
   `ModalFrame`), which is its one popover. Whether a dialog is open is asked
   of the backdrop, or with `closest(":popover-open")` from the surface.
+- Room that is to be scrolled is not left to the end padding of a flex box.
+  Safari on iOS scrolls none of it, and Playwright's WebKit does: a dialog
+  could not be scrolled out from behind the keyboard on a phone alone. A
+  pseudo-element stands in the padding, as tall as it and with a negative
+  margin of the same size, as on the dialog's backdrop.
 - A popover scrolls by the browser's own styles (`overflow: auto`), so a
   surface's recipe says what its overflow is. One that goes on below its edge
   (`overhang` in `theme/recipes/modals.ts`) is `overflow-visible`: WebKit
@@ -749,6 +780,8 @@ and is added to the rows of the packages below it.
 - A check that is being written is tried on the branch `ci-proof`, which
   the three workflows run on beside `main` and `v1-rewrite`. Its commits
   are tries; what they come to goes onto the working branch as one commit.
+- A try is linted at the root before it is pushed (`pnpm lint`): `ci.yml`
+  fails on a warning, and a run that fails there has checked nothing else.
 - A check says what it found as a notice (`notice` in `src/report.ts`). A
   notice stands on the run's page, which is public, so a run can be read
   without its files. The page shows about 1800 characters of one.
@@ -764,13 +797,19 @@ and is added to the rows of the packages below it.
 - `@guidepup/guidepup` is held to 0.39.0, the newest that
   `@guidepup/playwright` 0.21 was made for. 0.40 files Orca's commands under
   their service, and the other package reads them by name alone.
+- Guidepup is patched (`patches/`): its client for NVDA parsed whatever
+  arrived on the socket as one message, and now reads it line by line. No
+  run has shown the patch to be needed. It is kept because everything a
+  reader says is asked for, which brings several messages at once.
 - What the phone has on screen is said as text, `listing` in
   `src/ios/listing.ts`: a line for each thing with a name, from the tree
   assistive technology is given. It is what shows that something lies over
   the page, where no screenshot can be looked at.
 - Appium shuts a simulator that was booted without its window down and
-  boots it again with one, and waits two minutes for that by itself. A
-  runner under load takes longer (`appium:simulatorStartupTimeout`).
+  boots it again with one. On a runner under load that second boot has
+  failed to end, twice. `src/ios/simulator.ts` opens the window itself, and
+  nothing is attached to the phone before Safari is open: the film of the
+  screen (`src/ios/film.ts`) starts after that.
 - Safari greets a new simulator with a tip that lies over the whole page
   and takes every press. It comes a few seconds after the page, so a check
   looks for it before each press, and closes it.
@@ -790,6 +829,47 @@ and is added to the rows of the packages below it.
   logged are said by steps of their own, each `if: always()`.
 - A step's summary cannot be read without a login, and neither can a log
   or an artifact. A notice can.
+- With `gh` logged in, `gh run download <id>` brings a run's files: what
+  each screen reader said (`journeys.txt`), and the phone's screenshots,
+  its journal and the film of its screen (`ios/`). A run that was
+  cancelled keeps none of them.
+- What a screen reader is taken through is a journey in
+  `src/spoken/journeys.ts`: a page, the control it starts at, and keys.
+  What was said after each key is written down, and `heard` holds a key to
+  what every reader says there (`says`) and to what none may (`never`).
+  The readers word the same thing differently, so `says` asks for the
+  word that matters and no sentence.
+- A journey is gone through without a reader first, with
+  `pnpm --filter checks silent`, which prints what has the focus after
+  each key. `Tab` leaves a control that is one tab stop (the segments of a
+  date), and a key that leads elsewhere than was meant costs a run.
+- Guidepup keeps the first phrase after a key and no more, unless it is
+  asked for all of them (`screenReaderStartOptions: { capture: true }`).
+  NVDA says an arrival in parts, the landmark first and the control after
+  it, and the first part alone is "main landmark". The log holds one entry
+  for a key, and nothing is added to it afterwards: waiting on it brings
+  nothing.
+- On its way into a page the tooling presses the middle of it, for NVDA,
+  and whatever stands there is pressed: a checkbox was checked that way,
+  and NVDA said so. `walk` in `src/spoken/journey.ts` lays something over
+  the page for that moment.
+- What NVDA says is not always what the page holds. A trigger that has
+  just closed its list is "expanded" still, with its old value, though the
+  page is right. The likely reason: NVDA reads a button or a checkbox from
+  a copy of the page, which it brings up to date a moment after a change,
+  and a combobox, a radio, a tab and a menu item as they are. Before such
+  a finding is taken for a bug, the page is asked what it held when the
+  focus came (`focusin` in a one-off script).
+- NVDA takes the first `Escape` for itself where it has gone into its
+  focus mode, in a list or a text field, and the page gets the second. A
+  journey that closes something there presses the key twice.
+- VoiceOver is listened to until it has said how to use a control ("You
+  are currently on a button…"), which is half of its run. The lines of
+  `journeys.txt` leave that out, and `journeys.json` has it. Its
+  preferences on a runner hold no key for those hints to be switched off
+  by.
+- What a reader says of a date or a time follows the clock of its machine.
+  A `says` there asks for a digit, not for a month.
 - A server a check started is stopped by the id that listens on its port
   (`ss -ltnp`). `pkill -f` with a pattern that stands in its own command
   line stops the shell that runs it.

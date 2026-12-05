@@ -77,19 +77,27 @@ describe("Dialog and Tab", () => {
 });
 
 describe("Dialog and where focus goes when it closes", () => {
-  it("returns to the trigger once the dialog has left, and takes no key before that", async () => {
-    const page = await dialogPage({ duration: "200ms" });
+  it("returns to the trigger as the dialog starts to leave, which takes no key before it has left", async () => {
+    // Long enough for two keys on a machine under load: a key that comes after the dialog
+    // has left opens it again, as it should.
+    const page = await dialogPage({ duration: "800ms" });
     await userEvent.click(page.get("trigger"));
     await expect
       .poll(() => getComputedStyle(page.surfaces()[0] ?? document.body).opacity)
       .toBe("1");
     await userEvent.keyboard("{Escape}");
+    // Never on the body for the way out: a screen reader says "blank" of that.
+    expect(document.activeElement).toBe(page.get("trigger"));
+    expect(page.root()).not.toBeNull();
     await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
     await wait(40);
-    expect(document.activeElement).not.toBe(page.get("trigger"));
     expect(page.state()).toBe("false false false");
-    await expect.poll(() => document.activeElement).toBe(page.get("trigger"));
+    await expect.poll(() => page.root()).toBeNull();
+    expect(document.activeElement).toBe(page.get("trigger"));
     expect(page.state()).toBe("false false false");
+    await userEvent.keyboard("{Enter}");
+    expect(page.state()).toBe("true false false");
   });
 
   it.for(["close", "backdrop"])("returns after a press on the %s", async (what) => {

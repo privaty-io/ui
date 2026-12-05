@@ -148,9 +148,11 @@ Used by `ContextMenu` on coarse pointers.
       platform menu.
       Built with `ContextMenu`, in a later phase.
 - [ ] Mouse, touch and pen all work, in all three engines and on iOS.
-      A real mouse in all three engines, and a real finger in Chromium. Firefox
-      and WebKit get a finger's events from the tests only; a pen and iOS are
-      not verified here.
+      A real mouse in all three engines, and a real finger in Chromium.
+      Firefox and WebKit get a finger's events from the tests only. In the iOS
+      Simulator (an iPhone 17 on iOS 26.5, Safari, a real touch) on 2026-12-05
+      a finger drags on every modal and scrolls a dialog; a swipe that
+      dismisses is not made there. A pen is not verified.
 - [x] Gestures work with reduced motion, without the settle animation.
 
 ## Open questions

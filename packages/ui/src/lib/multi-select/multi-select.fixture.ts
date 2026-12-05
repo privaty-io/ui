@@ -36,7 +36,7 @@ export interface PageProps {
 export interface Staged {
   container: HTMLElement;
   root: HTMLElement;
-  trigger: HTMLButtonElement;
+  trigger: HTMLElement;
   /** An element by its `data-ui`, or null. */
   part: (name: string) => HTMLElement | null;
   /** An element of the page by its `data-test`. It throws when there is none. */
@@ -120,7 +120,7 @@ export async function multiPage(props: PageProps = {}): Promise<Staged> {
   const screen = await render(Page, props);
   const { container } = screen;
   const component = screen.component as unknown as Pick<Staged, "set">;
-  const trigger = one(container, '[data-ui="multi-select.trigger"]') as HTMLButtonElement;
+  const trigger = one(container, '[data-ui="multi-select.trigger"]');
   const read = reading(container);
   return {
     ...read,

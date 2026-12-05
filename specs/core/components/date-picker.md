@@ -390,10 +390,14 @@ Corrections made while building (D30):
       been looked at.
 - [x] The month and year selects work inside the popup and inside the
       sheet.
-- [ ] ARIA wiring matches the Accessibility section in both
-      presentations, checked with a screen reader.
-      The wiring is tested in both presentations. No screen reader has read
-      it.
+- [ ] ARIA wiring matches the Accessibility section in both presentations,
+      checked with a screen reader.
+      The wiring is tested in both presentations. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox, in the popover: the button ("Open calendar, button, collapsed,
+      opens dialog"), the dialog and the month's table by their names, each
+      day in full with "current date" on today's, and the field's first
+      segment with its new value after `Enter`. The sheet has not been heard.
 - [x] Same height as `TextInput` at each size; light and dark; both
       densities.
 - [x] Server-renders the closed field with the value and hydrates without

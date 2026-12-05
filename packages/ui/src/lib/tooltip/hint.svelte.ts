@@ -17,6 +17,11 @@ export interface HintOptions {
   /** Writes the bindable state. */
   write: (open: boolean) => void;
   disabled: () => boolean;
+  /**
+   * Whether the target is something that is pressed. Text that is only read says no, and no
+   * click is listened for on it: NVDA calls whatever listens for one "clickable".
+   */
+  pressable?: () => boolean;
   openDelay: () => number;
   closeDelay: () => number;
   onopenchange: () => ((open: boolean, detail: { reason: TooltipCloseReason }) => void) | undefined;
@@ -150,8 +155,10 @@ export class Hint {
     const blur = (): void => {
       if (!this.#hovered || this.#pressed) this.request(false, "focus");
     };
-    node.addEventListener("click", activate, { signal });
-    node.addEventListener("keydown", activate, { signal });
+    if (this.#options.pressable?.() !== false) {
+      node.addEventListener("click", activate, { signal });
+      node.addEventListener("keydown", activate, { signal });
+    }
     node.addEventListener("focus", focus, { signal });
     node.addEventListener("blur", blur, { signal });
   }

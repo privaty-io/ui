@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "vitest-browser-svelte";
 import { page as browser } from "vitest/browser";
 import "../testing/tailwind.css";
 import Page from "./viewport.fixture.svelte";
-import { isCompact, presentationFor } from "./viewport.svelte.js";
+import { isCompact, presentationFor, whileCoarse } from "./viewport.svelte.js";
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   cleanup();
   document.documentElement.style.removeProperty("--ui-compact-breakpoint");
   await browser.viewport(1000, 700);
@@ -57,5 +58,44 @@ describe("the compact breakpoint", () => {
     expect(presentationFor("auto")).toBe("sheet");
     expect(presentationFor()).toBe("sheet");
     expect([presentationFor("popover"), presentationFor("sheet")]).toEqual(["popover", "sheet"]);
+  });
+});
+
+describe("whileCoarse", () => {
+  it("does its work while the pointer is a finger, and undoes it when it is one no more", () => {
+    const pointer = { matches: false, changed: (): void => undefined };
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      () =>
+        ({
+          get matches() {
+            return pointer.matches;
+          },
+          addEventListener: (_type: string, listener: () => void) => {
+            pointer.changed = listener;
+          },
+          removeEventListener: () => {
+            pointer.changed = (): void => undefined;
+          },
+        }) as unknown as MediaQueryList,
+    );
+    const done: string[] = [];
+    const turn = (finger: boolean): void => {
+      pointer.matches = finger;
+      pointer.changed();
+    };
+    const end = whileCoarse(() => {
+      done.push("set up");
+      return () => {
+        done.push("undone");
+      };
+    });
+    expect(done).toEqual([]);
+    turn(true);
+    turn(false);
+    turn(true);
+    expect(done).toEqual(["set up", "undone", "set up"]);
+    end();
+    turn(false);
+    expect(done).toEqual(["set up", "undone", "set up", "undone"]);
   });
 });

@@ -407,9 +407,11 @@ Not verified, and why:
       input; `onreject` reports the text and the reason; the consumer's
       `error` is shown when set, otherwise the default message for the
       reason is shown and announced, and cleared by the next edit.
-- [ ] Focusing the input reads the tags it already holds. (The wiring is
-      tested, and Chromium's accessibility tree describes the input by its
-      values. Not heard with a screen reader.)
+- [x] Focusing the input reads the tags it already holds.
+      (The wiring is tested. Heard on GitHub's runners on 2026-12-05, under
+      VoiceOver with WebKit and NVDA with Chromium and with Firefox:
+      "Keywords, edit, Separate them with a comma design, tokens", and "alpha
+      added" and "beta removed" as the list changes.)
 - [x] `Escape` with a draft empties it and stays in a surrounding dialog;
       with an empty input it closes the dialog.
 - [x] `Backspace` in an empty input removes the last tag; the clear button

@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { byId, pointerAway, wait } from "../testing/stage.fixture.js";
 import "../testing/tailwind.css";
 import { tooltipPage } from "./tooltip.fixture.js";
 
-afterEach(pointerAway);
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await pointerAway();
+});
 
 describe("Tooltip and assistive technology", () => {
   it("describes its trigger with text that is in the page whether the bubble is or not", async () => {
@@ -49,7 +52,6 @@ describe("The tooltip attachment", () => {
     await expect.poll(() => page.shown()).toBe("Copy link");
     const [bubble] = page.bubbles();
     expect(bubble.getAttribute("role")).toBe("tooltip");
-    expect(bubble.previousElementSibling).toBe(second);
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => page.bubbles()).toHaveLength(0);
   });
@@ -79,6 +81,30 @@ describe("The tooltip attachment", () => {
     expect(page.get("second").getAttribute("aria-description")).toBe("Two");
     await userEvent.hover(page.get("second"));
     await expect.poll(() => page.shown()).toBe("Two");
+  });
+});
+
+describe("The tooltip attachment, in the page", () => {
+  it("puts its bubble in a box of its own, hidden from a screen reader, beside the element", async () => {
+    // What Svelte mounts into is listened on for `click`, and NVDA says "clickable" of
+    // everything inside something that is.
+    const added = vi.spyOn(EventTarget.prototype, "addEventListener");
+    const page = await tooltipPage();
+    const second = page.get("second");
+    const holder = second.nextElementSibling as HTMLElement;
+    expect([holder.dataset.ui, holder.getAttribute("aria-hidden")]).toEqual([
+      "tooltip.holder",
+      "true",
+    ]);
+    expect(getComputedStyle(holder).display).toBe("contents");
+    const around = second.parentElement;
+    const onParent = added.mock.contexts.filter((context) => context === around);
+    expect([around === null, onParent]).toEqual([false, []]);
+    await userEvent.hover(second);
+    await expect.poll(() => page.shown()).toBe("Copy link");
+    expect(page.bubbles().at(0)?.parentElement).toBe(holder);
+    await page.rerender({ text: null });
+    await expect.poll(() => holder.isConnected).toBe(false);
   });
 });
 

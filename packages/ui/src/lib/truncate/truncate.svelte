@@ -1,9 +1,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import type { Attachment } from "svelte/attachments";
   import { on } from "svelte/events";
   import { useDefaults } from "../config/use-defaults.js";
-  import { isCoarse } from "../presentation/viewport.svelte.js";
+  import { whileCoarse } from "../presentation/viewport.svelte.js";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { truncateRecipe } from "../theme/recipes.js";
   import TooltipHint from "../tooltip/tooltip-hint.svelte";
@@ -58,13 +57,17 @@
     untrack(measure);
   });
 
-  // A listener beside the consumer's own `onclick`, which stays theirs.
-  const taps: Attachment<HTMLElement> = (node) =>
-    on(node, "click", () => {
-      // A tooltip never shows on touch. Inside something pressable the tap is that element's.
-      if (!isCoarse() || !clipped || pressableAround(node)) return;
-      expanded = !expanded;
-    });
+  // A listener beside the consumer's own `onclick`, which stays theirs. It is there only where
+  // a tap opens the text: a tooltip never shows on touch, and inside something pressable the
+  // tap is that element's. NVDA calls whatever listens for a click "clickable".
+  const taps = (node: HTMLElement): (() => void) | undefined => {
+    if (!clipped || host) return undefined;
+    return whileCoarse(() =>
+      on(node, "click", () => {
+        expanded = !expanded;
+      }),
+    );
+  };
 </script>
 
 <!-- Clipped text is a tab stop so that a keyboard user who sees the page can read the rest. It
@@ -88,6 +91,15 @@
   style:-webkit-line-clamp={lines > 1 && !expanded ? lines : undefined}
   {@attach taps}>{@render children()}</span
 >
+<!-- The bubble repeats text that is in the page whole, and it is written inside whatever the
+     text is the label of: unhidden, a button would be named by its text twice. -->
 {#if tooltip && clipped && !expanded && element}
-  <TooltipHint target={host ?? element} anchor={element} content={full} {placement} />
+  <TooltipHint
+    target={host ?? element}
+    anchor={element}
+    pressable={host !== null}
+    content={full}
+    {placement}
+    aria-hidden="true"
+  />
 {/if}

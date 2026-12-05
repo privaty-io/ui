@@ -200,7 +200,9 @@ label, holding spinbutton segments named "Hour, Opens at" and so on, with
   by keyboard is `Backspace` and `Delete` in the segments, exposed through
   `aria-keyshortcuts`.
 - In a 12-hour cycle the hour's `aria-valuetext` includes the day period
-  when it is set ("3 PM").
+  when it is set ("3 PM"). Every other segment that has a value says its
+  number there: without it VoiceOver read an hour of 7 as "54.5%", its
+  place between 1 and 12.
 - The day period is a spinbutton with two values and their text as
   `aria-valuetext`.
 
@@ -316,8 +318,11 @@ Corrections made while building (D30):
 - [ ] Spinbutton wiring checked with a screen reader in each supported
       browser; the error is read when focus enters the first segment.
       Each segment's role, name, value and text are tested, and so is the
-      error being described by the first segment. No screen reader has read
-      it.
+      error being described by the first segment. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox: the group with its label and description, each segment by its
+      name and the label ("Hour Opens at, spin button"), its value as it is
+      stepped, and the day period ("PM"). An error has not been heard.
 - [ ] Numeric on-screen keyboard on iOS and Android, also with a keyboard
       that composes its input; no native picker.
       The segments ask for a numeric keyboard, and text an input method

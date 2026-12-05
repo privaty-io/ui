@@ -84,11 +84,17 @@ export const dialogRecipe = defineRecipe("dialog", {
     // keyboard, wherever the browser has panned to. The room is padding, so the veil stays
     // over the whole page and the dialog scrolls behind the keyboard and out again. A browser
     // that scrolls to what has focus stops at the same edges.
+    //
+    // Safari on iOS counts no end padding of a flex box into what the box scrolls: a dialog
+    // that fits the screen and reaches behind the keyboard could not be scrolled out from
+    // behind it. So something stands in the padding below, as tall as it and taking no room.
     backdrop: [
       "flex-col items-center overflow-x-hidden overflow-y-auto overscroll-contain open:flex",
       "[--dialog-room-top:calc(var(--ui-visual-viewport-top,0px)+env(safe-area-inset-top,0px)+var(--ui-dialog-margin,1rem))]",
       "[--dialog-room-bottom:calc(max(env(safe-area-inset-bottom,0px),100dvh-var(--ui-visual-viewport-top,0px)-var(--ui-visual-viewport-height,100dvh))+var(--ui-dialog-margin,1rem))]",
       "scroll-pt-(--dialog-room-top) scroll-pb-(--dialog-room-bottom) pt-(--dialog-room-top) pb-(--dialog-room-bottom)",
+      "after:-mb-(--dialog-room-bottom) after:block after:h-(--dialog-room-bottom) after:w-full after:flex-none",
+      "after:transition-[height,margin] after:duration-ui-normal after:ease-ui-out",
       "pr-[calc(env(safe-area-inset-right,0px)+var(--ui-dialog-margin,1rem))]",
       "pl-[calc(env(safe-area-inset-left,0px)+var(--ui-dialog-margin,1rem))]",
       "transition-[opacity,padding]",

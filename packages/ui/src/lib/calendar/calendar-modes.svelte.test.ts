@@ -90,8 +90,8 @@ describe("Calendar, months", () => {
     const may = page.cell("2026-05-01");
     expect([
       may.getAttribute("role"),
-      may.getAttribute("aria-label"),
-      may.textContent.trim(),
+      may.querySelector(".sr-only")?.textContent,
+      may.querySelector('[aria-hidden="true"]')?.textContent,
     ]).toEqual(["gridcell", "May 2026", "May"]);
     expect([may.getAttribute("aria-selected"), may.tabIndex]).toEqual(["true", 0]);
     expect(page.cell("2026-03-01").getAttribute("aria-current")).toBe("date");

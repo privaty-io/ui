@@ -28,10 +28,11 @@ Use something else when:
 
 ## Anatomy
 
-| Part    | `data-ui` | Element        | Notes                                                                                |
-| ------- | --------- | -------------- | ------------------------------------------------------------------------------------ |
-| Trigger | —         | the consumer's | Rendered by the `trigger` snippet, or the element the attachment is on. Not wrapped. |
-| Bubble  | `tooltip` | `<div>`        | The root and target element. Lives in the top layer.                                 |
+| Part    | `data-ui`        | Element        | Notes                                                                                                                                                                             |
+| ------- | ---------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trigger | —                | the consumer's | Rendered by the `trigger` snippet, or the element the attachment is on. Not wrapped.                                                                                              |
+| Bubble  | `tooltip`        | `<div>`        | The root and target element. Lives in the top layer.                                                                                                                              |
+| Holder  | `tooltip.holder` | `<span>`       | The attachment form only: the box its bubble is mounted into, beside the element. It takes no room (`display: contents`), is hidden from assistive technology, and is not styled. |
 
 There is no arrow in 1.0.
 
@@ -349,6 +350,15 @@ different surface from an interactive popup.
 - **The bubble is a manual popover**, shown beside its trigger. The attachment
   mounts it next to the element with the context of the component it was
   written in, so it has that component's config.
+- **The attachment mounts its bubble into a box of its own.** It used to
+  mount into the element's parent. Svelte listens for `click` on whatever a
+  component is mounted into, and NVDA says "clickable" of everything inside
+  an element that is listened on and is no control: "region, clickable,
+  Save, button" for every button that shared a parent with a tooltipped
+  one. The box is a `<span>` after the element that takes no room. It is
+  `aria-hidden`, because the text is the element's description or name
+  already, and with `relation: "none"` is meant to be said by nothing.
+  (Corrected on 2026-12-05. Found with NVDA.)
 - **An `IconButton` uses the bubble directly**, wired to nothing: its label is
   its name already.
 - **The trigger's attributes are watched only while its tooltip shows.** A
@@ -373,7 +383,10 @@ different surface from an interactive popup.
 - [x] `relation` wires `aria-describedby`, `aria-labelledby` or nothing,
       and the text is exposed to a screen reader that never opens the
       bubble.
-      The wiring is tested. What a screen reader says with it is not verified.
+      The wiring is tested. Heard on 2026-12-05: VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox say the text after the name, for
+      the component ("Save, button, Saves the page Ctrl S") and for the
+      attachment's `aria-description` alike.
 - [x] `disabled` and an empty attachment text show nothing and add no ARIA
       link.
 - [x] The attachment and the component look and behave the same, and the

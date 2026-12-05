@@ -85,9 +85,10 @@ Details:
   Only a press of the primary button that starts on the backdrop counts: a
   right-click there closes nothing, and neither does a press on the
   scrollbar of a backdrop that scrolls its dialog.
-- **While a modal is on its way out, the keyboard is held.** Focus stays
-  inside it until it has left the top layer, and a key pressed in that
-  moment would act on a control that is going away.
+- **While a modal is on its way out, the keyboard is held.** Focus is back
+  where the modal was opened from as soon as it starts to leave, and a key
+  pressed before it has left is swallowed: the page it would act on is
+  still behind the modal.
 - **Pressing a layer's own trigger** while it is open closes it and does
   not reopen it.
 - **Escape** is consumed by the layer it closes. A component may use the
@@ -127,7 +128,9 @@ While at least one modal is open:
 - Everything outside the topmost modal is inert: not focusable, not
   clickable, hidden from assistive technology. The engine walks from the
   surface up to the document and sets `inert` on what stands beside the
-  path, and takes it off again when the modal has left.
+  path, and takes it off again when the modal starts to leave. Until it has
+  left, its backdrop goes on taking the presses, its own surface is inert,
+  and the page stays locked.
 - An element marked `data-layer-exempt` is left out of that, wherever it
   stands. The announcer's regions carry the mark, and so does the notice
   region. One that is in the top layer is put above the modal again when a
@@ -269,9 +272,18 @@ type CloseReason =
   keeps it out of the inert page; the engine knows neither the announcer nor
   the toaster. An exempt region in the top layer is hidden and shown again
   when a modal opens, which is the only way to put it above a later layer.
-- **A modal's focus goes back when the modal has left, not when it starts to
-  leave.** Its trigger is inert until then. Keys pressed in between are
-  swallowed.
+- **A modal's focus goes back as the modal starts to leave, not when it has
+  left.** The page stops being inert at that moment, so that the trigger can
+  take the focus; keys pressed until the modal has left are swallowed, and
+  its backdrop is still over the page. Corrected on 2026-12-05. Focus used
+  to wait for the way out, with the trigger inert until then. A surface is
+  inert from the moment it closes, so the focus stood on the body for the
+  length of the transition, and the first thing NVDA said of every dialog
+  that was closed was "out of region, blank", in Chromium and in Firefox.
+  Only the first phrase after a key was listened to then, so what it said
+  once the dialog had left is not known. With the focus back at once NVDA
+  says the trigger ("Invite, button, collapsed, opens dialog") and VoiceOver
+  does too.
 - **The inherited `:hover` and `:focus-within` of an ancestor are left
   alone.** They follow from writing a layer where it belongs, and undoing them
   would take the portal this engine exists to avoid.
@@ -406,8 +418,12 @@ type CloseReason =
       engines and on iOS.
       Holds in the three engines' tests. On an iPhone a finger on a modal
       moved the page, with a keyboard up and without; a drag that nothing
-      scrolls for is now refused. Whether that holds there is not verified
-      here.
+      scrolls for is now refused. In the iOS Simulator (an iPhone 17 on iOS
+      26.5, Safari, a real touch) on 2026-12-05 a finger dragged on a sheet, a
+      popover's sheet, both drawers and a dialog leaves the page still, with
+      the keyboard up and without, and each is still open after it. On a real
+      iPhone the dialog, the sheet and the popover were found right on
+      2026-12-03, and the drawer not.
 - [x] Removing the trigger closes the layer.
 
 ## Open questions

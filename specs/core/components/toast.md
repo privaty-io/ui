@@ -490,14 +490,16 @@ Corrections made while building (D30):
 - [x] `Tab` past the last toast returns focus to where it was, inside the
       open modal when there is one.
 - [x] Dismissing the focused toast moves focus sensibly.
-- [ ] Critical toasts are announced assertively, others politely, each
-      once, title and description only, through the announcer, in the
-      screen readers of each supported browser; also while a `Dialog` is
-      open.
+- [ ] Critical toasts are announced assertively, others politely, each once,
+      title and description only, through the announcer, in the screen readers
+      of each supported browser; also while a `Dialog` is open.
       Tested: each toast is handed to the announcer once, assertively for
       `critical` and politely otherwise, with its title and description and
-      nothing else, also while a `Dialog` is open. Not checked with a screen
-      reader in any browser.
+      nothing else, also while a `Dialog` is open. Heard on GitHub's runners
+      on 2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and
+      with Firefox: "Saved", and "Link copied. Anyone with the link can view
+      the report.", once each. A critical toast, and one over a dialog, have
+      not been heard.
 - [x] A toast `<li>` has no live-region role and no `aria-busy`; the list
       reports the right number of items.
 - [x] A toast with an action stays until dismissed unless it sets a

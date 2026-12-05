@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte";
-import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
+import type { ClassValue, HTMLAttributes } from "svelte/elements";
 import type { OptionFilter } from "../collection/filter.js";
 import type { ChooserPopupClasses, EmptyArgs, OptionArgs } from "../collection/listbox.js";
 import type { OptionEntry, OptionOf, OptionValueOf } from "../collection/types.js";
@@ -45,27 +45,17 @@ export interface SelectClasses extends FieldPartClasses, ChooserPopupClasses {
 }
 
 // Redefined here, part of the field contract, or the component's own.
-type OmittedButtonAttributes =
-  | "class"
-  | "children"
-  | "type"
-  | "value"
-  | "name"
-  | "disabled"
-  | "id"
-  | "role"
-  | "popovertarget"
-  | "popovertargetaction";
+type OmittedAttributes = "class" | "children" | "id" | "role";
 
 /**
  * One option from a list that opens on demand: beside the box, or as a sheet on a compact
  * viewport. `E` is the type of an entry of `options`, and what a value and an option are
  * follows from it: options written in the markup give `string` or `number`, a list declared
  * `as const` or typed gives its own union. Every attribute it does not know goes to the
- * trigger button.
+ * trigger.
  */
 export interface SelectProps<E = OptionEntry>
-  extends Omit<HTMLButtonAttributes, OmittedButtonAttributes>, FieldContractProps {
+  extends Omit<HTMLAttributes<HTMLElement>, OmittedAttributes>, FieldContractProps {
   /** Options, groups of options, and bare values. */
   options: readonly (E & OptionEntry)[];
   /**
@@ -77,6 +67,8 @@ export interface SelectProps<E = OptionEntry>
   defaultValue?: OptionValueOf<E> | null;
   /** With it, a hidden input submits `String(value)` under this name, or an empty string. */
   name?: string;
+  /** The id of the form the hidden input belongs to, when it stands outside that form. */
+  form?: string | null;
   /** Shown while nothing is chosen. Default: `labels.select.placeholder`. */
   placeholder?: string;
   /** An icon at the start of the box. */
@@ -134,6 +126,9 @@ export interface SelectProps<E = OptionEntry>
   onquerychange?: (query: string, detail: Record<string, never>) => void;
   class?: ClassValue | null;
   classes?: SelectClasses;
-  /** Bindable. The trigger button. */
-  ref?: HTMLButtonElement | null;
+  /**
+   * Bindable. The trigger: a `<div>` with the combobox role, or a `<button>` when the select
+   * is `searchable`.
+   */
+  ref?: HTMLElement | null;
 }

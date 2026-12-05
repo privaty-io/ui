@@ -17,6 +17,8 @@ const exempt = `[${exemptAttribute}]`;
 interface Modal {
   surface: HTMLElement;
   backdrop: HTMLElement | null;
+  /** On its way out. It still keeps the page from scrolling, and no longer from taking input. */
+  leaving: boolean;
 }
 
 const modals: Modal[] = [];
@@ -40,7 +42,7 @@ function isolate(): void {
     if (element.dataset.state !== "closed") element.inert = false;
   }
   inerted = [];
-  const top = modals.at(-1);
+  const top = modals.findLast((modal) => !modal.leaving);
   // A region that is inert by itself would take a modal written inside it along. While that
   // modal is the topmost, what is beside it in the region is inert by the modal's doing.
   for (const region of regions)
@@ -48,6 +50,8 @@ function isolate(): void {
   if (!top) return;
   const keep: Element[] = [top.surface, ...document.querySelectorAll(exempt)];
   if (top.backdrop) keep.push(top.backdrop);
+  // The veil of a modal that is leaving goes on taking the presses that were meant for it.
+  for (const { leaving, backdrop } of modals) if (leaving && backdrop) keep.push(backdrop);
   outside(document.body, keep, inerted);
   for (const element of inerted) element.inert = true;
 }
@@ -96,10 +100,11 @@ function engage(): () => void {
 
 /**
  * Makes the page modal around a surface that has just been shown, and returns what ends it.
- * Call it for as long as the surface can be seen, its way out included.
+ * Call it for as long as the surface can be seen, its way out included, and say with
+ * `modalLeaves` when that way out begins.
  */
 export function holdModal(surface: HTMLElement, backdrop: HTMLElement | null): () => void {
-  const modal: Modal = { surface, backdrop };
+  const modal: Modal = { surface, backdrop, leaving: false };
   modals.push(modal);
   release ??= engage();
   isolate();
@@ -113,6 +118,19 @@ export function holdModal(surface: HTMLElement, backdrop: HTMLElement | null): (
       release = null;
     }
   };
+}
+
+/**
+ * Says that a held modal is on its way out, or has turned back. The page takes input again
+ * from the moment the modal starts to leave, so that what it was opened from has the focus
+ * back at once: focus that waits on the body for the way out is "blank" to a screen reader.
+ * The page goes on not scrolling until the modal is let go.
+ */
+export function modalLeaves(surface: HTMLElement, leaving: boolean): void {
+  const modal = modals.find((held) => held.surface === surface);
+  if (!modal || modal.leaving === leaving) return;
+  modal.leaving = leaving;
+  isolate();
 }
 
 /**

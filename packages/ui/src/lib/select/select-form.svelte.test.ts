@@ -84,7 +84,7 @@ describe("Select and a form it names", () => {
     form.id = "order";
     container.after(form);
     expect([...new FormData(form)]).toEqual([["fruit", "Apple"]]);
-    expect((part(container, "select.trigger") as HTMLButtonElement).form).toBe(form);
+    expect(container.querySelector<HTMLInputElement>('input[type="hidden"]')?.form).toBe(form);
     form.remove();
   });
 });
