@@ -1,0 +1,68 @@
+# The playground on what the test browsers are not: Safari in the iOS Simulator, driven with
+# real touches, with the on-screen keyboard iOS draws.
+name: Devices
+
+on:
+  push:
+    branches: [ci-proof]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devices-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Safari in the iOS Simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Serve the playground
+        run: |
+          nohup pnpm --filter playground preview --host 127.0.0.1 --port 4173 > preview.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4173/keyboard && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:4173/keyboard
+      - name: Boot an iPhone
+        run: |
+          xcodebuild -version
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          node apps/playground/checks/ios/simulator.mjs
+      - name: Start Appium
+        run: |
+          npm install --global appium@4.0.2
+          appium driver install --source=npm appium-xcuitest-driver@13.8.1
+          nohup appium --log-level info > appium.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4723/status && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4723/status
+      - name: The on-screen keyboard
+        run: node apps/playground/checks/ios/keyboard.mjs
+      - name: Keep the logs
+        if: always()
+        run: |
+          mkdir -p apps/playground/test-results/ios
+          cp appium.log preview.log apps/playground/test-results/ios/ 2>/dev/null || true
+          xcrun simctl io "$IOS_UDID" screenshot apps/playground/test-results/ios/at-the-end.png || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios
+          path: apps/playground/test-results/ios
