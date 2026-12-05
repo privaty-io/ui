@@ -129,17 +129,46 @@ export class Safari {
     await this.#call("POST", "/execute/sync", { script: "mobile: tap", args: [{ x, y }] });
   }
 
+  #finger(actions: readonly unknown[]): Promise<unknown> {
+    const finger = { type: "pointer", id: "finger", parameters: { pointerType: "touch" }, actions };
+    return this.#call("POST", "/actions", { actions: [finger] });
+  }
+
   /** The same finger as a row of pointer actions, which is another road into the phone. */
   async touch(x: number, y: number): Promise<void> {
     await this.#enter("NATIVE_APP");
-    const actions = [
+    await this.#finger([
       { type: "pointerMove", duration: 0, x: Math.round(x), y: Math.round(y) },
       { type: "pointerDown", button: 0 },
       { type: "pause", duration: 90 },
       { type: "pointerUp", button: 0 },
-    ];
-    const finger = { type: "pointer", id: "finger", parameters: { pointerType: "touch" }, actions };
-    await this.#call("POST", "/actions", { actions: [finger] });
+    ]);
+  }
+
+  /** A finger put down at `from`, moved up or down the screen to `to`, and lifted. */
+  async drag(x: number, from: number, to: number): Promise<void> {
+    await this.#enter("NATIVE_APP");
+    const at = (y: number, duration: number): unknown => ({
+      type: "pointerMove",
+      duration,
+      x: Math.round(x),
+      y: Math.round(y),
+    });
+    await this.#finger([
+      at(from, 0),
+      { type: "pointerDown", button: 0 },
+      { type: "pause", duration: 120 },
+      at(to, 500),
+      { type: "pause", duration: 120 },
+      { type: "pointerUp", button: 0 },
+    ]);
+  }
+
+  /** Loads a page afresh. The page's context is found again after it. */
+  async go(url: string): Promise<void> {
+    await this.#enter("WEBVIEW");
+    await this.#call("POST", "/url", { url });
+    this.#context = "";
   }
 
   /** The whole screen, the keyboard and Safari's bars included. */

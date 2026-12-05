@@ -60,7 +60,23 @@ jobs:
           done
           curl -sf http://127.0.0.1:4723/status
       - name: The on-screen keyboard
-        run: node apps/checks/src/ios/keyboard.ts
+        # The phone's screen is filmed through the whole of it: where a screenshot shows a
+        # state, the film shows how it came about. The recorder writes its file when it is
+        # interrupted.
+        run: |
+          mkdir -p apps/checks/test-results/ios
+          xcrun simctl io "$IOS_UDID" recordVideo --force apps/checks/test-results/ios/run.mov &
+          recorder=$!
+          code=0
+          node apps/checks/src/ios/keyboard.ts || code=$?
+          kill -INT "$recorder" || true
+          for attempt in $(seq 1 30); do
+            kill -0 "$recorder" 2>/dev/null || break
+            sleep 1
+          done
+          kill "$recorder" 2>/dev/null || true
+          ls -l apps/checks/test-results/ios/run.mov || true
+          exit "$code"
       - name: Keep the logs
         if: always()
         run: |

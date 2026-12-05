@@ -1,8 +1,19 @@
 // What the simulator checks run in the page, as function bodies: a check has no DOM types.
 
-/** Notes every touch, press and focus the page is given, for `READ` to hand over. */
+/**
+ * Notes every touch, press and focus the page is given, for `READ` to hand over, and every
+ * move of the page and of what can be seen of it, for `MOVED`. A scroll inside a modal is no
+ * move of the page: it does not reach the window.
+ */
 export const WATCH = `
   window.seen = [];
+  window.moved = [];
+  const moved = (what) => () => {
+    const view = window.visualViewport;
+    window.moved.push(what + " " + Math.round(window.scrollY) + " " + Math.round(view.pageTop) + " " + Math.round(view.offsetTop));
+  };
+  window.addEventListener("scroll", moved("page"));
+  window.visualViewport.addEventListener("scroll", moved("visual"));
   const said = (element) =>
     element.tagName + " " + (element.labels?.[0]?.textContent ?? element.textContent ?? "").trim().slice(0, 24);
   for (const type of ["touchstart", "pointerdown", "click", "focusin"]) {
@@ -58,3 +69,15 @@ export const sizeInModal = (text: string): string => `
   );
   const box = button?.getBoundingClientRect();
   return box ? { width: box.width, height: box.height } : null;`;
+
+/** The moves of the page since this was last asked. */
+export const MOVED = "return (window.moved ?? []).splice(0);";
+
+/** Sets the switch a label names the other way, and gives what it says then. */
+export const toggle = (label: string): string => `
+  const named = [...document.querySelectorAll("label")].find(
+    (entry) => entry.textContent.trim() === ${JSON.stringify(label)},
+  );
+  const control = named ? document.getElementById(named.htmlFor) : null;
+  control?.click();
+  return control ? control.checked : null;`;
