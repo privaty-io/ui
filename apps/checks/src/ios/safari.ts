@@ -21,16 +21,21 @@ function frameOf(value: unknown): Frame {
   return { x: x ?? 0, y: y ?? 0, width: width ?? 0, height: height ?? 0 };
 }
 
-/** What to look for on the screen: a kind of thing (`Button`, `Keyboard`), a name, or both. */
+/**
+ * What to look for on the screen: a kind of thing (`Button`, `Keyboard`), a name, both, or a
+ * predicate of the phone's own (`label CONTAINS "web dialog"`).
+ */
 export interface What {
   type?: string;
   label?: string;
+  where?: string;
 }
 
-function predicate({ type, label }: What): string {
+function predicate({ type, label, where }: What): string {
   const parts = [
     type === undefined ? undefined : `type == "XCUIElementType${type}"`,
     label === undefined ? undefined : `label == ${JSON.stringify(label)}`,
+    where,
   ];
   return parts.filter((part) => part !== undefined).join(" AND ");
 }

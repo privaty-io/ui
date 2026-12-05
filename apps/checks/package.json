@@ -14,9 +14,11 @@
     "@guidepup/setup": "^0.29.3",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
+    "@types/pngjs": "^6.0.5",
     "appium": "^4.0.2",
     "appium-xcuitest-driver": "^13.8.1",
     "playwright": "catalog:",
+    "pngjs": "^7.0.0",
     "typescript": "catalog:"
   }
 }

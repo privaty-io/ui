@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { screenReaderTest as test } from "@guidepup/playwright";
 import { expect } from "@playwright/test";
-import { inTurn } from "../in-turn.ts";
+import { inTurn, pause } from "../in-turn.ts";
 
 // What has the focus, as the page knows it: the tag, the type and the label.
 const FOCUSED = `(() => {
@@ -26,6 +26,15 @@ interface Said {
   focused: string;
   phrase: string;
   trail: string[];
+}
+
+// Orca says the key first ("tab") and what took the focus a moment later. Waits, for two
+// seconds at most, until more than a word was said.
+async function settled(last: () => Promise<string>, tries = 8): Promise<string> {
+  const phrase = await last();
+  if (tries === 0 || phrase.trim().includes(" ")) return phrase;
+  await pause(250);
+  return settled(last, tries - 1);
 }
 
 // What was said when the control with this label took the focus.
@@ -59,7 +68,8 @@ test("the checkbox page, by Tab", async ({ page, screenReader }) => {
   const note = async (after: string): Promise<void> => {
     const focused = await page.evaluate<string>(FOCUSED);
     const trail = await page.evaluate<string[]>(TAKEN);
-    said.push({ after, focused, phrase: await screenReader.lastSpokenPhrase(), trail });
+    const phrase = await settled(() => screenReader.lastSpokenPhrase());
+    said.push({ after, focused, phrase, trail });
   };
 
   await first.focus();

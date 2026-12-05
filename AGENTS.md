@@ -602,7 +602,10 @@ and is added to the rows of the packages below it.
   session.
 - A `ResizeObserver` reports once when it starts to observe, a frame after the
   component has mounted. A test that changes a style and expects nothing to
-  notice waits for that report first.
+  notice waits for that report first, and by a condition: on a machine under
+  load the report, and that of an `IntersectionObserver`, comes more than two
+  frames later. `settled` in `positioning/anchor-to.svelte.test.ts` waits
+  until nothing was written for a few frames in a row.
 - A coarse pointer is given to a test by answering the media query, as
   `coarsePointer()` in `truncate/truncate.fixture.ts` does.
 - A script that edits a file the formatter has been over matches short strings
@@ -750,6 +753,29 @@ and is added to the rows of the packages below it.
   none.
 - A screen reader's tooling finds the browser by the title of its window.
   Every page of the playground has one.
+- A key a screen reader check presses is the machine's own. On macOS that
+  `Tab` passes over links, as Safari does unless it is told otherwise, where
+  a key Playwright makes stops at them. A check finds what was said by the
+  control that has the focus, not by counting keys.
+- `@guidepup/guidepup` is held to 0.39.0. `@guidepup/playwright` 0.21 reads
+  Orca's commands by name alone, and 0.40 files them under their service:
+  Orca then fails on `reading 'service'`.
+- What the phone has on screen is said as text, `listing` in
+  `src/ios/listing.ts`: a line for each thing with a name, from the tree
+  assistive technology is given. It is what shows that something lies over
+  the page, where no screenshot can be looked at.
+- Safari greets a new simulator with a tip that lies over the whole page
+  and takes every press. A check closes it first.
+- The phone finds things by kind and name. A button that opens something
+  (`aria-haspopup`) is no `Button` to it but an `Other`, and a link of the
+  playground's navigation has the name of the button on its page: a name
+  alone finds the link.
+- The phone's keyboard may have a button named like one of the page's
+  (`Done`). The page's own is the one of the size the page says it has.
+- A step leaves ten notices at most. What the run saw and what a tool
+  logged are said by steps of their own, each `if: always()`.
+- A step's summary cannot be read without a login, and neither can a log
+  or an artifact. A notice can.
 - A server a check started is stopped by the id that listens on its port
   (`ss -ltnp`). `pkill -f` with a pattern that stands in its own command
   line stops the shell that runs it.

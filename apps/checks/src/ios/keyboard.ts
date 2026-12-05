@@ -10,6 +10,7 @@ import { notice } from "../report.ts";
 import { Tally } from "../tally.ts";
 import { listing } from "./listing.ts";
 import { focusOn, MODAL_OPEN, READ, reveal, sizeInModal, WATCH } from "./page.ts";
+import { alike, colorAt, down, pictureOf } from "./pixels.ts";
 import { Safari, type Frame, type What } from "./safari.ts";
 
 const server = process.env.APPIUM_SERVER ?? "http://127.0.0.1:4723";
@@ -129,6 +130,40 @@ async function inThePage(safari: Safari): Promise<void> {
   tally.check("the keyboard goes when the field is left", away.keyboard === null, away.keyboard);
 }
 
+// Where the sheet stands on the screen beside what the phone puts under the page: Safari's
+// own bar, the bar of the keyboard, the keyboard. A sheet that stood on the bottom of a page
+// that was panned is a keyboard's height further up.
+async function sheetOnScreen(safari: Safari, keyboard: Frame | null): Promise<void> {
+  const field = await one(safari, { type: "TextField", label: "First" });
+  const done = await ownButton(safari, "Done");
+  const sheet = await one(safari, { where: 'label CONTAINS "web dialog"' });
+  const under = (await one(safari, { type: "Toolbar" })) ?? keyboard;
+  say("5-on-screen", JSON.stringify({ field, done, sheet, under }));
+  const above = keyboard !== null && field !== null && bottom(field) <= keyboard.y;
+  tally.check("on the screen, the field stands above the keyboard", above, [field, keyboard]);
+  const inside = sheet !== null && done !== null && bottom(done) <= bottom(sheet);
+  tally.check("on the screen, the sheet's footer is in the sheet", inside, [done, sheet]);
+  const gap = sheet === null || under === null ? Number.NaN : under.y - bottom(sheet);
+  tally.check(
+    "on the screen, the sheet ends right above the phone's own bars",
+    gap >= 0 && gap <= 60,
+    gap,
+  );
+  if (sheet === null || under === null) return;
+  // The strip between the sheet's edge and the phone's bars: the sheet's own color, or the
+  // page showing through.
+  const screen = await one(safari, { type: "Application" });
+  const picture = pictureOf(`${out}5-sheet-with-keyboard.png`, screen?.width ?? 402);
+  const edge = bottom(sheet);
+  const colors = [edge - 8, edge + 5, edge + 12].map((y) => colorAt(picture, 10, y));
+  say(
+    "5-colors",
+    `${JSON.stringify(colors)}\n${down(picture, 10, sheet.y - 20, under.y + 4).join("\n")}`,
+  );
+  const own = colors.slice(1).every((color) => alike(color, colors.at(0) ?? []));
+  tally.check("under its edge the sheet goes on in its own color", own, colors);
+}
+
 // The same in a sheet, which the library places.
 async function inASheet(safari: Safari): Promise<void> {
   // A button that opens something is no `Button` to the phone, and a link of the navigation
@@ -138,22 +173,10 @@ async function inASheet(safari: Safari): Promise<void> {
   tally.check("the sheet opens for a finger", at(sheet.page, "surface") !== null, opened);
   const how = await press(safari, { type: "TextField", label: "First" }, focusOn("First"));
   const typing = await state(safari, "5-sheet-with-keyboard", true);
-  const field = await one(safari, { type: "TextField", label: "First" });
-  const done = await ownButton(safari, "Done");
-  say("5-on-screen", JSON.stringify({ field, done }));
-  const { keyboard } = typing;
   const focused = textAt(typing.page, "focused");
-  tally.check("the keyboard comes up for the field in the sheet", keyboard !== null, how);
+  tally.check("the keyboard comes up for the field in the sheet", typing.keyboard !== null, how);
   tally.check("the field in the sheet has the focus", focused === "INPUT First", focused);
-  // A sheet that stood on the bottom of a page that was panned is higher up than this.
-  const gap = keyboard === null || done === null ? Number.NaN : keyboard.y - bottom(done);
-  const above = keyboard !== null && field !== null && bottom(field) <= keyboard.y;
-  tally.check("on the screen, the field stands above the keyboard", above, [field, keyboard]);
-  tally.check(
-    "on the screen, the sheet ends right above the keyboard",
-    gap >= 0 && gap <= 120,
-    gap,
-  );
+  await sheetOnScreen(safari, typing.keyboard);
   const panned = [numberAt(typing.page, "visual", "top"), numberAt(typing.page, "scrollY")];
   const still = panned.at(0) === 0 && panned.at(1) === numberAt(sheet.page, "scrollY");
   tally.check("the page was not panned for it", still, panned);
