@@ -766,7 +766,14 @@ and is added to the rows of the packages below it.
   assistive technology is given. It is what shows that something lies over
   the page, where no screenshot can be looked at.
 - Safari greets a new simulator with a tip that lies over the whole page
-  and takes every press. A check closes it first.
+  and takes every press. It comes a few seconds after the page, so a check
+  looks for it before each press, and closes it.
+- What the phone calls visible is asked of the phone (`visible == 1`). A
+  field it has pushed off its screen still has a place, with a `y` below
+  nothing.
+- A color is read off the phone's screenshot (`src/ios/pixels.ts`), by the
+  points of the screen. Whether a strip is a sheet's or the page's is asked
+  there, and no measure of the page answers it.
 - The phone finds things by kind and name. A button that opens something
   (`aria-haspopup`) is no `Button` to it but an `Other`, and a link of the
   playground's navigation has the name of the button on its page: a name

@@ -13,6 +13,13 @@ export class Tally {
     console.log(line);
   }
 
+  /** Something the check saw that is worth saying and is no failure. */
+  note(what: string, detail?: unknown): void {
+    const line = `note ${what}${detail === undefined ? "" : ` (${JSON.stringify(detail)})`}`;
+    this.said.push(line);
+    console.log(line);
+  }
+
   /** Says the sum, and sets the exit code of the process. */
   end(): void {
     console.log(

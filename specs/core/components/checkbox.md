@@ -292,7 +292,7 @@ current control icon size), `--ui-checkbox-radius`.
       toggle sets `checked` to `true`, clears `indeterminate` and fires
       both change callbacks. (The announcement is heard by `apps/checks`,
       on the playground's page: VoiceOver in WebKit says "mixed", NVDA in
-      Chromium "half checked".)
+      Chromium and in Firefox "half checked".)
 - [x] Each label placement; `floating` renders as `end`; a configured
       default placement does not move the label.
 - [x] Messages align with the label text; a wrapping label keeps the box

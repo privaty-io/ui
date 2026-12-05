@@ -56,6 +56,7 @@ async function state(safari: Safari, name: string, listed = false): Promise<Stat
 }
 
 // Safari greets a new phone with a tip that lies over the whole page and takes the presses.
+// It comes a few seconds after the page, so it is looked for before every press.
 async function closeTip(safari: Safari): Promise<void> {
   const tip = { label: "dismiss popup" };
   if ((await safari.frames(tip)).length === 0) return;
@@ -88,6 +89,7 @@ async function press(safari: Safari, what: What, landed: string): Promise<string
   await pause(800);
   await inTurn(ways, async (way) => {
     if (how !== "nothing") return;
+    await closeTip(safari);
     const frame = await one(safari, what);
     if (frame === null) {
       say(`press ${what.label ?? ""}`, `${way}: the phone shows no such thing`);
@@ -130,42 +132,54 @@ async function inThePage(safari: Safari): Promise<void> {
   tally.check("the keyboard goes when the field is left", away.keyboard === null, away.keyboard);
 }
 
-// The strip between the sheet's edge and what the phone puts under the page: the sheet's own
-// color, or the page showing through. Read off the screenshot of a state.
-async function stripUnder(safari: Safari, name: string, sheet: Frame, under: Frame): Promise<void> {
+// The strip under the sheet's edge, read off the screenshot of a state: the sheet's own
+// color, or something else's. Resolves to whether it is the sheet's.
+async function stripUnder(
+  safari: Safari,
+  name: string,
+  sheet: Frame,
+  under: Frame,
+): Promise<boolean> {
   const screen = await one(safari, { type: "Application" });
   const picture = pictureOf(`${out}${name}.png`, screen?.width ?? 402);
   const edge = bottom(sheet);
   const colors = [edge - 8, edge + 5, edge + 12].map((y) => colorAt(picture, 10, y));
   const lines = down(picture, 10, sheet.y - 20, under.y + 4);
   say(`${name}, colors`, `${JSON.stringify(colors)}\n${lines.join("\n")}`);
-  const own = colors.slice(1).every((color) => alike(color, colors.at(0) ?? []));
-  tally.check(`${name}: under its edge the sheet goes on in its own color`, own, colors);
+  return colors.slice(1).every((color) => alike(color, colors.at(0) ?? []));
 }
 
 const dialog = { where: 'label CONTAINS "web dialog"' };
 
 // Where the sheet stands on the screen beside what the phone puts under the page: Safari's
 // own bar, the bar of the keyboard, the keyboard. A sheet that stood on the bottom of a page
-// that was panned is a keyboard's height further up.
+// that was panned is a keyboard's height further up, and its field off the screen.
 async function sheetOnScreen(safari: Safari, keyboard: Frame | null): Promise<void> {
-  const field = await one(safari, { type: "TextField", label: "First" });
+  // A field the phone has pushed off its screen is one it does not call visible.
+  const field = await one(safari, { type: "TextField", label: "First", where: "visible == 1" });
   const done = await ownButton(safari, "Done");
   const sheet = await one(safari, dialog);
   const under = (await one(safari, { type: "Toolbar" })) ?? keyboard;
   say("5-on-screen", JSON.stringify({ field, done, sheet, under }));
-  const above = keyboard !== null && field !== null && bottom(field) <= keyboard.y;
-  tally.check("on the screen, the field stands above the keyboard", above, [field, keyboard]);
+  const seen = keyboard !== null && field !== null && field.y >= 0 && bottom(field) <= keyboard.y;
+  tally.check("on the screen, the field can be seen, above the keyboard", seen, [field, keyboard]);
   const inside = sheet !== null && done !== null && bottom(done) <= bottom(sheet);
   tally.check("on the screen, the sheet's footer is in the sheet", inside, [done, sheet]);
   const gap = sheet === null || under === null ? Number.NaN : under.y - bottom(sheet);
-  tally.check(
-    "on the screen, the sheet ends right above the phone's own bars",
-    gap >= 0 && gap <= 60,
-    gap,
-  );
-  if (sheet !== null && under !== null)
-    await stripUnder(safari, "5-sheet-with-keyboard", sheet, under);
+  const right = gap >= 0 && gap <= 60;
+  tally.check("on the screen, the sheet ends right above the phone's own bars", right, gap);
+  if (sheet === null || under === null) return;
+  const own = await stripUnder(safari, "5-sheet-with-keyboard", sheet, under);
+  tally.check("with the keyboard up, the sheet goes on under its edge in its own color", own);
+}
+
+// Without the keyboard the sheet ends where the page ends, and what is behind Safari's own
+// bar is Safari's to paint: the sheet's open question SH3. It is said, and fails nothing.
+async function behindTheBar(safari: Safari): Promise<void> {
+  const [sheet, bar] = [await one(safari, dialog), await one(safari, { label: "Address" })];
+  if (sheet === null || bar === null) return;
+  const own = await stripUnder(safari, "4-sheet", sheet, bar);
+  tally.note(`without the keyboard, behind Safari's bar is ${own ? "" : "not "}the sheet's color`);
 }
 
 // The same in a sheet, which the library places.
@@ -175,8 +189,7 @@ async function inASheet(safari: Safari): Promise<void> {
   const opened = await press(safari, { type: "Other", label: "Sheet" }, MODAL_OPEN);
   const sheet = await state(safari, "4-sheet", true);
   tally.check("the sheet opens for a finger", at(sheet.page, "surface") !== null, opened);
-  const [surface, bar] = [await one(safari, dialog), await one(safari, { label: "Address" })];
-  if (surface !== null && bar !== null) await stripUnder(safari, "4-sheet", surface, bar);
+  await behindTheBar(safari);
   const how = await press(safari, { type: "TextField", label: "First" }, focusOn("First"));
   const typing = await state(safari, "5-sheet-with-keyboard", true);
   const focused = textAt(typing.page, "focused");
