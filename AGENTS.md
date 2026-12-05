@@ -746,6 +746,9 @@ and is added to the rows of the packages below it.
   and `spoken.yml` a real screen reader through Guidepup: VoiceOver with
   WebKit on macOS, NVDA with Chromium and with Firefox on Windows. Orca on
   Linux said the key and nothing else, and is left out.
+- A check that is being written is tried on the branch `ci-proof`, which
+  the three workflows run on beside `main` and `v1-rewrite`. Its commits
+  are tries; what they come to goes onto the working branch as one commit.
 - A check says what it found as a notice (`notice` in `src/report.ts`). A
   notice stands on the run's page, which is public, so a run can be read
   without its files. The page shows about 1800 characters of one.

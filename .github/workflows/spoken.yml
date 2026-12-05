@@ -4,7 +4,7 @@ name: Spoken
 
 on:
   push:
-    branches: [ci-proof]
+    branches: [main, v1-rewrite, ci-proof]
   workflow_dispatch:
 
 permissions:
