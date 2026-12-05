@@ -51,6 +51,11 @@ describe("DateInput", () => {
       "31",
       "2026",
     ]);
+    // A number says itself too. VoiceOver reads a percentage of the range otherwise.
+    expect([day, year].map((segment) => segment?.getAttribute("aria-valuetext"))).toEqual([
+      day?.getAttribute("aria-valuenow"),
+      "2026",
+    ]);
     expect(day?.getAttribute("aria-invalid")).toBe("true");
     const literals = parts(page.container, "date-input.literal");
     expect(literals.map((literal) => literal.getAttribute("aria-hidden"))).toEqual([

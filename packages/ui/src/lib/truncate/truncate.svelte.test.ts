@@ -141,6 +141,10 @@ describe("Truncate inside something pressable", () => {
       await expect.poll(() => page.bubble()?.textContent.trim()).toBe(long);
       const left = Math.round(page.bubble()?.getBoundingClientRect().left ?? -1);
       expect(left).toBe(Math.round(page.root().getBoundingClientRect().left));
+      // The bubble stands inside the host, whose name is its content: both screen readers
+      // read the text twice while a bubble that is not hidden shows.
+      expect(page.get("host").contains(page.bubble())).toBe(true);
+      expect(page.bubble()?.getAttribute("aria-hidden")).toBe("true");
       await userEvent.keyboard("{Tab}");
       expect(document.activeElement).toBe(page.get("after"));
     },

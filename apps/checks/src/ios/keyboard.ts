@@ -7,6 +7,7 @@ import { inTurn, pause } from "../in-turn.ts";
 import { numberAt, textAt } from "../json.ts";
 import { inAModal, modals } from "./modals.ts";
 import { focusOn, MOVED, WATCH } from "./page.ts";
+import { film } from "./film.ts";
 import { Safari } from "./safari.ts";
 import { closeTip, out, press, quietly, say, section, state, tally, writeDown } from "./steps.ts";
 
@@ -50,7 +51,9 @@ async function inThePage(safari: Safari): Promise<void> {
   section("the page", 0);
 }
 
-const safari = await Safari.open(server, process.env.IOS_UDID ?? "", url);
+const udid = process.env.IOS_UDID ?? "";
+const safari = await Safari.open(server, udid, url);
+const cut = film(udid, `${out}run.mov`);
 await pause(3000);
 try {
   await closeTip(safari);
@@ -63,6 +66,7 @@ try {
   await safari.screenshot(`${out}where-it-stopped.png`).catch(quietly);
 } finally {
   writeDown();
+  await cut();
   await safari.close().catch(quietly);
 }
 tally.end();

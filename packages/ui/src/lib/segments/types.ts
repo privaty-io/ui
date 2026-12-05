@@ -41,7 +41,7 @@ export interface SegmentAdapter {
   empty: () => string;
   /** What a segment shows that is no number: the day period. */
   shown?: (kind: SegmentKind, value: number) => string | undefined;
-  /** What a segment says beyond its number: the month's name. */
+  /** What a segment says in place of its number: the month's name. */
   spoken?: (kind: SegmentKind, parts: SegmentParts) => string | undefined;
   /** The number a typed letter means: the day period. */
   letter?: (kind: SegmentKind, char: string) => number | undefined;

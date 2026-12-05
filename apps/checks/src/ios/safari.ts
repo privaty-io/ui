@@ -47,9 +47,9 @@ const capabilities = (udid: string, url: string): Record<string, unknown> => ({
   "appium:udid": udid,
   "appium:safariInitialUrl": url,
   "appium:newCommandTimeout": 300,
-  // Appium boots the phone again, with its window, and gives that two minutes by itself. A
-  // machine under load has taken longer.
-  "appium:simulatorStartupTimeout": 600_000,
+  // For a phone Appium boots again by itself. The check's own is booted with its window, and
+  // is left as it is.
+  "appium:simulatorStartupTimeout": 300_000,
   "appium:wdaLaunchTimeout": 900_000,
   "appium:wdaConnectionTimeout": 900_000,
   "appium:webviewConnectTimeout": 60_000,

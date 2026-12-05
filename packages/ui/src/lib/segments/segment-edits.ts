@@ -35,6 +35,9 @@ export function described(
 ): Omit<Extract<SegmentItem, { kind: SegmentKind }>, "tabindex"> {
   const value = parts[kind];
   const empty = typeof value !== "number" && typing?.kind !== kind;
+  // A segment always says its value in words of its own. VoiceOver makes a percentage of a
+  // spinbutton that has a number and a range and nothing else: an hour of 7 is "54.5%".
+  const plain = typeof value === "number" ? String(value) : typing?.digits;
   return {
     kind,
     text: shown(adapter, kind, value, typing),
@@ -42,7 +45,7 @@ export function described(
     label: adapter.label(kind),
     ...adapter.range(kind, parts),
     now: typeof value === "number" ? value : undefined,
-    spoken: empty ? adapter.empty() : adapter.spoken?.(kind, parts),
+    spoken: empty ? adapter.empty() : (adapter.spoken?.(kind, parts) ?? plain),
     numeric: adapter.typed(kind).digits > 0,
   };
 }

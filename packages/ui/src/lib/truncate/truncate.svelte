@@ -88,6 +88,14 @@
   style:-webkit-line-clamp={lines > 1 && !expanded ? lines : undefined}
   {@attach taps}>{@render children()}</span
 >
+<!-- The bubble repeats text that is in the page whole, and it is written inside whatever the
+     text is the label of: unhidden, a button would be named by its text twice. -->
 {#if tooltip && clipped && !expanded && element}
-  <TooltipHint target={host ?? element} anchor={element} content={full} {placement} />
+  <TooltipHint
+    target={host ?? element}
+    anchor={element}
+    content={full}
+    {placement}
+    aria-hidden="true"
+  />
 {/if}

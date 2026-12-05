@@ -32,6 +32,8 @@ describe("TimeInput, on twelve hours", () => {
       "3 PM",
       "12",
     ]);
+    // A number says itself too. VoiceOver reads a percentage of the range otherwise.
+    expect(page.segment("minute").getAttribute("aria-valuetext")).toBe("45");
     expect(hour.getAttribute("aria-labelledby")).toContain(`${hour.id} `);
   });
 

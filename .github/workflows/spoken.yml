@@ -72,5 +72,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: spoken-${{ matrix.reader }}
+          name: spoken-${{ matrix.reader }}-${{ matrix.browser }}
           path: apps/checks/test-results

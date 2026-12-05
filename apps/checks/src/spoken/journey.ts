@@ -33,7 +33,7 @@ export interface Said {
   focused: string;
   /** The last thing the screen reader said. */
   phrase: string;
-  /** Everything it said since the step before. */
+  /** Everything it said after the key, until it fell silent. */
   since: string[];
 }
 
@@ -48,13 +48,16 @@ const FOCUSED = `(() => {
   return [element.tagName.toLowerCase(), kind, label.trim().replace(/\\s+/g, " ").slice(0, 40)].join(" ") + at;
 })()`;
 
-// A screen reader may say the key first and what took the focus a moment later. Waits, for
-// two seconds at most, until more than a word was said.
-async function settled(last: () => Promise<string>, tries = 8): Promise<string> {
-  const phrase = await last();
-  if (tries === 0 || phrase.trim().includes(" ")) return phrase;
-  await pause(250);
-  return settled(last, tries - 1);
+// What is said is written down while it is being said, and a key that comes too early cuts
+// it off. Waits until something was said and nothing was added for a moment, or for the two
+// seconds a key that says nothing is given.
+async function quiet(reader: Reader, waited = 0, before = ""): Promise<string[]> {
+  const log = await reader.spokenPhraseLog();
+  const text = log.join("|");
+  const done = text !== "" && text === before;
+  if (done || waited >= (text === "" ? 2000 : 6000)) return log;
+  await pause(400);
+  return quiet(reader, waited + 400, text);
 }
 
 async function step(reader: Reader, key: string): Promise<void> {
@@ -71,16 +74,13 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
   await reader.navigateToWebContent();
   await start.focus();
   await pause(600);
-  await reader.clearSpokenPhraseLog();
   const said: Said[] = [];
-  let heard = 0;
   await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key) => {
+    await reader.clearSpokenPhraseLog();
     await step(reader, key);
-    const phrase = await settled(() => reader.lastSpokenPhrase());
-    const log = await reader.spokenPhraseLog();
+    const since = await quiet(reader);
     const focused = await page.evaluate<string>(FOCUSED);
-    said.push({ after: key, focused, phrase, since: log.slice(heard) });
-    heard = log.length;
+    said.push({ after: key, focused, phrase: since.at(-1) ?? "", since });
   });
   return said;
 }
@@ -88,7 +88,7 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
 /** A journey as lines of text: the key, what has the focus, and what was said. */
 export function transcript(journey: Journey, said: readonly Said[]): string {
   const lines = said.map(
-    (entry) => `  ${entry.after} [${entry.focused}]: ${entry.since.join(" | ") || entry.phrase}`,
+    (entry) => `  ${entry.after} [${entry.focused}]: ${entry.since.join(" | ")}`,
   );
   return `${journey.name} (${journey.path})\n${lines.join("\n")}`;
 }

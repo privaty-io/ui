@@ -769,8 +769,10 @@ and is added to the rows of the packages below it.
   assistive technology is given. It is what shows that something lies over
   the page, where no screenshot can be looked at.
 - Appium shuts a simulator that was booted without its window down and
-  boots it again with one, and waits two minutes for that by itself. A
-  runner under load takes longer (`appium:simulatorStartupTimeout`).
+  boots it again with one. On a runner under load that second boot has
+  failed to end, twice. `src/ios/simulator.ts` opens the window itself, and
+  nothing is attached to the phone before Safari is open: the film of the
+  screen (`src/ios/film.ts`) starts after that.
 - Safari greets a new simulator with a tip that lies over the whole page
   and takes every press. It comes a few seconds after the page, so a check
   looks for it before each press, and closes it.
