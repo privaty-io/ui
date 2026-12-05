@@ -81,10 +81,14 @@ function sessionOf(call, capabilities) {
       await enter("WEBVIEW");
       return call("POST", "/execute/sync", { script, args });
     },
-    /** The frames of the native elements a locator finds, in points of the screen. */
-    async frames(using, value) {
+    /** The frames of what the phone has on screen of a kind and a name, in points. */
+    async frames(type, label) {
       await enter("NATIVE_APP");
-      const found = await call("POST", "/elements", { using, value });
+      const named = label === undefined ? "" : ` AND label == ${JSON.stringify(label)}`;
+      const found = await call("POST", "/elements", {
+        using: "-ios predicate string",
+        value: `type == "XCUIElementType${type}"${named}`,
+      });
       return Promise.all(found.map((entry) => call("GET", `/element/${entry[ELEMENT]}/rect`)));
     },
     /** A finger down and up at a point of the screen. */

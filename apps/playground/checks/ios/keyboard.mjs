@@ -1,20 +1,19 @@
 // The on-screen keyboard of iOS, which no test browser has: Safari in the iOS Simulator at
-// the playground's `/keyboard`, with real touches. It reads what the browser reports and
-// where things stand while the keyboard is up, and keeps a picture of each state.
+// the playground's `/keyboard`. Everything is found and pressed as the phone sees it, with a
+// real touch. Each state is read twice: what the page reports, and where the phone says
+// things stand on its screen, which no quirk of the page's own coordinates reaches.
 // usage: IOS_UDID=… node keyboard.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openSafari, pause } from "./appium.mjs";
+import { notice } from "./report.mjs";
 
 const server = process.env.APPIUM_SERVER ?? "http://127.0.0.1:4723";
-const base = process.env.PLAYGROUND ?? "http://localhost:4173";
+const base = process.env.PLAYGROUND ?? "http://127.0.0.1:4173";
 const out = new URL("../../test-results/ios/", import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
-const report = {
-  device: `${process.env.IOS_NAME} iOS ${process.env.IOS_VERSION}`,
-  states: {},
-  checks: [],
-};
+const device = `${process.env.IOS_NAME} iOS ${process.env.IOS_VERSION}`;
+const report = { device, states: {}, checks: [] };
 function check(what, ok, detail) {
   report.checks.push({ what, ok, detail });
   console.log(`${ok ? "ok  " : "FAIL"} ${what} (${JSON.stringify(detail)})`);
@@ -28,7 +27,7 @@ const READ = `
   const frame = (element) => {
     if (!element) return null;
     const box = element.getBoundingClientRect();
-    return { top: round(box.top), bottom: round(box.bottom), left: round(box.left), height: round(box.height) };
+    return { top: round(box.top), bottom: round(box.bottom), height: round(box.height) };
   };
   const focused = document.activeElement;
   return {
@@ -41,107 +40,104 @@ const READ = `
     surface: frame(document.querySelector('[role="dialog"]')),
   };`;
 
-// The middle of an element in the page, brought into view first. `find` is an expression.
-const middle = (find) => `
-  const element = ${find};
-  if (!element) return null;
-  element.scrollIntoView({ block: "center" });
-  const box = element.getBoundingClientRect();
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };`;
-
-const field = (label) =>
-  `[...document.querySelectorAll("label")].filter((entry) => entry.textContent.trim().startsWith(${JSON.stringify(label)})).map((entry) => document.getElementById(entry.htmlFor)).findLast((entry) => entry && entry.getClientRects().length > 0)`;
-const button = (name) =>
-  `[...document.querySelectorAll("button")].find((entry) => entry.textContent.trim() === ${JSON.stringify(name)})`;
+// Brings the control a label names into the middle of the page.
+const reveal = (label) => `
+  const named = [...document.querySelectorAll("label")].find((entry) => entry.textContent.trim() === ${JSON.stringify(label)});
+  document.getElementById(named?.htmlFor ?? "")?.scrollIntoView({ block: "center" });`;
 
 const safari = await openSafari(server, process.env.IOS_UDID, `${base}/keyboard`);
 await pause(3000);
 
-// Where the page stands on the screen: a button is found both ways, by the phone and by the
-// page, and the difference is the same for everything else.
-async function origin() {
-  const inPage = await safari.page(middle(button("Sheet")));
-  const [onScreen] = await safari.frames(
-    "-ios predicate string",
-    'label == "Sheet" AND type == "XCUIElementTypeButton"',
-  );
-  if (!inPage || !onScreen)
-    throw new Error(`The Sheet button was not found: ${JSON.stringify([inPage, onScreen])}`);
-  return {
-    x: onScreen.x + onScreen.width / 2 - inPage.x,
-    y: onScreen.y + onScreen.height / 2 - inPage.y,
-  };
-}
+const bottom = (frame) => frame.y + frame.height;
+const one = async (type, label) => (await safari.frames(type, label)).at(-1) ?? null;
 
 async function state(name) {
-  const [keyboard] = await safari.frames("class name", "XCUIElementTypeKeyboard");
-  const read = { ...(await safari.page(READ)), keyboard: keyboard ?? null };
+  const read = { page: await safari.page(READ), keyboard: await one("Keyboard") };
   report.states[name] = read;
-  console.log(name, JSON.stringify(read));
   await safari.screenshot(`${out}${name}.png`);
+  notice(name, JSON.stringify(read));
   return read;
 }
 
-async function press(find, at) {
-  const point = await safari.page(middle(find));
-  if (!point) throw new Error(`Nothing to press: ${find}`);
-  await safari.tap(at.x + point.x, at.y + point.y);
+async function press(type, label) {
+  const frame = await one(type, label);
+  if (frame === null) throw new Error(`The phone shows no ${type} named "${label}".`);
+  await safari.tap(frame.x + frame.width / 2, frame.y + frame.height / 2);
+  return frame;
 }
 
 try {
-  const at = await origin();
-  console.log("origin", JSON.stringify(at));
   const before = await state("1-loaded");
+  await safari.source(`${out}1-loaded.xml`);
 
   // A field in the page itself: the browser is left to it.
-  await press(field("A field in the page"), at);
+  await safari.page(reveal("A field in the page"));
+  await pause(800);
+  await press("TextField", "A field in the page");
   await pause(2500);
   const plain = await state("2-field-in-the-page");
   check("the keyboard comes up for a finger on a field", plain.keyboard !== null, plain.keyboard);
-  check("the visual viewport is lower by it", plain.visual.height < before.visual.height - 100, [
-    before.visual.height,
-    plain.visual.height,
-  ]);
+  check(
+    "the visual viewport is lower by it",
+    plain.page.visual.height < before.page.visual.height - 100,
+    [before.page.visual.height, plain.page.visual.height],
+  );
   check(
     "the field that was pressed has the focus",
-    plain.focused === "INPUT A field in the page",
-    plain.focused,
+    plain.page.focused === "INPUT A field in the page",
+    plain.page.focused,
   );
   await safari.page("document.activeElement.blur(); window.scrollTo(0, 0);");
   await pause(1500);
-  await state("3-keyboard-away");
+  const away = await state("3-keyboard-away");
+  check("the keyboard goes when the field is left", away.keyboard === null, away.keyboard);
 
   // The same in a sheet, which the library places.
-  await press(button("Sheet"), await origin());
+  await press("Button", "Sheet");
   await pause(1500);
   const sheet = await state("4-sheet");
-  check("the sheet opens for a finger", sheet.surface !== null, sheet.surface);
-  await press(`document.querySelector('[role="dialog"] input')`, await origin().catch(() => at));
+  check("the sheet opens for a finger", sheet.page.surface !== null, sheet.page.surface);
+  await press("TextField", "First");
   await pause(2500);
   const typing = await state("5-sheet-with-keyboard");
-  check(
-    "the keyboard comes up for the field in the sheet",
-    typing.keyboard !== null,
-    typing.keyboard,
-  );
-  check(
-    "the sheet ends above the keyboard",
-    typing.surface !== null && typing.surface.bottom <= typing.visual.height + 1,
-    [typing.surface, typing.visual],
-  );
-  check(
-    "the field in the sheet is in view",
-    typing.field !== null && typing.field.top >= 0 && typing.field.bottom <= typing.visual.height,
-    [typing.field, typing.visual],
-  );
   await safari.source(`${out}5-sheet-with-keyboard.xml`);
+  const onScreen = { field: await one("TextField", "First"), done: await one("Button", "Done") };
+  notice("5-on-screen", JSON.stringify(onScreen));
+  report.states["5-sheet-with-keyboard"].onScreen = onScreen;
+  const { keyboard } = typing;
+  check("the keyboard comes up for the field in the sheet", keyboard !== null, keyboard);
+  check(
+    "the field in the sheet has the focus",
+    typing.page.focused === "INPUT First",
+    typing.page.focused,
+  );
+  check(
+    "on the screen, the field stands above the keyboard",
+    keyboard !== null && onScreen.field !== null && bottom(onScreen.field) <= keyboard.y,
+    [onScreen.field, keyboard],
+  );
+  check(
+    "on the screen, the sheet's footer stands above the keyboard",
+    keyboard !== null && onScreen.done !== null && bottom(onScreen.done) <= keyboard.y,
+    [onScreen.done, keyboard],
+  );
+  check(
+    "the page was not panned for it",
+    typing.page.visual.top === 0 && typing.page.scrollY === sheet.page.scrollY,
+    [typing.page.visual, typing.page.scrollY],
+  );
+} catch (error) {
+  check("the run came to its end", false, String(error?.message ?? error).slice(0, 600));
+  await safari.screenshot(`${out}where-it-stopped.png`).catch(() => {});
 } finally {
   writeFileSync(`${out}keyboard.json`, JSON.stringify(report, null, 2));
   await safari.close().catch(() => {});
 }
 
 const failed = report.checks.filter((entry) => !entry.ok);
-console.log(
-  `${report.checks.length - failed.length} ok, ${failed.length} failed, on ${report.device}`,
+notice(
+  "checks",
+  `${device}: ${report.checks.map((entry) => `${entry.ok ? "ok" : "FAIL"} ${entry.what}${entry.ok ? "" : ` ${JSON.stringify(entry.detail)}`}`).join("; ")}`,
 );
+console.log(`${report.checks.length - failed.length} ok, ${failed.length} failed, on ${device}`);
 process.exitCode = failed.length > 0 ? 1 : 0;
