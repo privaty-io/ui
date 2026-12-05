@@ -1,9 +1,0 @@
-{
-  "private": true,
-  "type": "module",
-  "devDependencies": {
-    "@guidepup/guidepup": "0.40.0",
-    "@guidepup/playwright": "0.21.0",
-    "@playwright/test": "1.65.1"
-  }
-}

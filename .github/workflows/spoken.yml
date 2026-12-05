@@ -38,8 +38,6 @@ jobs:
             # Orca wants a display and a session bus.
             display: xvfb-run dbus-run-session --
     env:
-      # The screen reader tools install with npm. Nothing younger than the workspace allows.
-      NPM_CONFIG_MIN_RELEASE_AGE: 7
       SPOKEN_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v7
@@ -53,31 +51,27 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter playground build
       - name: Set the machine up for its screen reader
-        run: npx -y @guidepup/setup@0.29.3 setup --ci 2>&1 | tee -a steps.log
-      - name: Install the screen reader and the browser
-        working-directory: apps/playground/checks/spoken
+        working-directory: apps/checks
         run: |
           {
-            npm install
-            npx -y @guidepup/setup@0.29.3 install
-            npx playwright install --with-deps ${{ matrix.browser }}
-          } 2>&1 | tee -a ../../../../steps.log
+            pnpm exec guidepup setup --ci
+            pnpm exec guidepup install
+            pnpm exec playwright install --with-deps ${{ matrix.browser }}
+          } 2>&1 | tee -a ../../steps.log
       - name: What the screen reader says
-        working-directory: apps/playground/checks/spoken
+        working-directory: apps/checks
         run: |
-          (cd ../.. && nohup pnpm preview --host 127.0.0.1 --port 4173 > preview.log 2>&1 &)
+          (cd ../playground && nohup pnpm preview --host 127.0.0.1 --port 4173 > preview.log 2>&1 &)
           for attempt in $(seq 1 60); do
             curl -sf -o /dev/null http://127.0.0.1:4173/checkbox && break
             sleep 1
           done
-          ${{ matrix.display }} npx playwright test 2>&1 | tee -a ../../../../steps.log
+          ${{ matrix.display }} pnpm spoken 2>&1 | tee -a ../../steps.log
       - name: Say what was said
         if: always()
-        run: node apps/playground/checks/ios/report.mjs steps.log apps/playground/checks/spoken/test-results/spoken.txt
+        run: node apps/checks/src/report.ts steps.log apps/checks/test-results/spoken.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: spoken-${{ matrix.reader }}
-          path: |
-            apps/playground/checks/spoken/test-results
-            recordings
+          path: apps/checks/test-results

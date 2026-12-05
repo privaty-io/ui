@@ -48,7 +48,7 @@ jobs:
             curl -sf -o /dev/null http://127.0.0.1:4174/ && break
             sleep 1
           done
-          node apps/playground/checks/csp.mjs 2>&1 | tee csp.log
+          node apps/checks/src/csp.ts 2>&1 | tee csp.log
       - name: Say how it went
         if: always()
-        run: node apps/playground/checks/ios/report.mjs steps.log csp.log
+        run: node apps/checks/src/report.ts steps.log csp.log

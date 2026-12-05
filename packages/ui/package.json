@@ -53,7 +53,7 @@
   },
   "devDependencies": {
     "@sveltejs/package": "catalog:",
-    "@types/node": "^24.19.1",
+    "@types/node": "catalog:",
     "publint": "catalog:",
     "svelte": "catalog:",
     "svelte-check": "catalog:",

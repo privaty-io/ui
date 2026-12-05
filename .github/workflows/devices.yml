@@ -46,32 +46,30 @@ jobs:
         run: |
           xcodebuild -version
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          node apps/playground/checks/ios/simulator.mjs
+          node apps/checks/src/ios/simulator.ts
       - name: Start Appium
+        # Appium and its driver are dependencies of the checks. npm, which Appium installs a
+        # driver with by itself, refuses to run inside this workspace.
+        working-directory: apps/checks
         run: |
-          {
-            npm install --global appium@4.0.2
-            appium --version
-            appium driver install --source=npm appium-xcuitest-driver@13.8.1
-            appium driver list --installed
-          } 2>&1 | tee appium-install.log
-          nohup appium --log-level info > appium.log 2>&1 &
+          pnpm exec appium driver list --installed 2>&1 | tee ../../appium-install.log
+          nohup pnpm exec appium --log-level info > ../../appium.log 2>&1 &
           for attempt in $(seq 1 60); do
             curl -sf -o /dev/null http://127.0.0.1:4723/status && break
             sleep 1
           done
           curl -sf http://127.0.0.1:4723/status
       - name: The on-screen keyboard
-        run: node apps/playground/checks/ios/keyboard.mjs
+        run: node apps/checks/src/ios/keyboard.ts
       - name: Keep the logs
         if: always()
         run: |
-          mkdir -p apps/playground/test-results/ios
-          cp appium-install.log appium.log preview.log apps/playground/test-results/ios/ 2>/dev/null || true
-          xcrun simctl io "$IOS_UDID" screenshot apps/playground/test-results/ios/at-the-end.png || true
-          node apps/playground/checks/ios/report.mjs appium-install.log appium.log
+          mkdir -p apps/checks/test-results/ios
+          cp appium-install.log appium.log preview.log apps/checks/test-results/ios/ 2>/dev/null || true
+          xcrun simctl io "$IOS_UDID" screenshot apps/checks/test-results/ios/at-the-end.png || true
+          node apps/checks/src/report.ts appium-install.log appium.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios
-          path: apps/playground/test-results/ios
+          path: apps/checks/test-results/ios
