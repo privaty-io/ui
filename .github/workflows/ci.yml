@@ -1,0 +1,38 @@
+# The gates of AGENTS.md, on every push.
+name: CI
+
+on:
+  push:
+    branches: [main, v1-rewrite, ci-proof]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Format, types, tests, build and lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm fmt:check
+      - run: pnpm check
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm test
+      - run: pnpm build
+      # A run with warnings exits with 0 by itself, and the gate is no warnings.
+      - run: pnpm exec oxlint --deny-warnings *.config.ts
+      - run: pnpm exec turbo run lint -- --deny-warnings

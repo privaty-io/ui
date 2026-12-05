@@ -121,6 +121,14 @@ try {
     keyboard !== null && onScreen.done !== null && bottom(onScreen.done) <= keyboard.y,
     [onScreen.done, keyboard],
   );
+  // A sheet that stood on the bottom of a page that was panned is higher up than this.
+  const gap =
+    keyboard === null || onScreen.done === null ? null : keyboard.y - bottom(onScreen.done);
+  check(
+    "on the screen, the sheet ends right above the keyboard",
+    gap !== null && gap >= 0 && gap <= 80,
+    gap,
+  );
   check(
     "the page was not panned for it",
     typing.page.visual.top === 0 && typing.page.scrollY === sheet.page.scrollY,
