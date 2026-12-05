@@ -109,7 +109,10 @@ None.
 
 - The full text is always in the DOM. Clipping is visual only, so a
   screen reader reads all of it and the tooltip adds nothing for it: the
-  tooltip's `relation` is `"none"`.
+  tooltip's `relation` is `"none"`, and its bubble is `aria-hidden`.
+- The text listens for a click only where a tap opens it, on a coarse
+  pointer and outside anything pressable. Text that listens for one is
+  "clickable" to NVDA.
 - A focusable clipped text has no role; it is text that can receive focus
   so that sighted keyboard users can read the rest.
 - The native `title` attribute is never used.
@@ -200,6 +203,17 @@ tooltip is styled by `recipes.tooltip`.
   that had a width. (D30, a correction to the button recipe.)
 - **Opened by a tap, it stays marked as clipped.** It still does not fit;
   `data-expanded` says it is shown whole for now.
+- **The bubble is hidden from assistive technology.** Corrected on
+  2026-12-05. The bubble is written after the text, which inside a link or a
+  button is inside that element, and an element named by its content was
+  named by the text twice while the bubble showed: VoiceOver and NVDA both
+  read "Nordic Paper … Copenhagen Nordic Paper … Copenhagen button" on
+  focus. A relation of `"none"` wires nothing and hides nothing.
+- **No click is listened for where a click does nothing.** The tap that
+  opens the text is listened for while the pointer is coarse
+  (`whileCoarse` of the presentation engine), and the tooltip of a text
+  that stands alone listens for none: NVDA said "clickable" before every
+  truncated label. (Found by the screen reader check, 2026-12-05.)
 
 ## Acceptance checklist
 

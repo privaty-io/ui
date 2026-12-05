@@ -45,13 +45,14 @@ describe("the types of a select", () => {
     expect(true).toBe(true);
   });
 
-  it("is a field: it takes the field's props and a button's attributes", () => {
+  it("is a field: it takes the field's props and an element's attributes", () => {
     type Props = SelectProps<string>;
     expectTypeOf<Props>().toHaveProperty("label");
     expectTypeOf<Props>().toHaveProperty("labelPlacement");
     expectTypeOf<Props>().toHaveProperty("aria-describedby");
     expectTypeOf<Props>().not.toHaveProperty("type");
-    expectTypeOf<Props["ref"]>().toEqualTypeOf<HTMLButtonElement | null | undefined>();
+    expectTypeOf<Props["ref"]>().toEqualTypeOf<HTMLElement | null | undefined>();
+    expectTypeOf<Props>().toHaveProperty("form");
     expect(true).toBe(true);
   });
 });

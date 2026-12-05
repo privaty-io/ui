@@ -86,9 +86,11 @@ export const selectRecipe = defineRecipe("select", {
   parts: {
     control: chooserBox,
     trigger: [
-      "flex min-w-0 flex-1 cursor-[inherit] items-center gap-ui-control self-stretch bg-transparent text-start outline-none",
+      "flex min-w-0 flex-1 cursor-[inherit] items-center gap-ui-control self-stretch bg-transparent text-start outline-none select-none",
       // Its hit area is the whole box: a press anywhere on the box opens the list.
       "after:absolute after:inset-0",
+      // Without a search field it is no button, and nothing dims it by itself.
+      "forced-colors:aria-disabled:text-[GrayText]",
     ],
     leading: "",
     value: "flex min-w-0 flex-1 items-center gap-ui-control data-placeholder:text-ui-subtle",
@@ -118,8 +120,9 @@ export const multiSelectRecipe = defineRecipe("multiSelect", {
     // It fills the box, and what the box shows stands over it: the tags are beside it, since
     // each holds a button. While nothing is chosen it holds the placeholder, in the line.
     trigger: [
-      "flex min-w-0 flex-1 cursor-[inherit] items-center self-stretch bg-transparent text-start outline-none",
+      "flex min-w-0 flex-1 cursor-[inherit] items-center self-stretch bg-transparent text-start outline-none select-none",
       "after:absolute after:inset-0 data-filled:absolute data-filled:inset-0",
+      "forced-colors:aria-disabled:text-[GrayText]",
     ],
     leading: "",
     placeholder: "flex min-w-0 flex-1 items-center text-ui-subtle",

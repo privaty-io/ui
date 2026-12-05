@@ -222,6 +222,9 @@ catalogs:
       specifier: ^8.3.8
       version: 8.3.8
 
+patchedDependencies:
+  '@guidepup/guidepup@0.39.0': 80d1ec5dc6548e7b7d016dffc2e8e43656c14f84c2f6d4064161ef0db4a7676d
+
 importers:
 
   .:
@@ -273,10 +276,10 @@ importers:
     devDependencies:
       '@guidepup/guidepup':
         specifier: 0.39.0
-        version: 0.39.0(supports-color@7.2.0)
+        version: 0.39.0(patch_hash=80d1ec5dc6548e7b7d016dffc2e8e43656c14f84c2f6d4064161ef0db4a7676d)(supports-color@7.2.0)
       '@guidepup/playwright':
         specifier: ^0.21.0
-        version: 0.21.0(@guidepup/guidepup@0.39.0(supports-color@7.2.0))(@playwright/test@1.65.1)
+        version: 0.21.0(@guidepup/guidepup@0.39.0(patch_hash=80d1ec5dc6548e7b7d016dffc2e8e43656c14f84c2f6d4064161ef0db4a7676d)(supports-color@7.2.0))(@playwright/test@1.65.1)
       '@guidepup/setup':
         specifier: ^0.29.3
         version: 0.29.3(supports-color@7.2.0)
@@ -3010,7 +3013,7 @@ snapshots:
 
   '@fontsource-variable/inter@5.3.0': {}
 
-  '@guidepup/guidepup@0.39.0(supports-color@7.2.0)':
+  '@guidepup/guidepup@0.39.0(patch_hash=80d1ec5dc6548e7b7d016dffc2e8e43656c14f84c2f6d4064161ef0db4a7676d)(supports-color@7.2.0)':
     dependencies:
       dbus-native: 0.15.2
       debug: 4.4.3(supports-color@7.2.0)
@@ -3018,9 +3021,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.39.0(supports-color@7.2.0))(@playwright/test@1.65.1)':
+  '@guidepup/playwright@0.21.0(@guidepup/guidepup@0.39.0(patch_hash=80d1ec5dc6548e7b7d016dffc2e8e43656c14f84c2f6d4064161ef0db4a7676d)(supports-color@7.2.0))(@playwright/test@1.65.1)':
     dependencies:
-      '@guidepup/guidepup': 0.39.0(supports-color@7.2.0)
+      '@guidepup/guidepup': 0.39.0(patch_hash=80d1ec5dc6548e7b7d016dffc2e8e43656c14f84c2f6d4064161ef0db4a7676d)(supports-color@7.2.0)
       '@playwright/test': 1.65.1
 
   '@guidepup/record@0.3.0(supports-color@7.2.0)':

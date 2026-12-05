@@ -421,6 +421,13 @@ control height), `--ui-calendar-gap`.
   rows of cells that can carry `aria-selected`; a button role cannot, and
   a button nested in every cell doubles what a screen reader steps
   through. v0 used buttons.
+- **The number in a cell is hidden from assistive technology.** The cell's
+  name says the day whole, and VoiceOver reads what a cell holds after its
+  name: "Sunday, March 8, 2026 8". The same holds for the short month in
+  a cell of the year view. What a `day` snippet renders is the project's
+  and is left as it is written; NVDA reads the name alone, VoiceOver the
+  name and then the snippet's content. (Found by the screen reader check,
+  2026-12-05.)
 - **Navigation buttons at a bound are `aria-disabled`, not disabled**, so
   holding "next" until the last month never drops focus out of the
   calendar.

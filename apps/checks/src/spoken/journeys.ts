@@ -23,6 +23,9 @@ export const journeys: readonly Journey[] = [
     path: "/select",
     start: part("select.trigger"),
     keys: ["Enter", "ArrowDown", "ArrowDown", "Enter", "Tab", "Tab", "Tab"],
+    // VoiceOver read the value of a button with the combobox role cut short, after a comma:
+    // ", Sele Fruit".
+    heard: [{ at: -1, says: /Fruit/u, never: /^\s*,|\bSele\b/u }],
   },
   {
     name: "select-searchable",
@@ -41,6 +44,7 @@ export const journeys: readonly Journey[] = [
     path: "/multi-select",
     start: part("multi-select.trigger"),
     keys: ["Enter", "ArrowDown", "Space", "ArrowDown", "Space", "Escape"],
+    heard: [{ at: -1, says: /Fruit/u, never: /^\s*,|\bBanan\b/u }],
   },
   {
     name: "tags-input",
@@ -96,6 +100,8 @@ export const journeys: readonly Journey[] = [
     path: "/calendar",
     start: `${part("calendar.cell")}[tabindex="0"]`,
     keys: ["ArrowRight", "ArrowDown", "ArrowLeft", "Enter"],
+    // VoiceOver reads what a cell holds after its label: the number once more, or "blank".
+    heard: [{ at: 0, says: /March 8/u, never: /blank|2026,? 8\b/iu }],
   },
   {
     name: "time-picker",
@@ -153,17 +159,56 @@ export const journeys: readonly Journey[] = [
     // Focus that waited on the body for the dialog to leave was "blank" to NVDA.
     heard: [{ at: 3, says: /Invite/u, never: /blank/iu }],
   },
-  // A try: what a reader makes of a few ways to write the same thing. Not kept.
   {
-    name: "probe-combobox",
-    path: "/probe",
-    start: 'main [data-probe="c1"]',
-    keys: ["Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab"],
+    name: "confirm-dialog",
+    path: "/confirm-dialog",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Escape"],
   },
   {
-    name: "probe-radio",
+    name: "sheet",
+    path: "/sheet",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+  },
+  {
+    name: "popover",
+    path: "/popover",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+  },
+  {
+    name: "drawer",
+    path: "/drawer",
+    start: 'main button[aria-haspopup="dialog"]',
+    keys: ["Enter", "Tab", "Tab", "Escape"],
+  },
+  { name: "tooltip", path: "/tooltip", start: part("button"), keys: ["Tab", "Tab"] },
+  { name: "icon-button", path: "/icon-button", start: part("icon-button"), keys: ["Tab", "Tab"] },
+  {
+    name: "collapsible",
+    path: "/collapsible",
+    start: part("collapsible.trigger"),
+    keys: ["Enter", "Tab", "Shift+Tab", "Enter"],
+  },
+  // A try: what a reader makes of a few ways to write the same thing. Not kept.
+  { name: "probe-combobox", path: "/probe", start: 'main [data-probe="k1"]', keys: ["Tab", "Tab"] },
+  {
+    name: "probe-dialog",
     path: "/probe",
-    start: 'main [data-probe="r1"]',
-    keys: ["ArrowDown", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab"],
+    start: 'main [data-probe="d-same"]',
+    keys: [
+      "Enter",
+      "Escape",
+      "Tab",
+      "Enter",
+      "Escape",
+      "Tab",
+      "Enter",
+      "Escape",
+      "Tab",
+      "Enter",
+      "Escape",
+    ],
   },
 ];

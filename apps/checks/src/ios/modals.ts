@@ -4,6 +4,7 @@
 import { pause } from "../in-turn.ts";
 import { at, numberAt, textAt } from "../json.ts";
 import {
+  BACKDROP,
   focusOn,
   MODAL_OPEN,
   MOVED,
@@ -15,7 +16,18 @@ import {
   WATCH,
 } from "./page.ts";
 import type { Frame, Safari } from "./safari.ts";
-import { bottom, closeTip, one, ownButton, press, say, section, state, tally } from "./steps.ts";
+import {
+  bottom,
+  closeTip,
+  laidOut,
+  one,
+  ownButton,
+  press,
+  say,
+  section,
+  state,
+  tally,
+} from "./steps.ts";
 import type { State } from "./steps.ts";
 import { stripUnder } from "./strip.ts";
 
@@ -44,6 +56,7 @@ const slug = (modal: Modal): string => modal.name.toLowerCase().replaceAll(" ", 
 async function fresh(safari: Safari, url: string, more: boolean): Promise<void> {
   await safari.go(url);
   await pause(3000);
+  await laidOut(safari);
   await closeTip(safari);
   await safari.page(WATCH);
   if (more) await safari.page(toggle("More fields"));
@@ -190,12 +203,42 @@ async function behindTheBar(safari: Safari, modal: Modal, name: string): Promise
   tally.note(`${modal.name}: behind Safari's bar is ${own ? "" : "not "}its own color`);
 }
 
+// A dialog that is taller than the room it has scrolls as a whole, in its backdrop. A finger
+// moved up on it has to bring more of it into sight. One that fits has nothing to scroll,
+// and the numbers are only written down.
+async function scrolledWhole(safari: Safari, modal: Modal): Promise<void> {
+  const [frame, bar] = [await one(safari, surface), await one(safari, { type: "Toolbar" })];
+  const keys = await one(safari, { type: "Keyboard" });
+  const before = await safari.page(BACKDROP);
+  if (frame === null) return;
+  const floor = Math.min(bottom(frame), bar?.y ?? bottom(frame), keys?.y ?? bottom(frame));
+  const from = floor - 40;
+  await safari.drag(frame.x + 60, from, Math.max(from - 160, frame.y + 20));
+  await pause(1200);
+  const after = await safari.page(BACKDROP);
+  say(`${modal.name}, more: a finger moved up on it`, JSON.stringify({ before, after, from }));
+  const more = (numberAt(before, "content") ?? 0) > (numberAt(before, "room") ?? 0);
+  const scrolled = (numberAt(after, "scrolled") ?? 0) > (numberAt(before, "scrolled") ?? 0);
+  if (more) {
+    tally.check(`${modal.name}, more: a finger scrolls it as a whole`, scrolled, [before, after]);
+  } else {
+    tally.note(`${modal.name}, more: its backdrop has nothing to scroll`, before);
+  }
+}
+
 // With more in it than the room above the keyboard holds: the last field, which the modal
 // has to scroll to by itself.
 async function withMore(safari: Safari, modal: Modal, url: string): Promise<void> {
   await fresh(safari, url, true);
   await opened(safari, modal, `${slug(modal)}-4-more`);
+  if (modal.stands === "middle") await scrolledWhole(safari, modal);
   const { after } = await typed(safari, modal, "Last", `${slug(modal)}-5-last`);
+  if (modal.stands === "middle") {
+    say(
+      `${modal.name}, more: its backdrop with Last pressed`,
+      JSON.stringify(await safari.page(BACKDROP)),
+    );
+  }
   const frame = await one(safari, surface);
   const web = await one(safari, { type: "WebView" });
   say(

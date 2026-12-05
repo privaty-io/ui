@@ -37,13 +37,14 @@
           data-ui="calendar.cell"
           data-unit={first}
           tabindex={reachable ? (active ? 0 : -1) : undefined}
-          aria-label={viewName(calendar.locale, first.slice(0, 7))}
           aria-selected={first === calendar.chosen}
           aria-current={first.slice(0, 7) === current ? "date" : undefined}
           aria-disabled={!reachable || calendar.unavailable(first) ? true : undefined}
           data-active={active ? "" : undefined}
           class={part("cell", classes?.cell)}
         >
+          <!-- Its name is its content, as a day's is. -->
+          <span class="sr-only">{viewName(calendar.locale, first.slice(0, 7))}</span>
           <span aria-hidden="true">{short.at(month - 1)}</span>
         </div>
       {/each}

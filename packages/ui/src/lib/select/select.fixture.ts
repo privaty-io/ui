@@ -38,7 +38,7 @@ export interface PageProps {
 export interface Staged {
   container: HTMLElement;
   root: HTMLElement;
-  trigger: HTMLButtonElement;
+  trigger: HTMLElement;
   /** An element by its `data-ui`, or null. */
   part: (name: string) => HTMLElement | null;
   /** An element of the page by its `data-test`. It throws when there is none. */
@@ -80,7 +80,7 @@ export async function selectPage(props: PageProps = {}): Promise<Staged> {
   const screen = await render(Page, props);
   const { container } = screen;
   const component = screen.component as unknown as Pick<Staged, "set" | "setOpen">;
-  const trigger = one(container, '[data-ui="select.trigger"]') as HTMLButtonElement;
+  const trigger = one(container, '[data-ui="select.trigger"]');
   const surface = (): HTMLElement | null =>
     container.querySelector<HTMLElement>('[id$="-popup"]:popover-open');
   const rows = (): HTMLElement[] => [...container.querySelectorAll<HTMLElement>('[role="option"]')];

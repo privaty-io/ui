@@ -9,7 +9,18 @@ import { inAModal, modals } from "./modals.ts";
 import { focusOn, MOVED, WATCH } from "./page.ts";
 import { film } from "./film.ts";
 import { Safari } from "./safari.ts";
-import { closeTip, out, press, quietly, say, section, state, tally, writeDown } from "./steps.ts";
+import {
+  closeTip,
+  laidOut,
+  out,
+  press,
+  quietly,
+  say,
+  section,
+  state,
+  tally,
+  writeDown,
+} from "./steps.ts";
 
 const server = process.env.APPIUM_SERVER ?? "http://127.0.0.1:4723";
 const url = `${process.env.PLAYGROUND ?? "http://127.0.0.1:4173"}/keyboard`;
@@ -56,6 +67,7 @@ const safari = await Safari.open(server, udid, url);
 const cut = film(udid, `${out}run.mov`);
 await pause(3000);
 try {
+  await laidOut(safari);
   await closeTip(safari);
   await safari.page(WATCH);
   await inThePage(safari);

@@ -51,7 +51,8 @@ describe("Select, when it cannot be cleared", () => {
     const page = await selectPage({ initial: "Banana", select });
     expect(page.part("select.clear")).toBeNull();
     expect(page.trigger.hasAttribute("aria-keyshortcuts")).toBe(false);
-    if (!page.trigger.disabled) {
+    // Nothing gives a disabled select the focus: its trigger is no tab stop.
+    if (!("disabled" in select)) {
       page.trigger.focus();
       await press("{Backspace}");
     }
@@ -70,7 +71,11 @@ describe("Select, when it cannot be cleared", () => {
 describe("Select, states", () => {
   it("cannot be focused or opened while disabled", async () => {
     const page = await selectPage({ initial: "Banana", select: { disabled: true } });
-    expect(page.trigger.disabled).toBe(true);
+    // A `<div>` has no disabled state: it says so, and is no tab stop.
+    expect([page.trigger.getAttribute("aria-disabled"), page.trigger.tabIndex]).toEqual([
+      "true",
+      -1,
+    ]);
     expect("disabled" in page.root.dataset).toBe(true);
     await userEvent.click(page.trigger, { force: true });
     expect(page.isOpen()).toBe(false);
@@ -81,7 +86,7 @@ describe("Select, states", () => {
 
   it("can be focused while read-only, and does not open", async () => {
     const page = await selectPage({ initial: "Banana", select: { readonly: true } });
-    expect(page.trigger.disabled).toBe(false);
+    expect(page.trigger.hasAttribute("aria-disabled")).toBe(false);
     expect(page.trigger.getAttribute("aria-readonly")).toBe("true");
     await userEvent.click(page.trigger);
     expect(document.activeElement).toBe(page.trigger);
@@ -119,7 +124,7 @@ describe("Select, what it says to assistive technology", () => {
     expect(page.trigger.getAttribute("aria-haspopup")).toBe("listbox");
     expect(page.trigger.ariaExpanded).toBe("false");
     expect(page.trigger.hasAttribute("aria-controls")).toBe(false);
-    expect(page.root.querySelector("label")?.htmlFor).toBe(page.trigger.id);
+    expect(named(page.trigger, "aria-labelledby")).toBe(page.root.querySelector("label"));
     await page.open();
     const list = page.part("select.listbox");
     expect(named(page.trigger, "aria-controls")).toBe(list);

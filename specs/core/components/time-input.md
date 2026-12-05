@@ -200,7 +200,9 @@ label, holding spinbutton segments named "Hour, Opens at" and so on, with
   by keyboard is `Backspace` and `Delete` in the segments, exposed through
   `aria-keyshortcuts`.
 - In a 12-hour cycle the hour's `aria-valuetext` includes the day period
-  when it is set ("3 PM").
+  when it is set ("3 PM"). Every other segment that has a value says its
+  number there: without it VoiceOver read an hour of 7 as "54.5%", its
+  place between 1 and 12.
 - The day period is a spinbutton with two values and their text as
   `aria-valuetext`.
 

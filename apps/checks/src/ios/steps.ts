@@ -6,7 +6,7 @@ import { numberAt } from "../json.ts";
 import { notice } from "../report.ts";
 import { Tally } from "../tally.ts";
 import { listing } from "./listing.ts";
-import { READ, reveal, sizeInModal } from "./page.ts";
+import { LAID_OUT, READ, reveal, sizeInModal } from "./page.ts";
 import type { Frame, Safari, What } from "./safari.ts";
 
 export const out = new URL("../../test-results/ios/", import.meta.url).pathname;
@@ -48,6 +48,18 @@ export async function state(safari: Safari, name: string, listed = false): Promi
   if (listed)
     say(`${name}, on the screen`, listing(await safari.source(`${out}${name}.xml`)).join("\n"));
   return read;
+}
+
+// Safari lays a page out as wide as a desk first, and for the phone a moment later. What is
+// read or pressed before that is read off another page: waits for it, up to a limit.
+export async function laidOut(safari: Safari, waited = 0): Promise<void> {
+  if ((await safari.page(LAID_OUT)) === true) return;
+  if (waited >= 20_000) {
+    tally.note("the page was not laid out for the phone after 20 s");
+    return;
+  }
+  await pause(500);
+  await laidOut(safari, waited + 500);
 }
 
 // Safari greets a new phone with a tip that lies over the whole page and takes the presses.

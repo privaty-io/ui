@@ -272,6 +272,21 @@ and is added to the rows of the packages below it.
 - Whether the viewport is compact or the pointer coarse is asked of
   `presentation/viewport.svelte.ts`. Markup that has to be right at first
   paint uses the `max-ui-compact:` variant instead.
+- A listener for `click` on something that is no control makes NVDA say
+  "clickable" before it. One that only a finger needs is added with
+  `whileCoarse`, and a tooltip on text that nothing presses is told so
+  (`pressable` of `TooltipHint`).
+- A spinbutton says its value in `aria-valuetext`, a plain number too.
+  VoiceOver reads one that has only `aria-valuenow` and a range as a
+  percentage of the range.
+- What repeats for the eye a text that is in the page already (the bubble
+  of a `Truncate`, the number in a calendar cell that has a name) is
+  `aria-hidden`. Inside an element that is named by its content, the copy
+  is read as part of the name; after a name, VoiceOver reads it as well.
+- Focus never waits on the body. A modal says when it starts to leave
+  (`modalLeaves` in `layers/modality.ts`): the page takes input again and
+  the trigger has the focus back at once, while the scroll lock and the
+  backdrop stay until it has left. NVDA says "blank" of focus on the body.
 - A part of the page that stops taking input is held with `holdRegion` from
   `layers/modality.ts`, not with `inert` alone. A modal the library opened
   from inside it would be inert with it.
@@ -749,6 +764,8 @@ and is added to the rows of the packages below it.
 - A check that is being written is tried on the branch `ci-proof`, which
   the three workflows run on beside `main` and `v1-rewrite`. Its commits
   are tries; what they come to goes onto the working branch as one commit.
+- A try is linted at the root before it is pushed (`pnpm lint`): `ci.yml`
+  fails on a warning, and a run that fails there has checked nothing else.
 - A check says what it found as a notice (`notice` in `src/report.ts`). A
   notice stands on the run's page, which is public, so a run can be read
   without its files. The page shows about 1800 characters of one.
@@ -792,6 +809,26 @@ and is added to the rows of the packages below it.
   logged are said by steps of their own, each `if: always()`.
 - A step's summary cannot be read without a login, and neither can a log
   or an artifact. A notice can.
+- With `gh` logged in, `gh run download <id>` brings a run's files: what
+  each screen reader said (`journeys.txt`), and the phone's screenshots,
+  its journal and the film of its screen (`ios/`). A run that was
+  cancelled keeps none of them.
+- What a screen reader is taken through is a journey in
+  `src/spoken/journeys.ts`: a page, the control it starts at, and keys.
+  What was said after each key is written down, and `heard` holds a key to
+  what every reader says there (`says`) and to what none may (`never`).
+  The readers word the same thing differently, so `says` asks for the
+  word that matters and no sentence.
+- A journey is gone through without a reader first, with
+  `pnpm --filter checks silent`, which prints what has the focus after
+  each key. `Tab` leaves a control that is one tab stop (the segments of a
+  date), and a key that leads elsewhere than was meant costs a run.
+- NVDA writes a long announcement down in parts, the landmark first and
+  the control seconds later. What listens waits for the word that names
+  what has the focus (`quiet` in `src/spoken/journey.ts`), not for the
+  first silence.
+- What a reader says of a date or a time follows the clock of its machine.
+  A `says` there asks for a digit, not for a month.
 - A server a check started is stopped by the id that listens on its port
   (`ss -ltnp`). `pkill -f` with a pattern that stands in its own command
   line stops the shell that runs it.

@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte";
-import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
+import type { ClassValue, HTMLAttributes } from "svelte/elements";
 import type { OptionFilter } from "../collection/filter.js";
 import type { ChooserPopupClasses, EmptyArgs, OptionArgs } from "../collection/listbox.js";
 import type { OptionEntry, OptionOf, OptionValueOf } from "../collection/types.js";
@@ -51,26 +51,15 @@ export interface MultiSelectClasses extends FieldPartClasses, ChooserPopupClasse
 }
 
 // Redefined here, part of the field contract, or the component's own.
-type OmittedButtonAttributes =
-  | "class"
-  | "children"
-  | "type"
-  | "value"
-  | "name"
-  | "disabled"
-  | "id"
-  | "role"
-  | "popovertarget"
-  | "popovertargetaction";
+type OmittedAttributes = "class" | "children" | "id" | "role";
 
 /**
  * Several options from a list that opens on demand: `Select` with a list of values. The box
  * shows a tag for each on one line, and a count of those that do not fit. `E` is the type of an
- * entry of `options`, as on `Select`. Every attribute it does not know goes to the trigger
- * button.
+ * entry of `options`, as on `Select`. Every attribute it does not know goes to the trigger.
  */
 export interface MultiSelectProps<E = OptionEntry>
-  extends Omit<HTMLButtonAttributes, OmittedButtonAttributes>, FieldContractProps {
+  extends Omit<HTMLAttributes<HTMLElement>, OmittedAttributes>, FieldContractProps {
   /** Options, groups of options, and bare values. */
   options: readonly (E & OptionEntry)[];
   /**
@@ -83,6 +72,8 @@ export interface MultiSelectProps<E = OptionEntry>
   defaultValue?: readonly OptionValueOf<E>[];
   /** With it, one hidden input for each value submits `String(value)` under this name. */
   name?: string;
+  /** The id of the form the hidden inputs belong to, when they stand outside that form. */
+  form?: string | null;
   /** Shown while nothing is chosen. Default: `labels.multiSelect.placeholder`. */
   placeholder?: string;
   /** An icon at the start of the box. */
@@ -142,6 +133,9 @@ export interface MultiSelectProps<E = OptionEntry>
   onquerychange?: (query: string, detail: Record<string, never>) => void;
   class?: ClassValue | null;
   classes?: MultiSelectClasses;
-  /** Bindable. The trigger button. */
-  ref?: HTMLButtonElement | null;
+  /**
+   * Bindable. The trigger: a `<div>` with the combobox role, or a `<button>` when the select
+   * is `searchable`.
+   */
+  ref?: HTMLElement | null;
 }

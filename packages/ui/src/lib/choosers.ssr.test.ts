@@ -37,11 +37,15 @@ describe("a select on the server", () => {
     const { body } = render(Field, { props });
     const trigger = tag(body, 'data-ui="select.trigger"');
     expect(attribute(trigger, "id")).toBe("plan");
-    expect(attribute(trigger, "type")).toBe("button");
+    // No button: VoiceOver reads the value of a button with the combobox role cut short. A
+    // `<div>` is a tab stop of its own making, and its label names it by id.
+    expect(trigger).toMatch(/^<div /u);
+    expect(attribute(trigger, "tabindex")).toBe("0");
     expect(attribute(trigger, "role")).toBe("combobox");
     expect(attribute(trigger, "aria-haspopup")).toBe("listbox");
     expect(attribute(trigger, "aria-expanded")).toBe("false");
-    expect(attribute(tag(body, 'data-ui="field.label"'), "for")).toBe("plan");
+    expect(attribute(trigger, "aria-labelledby")).toBe("plan-label");
+    expect(attribute(tag(body, 'data-ui="field.label"'), "for")).toBeUndefined();
     const plain = attributes(body).replaceAll(/<!--.*?-->/gu, "");
     expect(plain).toMatch(/data-ui="select\.value">\s*<span data-ui="truncate">Team<\/span>/u);
     expect(tag(body, 'data-ui="select"')).toContain('data-filled=""');
@@ -80,7 +84,10 @@ describe("a select on the server, its states", () => {
     };
     const { body } = render(Field, { props });
     const trigger = tag(body, 'data-ui="select.trigger"');
+    expect(trigger).toMatch(/^<button /u);
+    expect(attribute(trigger, "type")).toBe("button");
     expect(attribute(trigger, "role")).toBeUndefined();
+    expect(attribute(tag(body, 'data-ui="field.label"'), "for")).toBe("plan");
     expect(attribute(trigger, "aria-haspopup")).toBe("dialog");
     expect(attribute(trigger, "aria-labelledby")).toBe("plan-label plan-value plan-readonly");
     expect(trigger).not.toMatch(/aria-(?:required|readonly)=/u);
@@ -91,7 +98,9 @@ describe("a select on the server, its states", () => {
     const off = render(Field, {
       props: { label: "Plan", name: "plan", options: plans, value: 1, disabled: true },
     }).body;
-    expect(tag(off, 'data-ui="select.trigger"')).toContain("disabled");
+    const dead = tag(off, 'data-ui="select.trigger"');
+    expect(attribute(dead, "aria-disabled")).toBe("true");
+    expect(attribute(dead, "tabindex")).toBeUndefined();
     expect(tag(off, 'type="hidden"')).toContain("disabled");
     const locked = render(Field, {
       props: { label: "Plan", name: "plan", options: plans, value: 1, readonly: true },

@@ -271,7 +271,9 @@ Each segment follows the ARIA spinbutton pattern.
 - Each segment has `role="spinbutton"`, a name made of its own label and
   the field's ("Day, Valid from"), `aria-valuemin`, `aria-valuemax`,
   `aria-valuenow`, and `aria-valuetext`: the month's name for the month
-  segment, `labels.dateInput.empty` for an empty segment.
+  segment, `labels.dateInput.empty` for an empty segment, and the number
+  itself for every other one. VoiceOver makes a percentage of a spinbutton
+  that has a number and a range and no text.
 - `aria-required`, `aria-invalid` and `aria-readonly` are set on the
   segments, which is where the roles allow them.
 - The clear button has a name from config and is not a tab stop; with a

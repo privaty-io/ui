@@ -46,34 +46,31 @@ export interface Said {
   since: string[];
 }
 
-// What has the focus: the tag, the role or type, the label, and the row a list is at. After
-// a line break, the word a screen reader cannot name it without.
-const FOCUSED = `(() => {
+// What has the focus: the tag, the role or type, the label, and the row a list is at. What
+// is hidden from a screen reader is left out of the label, as a calendar cell's number is.
+export const FOCUSED = `(() => {
   const element = document.activeElement;
   if (!element) return "nothing";
-  const label = element.labels?.[0]?.textContent ?? element.getAttribute("aria-label") ?? element.textContent ?? "";
+  const told = (node) => [...node.childNodes].map((child) => {
+    if (child.nodeType === 3) return child.textContent;
+    return child.nodeType === 1 && child.getAttribute("aria-hidden") !== "true" ? told(child) : "";
+  }).join("");
+  const ids = (element.getAttribute("aria-labelledby") ?? "").split(" ").filter(Boolean);
+  const named = ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+  const label = element.labels?.[0]?.textContent ?? element.getAttribute("aria-label") ?? (named || told(element));
   const active = document.getElementById(element.getAttribute("aria-activedescendant") ?? "");
   const kind = element.getAttribute("role") ?? element.getAttribute("type") ?? "";
   const row = active ? active.textContent.trim().replace(/\\s+/g, " ").slice(0, 30) : "";
   const name = label.trim().replace(/\\s+/g, " ").slice(0, 40);
-  const shown = [element.tagName.toLowerCase(), kind, name].join(" ") + (row ? " at " + row : "");
-  const word = element === document.body ? "" : (row || name).split(/[^\\p{L}\\p{N}]+/u).find(Boolean) ?? "";
-  return shown + "\\n" + word;
+  return [element.tagName.toLowerCase(), kind, name].join(" ") + (row ? " at " + row : "");
 })()`;
 
-// What is said is written down while it is being said, and a key that comes too early cuts
-// it off. Waits until something was said and nothing was added for a moment. NVDA writes a
-// long announcement down in parts, the landmark first and the control seconds later: while
-// the word that names what has the focus has not been heard, the wait goes on, to a limit. A
-// key that says nothing is given two seconds.
-async function quiet(reader: Reader, word: string, waited = 0, before = ""): Promise<string[]> {
-  const log = await reader.spokenPhraseLog();
-  const text = log.join("|");
-  const named = word === "" || text.toLowerCase().includes(word.toLowerCase());
-  const done = text !== "" && text === before && (named || waited >= 4000);
-  if (done || waited >= (text === "" ? 2000 : 8000)) return log;
-  await pause(400);
-  return quiet(reader, word, waited + 400, text);
+// Both readers are listened to while a key is pressed, and until they have fallen silent
+// after it: the log holds one entry for the key, and nothing is added to it later. A phrase
+// that comes after that, a toast that is slow, is not heard at all.
+async function heardAfter(reader: Reader): Promise<string[]> {
+  await pause(300);
+  return (await reader.spokenPhraseLog()).filter((phrase) => phrase !== "");
 }
 
 async function step(reader: Reader, key: string): Promise<void> {
@@ -94,9 +91,8 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
   await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key) => {
     await reader.clearSpokenPhraseLog();
     await step(reader, key);
-    await pause(300);
-    const [focused = "", word = ""] = (await page.evaluate<string>(FOCUSED)).split("\n");
-    const since = await quiet(reader, word);
+    const since = await heardAfter(reader);
+    const focused = await page.evaluate<string>(FOCUSED);
     said.push({ after: key, focused, phrase: since.at(-1) ?? "", since });
   });
   return said;

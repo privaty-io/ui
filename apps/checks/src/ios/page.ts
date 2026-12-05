@@ -92,6 +92,26 @@ export const SCROLLED = `
   const parts = [...document.querySelectorAll('[role="dialog"], [data-ui$=".backdrop"], [data-ui$=".body"]')];
   return parts.filter((part) => part.scrollHeight > part.clientHeight).map((part) => part.dataset.ui + " " + Math.round(part.scrollTop) + " of " + (part.scrollHeight - part.clientHeight));`;
 
+/** Whether the page is loaded and laid out for the phone, as wide as its screen. */
+export const LAID_OUT =
+  'return document.readyState === "complete" && window.visualViewport.scale === 1 && window.innerWidth < 700;';
+
+/** The box a dialog scrolls in as a whole: how far it is scrolled, and what room it has. */
+export const BACKDROP = `
+  const veil = document.querySelector('[data-ui="dialog.backdrop"]');
+  if (!veil) return null;
+  const style = getComputedStyle(veil);
+  const box = veil.getBoundingClientRect();
+  return {
+    scrolled: Math.round(veil.scrollTop),
+    content: veil.scrollHeight,
+    room: veil.clientHeight,
+    box: [Math.round(box.top), Math.round(box.height)],
+    padding: [style.paddingTop, style.paddingBottom],
+    overflow: style.overflowY,
+    display: style.display,
+  };`;
+
 /** Sets the switch a label names the other way, and gives what it says then. */
 export const toggle = (label: string): string => `
   const named = [...document.querySelectorAll("label")].find(
