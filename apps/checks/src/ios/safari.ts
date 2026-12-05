@@ -21,6 +21,20 @@ function frameOf(value: unknown): Frame {
   return { x: x ?? 0, y: y ?? 0, width: width ?? 0, height: height ?? 0 };
 }
 
+/** What to look for on the screen: a kind of thing (`Button`, `Keyboard`), a name, or both. */
+export interface What {
+  type?: string;
+  label?: string;
+}
+
+function predicate({ type, label }: What): string {
+  const parts = [
+    type === undefined ? undefined : `type == "XCUIElementType${type}"`,
+    label === undefined ? undefined : `label == ${JSON.stringify(label)}`,
+  ];
+  return parts.filter((part) => part !== undefined).join(" AND ");
+}
+
 const capabilities = (udid: string, url: string): Record<string, unknown> => ({
   platformName: "iOS",
   browserName: "Safari",
@@ -75,26 +89,49 @@ export class Safari {
     return this.#call("POST", "/execute/sync", { script, args: [] });
   }
 
-  /** The frames of what the phone has on screen of a kind and, if given, a name. */
-  async frames(type: string, label?: string): Promise<Frame[]> {
+  async #ids(what: What): Promise<string[]> {
     await this.#enter("NATIVE_APP");
-    const named = label === undefined ? "" : ` AND label == ${JSON.stringify(label)}`;
     const found = await this.#call("POST", "/elements", {
       using: "-ios predicate string",
-      value: `type == "XCUIElementType${type}"${named}`,
+      value: predicate(what),
     });
-    const ids = (Array.isArray(found) ? found : []).flatMap((entry: unknown) => {
+    return (Array.isArray(found) ? found : []).flatMap((entry: unknown) => {
       const id = isRecord(entry) ? entry[ELEMENT] : undefined;
       return typeof id === "string" ? [id] : [];
     });
+  }
+
+  /** The frames of what the phone has on screen of a kind, a name, or both. */
+  async frames(what: What): Promise<Frame[]> {
+    const ids = await this.#ids(what);
     const rects = await Promise.all(ids.map((id) => this.#call("GET", `/element/${id}/rect`)));
     return rects.map((rect) => frameOf(rect));
+  }
+
+  /** A press on the thing itself, where the phone would press it. False where there is none. */
+  async press(what: What): Promise<boolean> {
+    const id = (await this.#ids(what)).at(-1);
+    if (id !== undefined) await this.#call("POST", `/element/${id}/click`, {});
+    return id !== undefined;
   }
 
   /** A finger down and up at a point of the screen. */
   async tap(x: number, y: number): Promise<void> {
     await this.#enter("NATIVE_APP");
     await this.#call("POST", "/execute/sync", { script: "mobile: tap", args: [{ x, y }] });
+  }
+
+  /** The same finger as a row of pointer actions, which is another road into the phone. */
+  async touch(x: number, y: number): Promise<void> {
+    await this.#enter("NATIVE_APP");
+    const actions = [
+      { type: "pointerMove", duration: 0, x: Math.round(x), y: Math.round(y) },
+      { type: "pointerDown", button: 0 },
+      { type: "pause", duration: 90 },
+      { type: "pointerUp", button: 0 },
+    ];
+    const finger = { type: "pointer", id: "finger", parameters: { pointerType: "touch" }, actions };
+    await this.#call("POST", "/actions", { actions: [finger] });
   }
 
   /** The whole screen, the keyboard and Safari's bars included. */
@@ -105,10 +142,12 @@ export class Safari {
   }
 
   /** What the phone has on screen, as the tree assistive technology is given. */
-  async source(file: string): Promise<void> {
+  async source(file?: string): Promise<string> {
     await this.#enter("NATIVE_APP");
     const tree = await this.#call("GET", "/source");
-    if (typeof tree === "string") writeFileSync(file, tree);
+    const text = typeof tree === "string" ? tree : "";
+    if (file !== undefined) writeFileSync(file, text);
+    return text;
   }
 
   async close(): Promise<void> {

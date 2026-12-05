@@ -67,7 +67,22 @@ jobs:
           mkdir -p apps/checks/test-results/ios
           cp appium-install.log appium.log preview.log apps/checks/test-results/ios/ 2>/dev/null || true
           xcrun simctl io "$IOS_UDID" screenshot apps/checks/test-results/ios/at-the-end.png || true
-          node apps/checks/src/report.ts appium-install.log appium.log
+          for picture in apps/checks/test-results/ios/*.png; do
+            sips -Z 640 -s format jpeg -s formatOptions 40 "$picture" --out "${picture%.png}.jpg" > /dev/null 2>&1 || true
+          done
+      # A step may leave ten notices, so what the run saw and what Appium did are two steps.
+      - name: Say what the phone showed
+        if: always()
+        run: node apps/checks/src/report.ts --parts=9 apps/checks/test-results/ios/journal.txt
+      - name: Say what Appium did
+        if: always()
+        run: node apps/checks/src/report.ts appium-install.log appium.log
+      - name: The run in the summary
+        if: always()
+        run: node apps/checks/src/summary.ts apps/checks/test-results/ios/journal.txt appium.log
+      - name: The pictures in the summary
+        if: always()
+        run: node apps/checks/src/summary.ts apps/checks/test-results/ios/*.jpg
       - uses: actions/upload-artifact@v7
         if: always()
         with:

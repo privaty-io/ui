@@ -553,9 +553,9 @@ and is added to the rows of the packages below it.
 - A test file that does not parse leaves a run of several files without
   an end. `[PARSE_ERROR]` at the top of the output is the sign. Run with
   a time limit after a script has edited test files.
-- A script for a check against the playground lives under
-  `apps/playground/test-results/`, which git ignores. Three things bite
-  there:
+- A script for a one-off look at the playground lives under
+  `apps/playground/test-results/`, which git ignores. A check that is kept
+  is in `apps/checks` (see Checks). These bite in either:
   - Playwright's Firefox loses its page when a locator scoped to an
     element with `role="group"` that is named by `aria-labelledby` is
     queried by role and read with `evaluate`. Query by `data-ui`.
@@ -710,6 +710,49 @@ and is added to the rows of the packages below it.
   the control writes its bound prop a moment later. A test that waits for
   the input waits for the bound value as well (`expect.poll(bound)`):
   read at once, it is the old one under load.
+
+## Checks
+
+- What the test browsers do not have (a phone's on-screen keyboard, a
+  screen reader, a content security policy) is checked against the built
+  playground by `apps/checks`. Its scripts are TypeScript that Node runs as
+  it stands (`node src/csp.ts`): nothing that has to be compiled away, and
+  a relative import ends in `.ts`.
+- A check has no DOM types. What runs in the page is a string handed to
+  `evaluate`, with the type of its answer:
+  `page.evaluate<string[]>("window.refused")`.
+- A check is a row of steps on one browser or one phone. It goes through
+  them with `inTurn` from `src/in-turn.ts`, not with `await` in a loop.
+- What a check reads out of JSON it did not write (a phone's answer, a
+  tool's listing) is read with `at`, `numberAt` and `textAt` from
+  `src/json.ts`. The lint refuses an assertion there.
+- npm refuses to run inside this workspace (`devEngines`), and so does
+  whatever calls it: `npx`, and Appium when it installs a driver
+  (`EBADDEVENGINES`). A tool a check needs is a dependency of `apps/checks`,
+  which pnpm installs and holds to the release age. Appium finds a driver
+  that is one.
+- pnpm fails an install on a build script it was not told about. One that
+  is not wanted is `false` in `allowBuilds`, with the reason.
+- `PLAYGROUND_CSP=strict pnpm --filter playground build` builds the
+  playground under a content security policy, and `pnpm --filter checks csp`
+  goes through every page of it. The library adds no inline script and no
+  `<style>` element: rules made in script are a constructed sheet
+  (`adoptedStyleSheets`), as in `theming/switch-theme.ts`.
+- The workflows are in `.github/workflows`. `ci.yml` runs the gates and the
+  policy check, `devices.yml` Safari in the iOS Simulator through Appium,
+  and `spoken.yml` a real screen reader through Guidepup: VoiceOver, NVDA
+  and Orca.
+- A check says what it found as a notice (`notice` in `src/report.ts`). A
+  notice stands on the run's page, which is public, so a run can be read
+  without its files. The page shows about 1800 characters of one.
+- GitHub answers 60 calls an hour without a token. A loop that asks it
+  uses them up in minutes; the run's page (`/actions/runs/<id>`) costs
+  none.
+- A screen reader's tooling finds the browser by the title of its window.
+  Every page of the playground has one.
+- A server a check started is stopped by the id that listens on its port
+  (`ss -ltnp`). `pkill -f` with a pattern that stands in its own command
+  line stops the shell that runs it.
 
 ## Commits
 

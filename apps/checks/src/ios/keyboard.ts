@@ -4,11 +4,13 @@
 // things stand on its screen, which no quirk of the page's own coordinates reaches.
 // usage: IOS_UDID=… node src/ios/keyboard.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { pause } from "../in-turn.ts";
+import { inTurn, pause } from "../in-turn.ts";
 import { at, numberAt, textAt } from "../json.ts";
 import { notice } from "../report.ts";
 import { Tally } from "../tally.ts";
-import { Safari, type Frame } from "./safari.ts";
+import { listing } from "./listing.ts";
+import { focusOn, MODAL_OPEN, READ, reveal, WATCH } from "./page.ts";
+import { Safari, type Frame, type What } from "./safari.ts";
 
 const server = process.env.APPIUM_SERVER ?? "http://127.0.0.1:4723";
 const base = process.env.PLAYGROUND ?? "http://127.0.0.1:4173";
@@ -18,32 +20,13 @@ mkdirSync(out, { recursive: true });
 const device = `${process.env.IOS_NAME ?? "iPhone"} iOS ${process.env.IOS_VERSION ?? "?"}`;
 const tally = new Tally();
 const states: Record<string, unknown> = {};
+// Everything the run saw, in the order it saw it. The workflow says its end as notices.
+const journal: string[] = [];
 
-// What the browser reports of its viewports, and where the modal and the field stand.
-const READ = `
-  const view = window.visualViewport;
-  const root = getComputedStyle(document.documentElement);
-  const round = (value) => Math.round(value * 10) / 10;
-  const frame = (element) => {
-    if (!element) return null;
-    const box = element.getBoundingClientRect();
-    return { top: round(box.top), bottom: round(box.bottom), height: round(box.height) };
-  };
-  const focused = document.activeElement;
-  return {
-    inner: [window.innerWidth, window.innerHeight],
-    visual: { height: round(view.height), top: round(view.offsetTop), pageTop: round(view.pageTop), scale: view.scale },
-    scrollY: round(window.scrollY),
-    published: [root.getPropertyValue("--ui-visual-viewport-top"), root.getPropertyValue("--ui-visual-viewport-height")],
-    focused: focused ? focused.tagName + (focused.labels?.[0] ? " " + focused.labels[0].textContent.trim() : "") : null,
-    field: focused && focused !== document.body ? frame(focused) : null,
-    surface: frame(document.querySelector('[role="dialog"]')),
-  };`;
-
-// Brings the control a label names into the middle of the page.
-const reveal = (label: string): string => `
-  const named = [...document.querySelectorAll("label")].find((entry) => entry.textContent.trim() === ${JSON.stringify(label)});
-  document.getElementById(named?.htmlFor ?? "")?.scrollIntoView({ block: "center" });`;
+function say(title: string, text: string): void {
+  journal.push(`## ${title}\n${text}`);
+  console.log(`${title}: ${text.slice(0, 400)}`);
+}
 
 const bottom = (frame: Frame): number => frame.y + frame.height;
 
@@ -57,34 +40,58 @@ interface State {
   keyboard: Frame | null;
 }
 
-async function one(safari: Safari, type: string, label?: string): Promise<Frame | null> {
-  return (await safari.frames(type, label)).at(-1) ?? null;
+async function one(safari: Safari, what: What): Promise<Frame | null> {
+  return (await safari.frames(what)).at(-1) ?? null;
 }
 
-async function state(safari: Safari, name: string): Promise<State> {
-  const read = { page: await safari.page(READ), keyboard: await one(safari, "Keyboard") };
+async function state(safari: Safari, name: string, listed = false): Promise<State> {
+  const read = { page: await safari.page(READ), keyboard: await one(safari, { type: "Keyboard" }) };
   states[name] = read;
   await safari.screenshot(`${out}${name}.png`);
-  notice(name, JSON.stringify(read));
+  say(name, JSON.stringify(read));
+  if (listed)
+    say(`${name}, on the screen`, listing(await safari.source(`${out}${name}.xml`)).join("\n"));
   return read;
 }
 
-async function press(safari: Safari, type: string, label: string): Promise<void> {
-  const frame = await one(safari, type, label);
-  if (frame === null) throw new Error(`The phone shows no ${type} named "${label}".`);
-  await safari.tap(frame.x + frame.width / 2, frame.y + frame.height / 2);
+// The three roads a check has into the phone, tried in turn until the page says it was
+// pressed: the thing itself, a tap at its middle, and a finger as pointer actions.
+const ways = ["element", "tap", "touch"] as const;
+
+async function press(safari: Safari, what: What, landed: string): Promise<string> {
+  let how = "nothing";
+  await safari.page(reveal(what.label ?? ""));
+  await pause(800);
+  await inTurn(ways, async (way) => {
+    if (how !== "nothing") return;
+    const frame = await one(safari, what);
+    if (frame === null) {
+      say(`press ${what.label ?? ""}`, `${way}: the phone shows no such thing`);
+      return;
+    }
+    const [x, y] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
+    if (way === "element") await safari.press(what);
+    else if (way === "tap") await safari.tap(x, y);
+    else await safari.touch(x, y);
+    await pause(2500);
+    const ok = (await safari.page(`return ${landed};`)) === true;
+    say(
+      `press ${what.label ?? ""}`,
+      `${way} at ${JSON.stringify(frame)}: ${ok ? "landed" : "nothing"}`,
+    );
+    if (ok) how = way;
+  });
+  return how;
 }
 
 // A field in the page itself: the browser is left to it.
 async function inThePage(safari: Safari): Promise<void> {
-  const before = await state(safari, "1-loaded");
-  await safari.source(`${out}1-loaded.xml`);
-  await safari.page(reveal("A field in the page"));
-  await pause(800);
-  await press(safari, "TextField", "A field in the page");
-  await pause(2500);
-  const typing = await state(safari, "2-field-in-the-page");
+  const before = await state(safari, "1-loaded", true);
+  const label = "A field in the page";
+  const how = await press(safari, { type: "TextField", label }, focusOn(label));
+  const typing = await state(safari, "2-field-in-the-page", true);
   const heights = [before, typing].map((read) => numberAt(read.page, "visual", "height"));
+  tally.check("a press on a field reaches the page", how !== "nothing", how);
   tally.check("the keyboard comes up for a finger on a field", typing.keyboard !== null);
   tally.check(
     "the visual viewport is lower by it",
@@ -92,11 +99,7 @@ async function inThePage(safari: Safari): Promise<void> {
     heights,
   );
   const focused = textAt(typing.page, "focused");
-  tally.check(
-    "the field that was pressed has the focus",
-    focused === "INPUT A field in the page",
-    focused,
-  );
+  tally.check("the field that was pressed has the focus", focused === `INPUT ${label}`, focused);
   await safari.page("document.activeElement.blur(); window.scrollTo(0, 0);");
   await pause(1500);
   const away = await state(safari, "3-keyboard-away");
@@ -105,20 +108,17 @@ async function inThePage(safari: Safari): Promise<void> {
 
 // The same in a sheet, which the library places.
 async function inASheet(safari: Safari): Promise<void> {
-  await press(safari, "Button", "Sheet");
-  await pause(1500);
-  const sheet = await state(safari, "4-sheet");
-  tally.check("the sheet opens for a finger", at(sheet.page, "surface") !== null, sheet.page);
-  await press(safari, "TextField", "First");
-  await pause(2500);
-  const typing = await state(safari, "5-sheet-with-keyboard");
-  await safari.source(`${out}5-sheet-with-keyboard.xml`);
-  const field = await one(safari, "TextField", "First");
-  const done = await one(safari, "Button", "Done");
-  notice("5-on-screen", JSON.stringify({ field, done }));
+  const opened = await press(safari, { label: "Sheet" }, MODAL_OPEN);
+  const sheet = await state(safari, "4-sheet", true);
+  tally.check("the sheet opens for a finger", at(sheet.page, "surface") !== null, opened);
+  const how = await press(safari, { type: "TextField", label: "First" }, focusOn("First"));
+  const typing = await state(safari, "5-sheet-with-keyboard", true);
+  const field = await one(safari, { type: "TextField", label: "First" });
+  const done = await one(safari, { label: "Done" });
+  say("5-on-screen", JSON.stringify({ field, done }));
   const { keyboard } = typing;
   const focused = textAt(typing.page, "focused");
-  tally.check("the keyboard comes up for the field in the sheet", keyboard !== null);
+  tally.check("the keyboard comes up for the field in the sheet", keyboard !== null, how);
   tally.check("the field in the sheet has the focus", focused === "INPUT First", focused);
   // A sheet that stood on the bottom of a page that was panned is higher up than this.
   const gap = keyboard === null || done === null ? Number.NaN : keyboard.y - bottom(done);
@@ -133,6 +133,7 @@ async function inASheet(safari: Safari): Promise<void> {
 const safari = await Safari.open(server, process.env.IOS_UDID ?? "", `${base}/keyboard`);
 await pause(3000);
 try {
+  await safari.page(WATCH);
   await inThePage(safari);
   await inASheet(safari);
 } catch (error) {
@@ -140,7 +141,9 @@ try {
   tally.check("the run came to its end", false, message.slice(0, 600));
   await safari.screenshot(`${out}where-it-stopped.png`).catch(quietly);
 } finally {
+  say("checks", `${device}\n${tally.said.join("\n")}`);
   writeFileSync(`${out}keyboard.json`, JSON.stringify({ device, states }, null, 2));
+  writeFileSync(`${out}journal.txt`, journal.join("\n\n"));
   await safari.close().catch(quietly);
 }
 notice("checks", `${device}: ${tally.said.join("; ")}`);
