@@ -65,6 +65,20 @@ export interface UiLabels extends DateLabels {
     /** Announced when a typed number was clamped or rounded: "Changed to 10". */
     corrected: (value: string) => string;
   };
+  pagination: {
+    /** The name of the landmark. */
+    label: string;
+    previous: string;
+    next: string;
+    first: string;
+    last: string;
+    /** The name of a page's control. The number is written as the locale writes it. */
+    page: (page: string) => string;
+    /** "Page 3 of 12": shown in the compact form, and announced when the page changes. */
+    status: (page: string, pageCount: string) => string;
+    /** The label of the select of page sizes. */
+    pageSize: string;
+  };
   passwordInput: {
     /** The name of the button that shows and hides the text. Its pressed state says which. */
     reveal: string;
@@ -161,6 +175,12 @@ export interface UiLabels extends DateLabels {
     counter: (count: number, limit?: number) => string;
     /** Announced when the text reaches `maxlength`. */
     limitReached: string;
+  };
+  toast: {
+    /** The name of the region of toasts, with the key that goes to it when there is one. */
+    region: (hotkey: string | null) => string;
+    /** The name of the button that dismisses a toast. */
+    close: string;
   };
   themeToggle: {
     label: string;

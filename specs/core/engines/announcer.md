@@ -1,6 +1,6 @@
 # Announcer engine
 
-Status: Approved · Tier 1.0 · Phase 1 (the regions and `announce`) and 2
+Status: Built (2026-12-04) · Tier 1.0 · Phase 1 (the regions and `announce`) and 2
 (field errors) · v0: new · added after the accessibility review of the
 specs
 
@@ -117,17 +117,20 @@ Corrections made while building (D30):
 
 - [x] The two regions exist before any message is sent and are never
       removed.
-- [ ] Every "announced" statement in the component specs is implemented
-      through this engine; no component renders its own live region. (True
-      of what is built: `Button`, `Spinner`, `Alert`, field errors and the
-      length limit of `TextInput`.)
+- [x] Every "announced" statement in the component specs is implemented
+      through this engine; no component renders its own live region. (The
+      two regions of this engine are the only elements with `aria-live` in
+      the library, now that tier 1.0 is built. Each statement is an item of
+      its component's own checklist.)
 - [x] A field error is announced with its label when it appears and when its
       text changes, and not again while unchanged.
 - [ ] Polite messages do not interrupt; assertive ones do. (The regions
       carry the `status` and `alert` roles. Not yet heard with a screen
       reader.)
-- [ ] Announcements are heard while a `Dialog`, `Drawer` or `Sheet` is open.
-      (Phase 3.)
+- [x] Announcements are heard while a `Dialog`, `Drawer` or `Sheet` is open.
+      (The regions are marked `data-layer-exempt`, and are left out of the
+      inert page as the `Toaster` is: tested with a toast raised over an
+      open `Dialog`. Heard with a screen reader is the last item.)
 - [x] Stale text is cleared.
 - [x] `announce` is a no-op on the server.
 - [ ] Verified with the screen readers listed above. (Not yet.)

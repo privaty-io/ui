@@ -38,6 +38,7 @@ import type {
   menuSeparatorRecipe,
   multiSelectRecipe,
   numberInputRecipe,
+  paginationRecipe,
   passwordInputRecipe,
   pressableRecipe,
   progressRecipe,
@@ -63,6 +64,8 @@ import type {
   themeToggleRecipe,
   tileHeaderRecipe,
   tileRecipe,
+  toasterRecipe,
+  toastRecipe,
   toggleButtonRecipe,
 } from "../theme/recipes.js";
 
@@ -104,6 +107,7 @@ export interface UiRecipes {
   multiSelect?: RecipeOverride<typeof multiSelectRecipe>;
   numberInput?: RecipeOverride<typeof numberInputRecipe>;
   passwordInput?: RecipeOverride<typeof passwordInputRecipe>;
+  pagination?: RecipeOverride<typeof paginationRecipe>;
   popover?: RecipeOverride<typeof popoverRecipe>;
   popup?: RecipeOverride<typeof popupRecipe>;
   pressable?: RecipeOverride<typeof pressableRecipe>;
@@ -128,6 +132,8 @@ export interface UiRecipes {
   timePicker?: RecipeOverride<typeof timePickerRecipe>;
   tile?: RecipeOverride<typeof tileRecipe>;
   tileHeader?: RecipeOverride<typeof tileHeaderRecipe>;
+  toast?: RecipeOverride<typeof toastRecipe>;
+  toaster?: RecipeOverride<typeof toasterRecipe>;
   toggleButton?: RecipeOverride<typeof toggleButtonRecipe>;
   tooltip?: RecipeOverride<typeof tooltipRecipe>;
   weekPicker?: RecipeOverride<typeof weekPickerRecipe>;

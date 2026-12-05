@@ -10,20 +10,20 @@ component until its spec is approved.
 
 ## Where we are
 
-| #   | Step                                                                                           | State                                                               |
-| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                       | Done                                                                |
-| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs         | Approved 2026-12-01                                                 |
-| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue) | Written and reviewed                                                |
-| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                           | Written, rewritten to the API-first model (D26), reviewed           |
-| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                        | Written, restructured without query (D28), reviewed                 |
-| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                     | Written and reviewed                                                |
-| 7   | `@privaty/query` spec ([query/](query/README.md))                                              | Written and reviewed; stays here until its own project starts (D29) |
-| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                     | Written and reviewed (D28)                                          |
-| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                     |
-| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                           |
-| 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                               |
-| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [phases 0 to 5 built](#build-progress)             |
+| #   | Step                                                                                           | State                                                                        |
+| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1   | Ground rules agreed (see [Decisions](#decisions-so-far))                                       | Done                                                                         |
+| 2   | Checkpoint: shared conventions, core catalogue, theming direction, three example specs         | Approved 2026-12-01                                                          |
+| 3   | Core specs: foundations, engines, every component in the [catalogue](core/README.md#catalogue) | Written and reviewed                                                         |
+| 4   | `@privaty/ui-forms` spec ([forms/](forms/README.md))                                           | Written, rewritten to the API-first model (D26), reviewed                    |
+| 5   | `@privaty/ui-tables` spec ([tables/](tables/README.md))                                        | Written, restructured without query (D28), reviewed                          |
+| 6   | `@privaty/ui-layouts` spec ([layouts/](layouts/README.md))                                     | Written and reviewed                                                         |
+| 7   | `@privaty/query` spec ([query/](query/README.md))                                              | Written and reviewed; stays here until its own project starts (D29)          |
+| 8   | `@privaty/ui-query` spec ([query-ui/](query-ui/README.md))                                     | Written and reviewed (D28)                                                   |
+| 9   | [Adversarial review](#the-adversarial-review) of the whole set, fixes applied                  | Done 2026-12-01                                                              |
+| 10  | The [open decisions](#open-decisions) raised by the writing and the review are settled         | Done 2026-12-01 (D19–D29)                                                    |
+| 11  | The specs are approved                                                                         | Done 2026-12-02 (D30)                                                        |
+| 12  | Build, following the [build phases](core/README.md#build-phases)                               | **In progress**: [the 55 components of core tier 1.0 built](#build-progress) |
 
 ## Documents
 
@@ -214,6 +214,8 @@ One row per increment, newest last. The per-component state (`Approved` →
 | 5     | The segment engine: a value typed into spinbuttons that are editable elements, with an adapter for each kind of value; `DateInput`, `TimeInput`                                                                                                                                      | Built 2026-12-04 |
 | 5     | The picker shell: a field with a button and a popup that is a sheet on a compact viewport; `DatePicker`, `MonthPicker`, `WeekPicker`, each a setup around one calendar picker                                                                                                        | Built 2026-12-04 |
 | 5     | `DateRangePicker`: two dates as one control that reports once, with presets; `TimePicker`: a list of times with the focus on its rows; the formatting engine finished                                                                                                                | Built 2026-12-04 |
+| 6     | `Toast`: a `Toaster` region in the top layer over every modal, a `toast()` function with a store that is the browser's alone, lifetimes that pause, swipes toward the edge                                                                                                           | Built 2026-12-04 |
+| 6     | `Pagination`: pages as buttons or as links, a form that follows the room of its own box by a measure, a page size that keeps the user's place. Core tier 1.0 is built with it                                                                                                        | Built 2026-12-04 |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -221,8 +223,8 @@ spec's Decisions, and for the theme file in
 rules for the repository are in `AGENTS.md` at its root.
 
 A built component can still have unticked items in its acceptance
-checklist. Each says why next to it: most wait for a later phase
-(`ButtonGroup`, `Select`, `Toaster`), and the rest need a screen reader, a
+checklist. Each says why next to it: a few wait for a component of tier
+1.x (`ButtonGroup`), and the rest need a screen reader, a
 coarse pointer, a real finger outside Chromium, the contrast themes of
 Windows, autofill, or a phone's keyboard and safe areas, which the test
 browsers do not have.

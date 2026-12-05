@@ -383,9 +383,10 @@ type CloseReason =
 - [x] A popup inside a modal works; a popup outside closes when the modal
       opens.
 - [x] A tooltip over an open popup does not close it.
-- [ ] A toast stays visible and operable above a dialog opened after it.
-      The mechanism is tested with a top-layer region marked `data-layer-
-      exempt`. Ticked when `Toaster` is built on it.
+- [x] A toast stays visible and operable above a dialog opened after it.
+      `Toaster` is built on a top-layer region marked `data-layer-exempt`:
+      tested in its own tests and against the playground in the three
+      browsers, for a dialog that opens after the toast and before it.
 - [x] An outside press on a popup activates the pressed control; on a
       modal it does not.
 - [x] Text selection that ends outside does not close.

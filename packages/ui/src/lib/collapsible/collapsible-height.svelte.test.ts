@@ -63,10 +63,12 @@ describe("Collapsible whose height is not simply run through", () => {
     const page = await collapsiblePage({ initial: true }, "300ms");
     const content = page.content();
     const full = height(content);
-    await userEvent.click(page.trigger());
+    // Pressed in the page: a press that goes by the test's driver can take longer than the
+    // way out does, on a machine that is busy.
+    page.trigger().click();
     await frame();
     await frame();
-    await userEvent.click(page.trigger());
+    page.trigger().click();
     const turned = height(content);
     expect(turned).toBeGreaterThan(0);
     expect(turned).toBeLessThanOrEqual(full);

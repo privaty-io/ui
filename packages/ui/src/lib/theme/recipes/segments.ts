@@ -156,3 +156,47 @@ export const tabRecipe = defineRecipe("tab", {
     ],
   },
 });
+
+// A control of a pagination: as tall as a button and as wide, and wider for a long number.
+// It is a button or an anchor, so nothing here goes by `disabled`.
+const pageControl = [
+  "inline-flex h-ui-control min-w-(--ui-control-height) shrink-0 items-center justify-center px-1",
+  "rounded-ui-control border-ui border-transparent text-ui-control font-ui-medium text-ui-text tabular-nums no-underline select-none",
+  "not-aria-disabled:not-aria-[current=page]:hover:bg-ui-hover not-aria-disabled:not-aria-[current=page]:active:bg-ui-active",
+  // The current page of a row of links is unavailable too, and is not dimmed for it.
+  "aria-disabled:not-aria-[current=page]:opacity-50",
+  "forced-colors:aria-disabled:not-aria-[current=page]:text-[GrayText] forced-colors:aria-disabled:not-aria-[current=page]:opacity-100",
+];
+// The chevrons point the way the pages run.
+const pageStep = [...pageControl, "rtl:*:-scale-x-100"];
+
+export const paginationRecipe = defineRecipe("pagination", {
+  base: [
+    // As an item of a grid or a flex box it would be as wide as its row at the least, and
+    // the row would never be short of room.
+    "flex max-w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2",
+    // Until it has been measured the row may wrap. After that it has the form that fits:
+    // what the row has no room for is not drawn, and the text is drawn in its place.
+    "[&:not([data-layout])>ul]:flex-wrap",
+    "[&[data-layout=compact]>ul>li[data-slot=page]]:hidden [&[data-layout=compact]>ul>li[data-slot=gap]]:hidden",
+    "[&[data-trimmed]>ul>li[data-slot=end]]:hidden",
+    "[&:not([data-layout=compact])>ul>li[data-slot=status]]:sr-only",
+  ],
+  sizes: sizeScope,
+  parts: {
+    pageSize: "shrink-0",
+    list: "m-0 flex max-w-full min-w-0 list-none items-center gap-(--ui-pagination-gap,0.25rem) p-0",
+    first: pageStep,
+    previous: pageStep,
+    item: [
+      ...pageControl,
+      "aria-[current=page]:cursor-default aria-[current=page]:bg-ui-accent aria-[current=page]:text-ui-on-accent",
+      "forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText]",
+    ],
+    ellipsis:
+      "inline-flex h-ui-control min-w-(--ui-control-height) items-center justify-center text-ui-muted",
+    next: pageStep,
+    last: pageStep,
+    status: "inline-flex h-ui-control items-center px-2 text-ui-control whitespace-nowrap",
+  },
+});

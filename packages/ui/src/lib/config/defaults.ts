@@ -84,6 +84,16 @@ export const defaultUiConfig: UiConfig = {
       decrement: "Decrease",
       corrected: (value) => `Changed to ${value}`,
     },
+    pagination: {
+      label: "Pagination",
+      previous: "Previous page",
+      next: "Next page",
+      first: "First page",
+      last: "Last page",
+      page: (page) => `Page ${page}`,
+      status: (page, pageCount) => `Page ${page} of ${pageCount}`,
+      pageSize: "Rows per page",
+    },
     passwordInput: {
       reveal: "Show password",
     },
@@ -150,6 +160,10 @@ export const defaultUiConfig: UiConfig = {
       clear: "Clear",
       counter: (count, limit) => (limit === undefined ? `${count}` : `${count} / ${limit}`),
       limitReached: "Character limit reached",
+    },
+    toast: {
+      region: (hotkey) => (hotkey === null ? "Notifications" : `Notifications (${hotkey})`),
+      close: "Dismiss",
     },
     themeToggle: {
       label: "Switch theme",

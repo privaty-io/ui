@@ -1,6 +1,6 @@
 # Toast
 
-Status: Approved · Tier 1.0 · Phase 6 · v0: new
+Status: Built (2026-12-04) · Tier 1.0 · Phase 6 · v0: new
 
 ## Purpose
 
@@ -290,7 +290,8 @@ None.
 
 **Attributes**: on the region `data-ui="toaster"`, `data-placement`; on
 each toast `data-ui="toast"`, `data-tone`, `data-state`, `data-loading`,
-and `data-dragging` while swiped.
+`data-dragging` while it is dragged, `data-swiped` once a swipe has sent it
+off, and `data-fresh` for its way in.
 
 **Recipe** (`recipes.toaster`):
 
@@ -311,8 +312,10 @@ and `data-dragging` while swiped.
 `ToastTone` is extendable through `recipes.toast.tones` and the
 `ToastTones` interface.
 
-**Component tokens**: `--ui-toast-width`, `--ui-toaster-gap`,
-`--ui-toaster-offset` (distance from the viewport edges).
+**Component tokens**: `--ui-toast-width`, `--ui-toast-padding`,
+`--ui-toast-radius`, `--ui-toaster-gap`, `--ui-toaster-offset` (distance
+from the viewport edges). A tone declares `--ui-toast-line` and
+`--ui-toast-mark`, the colors of its border and its icon.
 
 ## Configuration
 
@@ -415,55 +418,106 @@ toast("Back online", { id: "connection", tone: "positive" });
 - **No tone shorthands** (`toast.positive(…)`). One way to set the tone
   (see TO1).
 
+Corrections made while building (D30):
+
+- **The store is module state of the browser.** It is created on first use,
+  and never on a server: there `toast()` does nothing and returns the id it
+  was given, or `"toast"`. What the region shows is a getter of the store and
+  no `$derived`. A derived that module state creates belongs to the component
+  that was first to read it, and gives its last value for ever once that
+  component is gone.
+- **The way in goes by `data-fresh`, not by a starting style.** The region is
+  a popover that is shown again, by the layers engine over each modal that
+  opens and by the `Toaster` for each new toast, so that the newest notice is
+  over whatever opened since. A starting style would run again for every toast
+  on screen each time. The toast takes the attribute off once it is in the
+  page.
+- **Leaving toasts take no place of `maxVisible`.** The next one in the queue
+  shows while the last one fades. A queued toast is announced when it is
+  shown, not when it was raised.
+- **The gap is each toast's own margin,** with the list taking it back at the
+  edge, so a toast that collapses takes its gap with it. Its height collapses
+  from a measured length (`--ui-toast-height`), as an `Alert` does.
+- **The announcement** is the title and the description joined with a full
+  stop, unless the title ends in punctuation of its own.
+- **`dismiss()` of the `toast` snippet** does what `toast.dismiss(id)` does,
+  and reports no reason.
+- **Focus that goes with the window has not left the region.** A focused toast
+  keeps its time while another window has the focus, and goes on when the user
+  is back.
+- **The whole toast is a mouse's grip.** A sheet is dragged by its handle with
+  a mouse, because its content is selected and scrolled. A toast has no
+  handle, and its buttons are kept out of the drag.
+- **The hotkey is ignored while a modifier is held,** and is named by
+  `aria-keyshortcuts` on the region as well as in its label.
+- **The action is a small `Button`,** set back by half of what it is taller
+  than a line, so a toast of one line is no taller for having one.
+- **Three development warnings:** a toast raised with no `Toaster` mounted two
+  seconds later (once), a second `Toaster`, and a toast nothing on screen can
+  remove.
+- **Verified against the playground** in Chromium, Firefox and WebKit:
+  hydration, lifetimes by the real clock, a toast over an open `Dialog`, the
+  hotkey and `Tab` from inside the dialog, a client-side navigation, reduced
+  motion, a real mouse drag toward the edge and away from it, and 390 px. A real finger is
+  Chromium's, through a CDP session; forced colors is Chromium's too.
+
 ## Acceptance checklist
 
-- [ ] `toast()` shows a toast and returns an id; both call forms work.
-- [ ] `toast.update`, `toast.dismiss(id)` and `toast.dismiss()` work on
+- [x] `toast()` shows a toast and returns an id; both call forms work.
+- [x] `toast.update`, `toast.dismiss(id)` and `toast.dismiss()` work on
       visible and queued toasts.
-- [ ] Reusing an `id` replaces in place and restarts the lifetime.
-- [ ] `maxVisible` is respected; queued toasts appear in order and their
+- [x] Reusing an `id` replaces in place and restarts the lifetime.
+- [x] `maxVisible` is respected; queued toasts appear in order and their
       lifetime starts when shown.
-- [ ] Default lifetimes follow the table; a toast's `duration` overrides;
+- [x] Default lifetimes follow the table; a toast's `duration` overrides;
       `Infinity` stays.
-- [ ] Timers pause on hover, on focus inside the region, during a drag and
+- [x] Timers pause on hover, on focus inside the region, during a drag and
       while the page is hidden, and resume with the remaining time.
-- [ ] Each dismiss reason is reported through `ondismiss`;
+- [x] Each dismiss reason is reported through `ondismiss`;
       `toast.dismiss()` does not fire it.
-- [ ] An action returning a promise shows loading, dismisses on resolve
+- [x] An action returning a promise shows loading, dismisses on resolve
       and stays on reject.
-- [ ] `toast.promise` moves one toast through loading to success or
+- [x] `toast.promise` moves one toast through loading to success or
       failure and returns the original promise, rejection included.
-- [ ] `dismissible: false` removes the close button, swipe and `Escape`.
-- [ ] Swipe works by touch and mouse, in the right direction for each
+- [x] `dismissible: false` removes the close button, swipe and `Escape`.
+- [x] Swipe works by touch and mouse, in the right direction for each
       placement.
-- [ ] A toast shown while a `Dialog` is open is visible, focusable and
+- [x] A toast shown while a `Dialog` is open is visible, focusable and
       operable; opening a dialog does not remove existing toasts.
-- [ ] The hotkey moves focus to the newest toast and back, also while a
+- [x] The hotkey moves focus to the newest toast and back, also while a
       modal is open; it is in the region's name; focus is never taken by a
       toast appearing.
-- [ ] `Tab` past the last toast returns focus to where it was, inside the
+- [x] `Tab` past the last toast returns focus to where it was, inside the
       open modal when there is one.
-- [ ] Dismissing the focused toast moves focus sensibly.
+- [x] Dismissing the focused toast moves focus sensibly.
 - [ ] Critical toasts are announced assertively, others politely, each
       once, title and description only, through the announcer, in the
       screen readers of each supported browser; also while a `Dialog` is
       open.
-- [ ] A toast `<li>` has no live-region role and no `aria-busy`; the list
+      Tested: each toast is handed to the announcer once, assertively for
+      `critical` and politely otherwise, with its title and description and
+      nothing else, also while a `Dialog` is open. Not checked with a screen
+      reader in any browser.
+- [x] A toast `<li>` has no live-region role and no `aria-busy`; the list
       reports the right number of items.
-- [ ] A toast with an action stays until dismissed unless it sets a
+- [x] A toast with an action stays until dismissed unless it sets a
       `duration`.
 - [ ] Compact viewport: full width, one at a time, clear of safe areas.
-- [ ] `toast()` on the server does nothing; two concurrent server requests
+      Tested at 390 px in the three browsers: full width, one at a time. The
+      region's offsets add the safe-area insets, and it stands above an
+      on-screen keyboard by the visible frame, which is tested with the fake
+      visual viewport. Not looked at on a phone.
+- [x] `toast()` on the server does nothing; two concurrent server requests
       cannot see each other's toasts; the region hydrates without
       warnings.
-- [ ] Toasts survive a client-side navigation.
-- [ ] No sliding with reduced motion.
+- [x] Toasts survive a client-side navigation.
+- [x] No sliding with reduced motion.
 
 ## Open questions
 
-| #   | Question                                                                                               | Leaning                                                                                      |
-| --- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| TO1 | Tone shorthands such as `toast.critical("…")`?                                                         | No. `tone` in the options is enough and keeps one way to do it.                              |
-| TO2 | Should toasts beyond `maxVisible` show as a collapsed stack that expands on hover, instead of queuing? | Queue in 1.0. A stack is a visual refinement that can be added through the same API.         |
-| TO3 | Is `F8` the right default hotkey?                                                                      | Yes, pending a check for conflicts on macOS keyboards and with screen readers when building. |
-| TO4 | Should a toast raised on the server (a form action's result) be carried to the client?                 | Not in core. That is a pattern for the forms package or the application, built on `toast()`. |
+| #   | Question                                                                                               | Leaning                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| TO1 | Tone shorthands such as `toast.critical("…")`?                                                         | No. `tone` in the options is enough and keeps one way to do it.                                                                              |
+| TO2 | Should toasts beyond `maxVisible` show as a collapsed stack that expands on hover, instead of queuing? | Queue in 1.0. A stack is a visual refinement that can be added through the same API.                                                         |
+| TO3 | Is `F8` the right default hotkey?                                                                      | Built as `F8`. The check for conflicts on macOS keyboards and with screen readers is still to do: neither can be tried on the build machine. |
+| TO4 | Should a toast raised on the server (a form action's result) be carried to the client?                 | Not in core. That is a pattern for the forms package or the application, built on `toast()`.                                                 |

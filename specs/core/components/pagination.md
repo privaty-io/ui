@@ -1,6 +1,6 @@
 # Pagination
 
-Status: Approved · Tier 1.0 · Phase 6 · v0: new
+Status: Built (2026-12-04) · Tier 1.0 · Phase 6 · v0: new
 
 ## Purpose
 
@@ -21,18 +21,18 @@ Use something else when:
 
 ## Anatomy
 
-| Part      | `data-ui`              | Element                   | Notes                                                                                 |
-| --------- | ---------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| Root      | `pagination`           | `<nav>`                   | The target element.                                                                   |
-| Page size | `pagination.page-size` | a [`Select`](./select.md) | Only when `pageSizeOptions` is given.                                                 |
-| List      | `pagination.list`      | `<ul>`                    | Holds the controls below, one per `<li>`.                                             |
-| First     | `pagination.first`     | `<button>` or `<a>`       | Only with `firstLast`.                                                                |
-| Previous  | `pagination.previous`  | `<button>` or `<a>`       | Always.                                                                               |
-| Item      | `pagination.item`      | `<button>` or `<a>`       | One per page number shown.                                                            |
-| Ellipsis  | `pagination.ellipsis`  | `<span>`                  | Stands in for skipped pages. Not interactive.                                         |
-| Next      | `pagination.next`      | `<button>` or `<a>`       | Always.                                                                               |
-| Last      | `pagination.last`      | `<button>` or `<a>`       | Only with `firstLast`.                                                                |
-| Status    | `pagination.status`    | `<span>`                  | "Page 3 of 12". Visible in the compact form; otherwise for assistive technology only. |
+| Part      | `data-ui`              | Element             | Notes                                                                                 |
+| --------- | ---------------------- | ------------------- | ------------------------------------------------------------------------------------- |
+| Root      | `pagination`           | `<nav>`             | The target element.                                                                   |
+| Page size | `pagination.page-size` | `<div>`             | Only when `pageSizeOptions` is given. Holds the [`Select`](./select.md).              |
+| List      | `pagination.list`      | `<ul>`              | Holds the controls below, one per `<li>`.                                             |
+| First     | `pagination.first`     | `<button>` or `<a>` | Only with `firstLast`.                                                                |
+| Previous  | `pagination.previous`  | `<button>` or `<a>` | Always.                                                                               |
+| Item      | `pagination.item`      | `<button>` or `<a>` | One per page number shown.                                                            |
+| Ellipsis  | `pagination.ellipsis`  | `<span>`            | Stands in for skipped pages. Not interactive.                                         |
+| Next      | `pagination.next`      | `<button>` or `<a>` | Always.                                                                               |
+| Last      | `pagination.last`      | `<button>` or `<a>` | Only with `firstLast`.                                                                |
+| Status    | `pagination.status`    | `<span>`            | "Page 3 of 12". Visible in the compact form; otherwise for assistive technology only. |
 
 Controls are `<a>` elements when `href` is given, `<button>` elements
 otherwise.
@@ -169,7 +169,12 @@ address.
 ### Narrow containers
 
 The layout follows the width of the component's own container, not the
-viewport:
+viewport. It is measured: the component tries its forms on, widest
+first, and keeps the first whose controls fit the row. It measures again
+when its width changes, when what stands in the row changes, and when a
+font arrives. Until it has measured, on a server and before hydration,
+it is in the full form and the row may wrap, so nothing reaches out of a
+narrow box in the meantime.
 
 | Width available       | Shows                                                               |
 | --------------------- | ------------------------------------------------------------------- |
@@ -227,8 +232,11 @@ with a form, add hidden inputs.
 ## Styling hooks
 
 **Attributes**: `data-ui` on every part as listed under Anatomy. On the
-root: `data-size` when set, and `data-layout` (`full` / `compact`). On
-controls: `aria-current`, `aria-disabled`.
+root: `data-size` when set, `data-layout` (`full` / `compact`) once it has
+been measured, and `data-trimmed` while the compact form has no room for
+first and last. On each `<li>`: `data-slot` (`end`, `step`, `page`, `gap`,
+`status`), which the recipe hides and shows by. On controls:
+`aria-current`, `aria-disabled`, and `data-page` on a number.
 
 **Recipe** (`recipes.pagination`): `base`; `sizes.sm` / `md` / `lg`;
 `parts.pageSize`, `list`, `first`, `previous`, `item`, `ellipsis`, `next`,
@@ -317,41 +325,90 @@ Interaction styles must work on both `<button>` and `<a>`.
   package renders it next to its pagination; this component stays a set of
   page controls. This settles what was open question PG1.
 
+Corrections made while building (D30):
+
+- **The form is chosen by a measure, not by a container query (PG4).** A
+  container query compares the container with a fixed length, and the width
+  the full form needs is not one: it follows the number of slots, the digits
+  of the numbers, `firstLast`, the size, the density and the font. The
+  component tries the forms on and keeps the first that fits. Until then the
+  row may wrap, so server markup in a narrow box overflows nothing; the switch
+  to the compact form happens once, after hydration.
+- **The root may shrink.** As an item of a grid or a flex box a `<nav>` is as
+  wide as its row at the least, and would never be short of room. The root
+  says `min-w-0 max-w-full`. The check against the playground found this, and
+  the test page is a grid for it.
+- **`data-trimmed` and `data-slot`.** The compact form without first and last
+  is its own state on the root, and each `<li>` says what kind of slot it is;
+  the recipe goes by both.
+- **The page-size part is a `<div>` around the `Select`,** which has a root of
+  its own. While `disabled`, the select is `readonly`: it keeps its place in
+  the tab order and its focus, like the controls beside it.
+- **With `href`, a new page size writes no `page`.** The address says which
+  page it is, and is the consumer's to change, in `onpagesizechange`. Without
+  `href` the page moves to keep the first row on screen, and `onpagechange`
+  follows.
+- **`pageSize` and `pageCount` are read as whole numbers of at least one,**
+  and a page as a whole number within the count. Anything else (`NaN`, a
+  fraction, a negative) is read as the nearest that is.
+- **Numbers are written as the locale writes them,** in the controls, in their
+  names and in the status, and the labels are handed them as text: `page:
+  (page: string) => string`, `status: (page: string, pageCount: string) =>
+  string`.
+- **A slot keeps its element, and the number in it changes.** The numbers
+  are keyed by their place in the row, not by their page. Keyed by page,
+  the element of the page that was current moved a slot on while its fill
+  was still fading, and the mark was seen there first and then at the new
+  number: a jump, found on the playground and measured frame by frame. In
+  the middle of the range the current page now stays in one element.
+- **Focus follows a pressed number after the page has been written,** and
+  only if the press had the focus: the number may stand in another slot
+  once it is the current one. The ring shows if the press was a key.
+- **Verified against the playground** in Chromium, Firefox and WebKit:
+  hydration, a pointer that pages on without moving, the keyboard, links
+  followed by the router and opened in a new tab, a box dragged narrow and
+  wide again, 390 px, and `disabled` around a load. Forced colors, a coarse
+  pointer and the second density are Chromium's.
+
 ## Acceptance checklist
 
-- [ ] `bind:page` works both ways; `onpagechange` fires for user changes
+- [x] `bind:page` works both ways; `onpagechange` fires for user changes
       only.
-- [ ] `pageCount` and `total` with `pageSize` give the same result for
+- [x] `pageCount` and `total` with `pageSize` give the same result for
       equivalent input.
-- [ ] The visible pages match the rules for `siblings` and `boundaries`,
+- [x] The visible pages match the rules for `siblings` and `boundaries`,
       including the single-page gap and the constant slot count, at the
       start, middle and end.
-- [ ] Previous and first are unavailable on page 1, next and last on the
+- [x] Previous and first are unavailable on page 1, next and last on the
       last page; they stay focusable and are announced as disabled.
-- [ ] Focus stays on the pressed control, and follows a pressed page
+- [x] Focus stays on the pressed control, and follows a pressed page
       number.
-- [ ] `disabled` makes every control unavailable (`aria-disabled`, no
+- [x] `disabled` makes every control unavailable (`aria-disabled`, no
       activation) without moving focus off the pressed control.
-- [ ] Link mode: an unavailable control and the current page have no
+- [x] Link mode: an unavailable control and the current page have no
       `href`, are announced as unavailable links and are focusable.
-- [ ] A `pageSize` outside `pageSizeOptions` is shown in the select.
-- [ ] Zero pages, one page and an out-of-range `page` render as
+- [x] A `pageSize` outside `pageSizeOptions` is shown in the select.
+- [x] Zero pages, one page and an out-of-range `page` render as
       specified, without writing the prop.
-- [ ] Page-size select: writes `pageSize`, keeps the first visible row on
+- [x] Page-size select: writes `pageSize`, keeps the first visible row on
       screen, fires both callbacks in order.
-- [ ] `href`: every control is a link with the right address; a plain
+- [x] `href`: every control is a link with the right address; a plain
       click navigates without the component writing `page`; new-tab and
       modifier clicks work; unavailable and current controls have no
       `href`.
-- [ ] Narrow container: compact form with the status text; the full form
+- [x] Narrow container: compact form with the status text; the full form
       returns when there is room; driven by container width.
 - [ ] The landmark, control names, `aria-current` and the live status
       match the Accessibility section, checked with a screen reader in
       each supported browser.
-- [ ] Labels and number formatting follow config.
-- [ ] Controls are as tall as a `Button` of the same size; 44 px hit area
+      Tested: the landmark and its name, the name of every control,
+      `aria-current`, `aria-disabled`, the hidden gaps, and that the status
+      goes to the announcer when the page changes and not on first render. Not
+      checked with a screen reader in any browser.
+- [x] Labels and number formatting follow config.
+- [x] Controls are as tall as a `Button` of the same size; 44 px hit area
       on coarse pointers; light and dark; both densities.
-- [ ] Server-renders the full form and hydrates without warnings.
+- [x] Server-renders the full form and hydrates without warnings.
 
 ## Open questions
 
@@ -359,4 +416,4 @@ Interaction styles must work on both `<button>` and `<a>`.
 | --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PG2 | A "go to page" field for very long sets?                                                                   | Not in 1.0.                                                                                                                                                 |
 | PG3 | Cursor-based data has no page count, only "is there a next page". Support a previous/next-only mode?       | Likely needed by the tables or the query UI package. Add it then, as a mode without `pageCount` (for example `hasNext`), instead of guessing its shape now. |
-| PG4 | The server renders the full form; a narrow container then switches to compact after hydration. Acceptable? | Yes if the switch is done with container queries in CSS, so there is no script step. Verify at build.                                                       |
+| PG4 | The server renders the full form; a narrow container then switches to compact after hydration. Acceptable? | Resolved: yes, with a script step. A container query cannot decide it. See the Decisions.                                                                   |

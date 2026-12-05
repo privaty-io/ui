@@ -46,5 +46,21 @@ export { default as Spinner } from "../spinner/spinner.svelte";
 export type { SpinnerClasses, SpinnerProps } from "../spinner/types.js";
 export { default as Tag } from "../tag/tag.svelte";
 export type { TagClasses, TagProps } from "../tag/types.js";
+export { toast } from "../toast/toast.js";
+export { default as Toaster } from "../toast/toaster.svelte";
+export type {
+  ShownToast,
+  ToastAction,
+  ToastDismissReason,
+  ToasterClasses,
+  ToasterContent,
+  ToasterPlacement,
+  ToasterProps,
+  ToastFunction,
+  ToastOptions,
+  ToastPromiseMessages,
+  ToastTone,
+  ToastTones,
+} from "../toast/types.js";
 export { default as Truncate } from "../truncate/truncate.svelte";
 export type { TruncateProps } from "../truncate/types.js";

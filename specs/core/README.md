@@ -122,7 +122,7 @@ The 1.0 tier was 49 at the checkpoint. Six were promoted on 2026-12-01
 | Gestures     | Drag and swipe for sheets, sliders and split panes                                                              | Partly (`TileSplit` drag)                      | 1.0  | 3     | [Approved](engines/gestures.md)  |
 | Collection   | Option normalization (`toOptions`), keyboard navigation, typeahead, selection                                   | New (`toSelectOptions` exists)                 | 1.0  | 4     | [Built](engines/collection.md)   |
 | Calendar     | Date math, month grids, ISO formats (public)                                                                    | Exists                                         | 1.0  | 5     | [Built](engines/calendar.md)     |
-| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Approved](engines/announcer.md) |
+| Announcer    | The live regions behind every "announced" statement; `announce` is public. Added after the accessibility review | New                                            | 1.0  | 1     | [Built](engines/announcer.md)    |
 
 ### Surfaces and structure
 
@@ -212,7 +212,7 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 | `ConfirmDialog` | Asks before a consequential action                                         | New     | 1.0   | 3     | [Built](components/confirm-dialog.md)    |
 | `Drawer`        | A panel that slides in from an edge                                        | New     | 1.0   | 3     | [Built](components/drawer.md)            |
 | `Sheet`         | A bottom sheet; also how every popup presents on a compact viewport        | New     | 1.0   | 3     | [Built](components/sheet.md)             |
-| `Toast`         | Brief notifications: a `Toaster` region and a `toast()` function           | New     | 1.0   | 6     | [Approved](components/toast.md)          |
+| `Toast`         | Brief notifications: a `Toaster` region and a `toast()` function           | New     | 1.0   | 6     | [Built](components/toast.md)             |
 | `HoverCard`     | A rich preview on hover, with a tap equivalent                             | New     | Later | 6     | [Outline](components/later.md#hovercard) |
 
 ### Feedback
@@ -248,7 +248,7 @@ All of these follow the [overlay contract](../conventions.md#10-the-overlay-cont
 
 | Name          | What it is                               | In v0 | Tier  | Phase | Spec                                   |
 | ------------- | ---------------------------------------- | ----- | ----- | ----- | -------------------------------------- |
-| `Pagination`  | Move between pages of results            | New   | 1.0   | 6     | [Approved](components/pagination.md)   |
+| `Pagination`  | Move between pages of results            | New   | 1.0   | 6     | [Built](components/pagination.md)      |
 | `Breadcrumbs` | Where the current page sits              | New   | 1.x   | 6     | [Approved](components/breadcrumbs.md)  |
 | `SkipLink`    | Jump past navigation to the main content | New   | 1.0   | 1     | [Built](components/skip-link.md)       |
 | `Stepper`     | Progress through a multi-step flow       | New   | Later | 6     | [Outline](components/later.md#stepper) |

@@ -20,6 +20,7 @@ export * from "./recipes/choices.js";
 export * from "./recipes/date-fields.js";
 export * from "./recipes/dates.js";
 export * from "./recipes/feedback.js";
+export * from "./recipes/toasts.js";
 export * from "./recipes/forms.js";
 export * from "./recipes/foundations.js";
 export * from "./recipes/lists.js";

@@ -24,6 +24,7 @@ import type { ModalProps } from "../layers/types.js";
 import type { LinkProps } from "../link/types.js";
 import type { LoadingOverlayProps } from "../loading-overlay/types.js";
 import type { NumberInputProps } from "../number-input/types.js";
+import type { paginationDefaultable, PaginationProps } from "../pagination/types.js";
 import type { PasswordInputProps } from "../password-input/types.js";
 import type { ProgressProps } from "../progress/types.js";
 import type { RadioGroupProps } from "../radio-group/types.js";
@@ -57,6 +58,7 @@ import type { timePickerDefaultable, TimePickerProps } from "../time-picker/type
 import type { weekPickerDefaultable, WeekPickerProps } from "../week-picker/types.js";
 import type { TileHeaderProps } from "../tile-header/types.js";
 import type { TileProps } from "../tile/types.js";
+import type { toasterDefaultable, ToasterProps } from "../toast/types.js";
 import type { ToggleButtonDefaults } from "../toggle-button/types.js";
 import type { TruncateProps } from "../truncate/types.js";
 
@@ -140,6 +142,7 @@ export interface UiDefaults {
     | "keepMounted"
   >;
   NumberInput?: Pick<NumberInputProps, "labelPlacement" | "size" | "steppers">;
+  Pagination?: Pick<PaginationProps, (typeof paginationDefaultable)[number]>;
   PasswordInput?: Pick<PasswordInputProps, "labelPlacement" | "size" | "revealable">;
   Popover?: Pick<
     PopoverProps,
@@ -189,6 +192,7 @@ export interface UiDefaults {
   ThemeToggle?: Pick<ThemeToggleProps, "variant" | "size" | "tooltip">;
   Tile?: Pick<TileProps, "variant" | "headingLevel" | "flush">;
   TileHeader?: Pick<TileHeaderProps, "headingLevel">;
+  Toaster?: Pick<ToasterProps, (typeof toasterDefaultable)[number]>;
   ToggleButton?: ToggleButtonDefaults;
   Tooltip?: Pick<TooltipProps, "openDelay" | "closeDelay" | "placement" | "offset">;
   WeekPicker?: Pick<WeekPickerProps, (typeof weekPickerDefaultable)[number]>;

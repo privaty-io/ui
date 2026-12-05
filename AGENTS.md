@@ -325,6 +325,33 @@ and is added to the rows of the packages below it.
 - What scrolls in a sheet is the sheet's body, not the list inside it.
   `closest()` with two selectors finds the nearer of them, which is the
   list: ask which presentation it is.
+- State that a module creates when it is first asked for (the store of
+  the toasts) holds no `$derived`. A derived belongs to the component in
+  which it was created, and gives its last value for ever once that
+  component is gone. It is a getter.
+- An effect that counts itself into state it also reads (`regions += 1`)
+  runs again for it, without end. The read goes inside `untrack`.
+- What has to stand over every modal (the `Toaster`, the regions of the
+  announcer) is marked `data-layer-exempt`, `exemptAttribute` in
+  `layers/modality.ts`. The layers engine leaves it out of the inert page,
+  and shows a popover that has it again over each modal that opens.
+- What is shown again is in the page all along, and a way in written as a
+  starting style would run again each time. It goes by an attribute the
+  component takes off once it is in the page (`data-fresh` on a toast).
+- A component whose form follows the room it has (`Pagination`) measures
+  it: it tries its forms on, widest first, by a data attribute on its
+  root, and keeps the first whose row fits (`fitLayout` in
+  `pagination/layout.ts`). A container query compares with a fixed length,
+  and the width a row needs follows its content. Until it has measured, a
+  server's markup included, it has a form that overflows nothing: its row
+  wraps.
+- A row whose items change places as its value changes (the numbers of a
+  `Pagination`) keys them by their place, not by what they show. An
+  element that moves while a color of its fades is seen at its new place
+  in its old color: the mark of the current page jumped a slot that way.
+- An anchor has no disabled state. A link that goes nowhere for the moment
+  has no `href`, and `role="link"`, `aria-disabled="true"` and
+  `tabindex="0"` in its place.
 - The playground imports its own modules by `#lib/…`.
 
 ## Styling
@@ -391,6 +418,9 @@ and is added to the rows of the packages below it.
 - A calendar in a sheet has days as tall as the hit target whatever the
   pointer says (`data-fill`). A sheet is what a phone gets, and a phone can
   report a fine pointer.
+- An item of a grid or a flex box is as wide as its content at the least.
+  A root that follows the room of its box says `min-w-0 max-w-full`:
+  without it, what asks whether its row fits is never short of room.
 - A row that may be squeezed says which of its parts gives: `min-w-0` on
   that one and `shrink-0` on the one that has to stay whole, as the month
   and the year in a calendar's header.
@@ -466,8 +496,8 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in about a minute and a half on twelve cores (95 s
-  after phase 5), and stays under two. It is run once an increment is finished; while working, run the
+- The whole suite runs in about a minute and a half on twelve cores (98 s
+  with the 55 components of tier 1.0), and stays under three. It is run once an increment is finished; while working, run the
   folders that were touched. A test that waits does so on a condition
   (`expect.poll`), and shortens a delay through its token or with fake
   timers.
@@ -632,6 +662,26 @@ and is added to the rows of the packages below it.
   turned back with that of a plain one.
 - Node has no `KeyboardEvent`. A function that only reads a key event is
   given a plain object, cast.
+
+- With fake timers on, an awaited `userEvent` call and `expect.poll` move
+  the fake clock on by themselves, 50 ms a retry. A test that counts
+  milliseconds awaits nothing between starting a time and checking it, and
+  flushes with `flushSync()`. `performance` is faked by name:
+  `vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout",
+  "performance"] })`.
+- The test files of a folder run side by side. A failure that shows only
+  when they run together is traced by throwing an `Error` that holds the
+  state: the message of a failed assertion is cut short.
+- A file whose tests raise toasts ends each test with `cleanup()` and then
+  `toast.dismiss()`. The store is module state and outlives the page.
+- A component whose form follows its width is tested as an item of a
+  grid, as the page of `pagination/pagination.fixture.svelte` is. A block
+  hands it the width for nothing.
+- Playwright's `hasText` with a regular expression matches the text as it
+  is written, the spaces around it included. An option is found by its
+  label with `getByRole("option", { name, exact: true })`.
+- The playground's layout holds its one `Toaster`. A check of a toast
+  reads the region there, on whichever page it is.
 
 ## Commits
 

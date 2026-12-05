@@ -7,10 +7,12 @@
     ThemeProvider,
     ThemeToggle,
     Tile,
+    Toaster,
   } from "@privaty/ui";
   import type { Snippet } from "svelte";
   import { page } from "$app/state";
   import { pages } from "#lib/pages.js";
+  import { toaster } from "#lib/toaster.svelte.js";
   import "../app.css";
 
   const { children }: { children: Snippet } = $props();
@@ -20,6 +22,7 @@
 
 <ThemeProvider />
 <SkipLink />
+<Toaster placement={toaster.placement} maxVisible={toaster.maxVisible} />
 
 <Canvas
   class="min-h-dvh grid-cols-[12rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] max-md:grid-cols-1 max-md:grid-rows-none"
