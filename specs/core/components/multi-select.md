@@ -528,8 +528,9 @@ Corrections made while building (D30):
       its place, and "selected" from NVDA as one is chosen. VoiceOver says
       nothing as an option is chosen, and the whole selection once the list is
       closed. NVDA takes the first `Escape` for itself, to leave its focus
-      mode, and the list closes for the second. With search, and a removal,
-      have not been heard.
+      mode, and the list closes for the second. After `Backspace` NVDA says "2
+      selected"; what VoiceOver says then was not caught. With search it has
+      not been heard.
 - [x] Compact viewport: sheet with the label as heading, 44 px rows, stays
       open across toggles, offers "Clear all".
 - [x] Floating label floats when focused, open or non-empty.
