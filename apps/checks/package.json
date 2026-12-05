@@ -1,0 +1,24 @@
+{
+  "name": "checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "csp": "node src/csp.ts",
+    "spoken": "playwright test --config src/spoken/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@guidepup/guidepup": "0.39.0",
+    "@guidepup/playwright": "^0.21.0",
+    "@guidepup/setup": "^0.29.3",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pngjs": "^6.0.5",
+    "appium": "^4.0.2",
+    "appium-xcuitest-driver": "^13.8.1",
+    "playwright": "catalog:",
+    "pngjs": "^7.0.0",
+    "typescript": "catalog:"
+  }
+}

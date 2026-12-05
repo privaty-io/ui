@@ -1,0 +1,76 @@
+# The playground under a real screen reader: what VoiceOver says of it in WebKit, and NVDA
+# in Chromium and in Firefox.
+name: Spoken
+
+on:
+  push:
+    branches: [main, v1-rewrite, ci-proof]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: spoken-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spoken:
+    name: ${{ matrix.reader }} with ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            reader: VoiceOver
+            browser: webkit
+          - os: windows-2025
+            reader: NVDA
+            browser: chromium
+          - os: windows-2025
+            reader: NVDA
+            browser: firefox
+    env:
+      SPOKEN_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter playground build
+      - name: Set the machine up for its screen reader
+        working-directory: apps/checks
+        run: |
+          {
+            pnpm exec guidepup setup --ci
+            pnpm exec guidepup install
+            pnpm exec playwright install --with-deps ${{ matrix.browser }}
+          } 2>&1 | tee -a ../../steps.log
+      - name: What the screen reader says
+        working-directory: apps/checks
+        run: |
+          (cd ../playground && nohup pnpm preview --host 127.0.0.1 --port 4173 > preview.log 2>&1 &)
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4173/checkbox && break
+            sleep 1
+          done
+          pnpm spoken 2>&1 | tee -a ../../steps.log
+      - name: Say what was said
+        if: always()
+        run: node apps/checks/src/report.ts steps.log apps/checks/test-results/spoken.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: spoken-${{ matrix.reader }}
+          path: apps/checks/test-results

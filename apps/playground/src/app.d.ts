@@ -7,6 +7,9 @@ declare global {
     // interface PageState {}
     // interface Platform {}
   }
+
+  /** The content security policy the playground was built under: none, `strict` or `strictest`. */
+  const PLAYGROUND_CSP: string;
 }
 
 // What a project does to add a variant of its own: the class list goes in config (see the

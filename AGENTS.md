@@ -553,9 +553,9 @@ and is added to the rows of the packages below it.
 - A test file that does not parse leaves a run of several files without
   an end. `[PARSE_ERROR]` at the top of the output is the sign. Run with
   a time limit after a script has edited test files.
-- A script for a check against the playground lives under
-  `apps/playground/test-results/`, which git ignores. Three things bite
-  there:
+- A script for a one-off look at the playground lives under
+  `apps/playground/test-results/`, which git ignores. A check that is kept
+  is in `apps/checks` (see Checks). These bite in either:
   - Playwright's Firefox loses its page when a locator scoped to an
     element with `role="group"` that is named by `aria-labelledby` is
     queried by role and read with `evaluate`. Query by `data-ui`.
@@ -602,7 +602,10 @@ and is added to the rows of the packages below it.
   session.
 - A `ResizeObserver` reports once when it starts to observe, a frame after the
   component has mounted. A test that changes a style and expects nothing to
-  notice waits for that report first.
+  notice waits for that report first, and by a condition: on a machine under
+  load the report, and that of an `IntersectionObserver`, comes more than two
+  frames later. `settled` in `positioning/anchor-to.svelte.test.ts` waits
+  until nothing was written for a few frames in a row.
 - A coarse pointer is given to a test by answering the media query, as
   `coarsePointer()` in `truncate/truncate.fixture.ts` does.
 - A script that edits a file the formatter has been over matches short strings
@@ -710,6 +713,86 @@ and is added to the rows of the packages below it.
   the control writes its bound prop a moment later. A test that waits for
   the input waits for the bound value as well (`expect.poll(bound)`):
   read at once, it is the old one under load.
+
+## Checks
+
+- What the test browsers do not have (a phone's on-screen keyboard, a
+  screen reader, a content security policy) is checked against the built
+  playground by `apps/checks`. Its scripts are TypeScript that Node runs as
+  it stands (`node src/csp.ts`): nothing that has to be compiled away, and
+  a relative import ends in `.ts`.
+- A check has no DOM types. What runs in the page is a string handed to
+  `evaluate`, with the type of its answer:
+  `page.evaluate<string[]>("window.refused")`.
+- A check is a row of steps on one browser or one phone. It goes through
+  them with `inTurn` from `src/in-turn.ts`, not with `await` in a loop.
+- What a check reads out of JSON it did not write (a phone's answer, a
+  tool's listing) is read with `at`, `numberAt` and `textAt` from
+  `src/json.ts`. The lint refuses an assertion there.
+- npm refuses to run inside this workspace (`devEngines`), and so does
+  whatever calls it: `npx`, and Appium when it installs a driver
+  (`EBADDEVENGINES`). A tool a check needs is a dependency of `apps/checks`,
+  which pnpm installs and holds to the release age. Appium finds a driver
+  that is one.
+- pnpm fails an install on a build script it was not told about. One that
+  is not wanted is `false` in `allowBuilds`, with the reason.
+- `PLAYGROUND_CSP=strict pnpm --filter playground build` builds the
+  playground under a content security policy, and `pnpm --filter checks csp`
+  goes through every page of it. The library adds no inline script and no
+  `<style>` element: rules made in script are a constructed sheet
+  (`adoptedStyleSheets`), as in `theming/switch-theme.ts`.
+- The workflows are in `.github/workflows`. `ci.yml` runs the gates and the
+  policy check, `devices.yml` Safari in the iOS Simulator through Appium,
+  and `spoken.yml` a real screen reader through Guidepup: VoiceOver with
+  WebKit on macOS, NVDA with Chromium and with Firefox on Windows. Orca on
+  Linux said the key and nothing else, and is left out.
+- A check that is being written is tried on the branch `ci-proof`, which
+  the three workflows run on beside `main` and `v1-rewrite`. Its commits
+  are tries; what they come to goes onto the working branch as one commit.
+- A check says what it found as a notice (`notice` in `src/report.ts`). A
+  notice stands on the run's page, which is public, so a run can be read
+  without its files. The page shows about 1800 characters of one.
+- GitHub answers 60 calls an hour without a token. A loop that asks it
+  uses them up in minutes; the run's page (`/actions/runs/<id>`) costs
+  none.
+- A screen reader's tooling finds the browser by the title of its window.
+  Every page of the playground has one.
+- A key a screen reader check presses is the machine's own. On macOS that
+  `Tab` passes over links, as Safari does unless it is told otherwise, where
+  a key Playwright makes stops at them. A check finds what was said by the
+  control that has the focus, not by counting keys.
+- `@guidepup/guidepup` is held to 0.39.0, the newest that
+  `@guidepup/playwright` 0.21 was made for. 0.40 files Orca's commands under
+  their service, and the other package reads them by name alone.
+- What the phone has on screen is said as text, `listing` in
+  `src/ios/listing.ts`: a line for each thing with a name, from the tree
+  assistive technology is given. It is what shows that something lies over
+  the page, where no screenshot can be looked at.
+- Appium shuts a simulator that was booted without its window down and
+  boots it again with one, and waits two minutes for that by itself. A
+  runner under load takes longer (`appium:simulatorStartupTimeout`).
+- Safari greets a new simulator with a tip that lies over the whole page
+  and takes every press. It comes a few seconds after the page, so a check
+  looks for it before each press, and closes it.
+- What the phone calls visible is asked of the phone (`visible == 1`). A
+  field it has pushed off its screen still has a place, with a `y` below
+  nothing.
+- A color is read off the phone's screenshot (`src/ios/pixels.ts`), by the
+  points of the screen. Whether a strip is a sheet's or the page's is asked
+  there, and no measure of the page answers it.
+- The phone finds things by kind and name. A button that opens something
+  (`aria-haspopup`) is no `Button` to it but an `Other`, and a link of the
+  playground's navigation has the name of the button on its page: a name
+  alone finds the link.
+- The phone's keyboard may have a button named like one of the page's
+  (`Done`). The page's own is the one of the size the page says it has.
+- A step leaves ten notices at most. What the run saw and what a tool
+  logged are said by steps of their own, each `if: always()`.
+- A step's summary cannot be read without a login, and neither can a log
+  or an artifact. A notice can.
+- A server a check started is stopped by the id that listens on its port
+  (`ss -ltnp`). `pkill -f` with a pattern that stands in its own command
+  line stops the shell that runs it.
 
 ## Commits
 

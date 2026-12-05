@@ -1,0 +1,84 @@
+# The playground on what the test browsers are not: Safari in the iOS Simulator, driven with
+# real touches, with the on-screen keyboard iOS draws.
+name: Devices
+
+on:
+  push:
+    branches: [main, v1-rewrite, ci-proof]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: devices-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: Safari in the iOS Simulator
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter playground build
+      - name: Serve the playground
+        run: |
+          nohup pnpm --filter playground preview --host 127.0.0.1 --port 4173 > preview.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4173/keyboard && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:4173/keyboard
+      - name: Boot an iPhone
+        run: |
+          xcodebuild -version
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          node apps/checks/src/ios/simulator.ts
+      - name: Start Appium
+        # Appium and its driver are dependencies of the checks. npm, which Appium installs a
+        # driver with by itself, refuses to run inside this workspace.
+        working-directory: apps/checks
+        run: |
+          pnpm exec appium driver list --installed 2>&1 | tee ../../appium-install.log
+          nohup pnpm exec appium --log-level info > ../../appium.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4723/status && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4723/status
+      - name: The on-screen keyboard
+        run: node apps/checks/src/ios/keyboard.ts
+      - name: Keep the logs
+        if: always()
+        run: |
+          mkdir -p apps/checks/test-results/ios
+          cp appium-install.log appium.log preview.log apps/checks/test-results/ios/ 2>/dev/null || true
+          xcrun simctl io "$IOS_UDID" screenshot apps/checks/test-results/ios/at-the-end.png || true
+      # A step may leave ten notices, so what the run saw and what Appium did are two steps.
+      - name: Say what the phone showed
+        if: always()
+        run: node apps/checks/src/report.ts --parts=9 apps/checks/test-results/ios/journal.txt
+      - name: Say what Appium did
+        if: always()
+        run: node apps/checks/src/report.ts appium-install.log appium.log
+      - name: The run in the summary
+        if: always()
+        run: node apps/checks/src/summary.ts apps/checks/test-results/ios/journal.txt appium.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios
+          path: apps/checks/test-results/ios

@@ -1,0 +1,164 @@
+import { writeFileSync } from "node:fs";
+import { isRecord, numberAt, textAt } from "../json.ts";
+import { send } from "./webdriver.ts";
+
+// Safari in the iOS Simulator, through an Appium server. Safari is two things to Appium. The
+// page is the web context, where a script runs. The phone is the native context, where a
+// touch is a real one and the keyboard can be found.
+
+const ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
+
+/** Where something stands on the screen, in points. */
+export interface Frame {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function frameOf(value: unknown): Frame {
+  const [x, y, width, height] = ["x", "y", "width", "height"].map((key) => numberAt(value, key));
+  return { x: x ?? 0, y: y ?? 0, width: width ?? 0, height: height ?? 0 };
+}
+
+/**
+ * What to look for on the screen: a kind of thing (`Button`, `Keyboard`), a name, both, or a
+ * predicate of the phone's own (`label CONTAINS "web dialog"`).
+ */
+export interface What {
+  type?: string;
+  label?: string;
+  where?: string;
+}
+
+function predicate({ type, label, where }: What): string {
+  const parts = [
+    type === undefined ? undefined : `type == "XCUIElementType${type}"`,
+    label === undefined ? undefined : `label == ${JSON.stringify(label)}`,
+    where,
+  ];
+  return parts.filter((part) => part !== undefined).join(" AND ");
+}
+
+const capabilities = (udid: string, url: string): Record<string, unknown> => ({
+  platformName: "iOS",
+  browserName: "Safari",
+  "appium:automationName": "XCUITest",
+  "appium:udid": udid,
+  "appium:safariInitialUrl": url,
+  "appium:newCommandTimeout": 300,
+  // Appium boots the phone again, with its window, and gives that two minutes by itself. A
+  // machine under load has taken longer.
+  "appium:simulatorStartupTimeout": 600_000,
+  "appium:wdaLaunchTimeout": 900_000,
+  "appium:wdaConnectionTimeout": 900_000,
+  "appium:webviewConnectTimeout": 60_000,
+  "appium:connectHardwareKeyboard": false,
+  "appium:forceSimulatorSoftwareKeyboardPresence": true,
+});
+
+export class Safari {
+  readonly #session: string;
+  #context = "";
+
+  private constructor(session: string) {
+    this.#session = session;
+  }
+
+  /** Opens Safari on the simulator `udid` at `url`. */
+  static async open(server: string, udid: string, url: string): Promise<Safari> {
+    const created = await send(`${server}/session`, "POST", {
+      capabilities: { alwaysMatch: capabilities(udid, url) },
+    });
+    const id = textAt(created, "sessionId");
+    if (id === undefined) throw new Error(`No session: ${JSON.stringify(created).slice(0, 300)}`);
+    return new Safari(`${server}/session/${id}`);
+  }
+
+  #call(method: string, path: string, body?: unknown): Promise<unknown> {
+    return send(`${this.#session}${path}`, method, body);
+  }
+
+  async #enter(wanted: "NATIVE_APP" | "WEBVIEW"): Promise<void> {
+    if (this.#context === wanted) return;
+    const contexts = await this.#call("GET", "/contexts");
+    const names = (Array.isArray(contexts) ? contexts : []).map((context: unknown) =>
+      typeof context === "string" ? context : (textAt(context, "id") ?? ""),
+    );
+    const name = names.find((entry) => entry.startsWith(wanted));
+    if (name === undefined) throw new Error(`No ${wanted} context among ${names.join(", ")}`);
+    await this.#call("POST", "/context", { name });
+    this.#context = wanted;
+  }
+
+  /** Runs a function body in the page, and gives what it returns. */
+  async page(script: string): Promise<unknown> {
+    await this.#enter("WEBVIEW");
+    return this.#call("POST", "/execute/sync", { script, args: [] });
+  }
+
+  async #ids(what: What): Promise<string[]> {
+    await this.#enter("NATIVE_APP");
+    const found = await this.#call("POST", "/elements", {
+      using: "-ios predicate string",
+      value: predicate(what),
+    });
+    return (Array.isArray(found) ? found : []).flatMap((entry: unknown) => {
+      const id = isRecord(entry) ? entry[ELEMENT] : undefined;
+      return typeof id === "string" ? [id] : [];
+    });
+  }
+
+  /** The frames of what the phone has on screen of a kind, a name, or both. */
+  async frames(what: What): Promise<Frame[]> {
+    const ids = await this.#ids(what);
+    const rects = await Promise.all(ids.map((id) => this.#call("GET", `/element/${id}/rect`)));
+    return rects.map((rect) => frameOf(rect));
+  }
+
+  /** A press on the thing itself, where the phone would press it. False where there is none. */
+  async press(what: What): Promise<boolean> {
+    const id = (await this.#ids(what)).at(-1);
+    if (id !== undefined) await this.#call("POST", `/element/${id}/click`, {});
+    return id !== undefined;
+  }
+
+  /** A finger down and up at a point of the screen. */
+  async tap(x: number, y: number): Promise<void> {
+    await this.#enter("NATIVE_APP");
+    await this.#call("POST", "/execute/sync", { script: "mobile: tap", args: [{ x, y }] });
+  }
+
+  /** The same finger as a row of pointer actions, which is another road into the phone. */
+  async touch(x: number, y: number): Promise<void> {
+    await this.#enter("NATIVE_APP");
+    const actions = [
+      { type: "pointerMove", duration: 0, x: Math.round(x), y: Math.round(y) },
+      { type: "pointerDown", button: 0 },
+      { type: "pause", duration: 90 },
+      { type: "pointerUp", button: 0 },
+    ];
+    const finger = { type: "pointer", id: "finger", parameters: { pointerType: "touch" }, actions };
+    await this.#call("POST", "/actions", { actions: [finger] });
+  }
+
+  /** The whole screen, the keyboard and Safari's bars included. */
+  async screenshot(file: string): Promise<void> {
+    await this.#enter("NATIVE_APP");
+    const picture = await this.#call("GET", "/screenshot");
+    if (typeof picture === "string") writeFileSync(file, Buffer.from(picture, "base64"));
+  }
+
+  /** What the phone has on screen, as the tree assistive technology is given. */
+  async source(file?: string): Promise<string> {
+    await this.#enter("NATIVE_APP");
+    const tree = await this.#call("GET", "/source");
+    const text = typeof tree === "string" ? tree : "";
+    if (file !== undefined) writeFileSync(file, text);
+    return text;
+  }
+
+  async close(): Promise<void> {
+    await this.#call("DELETE", "");
+  }
+}

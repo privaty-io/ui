@@ -11,17 +11,34 @@ interface Point {
 
 let from: Point = { x: 0, y: 0 };
 
+// The engine takes the speed of a drag from the times of its events. A machine under load
+// lets twelve milliseconds take a hundred, and a flick is none then. So the events carry a
+// clock of the fixture's own, which goes on by what the fixture meant to wait.
+let clock = 0;
+
+function timed<Made extends Event>(event: Made): Made {
+  Object.defineProperty(event, "timeStamp", { value: clock });
+  return event;
+}
+
+async function pass(ms: number): Promise<void> {
+  await wait(ms);
+  clock += ms;
+}
+
 function pointer(type: string, at: Point): PointerEvent {
-  return new PointerEvent(type, {
-    bubbles: true,
-    cancelable: true,
-    pointerId: 7,
-    pointerType: "mouse",
-    isPrimary: true,
-    button: 0,
-    clientX: at.x,
-    clientY: at.y,
-  });
+  return timed(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 7,
+      pointerType: "mouse",
+      isPrimary: true,
+      button: 0,
+      clientX: at.x,
+      clientY: at.y,
+    }),
+  );
 }
 
 function middle(element: Element): Point {
@@ -32,13 +49,14 @@ function middle(element: Element): Point {
 /** Presses the mouse on the middle of `target`. */
 export function press(target: Element): void {
   from = middle(target);
+  clock = performance.now();
   target.dispatchEvent(pointer("pointerdown", from));
 }
 
 /** Moves the pressed mouse to `dx`, `dy` from where it was pressed, in two steps. */
 export async function dragBy(dx: number, dy: number): Promise<void> {
   window.dispatchEvent(pointer("pointermove", { x: from.x + dx / 2, y: from.y + dy / 2 }));
-  await wait(12);
+  await pass(12);
   window.dispatchEvent(pointer("pointermove", { x: from.x + dx, y: from.y + dy }));
 }
 
@@ -49,11 +67,11 @@ export function release(type: "pointerup" | "pointercancel" = "pointerup"): void
 
 /** Long enough for a drag to count as having stopped before it is let go. */
 export async function rest(): Promise<void> {
-  await wait(160);
+  await pass(160);
 }
 
 function touch(type: string, target: Element, points: Point[]): Event {
-  const event = new Event(type, { bubbles: true, cancelable: true });
+  const event = timed(new Event(type, { bubbles: true, cancelable: true }));
   const touches = points.map((point, identifier) => ({
     identifier,
     target,
@@ -68,6 +86,7 @@ function touch(type: string, target: Element, points: Point[]): Event {
 /** Puts a finger on the middle of `target`. With `fingers: 2`, a second one beside it. */
 export function touchDown(target: Element, fingers = 1): void {
   from = middle(target);
+  clock = performance.now();
   const points = fingers === 1 ? [from] : [from, { x: from.x + 40, y: from.y }];
   touch("touchstart", target, points);
 }
@@ -75,7 +94,7 @@ export function touchDown(target: Element, fingers = 1): void {
 /** Moves the finger, in two steps. Resolves to whether the engine took the drag from the browser. */
 export async function swipeBy(target: Element, dx: number, dy: number): Promise<boolean> {
   const first = touch("touchmove", target, [{ x: from.x + dx / 2, y: from.y + dy / 2 }]);
-  await wait(12);
+  await pass(12);
   touch("touchmove", target, [{ x: from.x + dx, y: from.y + dy }]);
   return first.defaultPrevented;
 }

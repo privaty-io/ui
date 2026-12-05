@@ -298,6 +298,15 @@ type CloseReason =
 - **No test browser has an on-screen keyboard.** The tests put a fake visual
   viewport in the window's place, and the playground has a page, `/keyboard`,
   that shows what a phone's browser reports beside a field in each modal.
+  Safari in the iOS Simulator has one, and `apps/checks` goes through that
+  page there with a real touch (`src/ios/keyboard.ts`): it reads what the
+  page reports, asks the phone where the sheet, its field and the keyboard
+  stand on the screen, and reads the color under the sheet's edge off a
+  screenshot. With the handling of the keyboard switched off, as it was
+  before it was written, that check fails as an iPhone showed it: the page
+  is panned, the sheet stands a keyboard's height too far up, and its field
+  is off the screen. It covers the sheet; the other modals, a finger that
+  drags, and a real phone's own speed are not in it.
 - **Every modal rides the keyboard, each in its own way.** A dialog was first
   sized by the visual viewport, and pressed into what the keyboard left. It
   was then left to the browser, which on iOS pans past the end of the page

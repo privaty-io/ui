@@ -18,9 +18,18 @@
   const { children }: { children: Snippet } = $props();
 
   let density = $state<Density>("comfortable");
+
+  // The page's name, for the tab and for whatever finds a window by its title.
+  const name = $derived(
+    pages.flatMap(({ items }) => items).find(([href]) => href === page.url.pathname)?.[1],
+  );
 </script>
 
-<ThemeProvider />
+<svelte:head>
+  <title>{name === undefined ? "Privaty UI" : `${name} - Privaty UI`}</title>
+</svelte:head>
+
+<ThemeProvider headScript={PLAYGROUND_CSP === ""} />
 <SkipLink />
 <Toaster placement={toaster.placement} maxVisible={toaster.maxVisible} />
 

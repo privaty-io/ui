@@ -1,0 +1,60 @@
+// What the simulator checks run in the page, as function bodies: a check has no DOM types.
+
+/** Notes every touch, press and focus the page is given, for `READ` to hand over. */
+export const WATCH = `
+  window.seen = [];
+  const said = (element) =>
+    element.tagName + " " + (element.labels?.[0]?.textContent ?? element.textContent ?? "").trim().slice(0, 24);
+  for (const type of ["touchstart", "pointerdown", "click", "focusin"]) {
+    document.addEventListener(type, (event) => {
+      const point = event.touches?.[0] ?? event;
+      const place = point.clientX === undefined ? "" : " " + Math.round(point.clientX) + "," + Math.round(point.clientY);
+      window.seen.push(type + place + " " + said(event.target));
+    }, true);
+  }`;
+
+/** What the browser reports of its viewports, and where the modal and the field stand. */
+export const READ = `
+  const view = window.visualViewport;
+  const root = getComputedStyle(document.documentElement);
+  const round = (value) => Math.round(value * 10) / 10;
+  const frame = (element) => {
+    if (!element) return null;
+    const box = element.getBoundingClientRect();
+    return { top: round(box.top), bottom: round(box.bottom), height: round(box.height) };
+  };
+  const focused = document.activeElement;
+  return {
+    inner: [window.innerWidth, window.innerHeight],
+    visual: { height: round(view.height), top: round(view.offsetTop), pageTop: round(view.pageTop), scale: view.scale },
+    scrollY: round(window.scrollY),
+    published: [root.getPropertyValue("--ui-visual-viewport-top"), root.getPropertyValue("--ui-visual-viewport-height")],
+    focused: focused ? focused.tagName + (focused.labels?.[0] ? " " + focused.labels[0].textContent.trim() : "") : null,
+    field: focused && focused !== document.body ? frame(focused) : null,
+    surface: frame(document.querySelector('[role="dialog"]')),
+    seen: (window.seen ?? []).splice(0),
+  };`;
+
+/** Brings the field a label names, or the button with that text, into the middle of the page. */
+export const reveal = (text: string): string => `
+  const text = ${JSON.stringify(text)};
+  const named = [...document.querySelectorAll("label")].find((entry) => entry.textContent.trim() === text);
+  const control = named
+    ? document.getElementById(named.htmlFor)
+    : [...document.querySelectorAll("main button")].find((entry) => entry.textContent.trim() === text);
+  control?.scrollIntoView({ block: "center" });
+  return control ? control.tagName : null;`;
+
+/** Whether the field a label names has the focus. */
+export const focusOn = (label: string): string =>
+  `document.activeElement?.labels?.[0]?.textContent.trim() === ${JSON.stringify(label)}`;
+
+export const MODAL_OPEN = `document.querySelector('[role="dialog"]') !== null`;
+
+/** How large the button with this text in the open modal is, as the page has it. */
+export const sizeInModal = (text: string): string => `
+  const button = [...document.querySelectorAll('[role="dialog"] button')].find(
+    (entry) => entry.textContent.trim() === ${JSON.stringify(text)},
+  );
+  const box = button?.getBoundingClientRect();
+  return box ? { width: box.width, height: box.height } : null;`;
