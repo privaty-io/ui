@@ -25,26 +25,27 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`               | Element              | Notes                                                                                                                    |
-| ------------ | ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Root         | `calendar`              | `<div>`              | The field wrapper. Takes `class`.                                                                                        |
-| Control      | `calendar.control`      | `<div role="group">` | The panel: header and grids. The target element.                                                                         |
-| Header       | `calendar.header`       | `<div>`              | Navigation row.                                                                                                          |
-| Previous     | `calendar.previous`     | `<button>`           | Previous month; previous year in `month` mode.                                                                           |
-| Next         | `calendar.next`         | `<button>`           | The opposite.                                                                                                            |
-| Month select | `calendar.month-select` | a `Select`           | Jumps to a month. Absent in `month` mode.                                                                                |
-| Year select  | `calendar.year-select`  | a `Select`           | Jumps to a year.                                                                                                         |
-| Months       | `calendar.months`       | `<div>`              | Holds one or two month panels.                                                                                           |
-| Month        | `calendar.month`        | `<div>`              | One month panel.                                                                                                         |
-| Title        | `calendar.title`        | `<div>`              | The month's name and year as text. Shown for the second month; visually hidden for the first, where the selects say it.  |
-| Grid         | `calendar.grid`         | `<div>`              | The grid of things to choose; a list of weeks in `week` mode.                                                            |
-| Weekdays     | `calendar.weekdays`     | `<div>`              | The header row. Absent in `month` mode.                                                                                  |
-| Weekday      | `calendar.weekday`      | `<div>`              | One weekday name: a column header. The week-number column has one too.                                                   |
-| Week         | `calendar.week`         | `<div>`              | One row of days. The thing chosen in `week` mode.                                                                        |
-| Row          | `calendar.row`          | `<div>`              | `month` mode only: one row of three months.                                                                              |
-| Week number  | `calendar.week-number`  | `<div>`              | Only with `weekNumbers`. The row's header.                                                                               |
-| Cell         | `calendar.cell`         | `<div>`              | A day; a month in `month` mode. It takes focus itself; there is no button inside it. In `week` mode days are plain text. |
-| Form input   | —                       | `<input hidden>`     | Only when `name` (or `startName` / `endName`) is given.                                                                  |
+| Part         | `data-ui`               | Element              | Notes                                                                                                                                              |
+| ------------ | ----------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `calendar`              | `<div>`              | The field wrapper. Takes `class`.                                                                                                                  |
+| Control      | `calendar.control`      | `<div role="group">` | The panel: header and grids. The target element.                                                                                                   |
+| Header       | `calendar.header`       | `<div>`              | Navigation row.                                                                                                                                    |
+| Previous     | `calendar.previous`     | `<button>`           | Previous month; previous year in `month` mode.                                                                                                     |
+| Next         | `calendar.next`         | `<button>`           | The opposite.                                                                                                                                      |
+| Month select | `calendar.month-select` | a `Select`           | Jumps to a month. Absent in `month` mode.                                                                                                          |
+| Year select  | `calendar.year-select`  | a `Select`           | Jumps to a year.                                                                                                                                   |
+| Months       | `calendar.months`       | `<div>`              | Holds one or two month panels.                                                                                                                     |
+| Month        | `calendar.month`        | `<div>`              | One month panel.                                                                                                                                   |
+| Title        | `calendar.title`        | `<div>`              | The month's name and year as text. Shown for the second month; visually hidden for the first, where the selects say it.                            |
+| Grid         | `calendar.grid`         | `<div>`              | The grid of things to choose; a list of weeks in `week` mode.                                                                                      |
+| Weekdays     | `calendar.weekdays`     | `<div>`              | The header row. Absent in `month` mode.                                                                                                            |
+| Weekday      | `calendar.weekday`      | `<div>`              | One weekday name: a column header. The week-number column has one too.                                                                             |
+| Week         | `calendar.week`         | `<div>`              | One row of days. The thing chosen in `week` mode.                                                                                                  |
+| Row          | `calendar.row`          | `<div>`              | `month` mode only: one row of three months.                                                                                                        |
+| Week number  | `calendar.week-number`  | `<div>`              | Only with `weekNumbers`. The row's header.                                                                                                         |
+| Cell         | `calendar.cell`         | `<div>`              | A day; a month in `month` mode. It takes focus itself; there is no button inside it. In `week` mode days are plain text.                           |
+| Ruler        | `calendar.ruler`        | `<div>`              | Nothing to style: an empty line as wide as the field, hidden from assistive technology, that tells the calendar how much room there is for months. |
+| Form input   | —                       | `<input hidden>`     | Only when `name` (or `startName` / `endName`) is given.                                                                                            |
 
 The roles these parts carry in each mode are under
 [Accessibility](#accessibility).

@@ -387,9 +387,9 @@ and `Drawer`).
       focus on its surface, not on a later control.
 - [x] Initial focus skips text inputs unless `autofocus` or
       `initialFocus` says otherwise; focus cycles and returns on close.
-- [ ] A `Select` inside a sheet opens as a second sheet above it on a
-      compact viewport, and `Escape` closes only that one.
-      `Select` is phase 4.
+- [x] A `Select` inside a sheet opens as a second sheet above it on a compact
+      viewport, and `Escape` closes only that one.
+      (`select/select-layers.svelte.test.ts`.)
 - [x] On a wide viewport it is centered at its maximum width.
 - [x] The surface, behavior and look are identical to a `Popover` with
       `presentation="sheet"`.

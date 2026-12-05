@@ -104,7 +104,7 @@ describe("Select and a form reset", () => {
     onvaluechange.mockClear();
     await press("Reset");
     await expect.poll(shown).toEqual(["Apple", "Cherry", "Select…", "Select…"]);
-    expect(bound()).toBe('["Apple","Cherry",null,null]');
+    await expect.poll(bound).toBe('["Apple","Cherry",null,null]');
     expect(onvaluechange).not.toHaveBeenCalled();
   });
 

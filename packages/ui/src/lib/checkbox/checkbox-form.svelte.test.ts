@@ -64,7 +64,8 @@ describe("Checkbox and a form reset", () => {
     oncheckedchange.mockClear();
     await press("Reset");
     await expect.poll(checked).toEqual([false, true, true, false]);
-    expect(bound()).toBe("[false,true,true,false]");
+    // The browser resets the inputs itself; the bound props follow a moment later.
+    await expect.poll(bound).toBe("[false,true,true,false]");
     expect(oncheckedchange).not.toHaveBeenCalled();
   });
 
@@ -73,7 +74,7 @@ describe("Checkbox and a form reset", () => {
     await userEvent.click(inputs[0]);
     form.reset();
     await expect.poll(checked).toEqual([true]);
-    expect(bound()).toBe("[true]");
+    await expect.poll(bound).toBe("[true]");
   });
 
   it("stays as it is when the reset is cancelled", async () => {

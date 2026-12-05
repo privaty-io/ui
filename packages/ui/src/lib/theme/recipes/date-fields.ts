@@ -14,7 +14,7 @@ const segments = [
 // A segment is editable, for the on-screen keyboard and the clipboard, and shows no caret and
 // no selection: the one that has focus is marked as a whole.
 const segment = [
-  "relative rounded-[0.1875rem] px-px caret-transparent outline-none selection:bg-transparent",
+  "relative rounded-[calc(var(--ui-radius-control)/2)] px-px caret-transparent outline-none selection:bg-transparent",
   "data-placeholder:text-ui-subtle",
   "focus:bg-ui-accent focus:text-ui-on-accent focus:data-placeholder:text-ui-on-accent",
   "forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText] forced-colors:focus:data-placeholder:text-[HighlightText]",

@@ -76,7 +76,7 @@ describe("PasswordInput in a form", () => {
     expect(bound()).toBe('["secretx"]');
     await press("Reset");
     await expect.poll(() => [input.value, input.type]).toEqual(["secret", "password"]);
-    expect(bound()).toBe('["secret"]');
+    await expect.poll(bound).toBe('["secret"]');
     expect(revealOf(container).getAttribute("aria-pressed")).toBe("false");
   });
 

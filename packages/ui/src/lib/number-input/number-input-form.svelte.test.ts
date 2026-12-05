@@ -108,7 +108,7 @@ describe("NumberInput and a form reset", () => {
     await press("Reset");
     await expect.poll(() => inputs.map((input) => input.value)).toEqual(["5", "1,250", ""]);
     expect(hidden()).toEqual(["5", "1250", ""]);
-    expect(bound()).toBe("[5,1250,null]");
+    await expect.poll(bound).toBe("[5,1250,null]");
     expect(onvaluechange).not.toHaveBeenCalled();
   });
 

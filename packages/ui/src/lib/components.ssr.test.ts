@@ -1,16 +1,24 @@
-import { createRawSnippet, type Snippet } from "svelte";
+import { createRawSnippet, type Component, type Snippet } from "svelte";
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 import Alert from "./alert/alert.svelte";
+import Badge from "./badge/badge.svelte";
 import Button from "./button/button.svelte";
+import Canvas from "./canvas/canvas.svelte";
+import Divider from "./divider/divider.svelte";
+import EmptyState from "./empty-state/empty-state.svelte";
+import Kbd from "./kbd/kbd.svelte";
+import Link from "./link/link.svelte";
 import Progress from "./progress/progress.svelte";
 import ScrollArea from "./scroll-area/scroll-area.svelte";
 import Skeleton from "./skeleton/skeleton.svelte";
 import SkipLink from "./skip-link/skip-link.svelte";
 import Spinner from "./spinner/spinner.svelte";
+import Tag from "./tag/tag.svelte";
 import Stage from "./testing/stage.fixture.svelte";
 import ThemeToggle from "./theming/theme-toggle.svelte";
 import Tiles from "./tile/tile.fixture.svelte";
+import ToggleButton from "./toggle-button/toggle-button.svelte";
 
 // What a server sends for the components whose first render matters: the page has to work, and
 // be named, before any script has run.
@@ -131,5 +139,35 @@ describe("feedback on the server", () => {
     expect(track).toContain('aria-valuetext="40%"');
     expect(track).toContain("--ui-progress-fraction: 0.4");
     expect(body).toContain(">40%<");
+  });
+});
+
+// The components that are markup and nothing else: a server writes all there is of them.
+type Loose = Component<Record<string, unknown>>;
+const plain = (
+  [
+    ["link", Link, { href: "/orders", children: text("Orders") }, "Orders"],
+    ["toggle-button", ToggleButton, { children: text("Bold") }, "Bold"],
+    ["badge", Badge, { children: text("New") }, "New"],
+    ["tag", Tag, { children: text("Draft") }, "Draft"],
+    ["kbd", Kbd, { children: text("K") }, "K"],
+    ["empty-state", EmptyState, { title: "Nothing yet" }, "Nothing yet"],
+    ["canvas", Canvas, { children: text("Tiles") }, "Tiles"],
+    ["divider", Divider, {}, ""],
+  ] as [string, unknown, Record<string, unknown>, string][]
+).map(([name, component, given, shown]) => [name, component as Loose, given, shown] as const);
+
+describe("the plain components on the server", () => {
+  it.for(plain)("renders a %s", ([name, component, given, shown]) => {
+    const { body } = render(component, { props: given });
+    expect(body).toContain(`data-ui="${name}"`);
+    expect(body).toContain(shown);
+  });
+
+  it("writes a link as an anchor, and a toggle button as one that is not pressed", () => {
+    const link = render(Link as unknown as Loose, { props: { href: "/orders" } }).body;
+    expect(tag(link, 'data-ui="link"')).toContain('href="/orders"');
+    const toggle = render(ToggleButton as unknown as Loose, { props: { children: text("Bold") } });
+    expect(tag(toggle.body, 'data-ui="toggle-button"')).toContain('aria-pressed="false"');
   });
 });

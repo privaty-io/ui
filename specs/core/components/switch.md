@@ -208,7 +208,7 @@ track), `--ui-switch-thumb-gap` (space between thumb and track edge).
 
 ## Configuration
 
-- `defaults.Switch` — default props, including `labelPlacement`.
+- `defaults.Switch` — default props: `labelPlacement`, `size`.
 - Labels: `labels.switch.revertedOn` ("not saved, still on"),
   `labels.switch.revertedOff` ("not saved, still off"), announced after the
   switch's label when a failed save reverts it.

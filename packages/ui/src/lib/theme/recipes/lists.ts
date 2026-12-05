@@ -63,6 +63,7 @@ const chooserChevron = ["pointer-events-none shrink-0 text-ui-muted", centeredIn
 const chooserList = {
   searchBox: "",
   search: "",
+  searchClear: "",
   group: "",
   groupLabel: "px-ui-item pt-2 pb-1 text-ui-xs font-ui-medium text-ui-muted",
   loading: [

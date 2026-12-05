@@ -79,7 +79,7 @@ describe("Combobox and a form that is reset", () => {
     onvaluechange.mockClear();
     await pressButton("Reset");
     await expect.poll(texts).toEqual(["Denmark", "Belgium", ""]);
-    expect(bound()).toBe('["dk","be",null]');
+    await expect.poll(bound).toBe('["dk","be",null]');
     expect(onvaluechange).not.toHaveBeenCalled();
   });
 });

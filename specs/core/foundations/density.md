@@ -1,6 +1,6 @@
 # Density
 
-Status: Approved · Tier 1.0 · Phase 0 · v0: a JavaScript context
+Status: Built (2026-12-02) · Tier 1.0 · Phase 0 · v0: a JavaScript context
 (`getUiDensity`, `setUiDensity`); becomes a token scope
 
 How tightly a region is packed. Two densities: `comfortable` (the default)
@@ -76,13 +76,24 @@ each density ([tokens](tokens.md#the-current-size)).
 
 ## Acceptance checklist
 
-- [ ] Inside `data-ui-density="compact"`, every control, button and list
-      row without a `size` renders at the `sm` dimensions.
-- [ ] An explicit `size` is unaffected by density.
+- [x] Inside `data-ui-density="compact"`, every control, button and list row
+      without a `size` renders at the `sm` dimensions.
+      (`theme/sizes.svelte.test.ts` holds the twenty controls that are a box
+      to the control height of their region, and the rows of a list to its
+      item height.)
+- [x] An explicit `size` is unaffected by density. (The same test, at each
+      size in each density.)
 - [x] Nested density attributes resolve to the nearest one.
 - [x] A popup opened from a compact region is compact.
-- [ ] Correct in server-rendered markup with scripting disabled.
-- [ ] Hit areas still meet the minimums on a coarse pointer.
+- [x] Correct in server-rendered markup with scripting disabled. (Checked
+      against the playground with scripting off, in the three browsers: the
+      compact region on `/foundations` is as tall as the one with
+      `size="sm"`, and nothing in it carries `data-size`.)
+- [ ] Hit areas still meet the minimums on a coarse pointer. (Measured in
+      Chromium with the pointer emulated: in a compact region a button, an
+      icon button and a checkbox are pressed on 44 px. The box of a text
+      control is as tall as the control height under any pointer, 28 px
+      there; see [F3](../engines/field.md#open-questions).)
 
 ## Open questions
 

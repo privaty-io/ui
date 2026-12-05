@@ -129,8 +129,10 @@ happen instantly.
 - [x] `keepMounted` content keeps its state between openings and is not
       reachable while closed.
 - [x] No content is ever left stuck after rapid toggling (stress test).
-- [ ] A `Collapsible` open on the server hydrates without animating.
-      Waits for `Collapsible`, which is a later phase.
+- [x] A `Collapsible` open on the server hydrates without animating. (Checked
+      against the playground in the three browsers: a section that is open as
+      the page loads runs no animation as it hydrates, and is held to no
+      height.)
 
 ## Open questions
 

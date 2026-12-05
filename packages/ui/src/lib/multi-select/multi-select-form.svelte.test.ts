@@ -68,7 +68,7 @@ describe("MultiSelect in a form", () => {
     onvaluechange.mockClear();
     await pressButton("Reset");
     await expect.poll(shown).toEqual([["Apple", "Cherry"], ["Banana"], []]);
-    expect(bound()).toBe('[["Apple","Cherry"],["Banana"],[]]');
+    await expect.poll(bound).toBe('[["Apple","Cherry"],["Banana"],[]]');
     expect(onvaluechange).not.toHaveBeenCalled();
   });
 });

@@ -375,11 +375,11 @@ edges).
 - [x] `Tab` cycles; focus returns to the trigger on close, and is not
       pulled back when the close came from focusing something else.
 - [x] A dialog over a dialog: the lower one is inert and gets focus back.
-- [ ] A `Select` and a `Popover` inside work; `Escape` closes them first.
-      Tested with a `Popover` and a tooltip. `Select` is phase 4.
-- [ ] A toast shown while the dialog is open is visible and operable.
-      Tested with a stand-in region; see the layers engine. Ticked with
-      `Toaster`.
+- [x] A `Select` and a `Popover` inside work; `Escape` closes them first.
+      (`select/select-layers.svelte.test.ts`, for a `Select` in a dialog and
+      in a popover.)
+- [x] A toast shown while the dialog is open is visible and operable. (Tested
+      with the `Toaster`, in `toast/toaster-reach.svelte.test.ts`.)
 - [x] `Enter` in a field submits its form; a footer button with `form`
       submits the body's form.
 - [x] Named by `title` or `aria-label`; development warning without

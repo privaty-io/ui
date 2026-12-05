@@ -341,7 +341,7 @@ options: `data-active` plus the ARIA states.
 
 **Recipe** (`recipes.select`): `base`; `sizes.sm` / `md` / `lg`; and one
 entry per part under `parts` (`control`, `trigger`, `leading`, `value`,
-`clear`, `chevron`, `popup`, `searchBox`, `search`, `listbox`, `group`,
+`clear`, `chevron`, `popup`, `searchBox`, `search`, `searchClear`, `listbox`, `group`,
 `groupLabel`,
 `option`, `optionCheck`, `loading`, `empty`, `footer`, `clearAction`). The
 placeholder is the `value` part while nothing is selected, marked
@@ -483,6 +483,10 @@ Corrections made while building (D30):
   does when it is pressed. The search field did not in Chromium and
   Firefox after a press on the trigger; the
   [focus scope](../engines/focus-scope.md) engine was corrected.
+- **The clear button of the search field can be restyled.** It was in the
+  Anatomy and had no recipe part: it is `searchClear` now, in the recipe and
+  in `classes`, for `MultiSelect` and `Combobox` as well. Found at the close
+  of tier 1.0.
 
 ## Acceptance checklist
 

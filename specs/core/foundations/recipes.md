@@ -1,6 +1,6 @@
 # Theme recipes
 
-Status: Approved · Tier 1.0 · Phase 0 · v0: `coreTheme`, reworked
+Status: Built (2026-12-05) · Tier 1.0 · Phase 0 · v0: `coreTheme`, reworked
 
 A recipe is the complete skin of one component: every class it puts on
 every part, for every variant, tone and size. Recipes are data. Components
@@ -255,12 +255,19 @@ Corrections made while building (D30):
       overlays, measurement wrappers). (True of every component built so
       far. The one class string in a component file sets the progress ring's
       drawing upright.)
-- [ ] Every recipe conforms to the shape above; every part in a spec's
-      Anatomy has a `parts` entry or is documented as unstyled.
+- [x] Every recipe conforms to the shape above; every part in a spec's
+      Anatomy has a `parts` entry or is documented as unstyled. (The shape is
+      the type `defineRecipe` takes. The parts were compared with every
+      Anatomy of tier 1.0 by a script at its close, which is no test. One was
+      missing: the clear button of a chooser's search field, `searchClear`
+      now.)
 - [x] An override merges after library classes; `replace` drops them.
-- [ ] A project-added variant renders and, with the declaration,
-      type-checks. (Renders, on `Button`, `IconButton` and `Badge`. The
-      declaration is not exercised by a test.)
+- [x] A project-added variant renders and, with the declaration, type-checks.
+      (Renders, on `Button`, `IconButton` and `Badge`. The declaration was
+      checked once against the built declarations of the package, for
+      `ButtonVariants`, `BadgeTones` and `TabsVariants`: with it the new
+      value is taken, without it refused. No test repeats that: a declaration
+      widens the type for the whole program it is in.)
 - [x] Overriding a shared recipe changes every component listed as using it.
       (Shown in the resolver's tests, and on `IconButton`, which takes a
       variant the project added to the button recipe.)

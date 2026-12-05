@@ -593,12 +593,12 @@ Corrections made while building `SegmentedControl` (D30):
 The engine is built for every control of phase 2. An item that cannot be
 shown in a test browser stays open, with what is missing.
 
-- [ ] Every form control in the catalogue is built on this engine and has
-      identical label, marker, error and description markup. (Every
-      control of phase 2 is: `Field`, the five typed controls, `Checkbox`,
-      `Switch`, `CheckboxGroup` and `RadioGroup`. The frame is one
-      component, and `TextInput` and `Field` are compared in a test. The
-      controls of later phases are held to this as they are built.)
+- [x] Every form control in the catalogue is built on this engine and has
+      identical label, marker, error and description markup.
+      (`fields.ssr.test.ts` renders the 22 controls of tier 1.0 on a server
+      and compares the frame of each with `TextInput`'s. The one difference
+      is meant: a group says "required" in words in its name. A control of
+      tier 1.x joins that list when it is built.)
 - [x] Ids are stable across server and client; a consumer `id` lands on
       the target and derived ids follow it.
 - [x] `aria-describedby` lists consumer ids, the error, then the
@@ -633,6 +633,7 @@ shown in a test browser stays open, with what is missing.
 
 ## Open questions
 
-| #   | Question                                                                                             | Leaning                                                                                |
-| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| F2  | Should a field be able to reserve space for one line of error, to avoid layout shift in dense forms? | Not as a prop. A project can set a minimum height on `field.error` through the recipe. |
+| #   | Question                                                                                                                                                                                                                                                                                                                           | Leaning                                                                                                                                                                                                                                            |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F2  | Should a field be able to reserve space for one line of error, to avoid layout shift in dense forms?                                                                                                                                                                                                                               | Not as a prop. A project can set a minimum height on `field.error` through the recipe.                                                                                                                                                             |
+| F3  | Should the box of a text control have a hit area of 44 px on a coarse pointer? [Conventions §11](../../conventions.md#11-responsive-and-touch) asks it of every interactive element. The box is as tall as the control height under any pointer, 36 px or 28 px. The buttons inside it, a checkbox and a row of a list do have it. | Yes, without a taller box: an area behind the content of the box that reaches past it above and below, as a segment of a date field has. Not built at the close of tier 1.0: it changes the box every control shares, and wants a look on a phone. |

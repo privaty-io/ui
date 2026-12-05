@@ -387,6 +387,14 @@ and is added to the rows of the packages below it.
 - Everything a project can restyle is a `--ui-*` token in
   `packages/ui/src/lib/theme.css`. Components read tokens through the
   `*-ui-*` utilities, never through literal values.
+- A recipe names no color, radius or duration of its own, and has no `dark:`
+  variant: `rounded-full` is `rounded-ui-pill`, and a radius that is a part
+  of another is worked out from its token. `theme/recipes.test.ts` fails on
+  one.
+- Every part in a spec's Anatomy has an entry in the `parts` of its recipe
+  and a key in `classes`, or the spec says that it is not styled. A button
+  that a shared component draws (`ControlButton`) is handed the class of
+  its part by the control.
 - A token is never declared as `var(--another-token)`: an override of the
   second on a subtree would not reach the first. The current-size tokens are
   the one exception, and they are re-declared in every density scope.
@@ -682,6 +690,26 @@ and is added to the rows of the packages below it.
   label with `getByRole("option", { name, exact: true })`.
 - The playground's layout holds its one `Toaster`. A check of a toast
   reads the region there, on whichever page it is.
+- A new control that is a box joins the list of
+  `theme/sizes.svelte.test.ts`, which holds them all to the control height
+  of their size and their density. A new form control joins the list of
+  `fields.ssr.test.ts`, which holds the frame of each to one markup. A
+  component that has nothing to do in a browser (a `Badge`) is rendered on
+  a server in `components.ssr.test.ts`.
+- Layers that are opened in the same moment close each other. A test that
+  wants the lists of several controls opens them one after the other.
+- A package's `exports` point at its source inside the workspace, and its
+  `publishConfig` at `dist`. A check of the published types maps the name
+  to `dist/index.d.ts` with `paths`, after a build.
+- Playwright evaluates in a page whose scripting is off
+  (`javaScriptEnabled: false`). That is how the markup a server sent is
+  measured as it stands.
+- A check that measures contrast walks up to the nearest fill that is
+  opaque. A tint (`bg-current/10`) is not what the text stands on.
+- A browser sets a native input back by itself when its form is reset, and
+  the control writes its bound prop a moment later. A test that waits for
+  the input waits for the bound value as well (`expect.poll(bound)`):
+  read at once, it is the old one under load.
 
 ## Commits
 

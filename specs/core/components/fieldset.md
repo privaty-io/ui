@@ -243,8 +243,9 @@ Corrections made while building (D30):
 - [x] `readonly`, `size` and `labelPlacement` reach library controls and
       `Field`s at any depth; an explicit prop on a control wins.
 - [x] `marker` changes the marker policy for the fields inside only.
-- [ ] `Checkbox` and `Switch` inside keep their label at the end. (Checked
-      when they are built, later in this phase.)
+- [x] `Checkbox` and `Switch` inside keep their label at the end.
+      (`fieldset/fieldset.ssr.test.ts`: in a fieldset that places labels at
+      the start.)
 - [x] Nested fieldsets inherit unset values; `disabled` is sticky.
 - [x] Changing a prop updates the fields without remounting them.
 - [x] No browser default border, padding or minimum width remains; it

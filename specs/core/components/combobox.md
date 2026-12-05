@@ -349,7 +349,7 @@ root: `data-field` and the other
 
 **Recipe** (`recipes.combobox`): `base`; `sizes.sm` / `md` / `lg`; and one
 entry per part under `parts` (`control`, `leading`, `input`, `clear`,
-`chevron`, `popup`, `searchBox`, `search`, `listbox`, `group`, `groupLabel`,
+`chevron`, `popup`, `searchBox`, `search`, `searchClear`, `listbox`, `group`, `groupLabel`,
 `option`, `optionCheck`, `loading`, `empty`, `footer`).
 
 Shared recipes: `field`; `control` for the box, so it matches `TextInput`

@@ -143,10 +143,12 @@ Corrections made while building (D30):
 
 - [x] Renders a `<kbd>` styled as a key cap.
 - [x] Sits inline without changing the surrounding line height.
-- [ ] Legible on a tile, in a menu, and in a tooltip, in light and dark.
-      (Its border and fill are mixed from the text color, so it follows the
-      surface it is on. Checked on a tile in light and dark; menus and
-      tooltips do not exist yet.)
+- [x] Legible on a tile, in a menu, and in a tooltip, in light and dark. (Its
+      border and fill are mixed from the text color, so it follows the
+      surface it is on. Checked on a tile in light and dark. In the bubble of
+      a tooltip and on the surface of a menu the text was measured against
+      the fill of the cap, in Chromium, in both themes: 10.7 to 1 at the
+      least, and 5.7 to 1 in the muted color of a row's shortcut.)
 - [x] With `label`, a screen reader reads the label and not the glyph;
       without it, the content is read as is.
 - [x] Rest props reach the `<kbd>`; `ref` is the `<kbd>`.

@@ -256,8 +256,8 @@ different surface from an interactive popup.
 
 ## Configuration
 
-- `defaults.Tooltip` — default props, including `openDelay`, `closeDelay`
-  and `placement`. The attachment form reads the same defaults.
+- `defaults.Tooltip` — default props: `openDelay`, `closeDelay`,
+  `placement` and `offset`. The attachment form reads the same defaults.
 - Labels: none.
 - Icons: none.
 

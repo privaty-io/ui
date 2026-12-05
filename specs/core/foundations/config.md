@@ -1,6 +1,6 @@
 # Config
 
-Status: Approved · Tier 1.0 · Phase 0 · v0: `setUiConfig`, extended
+Status: Built (2026-12-05) · Tier 1.0 · Phase 0 · v0: `setUiConfig`, extended
 
 One object holds everything a project decides once for the whole library:
 language, built-in strings, icons, default props, recipe overrides and a few
@@ -290,7 +290,8 @@ Corrections made while building (D30):
 - [x] Replacing an icon by name changes it in every component that uses
       that name.
 - [ ] Another package's labels, recipes and defaults are typed and
-      overridable through the same call.
+      overridable through the same call. (Waits for the first sibling package
+      that brings some of its own.)
 - [x] Server and client render identical text for a fixed `locale`.
 
 ## Open questions

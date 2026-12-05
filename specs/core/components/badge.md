@@ -224,10 +224,13 @@ Corrections made while building (D30):
 - [x] The text does not wrap; the badge grows with it.
 - [x] The icon is hidden from assistive technology and sized by `size`.
 - [x] No hover, focus or pointer styles.
-- [ ] A project tone added through `recipes.badge.tones` works with all four
-      variants and type-checks after augmenting `BadgeTones`. (Renders in
-      all four variants. The `BadgeTones` declaration is not exercised by a
-      test.)
+- [x] A project tone added through `recipes.badge.tones` works with all four
+      variants and type-checks after augmenting `BadgeTones`. (Renders in all
+      four variants. The declaration was checked once against the built
+      declarations of the package, for `ButtonVariants`, `BadgeTones` and
+      `TabsVariants`: with it the new value is taken, without it refused. No
+      test repeats that: a declaration widens the type for the whole program
+      it is in.)
 - [x] `--ui-badge-radius` set to the pill radius gives a pill.
 - [x] Visible border in forced-colors mode for every variant. (Read from
       computed styles with forced colors emulated in Chromium; not yet seen

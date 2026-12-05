@@ -339,7 +339,7 @@ root: `data-field` and the other
 **Recipe** (`recipes.multiSelect`): `base`; `sizes.sm` / `md` / `lg`; and
 one entry per part under `parts` (`control`, `trigger`, `leading`,
 `placeholder`, `tags`, `overflow`, `clear`, `chevron`, `popup`,
-`searchBox`, `search`, `listbox`, `group`, `groupLabel`, `option`, `optionCheck`, `loading`,
+`searchBox`, `search`, `searchClear`, `listbox`, `group`, `groupLabel`, `option`, `optionCheck`, `loading`,
 `empty`, `footer`, `clearAction`).
 
 Shared recipes: `field`; `control` for the box; `popup` and `sheet` for the

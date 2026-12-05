@@ -164,10 +164,12 @@ How the parts are named and structured in the sheet presentation:
 
 ## Acceptance checklist
 
-- [ ] `auto` gives a sheet below the breakpoint and a popover at or above
-      it, for every anchored popup component.
-      Holds for `Popover`, the one anchored popup built so far. The others take
-      it from the same engine as they are built.
+- [x] `auto` gives a sheet below the breakpoint and a popover at or above it,
+      for every anchored popup component. (Tested where a presentation is
+      drawn: `Popover`, the popup of the choosers on `Select` and `Combobox`,
+      `Menu`, and the popup of the pickers on `DatePicker`, `DateRangePicker`
+      and `TimePicker`. `MultiSelect`, `MonthPicker` and `WeekPicker` are
+      drawn by the same code.)
 - [x] Overriding `--breakpoint-ui-compact` in a project's stylesheet moves
       the switch for the CSS variants and for script alike.
       The value script reads is derived from the theme breakpoint by the
@@ -178,12 +180,14 @@ How the parts are named and structured in the sheet presentation:
       width.
 - [x] `data-presentation` reports the result.
 - [ ] Every row of the popover-versus-sheet table holds for `Popover`,
-      `Menu`, `Select` and `DatePicker`.
-      Holds for `Popover`, but for the safe areas and the on-screen keyboard,
-      which no test browser has. `Menu`, `Select` and `DatePicker` are later
-      phases.
-- [ ] The listed exceptions behave as written.
-      `Tooltip` holds. The others belong to components of later phases.
+      `Menu`, `Select` and `DatePicker`. (Holds for `Popover`, but for the
+      safe areas and the on-screen keyboard, which no test browser has.
+      `Menu`, `Select` and `DatePicker` are built on the same sheet and
+      tested as sheets; their rows of the table were not gone through one by
+      one.)
+- [ ] The listed exceptions behave as written. (`Tooltip`, `Combobox`, whose
+      text field is in the sheet, and submenus, which stand in the menu's
+      place with a way back, hold in their tests. `ContextMenu` is tier 1.x.)
 - [x] `getUiViewport` is `false`/`false` on the server and during
       hydration, then correct, with no hydration warning.
 

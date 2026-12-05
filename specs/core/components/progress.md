@@ -181,6 +181,7 @@ Indeterminate is styled from the track not having `aria-valuenow`.
 | `--ui-progress-color`            | `--ui-accent`      | The indicator. Set by `tones`.     |
 | `--ui-progress-track`            | `--ui-sunken`      | The track.                         |
 | `--ui-progress-radius`           | `--ui-radius-pill` | The bar's corners.                 |
+| `--ui-progress-thickness`        | set by `sizes`     | The height of the bar.             |
 | `--ui-progress-circle-size`      | set by `sizes`     | Diameter of the ring.              |
 | `--ui-progress-circle-thickness` | set by `sizes`     | Thickness of the ring and the arc. |
 

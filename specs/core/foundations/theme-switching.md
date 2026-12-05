@@ -1,6 +1,6 @@
 # Theme switching
 
-Status: Approved · Tier 1.0 · Phase 0 · v0: exists; extended to named
+Status: Built (2026-12-05) · Tier 1.0 · Phase 0 · v0: exists; extended to named
 themes and nesting
 
 Choosing which theme is active: the user's preference, where it is stored,
@@ -101,7 +101,11 @@ button.
   description is inside the button, one label per preference with the
   same CSS showing the current one, so it too is the same markup on the
   server.
-- `tooltip` is accepted as on `IconButton` and does nothing until phase 3.
+- `tooltip` is as on `IconButton`: the label shows in a tooltip unless it is
+  `false`.
+- The button is `theme-toggle`, and an `icon-button` in everything else.
+  Inside it are one `theme-toggle.icon` for each preference, and
+  `theme-toggle.description` with one `theme-toggle.label` for each.
 - An `onclick` passed to the toggle runs first, and `preventDefault()` in
   it keeps the toggle from stepping.
 - For anything other than a cycle (a menu of themes, a settings page), set
@@ -154,6 +158,7 @@ button.
 - Labels: `labels.themeToggle.label` ("Switch theme"), `system` ("System"),
   `light` ("Light"), `dark` ("Dark").
 - Icons: `themeSystem`, `themeLight`, `themeDark`.
+- `defaults.ThemeToggle` — default props: `variant`, `size`, `tooltip`.
 
 ## Decisions
 
@@ -208,7 +213,9 @@ Corrections made while building (D30):
 - [x] `data-theme` on a region themes its subtree and popups opened from
       it.
 - [ ] `headScript={false}` plus a hand-placed nonce script works under a
-      strict content security policy.
+      strict content security policy. (That the provider writes no script
+      then is tested on a server. Under a content security policy it is not
+      checked: the playground sets none.)
 - [x] The toggle is operable by keyboard and announces the current
       preference.
 

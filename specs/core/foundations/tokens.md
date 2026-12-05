@@ -448,9 +448,12 @@ Corrections made while building (D30):
 
 - [x] Every token in this document is declared in `theme.css` for `light`
       and `dark`.
-- [ ] No recipe or component contains a palette color, a literal radius, a
-      literal duration or a `dark:` variant. (Checked per component as each
-      is built.)
+- [x] No recipe or component contains a palette color, a literal radius, a
+      literal duration or a `dark:` variant. (`theme/recipes.test.ts` fails
+      on a recipe class that does. It found two radii that were written out,
+      a date segment's and that of a sheet's handle; both come from the
+      radius tokens now. The components were searched once, at the close of
+      tier 1.0, and hold none.)
 - [x] Overriding a token on `:root` restyles every component that uses it;
       overriding it on an element restyles only that subtree, including
       popups opened from inside it.

@@ -245,9 +245,9 @@ Corrections made while building (D30):
 - [x] Renders a `<button type="button">` by default; `type` can be set.
 - [x] All 4 variants × 2 tones × 3 sizes render from the recipe, in light
       and dark.
-- [ ] A `sm`, `md` and `lg` button is exactly as tall as a `TextInput` of
-      the same size. (The height is the control height of the size, in both
-      densities. The comparison with `TextInput` waits for phase 2.)
+- [x] A `sm`, `md` and `lg` button is exactly as tall as a `TextInput` of the
+      same size. (`theme/sizes.svelte.test.ts` holds every control that is a
+      box to the control height of its size, in both densities.)
 - [x] `disabled`: not focusable, handler not called.
 - [x] `loading`: focusable, handler not called by pointer or keyboard, form
       not submitted, `aria-busy` and `aria-disabled` set, width unchanged;
@@ -267,9 +267,12 @@ Corrections made while building (D30):
 - [x] Visible boundary in forced-colors mode for every variant. (Read from
       computed styles with forced colors emulated in Chromium; not yet seen
       in the contrast themes of Windows.)
-- [ ] A project-added variant renders and type-checks. (Renders, and an
-      unknown value warns in development. The declaration is not exercised
-      by a test: it would widen the type for the whole package's check.)
+- [x] A project-added variant renders and type-checks. (Renders, and an
+      unknown value warns in development. The declaration was checked once
+      against the built declarations of the package, for `ButtonVariants`,
+      `BadgeTones` and `TabsVariants`: with it the new value is taken,
+      without it refused. No test repeats that: a declaration widens the type
+      for the whole program it is in.)
 
 ## Open questions
 

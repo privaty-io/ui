@@ -404,9 +404,9 @@ Corrections made while building (D30):
 - [x] `disabled` and `readonly` behave per the conventions table.
 - [x] Submits its text, an empty string when empty; form reset restores
       the reset target.
-- [ ] Same height as `Button` and `Select` at each size; light and dark;
-      both densities. (As tall as `Button` at each size in both densities.
-      `Select` is not built yet.)
+- [x] Same height as `Button` and `Select` at each size; light and dark; both
+      densities. (`theme/sizes.svelte.test.ts`, for these and every other
+      control that is a box.)
 - [x] Server-renders with its value; hydrates without warnings.
 - [x] Text typed before the page hydrates is kept, and its label floats.
       (Checked against the playground in all three engines.)

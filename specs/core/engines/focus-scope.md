@@ -147,10 +147,12 @@ Corrections made while building phase 4 (D30):
 
 ## Acceptance checklist
 
-- [ ] Initial focus follows the four-step order and every listed
-      exception.
-      The four steps, the close button rule and `ConfirmDialog` are tested. The
-      other exceptions belong to components of later phases.
+- [x] Initial focus follows the four-step order and every listed exception.
+      (The four steps, the close button rule and `initialFocus="none"` are
+      tested on `Popover` and `Dialog`. Each exception is tested with its
+      component: the choosers, `Menu` and its submenus, `Tooltip`, `Toast`,
+      `ConfirmDialog`, the pickers, and a `Drawer` under a finger in
+      `layers/first-focus.svelte.test.ts`.)
 - [x] Modal: `Tab` cycles; focus cannot reach the page by keyboard,
       pointer or assistive technology.
       By `inert` on the page; no screen reader was run.

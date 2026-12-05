@@ -1,13 +1,20 @@
 <script lang="ts">
   import {
+    Button,
+    Checkbox,
     defaultUiConfig,
     getUiConfig,
     Icon,
+    IconButton,
     type IconName,
+    Select,
+    type Size,
+    TextInput,
     theme,
     VisuallyHidden,
   } from "@privaty/ui";
   import Heart from "@lucide/svelte/icons/heart";
+  import Plus from "@lucide/svelte/icons/plus";
   import ConfigRegion from "#lib/ConfigRegion.svelte";
 
   const config = getUiConfig();
@@ -60,6 +67,48 @@
     <span class="flex items-center gap-2">
       <Icon icon={Heart} style="--ui-icon-stroke: 1" /> any component, thinner stroke
     </span>
+  </div>
+</section>
+
+{#snippet controls(size: Size | undefined)}
+  <div class="flex flex-wrap items-center gap-2">
+    <Button {size}>Save</Button>
+    <IconButton icon={Plus} label="Add" {size} />
+    <TextInput label="Name" labelPlacement="hidden" placeholder="Name" class="w-40" {size} />
+    <Select
+      label="Plan"
+      labelPlacement="hidden"
+      options={["Free", "Team"]}
+      value="Free"
+      class="w-40"
+      {size}
+    />
+    <Checkbox label="Remember" {size} />
+  </div>
+{/snippet}
+
+<section class="rounded-ui-surface border-ui border-ui-line bg-ui-surface p-4">
+  {@render tile(
+    "Density of a region",
+    "An attribute on any element, and no script. A compact region is the size sm; a size that is given stays as it is.",
+  )}
+  <div class="grid gap-4" data-test="density">
+    <div data-case="comfortable" data-ui-density="comfortable">
+      <p class="mb-1 text-ui-sm text-ui-muted">comfortable</p>
+      {@render controls(undefined)}
+    </div>
+    <div data-case="compact" data-ui-density="compact">
+      <p class="mb-1 text-ui-sm text-ui-muted">compact</p>
+      {@render controls(undefined)}
+    </div>
+    <div data-case="sm" data-ui-density="comfortable">
+      <p class="mb-1 text-ui-sm text-ui-muted">comfortable, with size sm</p>
+      {@render controls("sm")}
+    </div>
+    <div data-case="lg" data-ui-density="compact">
+      <p class="mb-1 text-ui-sm text-ui-muted">compact, with size lg</p>
+      {@render controls("lg")}
+    </div>
   </div>
 </section>
 

@@ -220,10 +220,9 @@ Corrections made while building (D30):
 
 - [x] Renders a square `<button type="button">` with `aria-label` equal to
       `label`.
-- [ ] `sm`, `md` and `lg` are exactly as tall as a `Button` and a
-      `TextInput` of the same size; without `size`, it follows density. (As
-      tall as a `Button` at every size and in both densities. `TextInput`
-      waits for phase 2.)
+- [x] `sm`, `md` and `lg` are exactly as tall as a `Button` and a `TextInput`
+      of the same size; without `size`, it follows density.
+      (`theme/sizes.svelte.test.ts`.)
 - [x] All 3 variants × 2 tones render from the button recipe, in light and
       dark; a project-added button variant works here.
 - [x] The tooltip shows on hover and keyboard focus, not on touch, not when

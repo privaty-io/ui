@@ -82,9 +82,10 @@ describe("Select with a search field", () => {
 
 describe("Select with a search field, its text", () => {
   it("empties the field with its clear button, and keeps the focus in it", async () => {
-    const page = await searching();
+    const page = await searching({ select: { classes: { searchClear: "x-search-clear" } } });
     expect(page.part("select.search-clear")).toBeNull();
     await userEvent.fill(page.search(), "ch");
+    expect(page.part("select.search-clear")?.classList.contains("x-search-clear")).toBe(true);
     await userEvent.click(page.part("select.search-clear") ?? document.body);
     expect(page.search().value).toBe("");
     expect(page.listed()).toHaveLength(5);

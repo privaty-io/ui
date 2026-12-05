@@ -146,7 +146,7 @@ describe("Switch in a form", () => {
     oncheckedchange.mockClear();
     await press("Reset");
     await expect.poll(() => inputs.map((input) => input.checked)).toEqual([false, false]);
-    expect(bound()).toBe("[false,false]");
+    await expect.poll(bound).toBe("[false,false]");
     expect(oncheckedchange).not.toHaveBeenCalled();
   });
 

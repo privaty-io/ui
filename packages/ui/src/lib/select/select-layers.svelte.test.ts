@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page as browser, userEvent } from "vitest/browser";
 import { pointerAway } from "../testing/stage.fixture.js";
 import "../testing/tailwind.css";
 import Page from "./select-layers.fixture.svelte";
 
 afterEach(async () => {
   cleanup();
+  await browser.viewport(1000, 700);
   await pointerAway();
 });
 
@@ -19,7 +20,7 @@ function one(selector: string): HTMLElement {
 const state = (): string => one('[data-test="state"]').textContent;
 const listOpen = (): boolean => document.querySelector('[id$="-popup"]:popover-open') !== null;
 
-async function inside(within: "dialog" | "popover", searchable = false) {
+async function inside(within: "dialog" | "popover" | "sheet", searchable = false) {
   await render(Page, { within, searchable });
   await userEvent.click(one('[data-test="outer"]'));
   await expect.poll(state).toContain("true");
@@ -73,5 +74,33 @@ describe("Select inside a dialog", () => {
     await expect.poll(listOpen).toBe(false);
     expect(state()).toBe('true "Apricot"');
     expect(document.activeElement).toBe(one('[data-test="last"]'));
+  });
+});
+
+function sheets(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-ui="sheet"]')].filter(
+    (sheet) => sheet.closest(":popover-open") !== null,
+  );
+}
+
+describe("Select inside a sheet, on a compact viewport", () => {
+  it("opens as a second sheet over the first, and Escape closes that one alone", async () => {
+    await browser.viewport(390, 700);
+    const trigger = await inside("sheet");
+    await expect.poll(() => sheets().length).toBe(2);
+    const [first, second] = sheets();
+    const row = one('[role="option"]');
+    expect([first?.contains(trigger), second?.contains(row)]).toEqual([true, true]);
+    // The list is what a press reaches: it stands over the sheet it was opened from.
+    const { left, top, width, height } = row.getBoundingClientRect();
+    expect(
+      document.elementFromPoint(left + width / 2, top + height / 2)?.closest("[role=option]"),
+    ).toBe(row);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => sheets().length).toBe(1);
+    expect(state()).toContain("true");
+    await expect.poll(() => document.activeElement).toBe(trigger);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(state).toContain("false");
   });
 });

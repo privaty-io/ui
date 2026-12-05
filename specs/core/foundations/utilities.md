@@ -1,6 +1,6 @@
 # Utilities: `cn`, `Icon`, `VisuallyHidden`
 
-Status: Approved · Tier 1.0 · Phase 0 · v0: `cn` exists; `Icon` and
+Status: Built (2026-12-02) · Tier 1.0 · Phase 0 · v0: `cn` exists; `Icon` and
 `VisuallyHidden` are new
 
 Three small public pieces that every component uses.

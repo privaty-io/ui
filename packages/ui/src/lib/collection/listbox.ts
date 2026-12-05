@@ -33,6 +33,8 @@ export interface ChooserPopupClasses {
   /** The box around the search field. */
   searchBox?: ClassValue | null;
   search?: ClassValue | null;
+  /** The button that empties the search field. */
+  searchClear?: ClassValue | null;
   listbox?: ClassValue | null;
   group?: ClassValue | null;
   groupLabel?: ClassValue | null;

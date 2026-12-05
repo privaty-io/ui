@@ -37,6 +37,22 @@ describe("the recipes", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  // What a project restyles is a token. A color of the palette, a radius or a duration that is
+  // written out, or a `dark:` variant, would be out of its reach.
+  it("name no color, radius or duration of their own, and no dark variant", () => {
+    const hue =
+      "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
+    const literal = [
+      /(?:^|:)dark:/u,
+      new RegExp(String.raw`(?:^|:)[a-z-]+-(?:${hue})-\d{2,3}(?:/\d+)?$`, "u"),
+      /(?:^|:)(?:bg|text|border|outline|fill|stroke)-(?:black|white)(?:\/\d+)?$/u,
+      /\[(?:#|rgba?\(|hsla?\(|oklch\(|oklab\()/u,
+      /(?:^|:)rounded(?:-[a-z]{1,2})?-(?:xs|sm|md|lg|xl|2xl|3xl|full|\[\d[^\]]*\])$/u,
+      /(?:^|:)(?:duration|delay)-(?:\d+|\[\d[^\]]*\])$/u,
+    ];
+    expect(classes.filter((name) => literal.some((pattern) => pattern.test(name)))).toEqual([]);
+  });
+
   it("write every class out in full, where Tailwind's scanner can read it", () => {
     const assembled = classes.filter((name) => !source.includes(name));
     expect(assembled).toEqual([]);

@@ -1,47 +1,19 @@
 import Plus from "@lucide/svelte/icons/plus";
-import type { Component } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
-import Button from "../button/button.svelte";
-import { part, parts, pointerAway, stage, text } from "../testing/stage.fixture.js";
+import { part, parts, pointerAway, stage } from "../testing/stage.fixture.js";
 import "../testing/tailwind.css";
-import TextInput from "../text-input/text-input.svelte";
-import { Field, type FieldProps, fruits, selectPage } from "./select.fixture.js";
+import { Field, type FieldProps, selectPage } from "./select.fixture.js";
 
 afterEach(async () => {
   cleanup();
   await pointerAway();
 });
 
-const sizes = ["sm", "md", "lg"] as const;
 const heightOf = (element: Element): number => element.getBoundingClientRect().height;
 
 describe.for(["comfortable", "compact"] as const)("Select, in %s density", (density) => {
-  it("is as tall as a text input and a button of its size", async () => {
-    const selects = await stage(
-      Field,
-      sizes.map((size) => ({ label: "Fruit", options: fruits, size })),
-      { density },
-    );
-    const inputs = await stage(
-      TextInput,
-      sizes.map((size) => ({ label: "Name", size })),
-      { density },
-    );
-    const buttons = await stage(
-      Button as Component<{ size: (typeof sizes)[number] }>,
-      sizes.map((size) => ({ size, children: text("Go") })),
-      { density },
-    );
-    const tall = parts(selects.container, "select.control").map((element) => heightOf(element));
-    expect(tall).toEqual(
-      parts(inputs.container, "text-input.control").map((element) => heightOf(element)),
-    );
-    expect(tall).toEqual(parts(buttons.container, "button").map((element) => heightOf(element)));
-    expect(new Set(tall).size).toBe(3);
-  });
-
   it("is as tall with a value, an icon and a clear button as without", async () => {
     const options = [{ value: "a", label: "Alpha", icon: Plus }];
     const base = { label: "Letter", options };

@@ -62,6 +62,7 @@
     <ControlButton
       name="{name}.search-clear"
       icon="close"
+      class={recipe.part("searchClear", classes?.searchClear)}
       tabindex={-1}
       aria-label={clear?.label ?? config.labels.searchInput.clear}
       onclick={() => {

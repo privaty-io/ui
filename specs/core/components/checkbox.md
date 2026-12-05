@@ -195,7 +195,7 @@ current control icon size), `--ui-checkbox-radius`.
 
 ## Configuration
 
-- `defaults.Checkbox` — default props, including `labelPlacement`.
+- `defaults.Checkbox` — default props: `labelPlacement`, `size`.
 - Labels: none.
 - Icons: `check`, `minus`.
 

@@ -1,11 +1,13 @@
-<!-- A Select inside a dialog or a popover, to see which of the two a key or a press closes. -->
+<!-- A Select inside a dialog, a popover or a sheet, to see which of the two a key or a press
+     closes. -->
 <script lang="ts">
   import Dialog from "../dialog/dialog.svelte";
   import Popover from "../popover/popover.svelte";
+  import Sheet from "../sheet/sheet.svelte";
   import { Field, fruits } from "./select.fixture.js";
 
   interface Props {
-    within?: "dialog" | "popover";
+    within?: "dialog" | "popover" | "sheet";
     searchable?: boolean;
   }
 
@@ -28,6 +30,13 @@
       {/snippet}
       {@render field()}
     </Dialog>
+  {:else if within === "sheet"}
+    <Sheet title="Edit" bind:open>
+      {#snippet trigger({ props })}
+        <button type="button" {...props} data-test="outer">Open</button>
+      {/snippet}
+      {@render field()}
+    </Sheet>
   {:else}
     <Popover title="Edit" bind:open>
       {#snippet trigger({ props })}

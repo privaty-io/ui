@@ -428,9 +428,11 @@ Not verified, and why:
       `aria-labelledby` pair resolving, and hydrates without warnings.
 - [x] A tab inserted in the middle at runtime appears at that position in
       the list and in the arrow-key order.
-- [ ] A project-added variant renders and type-checks. (Renders. The
-      declaration is not exercised by a test: it would widen the type for
-      the whole package's check.)
+- [x] A project-added variant renders and type-checks. (Renders. The
+      declaration was checked once against the built declarations of the
+      package, for `ButtonVariants`, `BadgeTones` and `TabsVariants`: with it
+      the new value is taken, without it refused. No test repeats that: a
+      declaration widens the type for the whole program it is in.)
 
 ## Open questions
 

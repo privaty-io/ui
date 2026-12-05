@@ -197,7 +197,7 @@ export const sheetRecipe = defineRecipe("sheet", {
     backdrop: still,
     // Something to take hold of. The bar is drawn in it, and the whole strip is the target.
     handle:
-      "flex h-6 flex-none cursor-grab touch-none items-center justify-center before:h-1 before:w-9 before:rounded-full before:bg-ui-line-control forced-colors:before:bg-[CanvasText]",
+      "flex h-6 flex-none cursor-grab touch-none items-center justify-center before:h-1 before:w-9 before:rounded-ui-pill before:bg-ui-line-control forced-colors:before:bg-[CanvasText]",
     // A finger on the heading drags the sheet; it does not scroll what is under it.
     header: [frameParts.header, "touch-none pt-0"],
   },

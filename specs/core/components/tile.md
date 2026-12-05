@@ -175,7 +175,7 @@ Global tokens used: `--ui-surface`, `--ui-text`, `--ui-line`,
 
 ## Configuration
 
-- `defaults.Tile` — default props (`headingLevel`, `flush`).
+- `defaults.Tile` — default props (`variant`, `headingLevel`, `flush`).
 - Labels: none. Icons: none.
 
 ## Usage sketches
