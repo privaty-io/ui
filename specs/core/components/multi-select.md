@@ -25,31 +25,31 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`                   | Element             | Notes                                                                                                                                                       |
-| ------------ | --------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root         | `multi-select`              | `<div>`             | The field wrapper. Takes `class`.                                                                                                                           |
-| Control      | `multi-select.control`      | `<div>`             | The box. Holds the next seven parts.                                                                                                                        |
-| Trigger      | `multi-select.trigger`      | `<button>`          | The target element. Its hit area is the whole box, and with tags in the box it fills the box under them. Holds the placeholder.                             |
-| Leading      | `multi-select.leading`      | wrapper             | The `icon` or `leading` content. Before the trigger, not inside it.                                                                                         |
-| Placeholder  | `multi-select.placeholder`  | `<span>`            | Shown while nothing is selected. Inside the trigger.                                                                                                        |
-| Tags         | `multi-select.tags`         | `<div role="list">` | One [`Tag`](./tag.md) per selected option. Beside the trigger, not inside it, because each tag holds a remove button. Named by the field's label.           |
-| Overflow     | `multi-select.overflow`     | `<span>`            | "+3": the count of selected options that did not fit. Inside the tags, after the last one shown.                                                            |
-| Clear        | `multi-select.clear`        | `<button>`          | Only when clearable and something is selected. Beside the trigger.                                                                                          |
-| Chevron      | `multi-select.chevron`      | icon                | Decorative.                                                                                                                                                 |
-| Popup        | `multi-select.popup`        | `<div>`             | As on `Select`: beside the box it is the surface in the top layer; as a bottom sheet the surface is the `sheet`, and this is a plain container in its body. |
-| Search box   | `multi-select.search-box`   | `<div>`             | Only when `searchable`. The box around the search field, above the list.                                                                                    |
-| Search       | `multi-select.search`       | `<input>`           | Only when `searchable`.                                                                                                                                     |
-| Search clear | `multi-select.search-clear` | `<button>`          | Only while the search field holds text.                                                                                                                     |
-| Listbox      | `multi-select.listbox`      | `<div>`             | The scrolling list.                                                                                                                                         |
-| Group        | `multi-select.group`        | `<div>`             | One per option group.                                                                                                                                       |
-| Group label  | `multi-select.group-label`  | `<div>`             |                                                                                                                                                             |
-| Option       | `multi-select.option`       | `<div>`             |                                                                                                                                                             |
-| Option check | `multi-select.option-check` | box with icon       | A checkbox-style indicator on every row, checked when selected.                                                                                             |
-| Loading      | `multi-select.loading`      | `<div>`             | The loading row, while `loading`. Not an option.                                                                                                            |
-| Empty        | `multi-select.empty`        | `<div>`             | Shown when there is nothing to list.                                                                                                                        |
-| Footer       | `multi-select.footer`       | `<div>`             | Only when the `footer` snippet is given.                                                                                                                    |
-| Clear action | `multi-select.clear-action` | `<button>`          | Sheet presentation only, when clearable and something is selected.                                                                                          |
-| Form inputs  | —                           | `<input hidden>`    | One per selected value, when `name` is given.                                                                                                               |
+| Part         | `data-ui`                   | Element                         | Notes                                                                                                                                                       |
+| ------------ | --------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `multi-select`              | `<div>`                         | The field wrapper. Takes `class`.                                                                                                                           |
+| Control      | `multi-select.control`      | `<div>`                         | The box. Holds the next seven parts.                                                                                                                        |
+| Trigger      | `multi-select.trigger`      | `<div>`, `<button>` with search | The target element. Its hit area is the whole box, and with tags in the box it fills the box under them. Holds the placeholder.                             |
+| Leading      | `multi-select.leading`      | wrapper                         | The `icon` or `leading` content. Before the trigger, not inside it.                                                                                         |
+| Placeholder  | `multi-select.placeholder`  | `<span>`                        | Shown while nothing is selected. Inside the trigger.                                                                                                        |
+| Tags         | `multi-select.tags`         | `<div role="list">`             | One [`Tag`](./tag.md) per selected option. Beside the trigger, not inside it, because each tag holds a remove button. Named by the field's label.           |
+| Overflow     | `multi-select.overflow`     | `<span>`                        | "+3": the count of selected options that did not fit. Inside the tags, after the last one shown.                                                            |
+| Clear        | `multi-select.clear`        | `<button>`                      | Only when clearable and something is selected. Beside the trigger.                                                                                          |
+| Chevron      | `multi-select.chevron`      | icon                            | Decorative.                                                                                                                                                 |
+| Popup        | `multi-select.popup`        | `<div>`                         | As on `Select`: beside the box it is the surface in the top layer; as a bottom sheet the surface is the `sheet`, and this is a plain container in its body. |
+| Search box   | `multi-select.search-box`   | `<div>`                         | Only when `searchable`. The box around the search field, above the list.                                                                                    |
+| Search       | `multi-select.search`       | `<input>`                       | Only when `searchable`.                                                                                                                                     |
+| Search clear | `multi-select.search-clear` | `<button>`                      | Only while the search field holds text.                                                                                                                     |
+| Listbox      | `multi-select.listbox`      | `<div>`                         | The scrolling list.                                                                                                                                         |
+| Group        | `multi-select.group`        | `<div>`                         | One per option group.                                                                                                                                       |
+| Group label  | `multi-select.group-label`  | `<div>`                         |                                                                                                                                                             |
+| Option       | `multi-select.option`       | `<div>`                         |                                                                                                                                                             |
+| Option check | `multi-select.option-check` | box with icon                   | A checkbox-style indicator on every row, checked when selected.                                                                                             |
+| Loading      | `multi-select.loading`      | `<div>`                         | The loading row, while `loading`. Not an option.                                                                                                            |
+| Empty        | `multi-select.empty`        | `<div>`                         | Shown when there is nothing to list.                                                                                                                        |
+| Footer       | `multi-select.footer`       | `<div>`                         | Only when the `footer` snippet is given.                                                                                                                    |
+| Clear action | `multi-select.clear-action` | `<button>`                      | Sheet presentation only, when clearable and something is selected.                                                                                          |
+| Form inputs  | —                           | `<input hidden>`                | One per selected value, when `name` is given.                                                                                                               |
 
 ## API
 
@@ -73,7 +73,8 @@ type MultiSelectCloseReason =
 
 ### Props
 
-Rest props go to the trigger `<button>`.
+Rest props go to the trigger: a `<div>` with the combobox role, or a
+`<button>` when `searchable`, as on `Select`.
 
 **From the field contract**, unchanged: `label`, `labelPlacement`,
 `description`, `error`, `invalid`, `required`, `disabled`, `readonly`,
@@ -88,16 +89,17 @@ Rest props go to the trigger `<button>`.
 
 **Its own.** Everything not listed here is as on `Select`.
 
-| Prop           | Type                                               | Default       | Notes                                                                       |
-| -------------- | -------------------------------------------------- | ------------- | --------------------------------------------------------------------------- |
-| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`       | required      | Option contract.                                                            |
-| `value`        | `V[]`                                              | `[]`          | Bindable. In the order the options were chosen. `[]` is "nothing selected". |
-| `defaultValue` | `V[]`                                              | initial value | Reset target.                                                               |
-| `clearable`    | `boolean`                                          | `true`        | Shows the button that removes every selection. See [Decisions](#decisions). |
-| `searchable`   | `boolean`                                          | `false`       | As on `Select`: a search field at the top of the popup.                     |
-| `query`        | `string`                                           | `""`          | Bindable. The search text. Cleared when the popup closes.                   |
-| `filter`       | `((option: O, query: string) => boolean) \| false` | built in      | As on `Select`.                                                             |
-| `loading`      | `boolean`                                          | `false`       | As on `Select`.                                                             |
+| Prop           | Type                                               | Default       | Notes                                                                                     |
+| -------------- | -------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| `options`      | `readonly (V \| O \| OptionGroup<V \| O>)[]`       | required      | Option contract.                                                                          |
+| `value`        | `V[]`                                              | `[]`          | Bindable. In the order the options were chosen. `[]` is "nothing selected".               |
+| `defaultValue` | `V[]`                                              | initial value | Reset target.                                                                             |
+| `clearable`    | `boolean`                                          | `true`        | Shows the button that removes every selection. See [Decisions](#decisions).               |
+| `searchable`   | `boolean`                                          | `false`       | As on `Select`: a search field at the top of the popup.                                   |
+| `query`        | `string`                                           | `""`          | Bindable. The search text. Cleared when the popup closes.                                 |
+| `filter`       | `((option: O, query: string) => boolean) \| false` | built in      | As on `Select`.                                                                           |
+| `loading`      | `boolean`                                          | `false`       | As on `Select`.                                                                           |
+| `form`         | `string \| null`                                   | —             | The id of the form the hidden input belongs to, when the select stands outside that form. |
 
 ### Snippets
 
@@ -287,7 +289,9 @@ on the list)
   so the whole selection is read with the control, including what is
   behind the overflow count.
 - Without search, the trigger is named by the field label and the value
-  element is its value. With search the trigger is a plain button, which
+  element is its value. It is a `<div>` there, for the reason and with the
+  consequences `Select` records: a tab stop by `tabindex`, `aria-disabled`,
+  and a label that names it by id. With search the trigger is a plain button, which
   has no value and whose label would replace its content as its name, so
   it is named with `aria-labelledby` pointing at the field label and at the
   value element, in that order. The button role carries neither
@@ -472,6 +476,10 @@ Corrections made while building (D30):
   and stand at the foot of the box. At the height they have elsewhere they
   reached into the label's line and touched its text. Found while building
   `TagsInput`, which has the same.
+- **Without a search field the trigger is a `<div>` with the combobox
+  role**, as on [`Select`](select.md#decisions): VoiceOver reads the value
+  of a `<button>` with that role cut short. `form` is a prop for the same
+  reason as there.
 
 ## Acceptance checklist
 

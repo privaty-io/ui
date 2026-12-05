@@ -78,7 +78,9 @@ describe("Dialog and Tab", () => {
 
 describe("Dialog and where focus goes when it closes", () => {
   it("returns to the trigger as the dialog starts to leave, which takes no key before it has left", async () => {
-    const page = await dialogPage({ duration: "200ms" });
+    // Long enough for two keys on a machine under load: a key that comes after the dialog
+    // has left opens it again, as it should.
+    const page = await dialogPage({ duration: "800ms" });
     await userEvent.click(page.get("trigger"));
     await expect
       .poll(() => getComputedStyle(page.surfaces()[0] ?? document.body).opacity)

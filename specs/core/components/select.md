@@ -24,29 +24,29 @@ Use something else when:
 [field contract's](../../conventions.md#8-the-field-contract) parts (root,
 `field.label`, `field.marker`, `field.description`, `field.error`) plus:
 
-| Part         | `data-ui`             | Element          | Notes                                                                                                                                                                                                         |
-| ------------ | --------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root         | `select`              | `<div>`          | The field wrapper. Takes `class`.                                                                                                                                                                             |
-| Control      | `select.control`      | `<div>`          | The box: border, background, focus ring. Holds the next five parts.                                                                                                                                           |
-| Trigger      | `select.trigger`      | `<button>`       | Fills the box. The target element. Holds leading and value.                                                                                                                                                   |
-| Leading      | `select.leading`      | wrapper          | The `icon` or `leading` content.                                                                                                                                                                              |
-| Value        | `select.value`        | `<span>`         | The selected option's label, or the placeholder.                                                                                                                                                              |
-| Clear        | `select.clear`        | `<button>`       | Only when clearable and a value is set. Beside the trigger, not inside it.                                                                                                                                    |
-| Chevron      | `select.chevron`      | icon             | Decorative.                                                                                                                                                                                                   |
-| Popup        | `select.popup`        | `<div>`          | Beside the box it is the surface in the top layer. As a bottom sheet the surface is the `sheet`, and this is a plain container in the sheet's body (see [Small screens and touch](#small-screens-and-touch)). |
-| Search box   | `select.search-box`   | `<div>`          | Only when `searchable`. The box around the search field, above the list.                                                                                                                                      |
-| Search       | `select.search`       | `<input>`        | Only when `searchable`.                                                                                                                                                                                       |
-| Search clear | `select.search-clear` | `<button>`       | Only while the search field holds text.                                                                                                                                                                       |
-| Listbox      | `select.listbox`      | `<div>`          | The list. It scrolls beside the box; in a sheet the sheet's body does.                                                                                                                                        |
-| Group        | `select.group`        | `<div>`          | One per option group.                                                                                                                                                                                         |
-| Group label  | `select.group-label`  | `<div>`          |                                                                                                                                                                                                               |
-| Option       | `select.option`       | `<div>`          |                                                                                                                                                                                                               |
-| Option check | `select.option-check` | icon             | Marks the selected option.                                                                                                                                                                                    |
-| Loading      | `select.loading`      | `<div>`          | The loading row, while `loading`. Not an option, and outside the listbox.                                                                                                                                     |
-| Empty        | `select.empty`        | `<div>`          | Shown when there is nothing to list. Outside the listbox.                                                                                                                                                     |
-| Footer       | `select.footer`       | `<div>`          | Only when the `footer` snippet is given.                                                                                                                                                                      |
-| Clear action | `select.clear-action` | `<button>`       | Sheet presentation only, when clearable and a value is set.                                                                                                                                                   |
-| Form input   | —                     | `<input hidden>` | Only when `name` is given.                                                                                                                                                                                    |
+| Part         | `data-ui`             | Element                         | Notes                                                                                                                                                                                                         |
+| ------------ | --------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root         | `select`              | `<div>`                         | The field wrapper. Takes `class`.                                                                                                                                                                             |
+| Control      | `select.control`      | `<div>`                         | The box: border, background, focus ring. Holds the next five parts.                                                                                                                                           |
+| Trigger      | `select.trigger`      | `<div>`, `<button>` with search | Fills the box. The target element. Holds leading and value.                                                                                                                                                   |
+| Leading      | `select.leading`      | wrapper                         | The `icon` or `leading` content.                                                                                                                                                                              |
+| Value        | `select.value`        | `<span>`                        | The selected option's label, or the placeholder.                                                                                                                                                              |
+| Clear        | `select.clear`        | `<button>`                      | Only when clearable and a value is set. Beside the trigger, not inside it.                                                                                                                                    |
+| Chevron      | `select.chevron`      | icon                            | Decorative.                                                                                                                                                                                                   |
+| Popup        | `select.popup`        | `<div>`                         | Beside the box it is the surface in the top layer. As a bottom sheet the surface is the `sheet`, and this is a plain container in the sheet's body (see [Small screens and touch](#small-screens-and-touch)). |
+| Search box   | `select.search-box`   | `<div>`                         | Only when `searchable`. The box around the search field, above the list.                                                                                                                                      |
+| Search       | `select.search`       | `<input>`                       | Only when `searchable`.                                                                                                                                                                                       |
+| Search clear | `select.search-clear` | `<button>`                      | Only while the search field holds text.                                                                                                                                                                       |
+| Listbox      | `select.listbox`      | `<div>`                         | The list. It scrolls beside the box; in a sheet the sheet's body does.                                                                                                                                        |
+| Group        | `select.group`        | `<div>`                         | One per option group.                                                                                                                                                                                         |
+| Group label  | `select.group-label`  | `<div>`                         |                                                                                                                                                                                                               |
+| Option       | `select.option`       | `<div>`                         |                                                                                                                                                                                                               |
+| Option check | `select.option-check` | icon                            | Marks the selected option.                                                                                                                                                                                    |
+| Loading      | `select.loading`      | `<div>`                         | The loading row, while `loading`. Not an option, and outside the listbox.                                                                                                                                     |
+| Empty        | `select.empty`        | `<div>`                         | Shown when there is nothing to list. Outside the listbox.                                                                                                                                                     |
+| Footer       | `select.footer`       | `<div>`                         | Only when the `footer` snippet is given.                                                                                                                                                                      |
+| Clear action | `select.clear-action` | `<button>`                      | Sheet presentation only, when clearable and a value is set.                                                                                                                                                   |
+| Form input   | —                     | `<input hidden>`                | Only when `name` is given.                                                                                                                                                                                    |
 
 ## API
 
@@ -69,7 +69,9 @@ type SelectCloseReason =
 
 ### Props
 
-Rest props go to the trigger `<button>`.
+Rest props go to the trigger: a `<div>` with the combobox role, or a
+`<button>` when `searchable`. They are the attributes any element takes;
+`role` is the component's own.
 
 **From the field contract**, unchanged: `label`, `labelPlacement`,
 `description`, `error`, `invalid`, `required`, `disabled`, `readonly`,
@@ -94,6 +96,7 @@ Rest props go to the trigger `<button>`.
 | `query`        | `string`                                           | `""`          | Bindable. The search text. Cleared when the popup closes.                                       |
 | `filter`       | `((option: O, query: string) => boolean) \| false` | built in      | How `query` narrows the list. `false` turns local filtering off, for options fetched per query. |
 | `loading`      | `boolean`                                          | `false`       | Options are being fetched: the popup shows a loading row.                                       |
+| `form`         | `string \| null`                                   | —             | The id of the form the hidden input belongs to, when the select stands outside that form.       |
 
 ### Snippets
 
@@ -300,7 +303,12 @@ on the list)
   above. The trigger is inert while the sheet is open.
 - Without search, the trigger is named by the field label and described by
   the description and error. `aria-required`, `aria-invalid` and
-  `aria-readonly` reflect the state.
+  `aria-readonly` reflect the state. It is a `<div>` and no `<button>`
+  (see Decisions), so it is a tab stop by `tabindex="0"`, says
+  `aria-disabled` and loses its tab stop while disabled, and the label
+  names it with `aria-labelledby`: a label's `for` reaches no `<div>`. A
+  press on the label gives it the focus and opens nothing, as with a native
+  select.
 - **With a `footer`**, `Tab` enters the footer instead of choosing and
   closing. This deviates from the pattern's `Tab` row, so that actions in
   the footer are reachable by keyboard.
@@ -320,6 +328,8 @@ on the list)
 - With a `name`, a hidden input carries the value as a string
   (`String(value)`); nothing selected submits an empty string.
 - `disabled` removes it from the submission; `readonly` does not.
+- `form` names the form the hidden input belongs to, for a select that
+  stands outside it.
 - A form reset returns the select to `defaultValue`, or to the value it had
   when it mounted.
 - `required` sets `aria-required` and the marker. An empty required select
@@ -487,6 +497,21 @@ Corrections made while building (D30):
   Anatomy and had no recipe part: it is `searchClear` now, in the recipe and
   in `classes`, for `MultiSelect` and `Combobox` as well. Found at the close
   of tier 1.0.
+- **Without a search field the trigger is a `<div>` with the combobox role,
+  not a `<button>`.** VoiceOver with WebKit reads the value of a
+  `<button role="combobox">` cut short and after a comma (", Banan Fruit",
+  ", Sele Fruit"), whatever stands inside the button: plain text, a span, a
+  hidden text beside `aria-valuetext`. A `<span>` or `<div>` with the same
+  role and a tab index is read whole ("Banana Fruit, list box pop up
+  collapsed combo box"), and NVDA reads both the same. Heard on GitHub's
+  runners on 2026-12-05, with a page of eleven ways to write it. What
+  follows from it: the label names the trigger by id, a press on the label
+  is answered by the field engine, `Enter` and `Space` are the chooser's
+  own keys as they were, the disabled state is `aria-disabled` without a
+  tab stop, the text in the box is not selected by a double press, and
+  `form` is a prop of the select, where it was an attribute of the button
+  before. With `searchable` the trigger stays a `<button>`: it has no
+  combobox role there, and is read right.
 
 ## Acceptance checklist
 

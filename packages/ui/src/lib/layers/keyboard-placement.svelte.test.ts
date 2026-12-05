@@ -125,6 +125,22 @@ describe("a Dialog and an on-screen keyboard", () => {
     veil.scrollTop = veil.scrollHeight;
     expect(Math.round(surface.getBoundingClientRect().bottom)).toBe(520 - 16);
   });
+
+  it("has something standing in its room below, which is what makes the room scroll", async () => {
+    // Safari on iOS counts no end padding of a flex box into what the box scrolls, which no
+    // test browser shows: a dialog that fits the screen stood behind the keyboard for good.
+    const view = fakeViewport();
+    const page = await dialogPage({ initial: true });
+    await expect.poll(() => page.surfaces()).toHaveLength(1);
+    const veil = one('[data-ui="dialog.backdrop"]');
+    view.resize(400);
+    const spacer = getComputedStyle(veil, "::after");
+    await expect.poll(() => [spacer.height, spacer.marginBottom]).toEqual(["316px", "-316px"]);
+    expect(getComputedStyle(veil).paddingBottom).toBe("316px");
+    // A dialog taller than the room above the keyboard, and no taller than the screen.
+    one('[data-ui="dialog"]').style.height = "500px";
+    expect(veil.scrollHeight - veil.clientHeight).toBe(16 + 500 + 316 - 700);
+  });
 });
 
 describe("a field in a Dialog and an on-screen keyboard", () => {
