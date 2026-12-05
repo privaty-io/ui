@@ -12,7 +12,7 @@ import {
   type InitialFocus,
 } from "../focus-scope/focus.js";
 import { Presence } from "../presence/presence.svelte.js";
-import { exemptAttribute, holdModal } from "./modality.js";
+import { exemptAttribute, holdModal, modalLeaves } from "./modality.js";
 import { afterPress, hide, keepFocusIn, show, swallow } from "./overlay-support.js";
 import { openLayer, type LayerKind, type OpenLayer } from "./stack.js";
 import type { CloseReason, TriggerProps } from "./types.js";
@@ -75,8 +75,6 @@ export class Overlay {
   #reason: CloseReason | null = null;
   #hydrated = $state(false);
   // A modal is modal for as long as it can be seen, and gives focus back when it has left.
-  #held = false;
-  #afterExit: (() => void) | null = null;
   // Decided as it opens, where it is a function, and kept until the next opening.
   #kind = $state<LayerKind>("popup");
 
@@ -106,19 +104,17 @@ export class Overlay {
       if (backdrop) show(backdrop);
       show(surface);
       const release = this.modal ? holdModal(surface, backdrop) : undefined;
-      this.#held = true;
       return () => {
-        this.#held = false;
         release?.();
         // A dialog stands inside its backdrop, which scrolls it. The next opening starts at
         // the top: a browser keeps the place of what it hides, and gives it back.
         if (backdrop?.contains(surface) === true) backdrop.scrollTop = 0;
         hide(surface);
         hide(backdrop);
-        this.#afterExit?.();
-        this.#afterExit = null;
       };
     });
+    // Focus is back where the modal was opened from while it leaves, and nothing there takes a
+    // key until it has left.
     $effect((): (() => void) | undefined => {
       if (!this.modal || !this.presence.leaving) return undefined;
       return on(window, "keydown", swallow, { capture: true });
@@ -211,6 +207,8 @@ export class Overlay {
     const active = document.activeElement;
     const focused = active instanceof HTMLElement && active !== document.body ? active : null;
     const anchor = options.anchor?.() ?? null;
+    // Opened again on its way out, it is what the page stands behind once more.
+    modalLeaves(surface, false);
     // The trigger, as it was when the layer opened: a pressed button is not always focused.
     const origin = originOf(options.origin?.() ?? this.trigger ?? focused);
     const from = this.trigger ?? anchor;
@@ -247,6 +245,7 @@ export class Overlay {
       leaves.disconnect();
       const below = layer.below();
       layer.remove();
+      modalLeaves(surface, true);
       this.#restore(surface, origin, below);
     };
   }
@@ -275,9 +274,6 @@ export class Overlay {
       if (lost) focusBack(origin, below);
     };
     const settled = reason === "outside-press" ? afterPress(back) : back;
-    // A modal's trigger is inert until the modal has left. Without a way out to wait for, or
-    // when the whole component goes, that is now.
-    if (this.modal && this.#held) this.#afterExit = settled;
-    else settled();
+    settled();
   }
 }

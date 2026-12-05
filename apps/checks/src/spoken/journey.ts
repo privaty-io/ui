@@ -25,6 +25,15 @@ export interface Journey {
   start: string;
   /** The keys after that. `type:` before a text types it, `wait:` before a number waits. */
   keys: readonly string[];
+  /** What has to be heard on the way, whichever screen reader it is. */
+  heard?: readonly Heard[];
+}
+
+export interface Heard {
+  /** After which key, counted from the first of `keys`. -1 is the arrival at the start. */
+  at: number;
+  says?: RegExp;
+  never?: RegExp;
 }
 
 export interface Said {
@@ -37,27 +46,34 @@ export interface Said {
   since: string[];
 }
 
-// What has the focus: the tag, the role or type, the label, and the row a list is at.
+// What has the focus: the tag, the role or type, the label, and the row a list is at. After
+// a line break, the word a screen reader cannot name it without.
 const FOCUSED = `(() => {
   const element = document.activeElement;
   if (!element) return "nothing";
   const label = element.labels?.[0]?.textContent ?? element.getAttribute("aria-label") ?? element.textContent ?? "";
   const active = document.getElementById(element.getAttribute("aria-activedescendant") ?? "");
   const kind = element.getAttribute("role") ?? element.getAttribute("type") ?? "";
-  const at = active ? " at " + active.textContent.trim().replace(/\\s+/g, " ").slice(0, 30) : "";
-  return [element.tagName.toLowerCase(), kind, label.trim().replace(/\\s+/g, " ").slice(0, 40)].join(" ") + at;
+  const row = active ? active.textContent.trim().replace(/\\s+/g, " ").slice(0, 30) : "";
+  const name = label.trim().replace(/\\s+/g, " ").slice(0, 40);
+  const shown = [element.tagName.toLowerCase(), kind, name].join(" ") + (row ? " at " + row : "");
+  const word = element === document.body ? "" : (row || name).split(/[^\\p{L}\\p{N}]+/u).find(Boolean) ?? "";
+  return shown + "\\n" + word;
 })()`;
 
 // What is said is written down while it is being said, and a key that comes too early cuts
-// it off. Waits until something was said and nothing was added for a moment, or for the two
-// seconds a key that says nothing is given.
-async function quiet(reader: Reader, waited = 0, before = ""): Promise<string[]> {
+// it off. Waits until something was said and nothing was added for a moment. NVDA writes a
+// long announcement down in parts, the landmark first and the control seconds later: while
+// the word that names what has the focus has not been heard, the wait goes on, to a limit. A
+// key that says nothing is given two seconds.
+async function quiet(reader: Reader, word: string, waited = 0, before = ""): Promise<string[]> {
   const log = await reader.spokenPhraseLog();
   const text = log.join("|");
-  const done = text !== "" && text === before;
-  if (done || waited >= (text === "" ? 2000 : 6000)) return log;
+  const named = word === "" || text.toLowerCase().includes(word.toLowerCase());
+  const done = text !== "" && text === before && (named || waited >= 4000);
+  if (done || waited >= (text === "" ? 2000 : 8000)) return log;
   await pause(400);
-  return quiet(reader, waited + 400, text);
+  return quiet(reader, word, waited + 400, text);
 }
 
 async function step(reader: Reader, key: string): Promise<void> {
@@ -78,8 +94,9 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
   await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key) => {
     await reader.clearSpokenPhraseLog();
     await step(reader, key);
-    const since = await quiet(reader);
-    const focused = await page.evaluate<string>(FOCUSED);
+    await pause(300);
+    const [focused = "", word = ""] = (await page.evaluate<string>(FOCUSED)).split("\n");
+    const since = await quiet(reader, word);
     said.push({ after: key, focused, phrase: since.at(-1) ?? "", since });
   });
   return said;
@@ -91,4 +108,17 @@ export function transcript(journey: Journey, said: readonly Said[]): string {
     (entry) => `  ${entry.after} [${entry.focused}]: ${entry.since.join(" | ")}`,
   );
   return `${journey.name} (${journey.path})\n${lines.join("\n")}`;
+}
+
+/** What a journey was to hear and did not, or heard and was not to. */
+export function misheard(journey: Journey, said: readonly Said[]): string[] {
+  const found: string[] = [];
+  for (const { at, says, never } of journey.heard ?? []) {
+    const entry = said.at(at + 2);
+    const text = entry?.since.join(" | ") ?? "";
+    const where = `${journey.name}, after ${entry?.after ?? "?"} (${String(at)})`;
+    if (says && !says.test(text)) found.push(`${where}: no ${String(says)} in "${text}"`);
+    if (never?.test(text) === true) found.push(`${where}: ${String(never)} in "${text}"`);
+  }
+  return found;
 }

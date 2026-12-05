@@ -114,7 +114,9 @@
               rangeEnd: flags.rangeEnd,
             })}
           {:else}
-            {day.day}
+            <!-- The cell's name says the day whole. VoiceOver reads what a cell holds after
+                 its name: "Sunday, March 8, 2026 8". -->
+            <span aria-hidden="true">{day.day}</span>
           {/if}
         </div>
       {/each}

@@ -187,8 +187,14 @@ describe("Truncate on a coarse pointer", () => {
     expect("expanded" in fitting.root().dataset).toBe(false);
   });
 
-  it("does not open for a press with a mouse", async () => {
+  it("does not open for a press with a mouse, and listens for none", async () => {
+    // NVDA calls whatever listens for a click "clickable", and says so before the text.
+    const added = vi.spyOn(EventTarget.prototype, "addEventListener");
     const page = await truncatePage();
+    const listening = added.mock.calls.filter(
+      ([type], index) => type === "click" && added.mock.contexts.at(index) === page.root(),
+    );
+    expect(listening).toEqual([]);
     await userEvent.click(page.root());
     expect("expanded" in page.root().dataset).toBe(false);
   });

@@ -44,7 +44,7 @@
           data-active={active ? "" : undefined}
           class={part("cell", classes?.cell)}
         >
-          {short.at(month - 1)}
+          <span aria-hidden="true">{short.at(month - 1)}</span>
         </div>
       {/each}
     </div>

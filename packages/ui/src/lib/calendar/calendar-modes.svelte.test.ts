@@ -93,6 +93,7 @@ describe("Calendar, months", () => {
       may.getAttribute("aria-label"),
       may.textContent.trim(),
     ]).toEqual(["gridcell", "May 2026", "May"]);
+    expect(may.querySelector('[aria-hidden="true"]')?.textContent).toBe("May");
     expect([may.getAttribute("aria-selected"), may.tabIndex]).toEqual(["true", 0]);
     expect(page.cell("2026-03-01").getAttribute("aria-current")).toBe("date");
     expect(page.container.querySelector('[data-ui="calendar.month-select"]')).toBeNull();

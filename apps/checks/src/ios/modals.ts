@@ -3,7 +3,17 @@
 // stays where it is.
 import { pause } from "../in-turn.ts";
 import { at, numberAt, textAt } from "../json.ts";
-import { focusOn, MODAL_OPEN, MOVED, READ, reveal, toggle, WATCH } from "./page.ts";
+import {
+  focusOn,
+  MODAL_OPEN,
+  MOVED,
+  READ,
+  reveal,
+  SCROLLED,
+  SHIFTED,
+  toggle,
+  WATCH,
+} from "./page.ts";
 import type { Frame, Safari } from "./safari.ts";
 import { bottom, closeTip, one, ownButton, press, say, section, state, tally } from "./steps.ts";
 import type { State } from "./steps.ts";
@@ -89,8 +99,14 @@ interface Typing {
 
 // A press on a field of the modal, with what the page reported right before it.
 async function typed(safari: Safari, modal: Modal, label: string, name: string): Promise<Typing> {
+  await safari.page(SHIFTED);
   await safari.page(reveal(label));
+  const first = await safari.page(SCROLLED);
   await pause(600);
+  // Whether the field stayed where it was brought: what holds the field with the focus in
+  // sight must not take another one away again.
+  const kept = { first, later: await safari.page(SCROLLED), since: await safari.page(SHIFTED) };
+  say(`${name}, ${label} brought into view`, JSON.stringify(kept));
   const before = await safari.page(READ);
   const how = await press(safari, { type: "TextField", label }, focusOn(label));
   const after = await state(safari, name, true);

@@ -39,6 +39,8 @@ describe("Calendar", () => {
     ]);
     // With a comma or without: the browsers do not agree on British English.
     expect(cell.getAttribute("aria-label")).toMatch(/^Saturday,? 7 March 2026$/u);
+    // The number is in the name already, and VoiceOver reads a cell's content after it.
+    expect(cell.querySelector('[aria-hidden="true"]')?.textContent).toBe("7");
     expect([cell.getAttribute("aria-selected"), cell.tabIndex]).toEqual(["true", 0]);
     expect(page.cell("2026-03-08").getAttribute("aria-selected")).toBe("false");
     expect(page.cell("2026-03-18").getAttribute("aria-current")).toBe("date");

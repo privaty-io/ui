@@ -25,6 +25,25 @@ export function isCoarse(): boolean {
 }
 
 /**
+ * Does `setup` while the primary pointer is a finger, and what it returns when it stops being
+ * one: for a listener that has no business on a page with a mouse. Returns what ends it.
+ */
+export function whileCoarse(setup: () => () => void): () => void {
+  const query = window.matchMedia(coarse);
+  let undo: (() => void) | null = null;
+  const follow = (): void => {
+    undo?.();
+    undo = query.matches ? setup() : null;
+  };
+  follow();
+  query.addEventListener("change", follow);
+  return () => {
+    query.removeEventListener("change", follow);
+    undo?.();
+  };
+}
+
+/**
  * How an anchored popup shows itself. Ask as it opens and keep the answer until it has closed:
  * a surface is not swapped under the user's hands.
  */

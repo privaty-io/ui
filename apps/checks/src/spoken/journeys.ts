@@ -47,6 +47,11 @@ export const journeys: readonly Journey[] = [
     path: "/tags-input",
     start: part("tags-input.input"),
     keys: ["type:alpha", "Enter", "type:beta", "Enter", "Shift+Tab", "Tab", "Backspace"],
+    heard: [
+      { at: 1, says: /alpha added/iu },
+      { at: 3, says: /beta added/iu },
+      { at: 6, says: /beta removed/iu },
+    ],
   },
   {
     name: "menu",
@@ -65,13 +70,20 @@ export const journeys: readonly Journey[] = [
     name: "date-input",
     path: "/date-input",
     start: part("date-input.segment"),
-    keys: ["ArrowUp", "ArrowUp", "Tab", "ArrowUp", "Tab", "ArrowUp"],
+    keys: ["ArrowUp", "ArrowUp", "ArrowRight", "ArrowUp", "ArrowRight", "type:2027", "Tab"],
+    heard: [{ at: 0, says: /\S/u, never: /%/u }],
   },
   {
     name: "time-input",
     path: "/time-input",
     start: part("time-input.segment"),
-    keys: ["ArrowUp", "Tab", "ArrowUp", "Tab"],
+    keys: ["ArrowUp", "ArrowRight", "ArrowUp", "ArrowRight", "ArrowUp", "Tab", "ArrowUp"],
+    // VoiceOver made a percentage of an hour that said no more than its number: "54.5%".
+    heard: [
+      { at: 0, says: /\d/u, never: /%/u },
+      { at: 2, never: /%/u },
+      { at: 6, says: /\d/u, never: /%/u },
+    ],
   },
   {
     name: "date-picker",
@@ -109,18 +121,49 @@ export const journeys: readonly Journey[] = [
     path: "/toast",
     start: part("button"),
     keys: ["Enter", "wait:1500", "Tab", "Enter", "wait:1500"],
+    heard: [
+      { at: 0, says: /Saved/u },
+      { at: 3, says: /Link copied.*Anyone with the link can view the report/isu },
+    ],
   },
   {
     name: "pagination",
     path: "/pagination",
     start: part("pagination.item"),
     keys: ["Tab", "Enter", "wait:1200", "Tab"],
+    heard: [
+      { at: -1, says: /Page 1.*current page/isu },
+      { at: 1, says: /Page 2 of 20/iu },
+    ],
   },
-  { name: "truncate", path: "/truncate", start: 'main button[data-ui="button"]', keys: ["Tab"] },
+  {
+    name: "truncate",
+    path: "/truncate",
+    start: 'main button[data-ui="button"]',
+    keys: ["Tab"],
+    // The bubble with the whole text stands inside the button, and was read as its name
+    // too. NVDA says "clickable" of text that listens for a click.
+    heard: [{ at: -1, says: /Copenhagen/u, never: /Copenhagen.*Copenhagen|clickable/iu }],
+  },
   {
     name: "dialog",
     path: "/dialog",
     start: 'main button[aria-haspopup="dialog"]',
     keys: ["Enter", "Tab", "Tab", "Escape"],
+    // Focus that waited on the body for the dialog to leave was "blank" to NVDA.
+    heard: [{ at: 3, says: /Invite/u, never: /blank/iu }],
+  },
+  // A try: what a reader makes of a few ways to write the same thing. Not kept.
+  {
+    name: "probe-combobox",
+    path: "/probe",
+    start: 'main [data-probe="c1"]',
+    keys: ["Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab"],
+  },
+  {
+    name: "probe-radio",
+    path: "/probe",
+    start: 'main [data-probe="r1"]',
+    keys: ["ArrowDown", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab"],
   },
 ];

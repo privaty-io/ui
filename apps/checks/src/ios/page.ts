@@ -14,6 +14,17 @@ export const WATCH = `
   };
   window.addEventListener("scroll", moved("page"));
   window.visualViewport.addEventListener("scroll", moved("visual"));
+  window.shifted = [];
+  const part = (target) => target?.dataset?.ui ?? target?.tagName ?? "document";
+  const shifted = (what) => (event) => {
+    const view = window.visualViewport;
+    const detail = event.propertyName ?? Math.round(event.target?.scrollTop ?? view.height);
+    if (window.shifted.length < 60) window.shifted.push(what + " " + part(event.target) + " " + detail);
+  };
+  window.visualViewport.addEventListener("resize", shifted("resized"));
+  window.visualViewport.addEventListener("scroll", shifted("panned"));
+  document.addEventListener("transitionend", shifted("transition"), true);
+  document.addEventListener("scroll", shifted("scrolled"), true);
   const said = (element) =>
     element.tagName + " " + (element.labels?.[0]?.textContent ?? element.textContent ?? "").trim().slice(0, 24);
   for (const type of ["touchstart", "pointerdown", "click", "focusin"]) {
@@ -72,6 +83,14 @@ export const sizeInModal = (text: string): string => `
 
 /** The moves of the page since this was last asked. */
 export const MOVED = "return (window.moved ?? []).splice(0);";
+
+/** What scrolled, what the viewport did and which transitions ended since it was last asked. */
+export const SHIFTED = "return (window.shifted ?? []).splice(0);";
+
+/** How far each part of the open modal that scrolls is scrolled. */
+export const SCROLLED = `
+  const parts = [...document.querySelectorAll('[role="dialog"], [data-ui$=".backdrop"], [data-ui$=".body"]')];
+  return parts.filter((part) => part.scrollHeight > part.clientHeight).map((part) => part.dataset.ui + " " + Math.round(part.scrollTop) + " of " + (part.scrollHeight - part.clientHeight));`;
 
 /** Sets the switch a label names the other way, and gives what it says then. */
 export const toggle = (label: string): string => `
