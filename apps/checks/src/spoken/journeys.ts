@@ -43,8 +43,9 @@ export const journeys: readonly Journey[] = [
     name: "multi-select",
     path: "/multi-select",
     start: part("multi-select.trigger"),
-    // Twice: NVDA takes the first Escape for itself, to leave its focus mode.
-    keys: ["Enter", "ArrowDown", "Space", "ArrowDown", "Space", "Escape", "Escape"],
+    // Escape twice: NVDA takes the first for itself, to leave its focus mode. Backspace then
+    // takes the last of the chosen away, which is said.
+    keys: ["Enter", "ArrowDown", "Space", "ArrowDown", "Space", "Escape", "Escape", "Backspace"],
     heard: [{ at: -1, says: /Fruit/u, never: /^\s*,|\bBanan\b/u }],
   },
   {
@@ -198,25 +199,5 @@ export const journeys: readonly Journey[] = [
     path: "/collapsible",
     start: part("collapsible.trigger"),
     keys: ["Enter", "Tab", "Shift+Tab", "Enter"],
-  },
-  // A try: what a reader makes of a few ways to write the same thing. Not kept.
-  { name: "probe-combobox", path: "/probe", start: 'main [data-probe="k1"]', keys: ["Tab", "Tab"] },
-  {
-    name: "probe-dialog",
-    path: "/probe",
-    start: 'main [data-probe="d-same"]',
-    keys: [
-      "Enter",
-      "Escape",
-      "Tab",
-      "Enter",
-      "Escape",
-      "Tab",
-      "Enter",
-      "Escape",
-      "Tab",
-      "Enter",
-      "Escape",
-    ],
   },
 ];

@@ -278,8 +278,12 @@ type CloseReason =
   its backdrop is still over the page. Corrected on 2026-12-05. Focus used
   to wait for the way out, with the trigger inert until then. A surface is
   inert from the moment it closes, so the focus stood on the body for the
-  length of the transition, and NVDA said "out of region, blank" of every
-  dialog that was closed, in Chromium and in Firefox.
+  length of the transition, and the first thing NVDA said of every dialog
+  that was closed was "out of region, blank", in Chromium and in Firefox.
+  Only the first phrase after a key was listened to then, so what it said
+  once the dialog had left is not known. With the focus back at once NVDA
+  says the trigger ("Invite, button, collapsed, opens dialog") and VoiceOver
+  does too.
 - **The inherited `:hover` and `:focus-within` of an ancestor are left
   alone.** They follow from writing a layer where it belongs, and undoing them
   would take the portal this engine exists to avoid.
@@ -414,8 +418,12 @@ type CloseReason =
       engines and on iOS.
       Holds in the three engines' tests. On an iPhone a finger on a modal
       moved the page, with a keyboard up and without; a drag that nothing
-      scrolls for is now refused. Whether that holds there is not verified
-      here.
+      scrolls for is now refused. In the iOS Simulator (an iPhone 17 on iOS
+      26.5, Safari, a real touch) on 2026-12-05 a finger dragged on a sheet, a
+      popover's sheet, both drawers and a dialog leaves the page still, with
+      the keyboard up and without, and each is still open after it. On a real
+      iPhone the dialog, the sheet and the popover were found right on
+      2026-12-03, and the drawer not.
 - [x] Removing the trigger closes the layer.
 
 ## Open questions

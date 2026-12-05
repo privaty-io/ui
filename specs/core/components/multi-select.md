@@ -518,10 +518,18 @@ Corrections made while building (D30):
       query clears on close.
 - [x] Hidden inputs: one per value, in order; none when empty; form reset
       returns to the reset target.
-- [ ] ARIA wiring matches the Accessibility section in both modes; the
-      full selection is read with the trigger; removals are announced.
-      The wiring, the text of the selection and the announcements are
-      tested. No screen reader has read them.
+- [ ] ARIA wiring matches the Accessibility section in both modes; the full
+      selection is read with the trigger; removals are announced.
+      The wiring, the text of the selection and the announcements are tested.
+      Heard on GitHub's runners on 2026-12-05, under VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox, without search: the trigger as a
+      combo box with its label, description and what is chosen ("Fruit, combo
+      box, Banana, Blueberry, Cherry, collapsed"), the list, each option with
+      its place, and "selected" from NVDA as one is chosen. VoiceOver says
+      nothing as an option is chosen, and the whole selection once the list is
+      closed. NVDA takes the first `Escape` for itself, to leave its focus
+      mode, and the list closes for the second. With search, and a removal,
+      have not been heard.
 - [x] Compact viewport: sheet with the label as heading, 44 px rows, stays
       open across toggles, offers "Clear all".
 - [x] Floating label floats when focused, open or non-empty.

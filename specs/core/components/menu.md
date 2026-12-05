@@ -602,10 +602,15 @@ Not verified, and why:
 - [x] Sheet presentation with a keyboard: `Tab` reaches the menu, the back
       control and the close button; entering a submenu focuses its first
       item; going back focuses the row it came from.
-- [ ] In the sheet the dialog and the menu are separate elements, and a
-      screen reader reports the right number of items.
+- [ ] In the sheet the dialog and the menu are separate elements, and a screen
+      reader reports the right number of items.
       They are two elements, and the menu holds only its rows, which is
-      tested. No screen reader has counted them.
+      tested. No screen reader has counted them in the sheet. In the popover
+      the three count a menu of four items and a separator differently: NVDA
+      with Chromium says "4 of 4" of the last, with Firefox "1 of 1" (it
+      counts on either side of the separator), and VoiceOver "5 of 5" (it
+      counts the separator). The markup is the pattern's, and the library sets
+      no positions on rows a consumer writes.
 - [ ] An item with a description is read as label, then description, once
       each.
       The item is named by its label alone and described by its
@@ -628,10 +633,14 @@ Not verified, and why:
       press on another control.
 - [x] Items added and removed while open keep document order in
       navigation.
-- [ ] Roles and names match the Accessibility section, checked with a
-      screen reader in each supported browser.
-      They match as Playwright works them out from the page in each
-      browser. No screen reader has read them.
+- [ ] Roles and names match the Accessibility section, checked with a screen
+      reader in each supported browser.
+      They match as Playwright works them out from the page in each browser.
+      Heard on GitHub's runners on 2026-12-05, under VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox: the trigger as a button with a
+      menu, collapsed; each item by its label with its place; the trigger
+      again after `Escape`. Checkbox and radio items, submenus and
+      descriptions have not been heard.
 - [x] Inside a `Dialog` and inside a `Popover`, the menu works and
       `Escape` closes only the menu.
 - [x] Compact viewport: sheet with 44 px rows; a submenu replaces the

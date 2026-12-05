@@ -323,11 +323,16 @@ and footer, `0.5rem`; shared with `Dialog` and `Sheet`). The fade is
       With a finger. A mouse has nothing to drag a drawer by, and its drag
       selects text as anywhere.
 - [x] Compact viewport: side drawers take the width minus the strip.
-- [ ] Safe areas respected; stays clear of the on-screen keyboard; the
-      system back gesture still works with a left drawer.
-      Not measurable in the test browsers.
-      The keyboard is tested against a faked visual viewport for each side, and
-      looked at by hand on `/keyboard` in the playground.
+- [ ] Safe areas respected; stays clear of the on-screen keyboard; the system
+      back gesture still works with a left drawer.
+      Not measurable in the test browsers. The keyboard is tested against a
+      faked visual viewport for each side. In the iOS Simulator (an iPhone 17
+      on iOS 26.5, Safari, a real touch) on 2026-12-05, for a drawer at the
+      side and one at the bottom: it ends right above the keyboard's bar, the
+      field that is pressed can be seen and has the focus, the page is not
+      panned, and a finger dragged on it leaves the page still. A real iPhone
+      showed a drawer that was not right on 2026-12-03, which the Simulator
+      does not show. The safe areas and the back gesture are not checked.
 - [x] Named by `title` or `aria-label`; development warning without.
       The warning is the shared frame's, tested with `Dialog`.
 - [x] Renders nothing but the trigger on the server; hydrates without

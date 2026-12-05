@@ -514,6 +514,19 @@ Corrections made while building (D30):
   list box pop up collapsed combo box", and "Express Delivery required" for
   one with a value. With `searchable` the trigger stays a `<button>`: it has
   no combobox role there, and is read right.
+- **What NVDA says of a searchable select after a choice is left as it
+  is.** With Chromium it says "Country Denmark, button, expanded" when
+  Germany has just been chosen, and with Firefox the new value and
+  "expanded" still. The page is right at that moment: the trigger holds the
+  new value and `aria-expanded="false"` when the focus comes back, which a
+  script on the page shows. The likely reason is how NVDA is built: it
+  reads a button from a copy of the page it keeps, and brings the copy up
+  to date a moment after a change. That fits what was heard and is shown
+  by no run. A combo box it reads as it is, so the select without search is
+  said right
+  ("Fruit, combo box, Banana, collapsed"), and so is VoiceOver's "Country
+  Germany". Holding the focus back until NVDA has caught up would make
+  everyone wait. (Heard on GitHub's runners on 2026-12-05.)
 
 ## Acceptance checklist
 
@@ -530,10 +543,14 @@ Corrections made while building (D30):
 - [x] Sheet presentation at 320 CSS px wide, keyboard only: open, move,
       choose, clear and close all work, and focus returns to the trigger.
       Against the playground, in the three engines.
-- [ ] A searchable select's trigger is announced with its label, its
-      value, and "required" or "read-only" when they apply.
-      The name is built and tested as written. How a screen reader says
-      it has not been heard.
+- [ ] A searchable select's trigger is announced with its label, its value,
+      and "required" or "read-only" when they apply.
+      The name is built and tested as written. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox: the label and the value, "Country Denmark, button, collapsed,
+      opens dialog" from NVDA and "Country Denmark dialog pop up button" from
+      VoiceOver. "Required" and "read-only" have not been heard on a
+      searchable select. What NVDA says after a choice is in the Decisions.
 - [x] `bind:value` works both ways; `onvaluechange` and `onvaluecommit`
       fire only for user changes, with the chosen option.
 - [x] Clearing: button, `Backspace`/`Delete`, and the sheet action; absent
@@ -550,10 +567,16 @@ Corrections made while building (D30):
       appear when they should.
 - [x] Hidden input submits the value as a string, an empty string when
       empty; form reset returns to the reset target.
-- [ ] ARIA wiring matches the Accessibility section in both modes, checked
+- [x] ARIA wiring matches the Accessibility section in both modes, checked
       with a screen reader in each supported browser.
-      The wiring is tested in both modes and both presentations. No
-      screen reader has read it.
+      The wiring is tested in both modes and both presentations. Heard on
+      GitHub's runners on 2026-12-05, under VoiceOver with WebKit and NVDA
+      with Chromium and with Firefox, in the popover: the trigger as a combo
+      box with its label, value, state, description and "required"; from
+      NVDA the list with its name; each option with its place ("Banana, 3 of
+      8"); the new value as focus returns. With search: the trigger
+      as a button that opens a dialog, the count of matches as it changes ("3
+      results"), and the options as before. The sheet has not been heard.
 - [x] Popup: at least trigger width, flips and shifts at viewport edges,
       scrolls the selected option into view, follows the trigger on scroll.
       Following is the positioning engine's, and tested there.

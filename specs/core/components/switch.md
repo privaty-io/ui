@@ -306,10 +306,13 @@ track), `--ui-switch-thumb-gap` (space between thumb and track edge).
       toggle ignored, spinner only after the delay, normal on resolve,
       reverted on reject without a callback, and the rejection still
       reaches the page.
-- [ ] Announced as a switch with on/off; a revert is announced through
-      the announcer with the switch's label, also when focus has moved on.
-      (The role, the state and the text handed to the announcer are
-      tested. No screen reader was listened to.)
+- [ ] Announced as a switch with on/off; a revert is announced through the
+      announcer with the switch's label, also when focus has moved on.
+      (The role, the state and the text handed to the announcer are tested.
+      Heard on GitHub's runners on 2026-12-05, under VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox: "Email notifications, switch, on",
+      then "off" and "on" for a press, and the description after a switch that
+      has one. A revert has not been heard.)
 - [x] After a write refused by a function binding, the element's checked
       state matches `checked`.
 - [x] Each label placement; `floating` renders as `end`; a configured

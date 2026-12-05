@@ -414,11 +414,15 @@ Not verified, and why:
       removing the selected tab falls back to the first enabled one.
 - [x] Overflow scrolls; the selected and the focused tab are scrolled into
       view; nothing wraps.
-- [ ] Roles, `aria-selected`, `aria-controls` and `aria-labelledby` match
-      the Accessibility section, checked with a screen reader in each
-      supported browser.
-      They match as Playwright works them out from the page in each
-      browser. No screen reader has read them.
+- [ ] Roles, `aria-selected`, `aria-controls` and `aria-labelledby` match the
+      Accessibility section, checked with a screen reader in each supported
+      browser.
+      They match as Playwright works them out from the page in each browser.
+      Heard on GitHub's runners on 2026-12-05, under VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox: the list by its name, each tab as
+      selected with its place ("History, tab, selected, 2 of 4"), and from
+      NVDA the panel by its tab's name as `Tab` goes into it ("Notes, property
+      page"). What VoiceOver says of the panel was not caught.
 - [x] The indicator moves between tabs; no movement with reduced motion;
       visible in forced-colors mode.
 - [x] Both variants, both orientations, all sizes; light and dark; both

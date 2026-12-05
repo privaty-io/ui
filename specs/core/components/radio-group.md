@@ -356,8 +356,12 @@ items).
 - [x] A choice refused by a function binding leaves the previous option
       shown as chosen.
 - [ ] `role="radiogroup"` with name, description, required, invalid and
-      read-only states announced. (The role and the attributes are tested.
-      No screen reader was listened to.)
+      read-only states announced.
+      (The role and the attributes are tested. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox: the group and its name as focus enters it, "Delivery, grouping"
+      from NVDA and "Delivery radio group" from VoiceOver. Its description and
+      the required, invalid and read-only states have not been heard.)
 - [x] `orientation` in both values; a horizontal group wraps.
 - [x] Each label placement; `floating` renders as `top`.
 - [x] Hit areas meet the minimums; visible boundary and dot in forced-colors

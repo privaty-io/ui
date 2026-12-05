@@ -358,10 +358,14 @@ Not verified, and why:
       in view, never wraps.
 - [x] Hidden input submits the value as a string, an empty string when
       empty; form reset returns to the reset target.
-- [ ] Roles and states match the Accessibility section, checked with a
-      screen reader in each supported browser.
-      They match as Playwright works them out from the page in each
-      browser. No screen reader has read them.
+- [x] Roles and states match the Accessibility section, checked with a screen
+      reader in each supported browser.
+      They match as Playwright works them out from the page in each browser.
+      Heard on GitHub's runners on 2026-12-05, under VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox: "Period, grouping. Day, radio
+      button, not checked, 1 of 3" from NVDA and "Day radio button, 1 of 3
+      Period radio group" from VoiceOver, and the next segment as chosen with
+      its place for an arrow key.
 - [x] Same height as `Button` and `TextInput` at each size; 44 px hit area
       on coarse pointers; light and dark; both densities.
 - [x] Server-renders with the selected segment marked and hydrates

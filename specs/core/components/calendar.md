@@ -498,10 +498,16 @@ Corrections made while building (D30):
       nothing; reaching the bound inside a picker's popup does not close
       it.
 - [ ] Grid roles: `grid`, `row`, `columnheader`, `rowheader` and focusable
-      `gridcell`s; a screen reader's table navigation reads weekday and
-      week number with each day.
+      `gridcell`s; a screen reader's table navigation reads weekday and week
+      number with each day.
       The roles and the names of the cells, the rows and the headers are
-      tested. No screen reader has read the grid.
+      tested. Heard on GitHub's runners on 2026-12-05, under VoiceOver with
+      WebKit and NVDA with Chromium and with Firefox: the table by the month's
+      name, each day in full, and from NVDA its row, its weekday and its
+      column where they change ("Sunday, March 8, 2026, not selected, row 3,
+      Sunday, column 1"). VoiceOver says "table 7 columns, 7 rows" and the
+      day. Week numbers, and a reader's own table navigation, have not been
+      heard.
 - [x] `aria-selected` is on the selected day, and in `range` mode on every
       day from start to end, with `aria-multiselectable` on the grid.
 - [x] At a 320 CSS px viewport the grid fits without scrolling sideways,
@@ -521,9 +527,13 @@ Corrections made while building (D30):
 - [x] Hidden input submits the documented string per mode; `startName`
       and `endName` in range mode; reset restores the reset target.
 - [x] `disabled` and `readonly` behave as specified.
-- [ ] ARIA per mode matches the Accessibility section, checked with a
-      screen reader in each supported browser.
-      The wiring of each mode is tested. No screen reader has read it.
+- [ ] ARIA per mode matches the Accessibility section, checked with a screen
+      reader in each supported browser.
+      The wiring of each mode is tested. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox, in the day mode: as the item above, and "selected" from NVDA
+      for `Enter` on a day. VoiceOver says nothing for that `Enter`. The week,
+      month and range modes have not been heard.
 - [x] 44 px cells on a coarse pointer.
 - [x] Server-renders the month of the value with no hydration warning,
       with and without `today`.

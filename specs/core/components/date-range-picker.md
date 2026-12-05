@@ -417,10 +417,14 @@ Corrections made while building (D30):
       All of it is tested but the keyboard itself, which no test browser has:
       focus goes into the sheet and to no text field. On a phone it has not
       been looked at.
-- [ ] Group and segment names are announced as described, checked with a
+- [x] Group and segment names are announced as described, checked with a
       screen reader.
-      The names of the two groups and of their segments are tested. No screen
-      reader has read them.
+      The names of the two groups and of their segments are tested. Heard on
+      GitHub's runners on 2026-12-05, under VoiceOver with WebKit and NVDA
+      with Chromium and with Firefox: "Stay, grouping, Arrival and departure.
+      Start date Stay, grouping. Month, Start date Stay, spin button" from
+      NVDA, and "March Month, Start date stepper Start date Period group" from
+      VoiceOver.
 - [x] Floating label is always floated.
 - [x] Same height as `TextInput` at each size; light and dark; both
       densities.

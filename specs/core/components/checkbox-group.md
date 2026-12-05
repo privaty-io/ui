@@ -312,15 +312,24 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
       disabled option and a value with no option; nothing when empty; the
       checkboxes themselves submit nothing; form reset restores the reset
       target.
-- [ ] Each checkbox is announced with its label as name and its description
-      as description, once each; an invalid checkbox announces the group's
-      error. (The attributes that name and describe each box are tested. No
-      screen reader was listened to.)
+- [ ] Each checkbox is announced with its label as name and its description as
+      description, once each; an invalid checkbox announces the group's error.
+      (The attributes that name and describe each box are tested. Heard on
+      GitHub's runners on 2026-12-05, under VoiceOver with WebKit and NVDA
+      with Chromium and with Firefox: the name, the state and the description,
+      once each, "Comments, check box, not checked, On documents you own" from
+      NVDA and "Comments On documents you own unchecked checkbox" from
+      VoiceOver. NVDA with Firefox says "clickable" first (CG2). An invalid
+      checkbox has not been heard.)
 - [x] A toggle refused by a function binding leaves the box as it was.
 - [ ] The group's name, description and error are announced on entry; a
-      required group is announced as required. (The role, the name with its
-      required text, and the links to the messages are tested. No screen
-      reader was listened to.)
+      required group is announced as required.
+      (The role, the name with its required text, and the links to the
+      messages are tested. Heard on GitHub's runners on 2026-12-05, under
+      VoiceOver with WebKit and NVDA with Chromium and with Firefox: the
+      group's name as focus enters it, "Notify me by, grouping" from NVDA and
+      "Notify me by group" from VoiceOver. Its description, its error and
+      "required" have not been heard.)
 - [x] `orientation` in both values; a horizontal group wraps.
 - [x] Each label placement; `floating` renders as `top`.
 - [x] Boxes match `Checkbox` at each size.
@@ -329,6 +338,7 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
 
 ## Open questions
 
-| #   | Question                                                                              | Leaning                                                                    |
-| --- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| CG1 | Should the group enforce a maximum number of choices (disable the rest at the limit)? | Not in 1.0. It is validation; disabling boxes without saying why confuses. |
+| #   | Question                                                                                                                                                                                                                                                                                                                                                                                                                                 | Leaning                                                                                                                                                                                                                                                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CG1 | Should the group enforce a maximum number of choices (disable the rest at the limit)?                                                                                                                                                                                                                                                                                                                                                    | Not in 1.0. It is validation; disabling boxes without saying why confuses.                                                                                                                                                                                                      |
+| CG2 | NVDA with Firefox says "clickable" before every option ("clickable, Text message, check box, not checked"). Firefox gives a `<label>` that has a control a click action, NVDA reads a checkbox from its browse mode, and there the label around the box is something it enters. Chromium has no such action, and a radio is read in focus mode, so `RadioGroup` is not affected. Should an option stop being a `<label>` around its box? | Leave it for 1.0. The way out is a `<div>` for the row and a `<label for>` around the text alone, which changes the markup, the recipe and what a press between box and text does, for one word in one pairing. Most pages that wrap a checkbox in its label are read this way. |

@@ -276,6 +276,10 @@ and is added to the rows of the packages below it.
   "clickable" before it. One that only a finger needs is added with
   `whileCoarse`, and a tooltip on text that nothing presses is told so
   (`pressable` of `TooltipHint`).
+- Svelte listens for `click` on whatever `mount` is given as its target, and
+  that counts as such a listener. What the library mounts by itself (the
+  bubble of the `tooltip` attachment) is mounted into an element of its own,
+  never into a parent of the page's content.
 - A spinbutton says its value in `aria-valuetext`, a plain number too.
   VoiceOver reads one that has only `aria-valuenow` and a range as a
   percentage of the range.
@@ -487,6 +491,11 @@ and is added to the rows of the packages below it.
 - A dialog's surface is written inside its backdrop (`scrollsWhole` on
   `ModalFrame`), which is its one popover. Whether a dialog is open is asked
   of the backdrop, or with `closest(":popover-open")` from the surface.
+- Room that is to be scrolled is not left to the end padding of a flex box.
+  Safari on iOS scrolls none of it, and Playwright's WebKit does: a dialog
+  could not be scrolled out from behind the keyboard on a phone alone. A
+  pseudo-element stands in the padding, as tall as it and with a negative
+  margin of the same size, as on the dialog's backdrop.
 - A popover scrolls by the browser's own styles (`overflow: auto`), so a
   surface's recipe says what its overflow is. One that goes on below its edge
   (`overhang` in `theme/recipes/modals.ts`) is `overflow-visible`: WebKit
@@ -788,6 +797,10 @@ and is added to the rows of the packages below it.
 - `@guidepup/guidepup` is held to 0.39.0, the newest that
   `@guidepup/playwright` 0.21 was made for. 0.40 files Orca's commands under
   their service, and the other package reads them by name alone.
+- Guidepup is patched (`patches/`): its client for NVDA parsed whatever
+  arrived on the socket as one message, and now reads it line by line. No
+  run has shown the patch to be needed. It is kept because everything a
+  reader says is asked for, which brings several messages at once.
 - What the phone has on screen is said as text, `listing` in
   `src/ios/listing.ts`: a line for each thing with a name, from the tree
   assistive technology is given. It is what shows that something lies over
@@ -836,6 +849,25 @@ and is added to the rows of the packages below it.
   it, and the first part alone is "main landmark". The log holds one entry
   for a key, and nothing is added to it afterwards: waiting on it brings
   nothing.
+- On its way into a page the tooling presses the middle of it, for NVDA,
+  and whatever stands there is pressed: a checkbox was checked that way,
+  and NVDA said so. `walk` in `src/spoken/journey.ts` lays something over
+  the page for that moment.
+- What NVDA says is not always what the page holds. A trigger that has
+  just closed its list is "expanded" still, with its old value, though the
+  page is right. The likely reason: NVDA reads a button or a checkbox from
+  a copy of the page, which it brings up to date a moment after a change,
+  and a combobox, a radio, a tab and a menu item as they are. Before such
+  a finding is taken for a bug, the page is asked what it held when the
+  focus came (`focusin` in a one-off script).
+- NVDA takes the first `Escape` for itself where it has gone into its
+  focus mode, in a list or a text field, and the page gets the second. A
+  journey that closes something there presses the key twice.
+- VoiceOver is listened to until it has said how to use a control ("You
+  are currently on a button…"), which is half of its run. The lines of
+  `journeys.txt` leave that out, and `journeys.json` has it. Its
+  preferences on a runner hold no key for those hints to be switched off
+  by.
 - What a reader says of a date or a time follows the clock of its machine.
   A `says` there asks for a digit, not for a month.
 - A server a check started is stopped by the id that listens on its port

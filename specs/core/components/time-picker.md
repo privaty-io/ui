@@ -331,10 +331,14 @@ Corrections made while building (D30):
       All of it is tested but the keyboard itself, which no test browser has:
       focus goes into the sheet and to no text field. On a phone it has not
       been looked at.
-- [ ] Listbox wiring matches the Accessibility section, checked with a
-      screen reader.
-      The wiring is tested in both presentations. No screen reader has read
-      it.
+- [x] Listbox wiring matches the Accessibility section, checked with a screen
+      reader.
+      The wiring is tested in both presentations. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox, in the popover: the button and that it opens a list, the list
+      by the field's label, each time with its place ("22:00, 45 of 48"), and
+      the field's first segment with its new value after `Enter`. The sheet
+      has not been heard.
 - [x] Same height as `TextInput` at each size; light and dark; both
       densities.
 - [x] Server-renders the closed field with the value and hydrates without

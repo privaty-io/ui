@@ -231,9 +231,12 @@ tooltip is styled by `recipes.tooltip`.
       pressable element nothing expands.
       With the pointer query answered for the test. A real touch screen is not
       verified here.
-- [ ] A screen reader reads the full text once, with no extra description.
+- [x] A screen reader reads the full text once, with no extra description.
       The text is in the page whole and the tooltip is wired to nothing, which
-      is tested. A screen reader was not run.
+      is tested. Heard on GitHub's runners on 2026-12-05, under VoiceOver with
+      WebKit and NVDA with Chromium and with Firefox: "Nordic Paper and
+      Packaging Supplies of Greater Copenhagen, button", once, for a label
+      that is cut short.
 - [x] Copying a selection gives the full text.
 - [x] Server-renders clipped; hydration adds the hooks without moving
       anything.

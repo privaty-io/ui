@@ -355,6 +355,17 @@ edges).
 - **The room is counted in `dvh`.** Padding cannot be a percentage of a
   height, and `100dvh` is what a fixed element is laid out in, with a
   keyboard up as well. (Read off an iPhone.)
+- **Something stands in the room below the dialog.** The room is the
+  backdrop's padding, and Safari on iOS counts no end padding of a flex box
+  into what the box scrolls. A dialog that fitted the screen and reached
+  behind the keyboard could then not be scrolled out from behind it: the
+  backdrop was 714 px tall and had 714 px to scroll, with a field 150 px
+  under the keyboard. A pseudo-element as tall as the padding now stands in
+  it, with a negative margin of the same size, so it takes no room and the
+  padding is scrolled everywhere. No test browser shows the difference:
+  Playwright's WebKit counts the padding. (Corrected on 2026-12-05. Found in
+  the iOS Simulator, which now presses the last field of a tall dialog and
+  asks the phone whether it can be seen.)
 
 ## Acceptance checklist
 
@@ -385,12 +396,15 @@ edges).
 - [x] Named by `title` or `aria-label`; development warning without
       either; `description` linked.
 - [x] Each `size` gives its width; a narrow viewport limits it.
-- [ ] With an on-screen keyboard open it is no smaller: in the middle of the
-      room above the keyboard while it fits, scrolling as a whole when it
-      does not, with the focused field in sight and the page behind where it
-      was. Tested against a faked visual viewport in the three engines, in
-      both ways browsers count places. What iOS itself does is looked at by
-      hand, on `/keyboard` in the playground.
+- [x] With an on-screen keyboard open it is no smaller: in the middle of the
+      room above the keyboard while it fits, scrolling as a whole when it does
+      not, with the focused field in sight and the page behind where it was.
+      Tested against a faked visual viewport in the three engines, in both
+      ways browsers count places. In the iOS Simulator (an iPhone 17 on iOS
+      26.5, Safari, a real touch) on 2026-12-05: it stands in the middle of
+      the room above the keyboard, a taller one is scrolled as a whole by a
+      finger, its last field is brought into sight when it is pressed, and the
+      page is panned for none of it. How it feels under a hand is a phone's.
 - [x] Content unmounted while closed; `keepMounted` keeps it and it is not
       reachable.
 - [x] Renders nothing but the trigger on the server; hydrates without

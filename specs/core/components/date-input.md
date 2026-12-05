@@ -462,8 +462,12 @@ Corrections made while building (D30):
 - [ ] Spinbutton wiring checked with a screen reader in each supported
       browser; the error is read when focus enters the first segment.
       Each segment's role, name, value and text are tested, and so is the
-      error being described by the first segment. No screen reader has read
-      it.
+      error being described by the first segment. Heard on GitHub's runners on
+      2026-12-05, under VoiceOver with WebKit and NVDA with Chromium and with
+      Firefox: the group with its label and description, each segment by its
+      name and the label ("Month Invoice date, spin button"), and its value as
+      it is stepped ("12" from NVDA, "December" from VoiceOver). An error has
+      not been heard.
 - [ ] Numeric on-screen keyboard on iOS and Android, also with a keyboard
       that composes its input; no native picker.
       The segments ask for a numeric keyboard, and text an input method

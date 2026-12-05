@@ -398,13 +398,17 @@ Corrections made while building (D30):
       `href`.
 - [x] Narrow container: compact form with the status text; the full form
       returns when there is room; driven by container width.
-- [ ] The landmark, control names, `aria-current` and the live status
-      match the Accessibility section, checked with a screen reader in
-      each supported browser.
+- [ ] The landmark, control names, `aria-current` and the live status match
+      the Accessibility section, checked with a screen reader in each
+      supported browser.
       Tested: the landmark and its name, the name of every control,
       `aria-current`, `aria-disabled`, the hidden gaps, and that the status
-      goes to the announcer when the page changes and not on first render. Not
-      checked with a screen reader in any browser.
+      goes to the announcer when the page changes and not on first render.
+      Heard on GitHub's runners on 2026-12-05, under VoiceOver with WebKit and
+      NVDA with Chromium and with Firefox: "Previous page, button,
+      unavailable" ("dimmed" from VoiceOver), "Page 1, button, current page",
+      and "Page 2 of 20" after a press. The landmark has not been heard: the
+      journey starts inside it.
 - [x] Labels and number formatting follow config.
 - [x] Controls are as tall as a `Button` of the same size; 44 px hit area
       on coarse pointers; light and dark; both densities.

@@ -232,10 +232,13 @@ Corrections made while building (D30):
 
 ## Acceptance checklist
 
-- [ ] Renders a `<fieldset>` with a `<legend>`; the group is announced
-      with its name and description. (The elements, the name and the
-      description link are tested. How a screen reader says them is not:
-      the test browsers have none.)
+- [x] Renders a `<fieldset>` with a `<legend>`; the group is announced with
+      its name and description.
+      (The elements, the name and the description link are tested. Heard on
+      GitHub's runners on 2026-12-05, under VoiceOver with WebKit and NVDA
+      with Chromium and with Firefox: "Billing address, grouping, As it
+      appears on your card" as focus enters the group. VoiceOver says the
+      description again after each field of the group.)
 - [x] `aria-label` instead of `label` renders no legend and keeps the name.
 - [x] `disabled` disables every library control, every `Field` and every
       native control inside, and removes them from the submission; an
