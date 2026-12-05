@@ -129,7 +129,7 @@ export function followKeyboard(top: () => TopModal | undefined): () => void {
     // not always the viewport's own `offsetTop`: see `visibleFrame`.
     const frame = visibleFrame();
     root.style.setProperty(heightName, `${String(frame.height)}px`);
-    root.style.setProperty(topName, `${String(Math.max(frame.y - frame.originY, 0))}px`);
+    root.style.setProperty(topName, "0px");
     reveal(modal);
   };
   const update = (): void => {
@@ -148,7 +148,6 @@ export function followKeyboard(top: () => TopModal | undefined): () => void {
     if (event.target === modal?.within || event.target === modal?.surface) reveal(modal);
   };
   document.addEventListener("transitionend", onTransitionEnd, { signal });
-  if (drawsUnderKeyboard()) keepUnpanned(top, signal);
   return () => {
     controller.abort();
     clearTimeout(settled);
