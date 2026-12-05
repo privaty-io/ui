@@ -217,6 +217,7 @@ One row per increment, newest last. The per-component state (`Approved` →
 | 6     | `Toast`: a `Toaster` region in the top layer over every modal, a `toast()` function with a store that is the browser's alone, lifetimes that pause, swipes toward the edge                                                                                                                                                      | Built 2026-12-04 |
 | 6     | `Pagination`: pages as buttons or as links, a form that follows the room of its own box by a measure, a page size that keeps the user's place. Core tier 1.0 is built with it                                                                                                                                                   | Built 2026-12-04 |
 | 6     | The close of core tier 1.0: every spec of the tier compared with the code (props, parts, labels, default props, tokens, recipes), and every unticked checklist item gone through. One test holds every control that is a box to the control height, one every form control to the frame's markup, one the recipes to the tokens | Built 2026-12-05 |
+| -     | Checks beside the tests, in `apps/checks`, and the workflows that run them: the gates and a content security policy on Linux, the on-screen keyboard in Safari in the iOS Simulator, VoiceOver and NVDA over the playground. The theme switch adds no style element any more, which a strict policy refused                     | Built 2026-12-05 |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -231,6 +232,15 @@ Windows, autofill, or a phone's keyboard and
 safe areas, which the test browsers and the playground do not have. They
 were gone through at the close of tier 1.0, and what a later phase had
 made testable is ticked.
+
+Some of that is within reach of `apps/checks`, which runs on GitHub's
+machines against the built playground: Safari in the iOS Simulator, with
+its on-screen keyboard and a real touch; VoiceOver with WebKit and NVDA
+with Chromium and Firefox, whose speech comes back as text; and the
+playground under a content security policy. An item is ticked there when a
+check holds it, and each check so far covers one page: the sheet on
+`/keyboard`, and the first controls of `/checkbox`. A real iPhone,
+VoiceOver on a phone, TalkBack and JAWS are still nobody's but a person's.
 
 One engine is built in parts, the gestures engine: swipe to dismiss is
 built, for `Sheet`, `Drawer` and the sheet presentation of the popups;

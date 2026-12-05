@@ -1,4 +1,5 @@
-# The playground under a real screen reader: what VoiceOver, NVDA and Orca say of it.
+# The playground under a real screen reader: what VoiceOver says of it in WebKit, and NVDA
+# in Chromium and in Firefox.
 name: Spoken
 
 on:
@@ -32,11 +33,9 @@ jobs:
           - os: windows-2025
             reader: NVDA
             browser: chromium
-          - os: ubuntu-26.04
-            reader: Orca
+          - os: windows-2025
+            reader: NVDA
             browser: firefox
-            # Orca wants a display and a session bus.
-            display: xvfb-run dbus-run-session --
     env:
       SPOKEN_BROWSER: ${{ matrix.browser }}
     steps:
@@ -66,7 +65,7 @@ jobs:
             curl -sf -o /dev/null http://127.0.0.1:4173/checkbox && break
             sleep 1
           done
-          ${{ matrix.display }} pnpm spoken 2>&1 | tee -a ../../steps.log
+          pnpm spoken 2>&1 | tee -a ../../steps.log
       - name: Say what was said
         if: always()
         run: node apps/checks/src/report.ts steps.log apps/checks/test-results/spoken.txt

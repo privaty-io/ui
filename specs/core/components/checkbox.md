@@ -288,11 +288,11 @@ current control icon size), `--ui-checkbox-radius`.
       toggle refused by a function binding leaves the box as it was.
 - [x] `oncheckedchange` and `onvaluecommit` fire together for user toggles
       only.
-- [ ] `indeterminate` shows the dash and is announced as mixed; a user
+- [x] `indeterminate` shows the dash and is announced as mixed; a user
       toggle sets `checked` to `true`, clears `indeterminate` and fires
-      both change callbacks. (All tested but the announcement: the element
-      is in the browser's mixed state, and no screen reader was listened
-      to.)
+      both change callbacks. (The announcement is heard by `apps/checks`,
+      on the playground's page: VoiceOver in WebKit says "mixed", NVDA in
+      Chromium "half checked".)
 - [x] Each label placement; `floating` renders as `end`; a configured
       default placement does not move the label.
 - [x] Messages align with the label text; a wrapping label keeps the box

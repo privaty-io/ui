@@ -376,11 +376,17 @@ and `Drawer`).
 - [ ] Safe areas are padded on a device with a home indicator.
       Not measurable in the test browsers.
       The part below the edge is tested: its size, its color, and that the sheet
-      is no taller for it.
-- [ ] With the on-screen keyboard open, the sheet stays above it and the
+      is no taller for it. In the iOS Simulator the strip under the sheet's
+      edge is read off a screenshot, with the keyboard up and without: it
+      has the sheet's color down to Safari's bar. The padding itself is not
+      measured there.
+- [x] With the on-screen keyboard open, the sheet stays above it and the
       focused field is visible. Tested against a faked visual viewport,
-      resized and panned, in the three engines. A real keyboard is looked at
-      by hand, on `/keyboard` in the playground.
+      resized and panned, in the three engines. A real keyboard is Safari's
+      in the iOS Simulator, on `/keyboard` in the playground, where
+      `apps/checks` asks the phone where things stand on its screen: the
+      field and the sheet's footer are above the keyboard, the sheet ends
+      right above the phone's own bars, and the page is not panned.
 - [x] The close button follows the heading in reading and tab order and
       never takes initial focus while something else can.
 - [x] A sheet whose first focusable element is a text input opens with

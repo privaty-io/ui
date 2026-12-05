@@ -28,8 +28,8 @@ interface Said {
   trail: string[];
 }
 
-// Orca says the key first ("tab") and what took the focus a moment later. Waits, for two
-// seconds at most, until more than a word was said.
+// A screen reader may say the key first and what took the focus a moment later. Waits, for
+// two seconds at most, until more than a word was said.
 async function settled(last: () => Promise<string>, tries = 8): Promise<string> {
   const phrase = await last();
   if (tries === 0 || phrase.trim().includes(" ")) return phrase;
@@ -42,15 +42,14 @@ function heard(said: readonly Said[], label: string): string {
   return said.find((entry) => entry.focused.includes(label))?.phrase ?? "(never focused)";
 }
 
-// NVDA says "check box" and "half checked", VoiceOver "checkbox" and "mixed", Orca "check box"
-// and "partially checked".
+// NVDA says "check box" and "half checked", VoiceOver "checkbox" and "mixed".
 function expectCheckboxes(said: readonly Said[]): void {
   const described = heard(said, "Send me product updates");
   expect(described).toMatch(/check ?box/iu);
   expect(described).toContain("About one email a month");
   expect(heard(said, "I accept the terms")).toMatch(/required/iu);
   expect(heard(said, "I accept the terms")).toMatch(/not checked|unchecked/iu);
-  expect(heard(said, "All documents")).toMatch(/mixed|half checked|partially checked/iu);
+  expect(heard(said, "All documents")).toMatch(/mixed|half checked/iu);
 }
 
 // What the screen reader says as the keyboard goes through the first controls of the

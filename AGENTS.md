@@ -743,8 +743,9 @@ and is added to the rows of the packages below it.
   (`adoptedStyleSheets`), as in `theming/switch-theme.ts`.
 - The workflows are in `.github/workflows`. `ci.yml` runs the gates and the
   policy check, `devices.yml` Safari in the iOS Simulator through Appium,
-  and `spoken.yml` a real screen reader through Guidepup: VoiceOver, NVDA
-  and Orca.
+  and `spoken.yml` a real screen reader through Guidepup: VoiceOver with
+  WebKit on macOS, NVDA with Chromium and with Firefox on Windows. Orca on
+  Linux said the key and nothing else, and is left out.
 - A check says what it found as a notice (`notice` in `src/report.ts`). A
   notice stands on the run's page, which is public, so a run can be read
   without its files. The page shows about 1800 characters of one.
@@ -757,9 +758,9 @@ and is added to the rows of the packages below it.
   `Tab` passes over links, as Safari does unless it is told otherwise, where
   a key Playwright makes stops at them. A check finds what was said by the
   control that has the focus, not by counting keys.
-- `@guidepup/guidepup` is held to 0.39.0. `@guidepup/playwright` 0.21 reads
-  Orca's commands by name alone, and 0.40 files them under their service:
-  Orca then fails on `reading 'service'`.
+- `@guidepup/guidepup` is held to 0.39.0, the newest that
+  `@guidepup/playwright` 0.21 was made for. 0.40 files Orca's commands under
+  their service, and the other package reads them by name alone.
 - What the phone has on screen is said as text, `listing` in
   `src/ios/listing.ts`: a line for each thing with a name, from the tree
   assistive technology is given. It is what shows that something lies over

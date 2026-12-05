@@ -1,6 +1,6 @@
-// A real screen reader over the playground: VoiceOver on macOS, NVDA on Windows, Orca on
-// Linux. The browser is headed and the tests run one at a time, since a machine has one
-// screen reader and it follows one focus.
+// A real screen reader over the playground: VoiceOver on macOS, NVDA on Windows. The browser
+// is headed and the tests run one at a time, since a machine has one screen reader and it
+// follows one focus.
 //
 // Once on a machine: `pnpm exec guidepup setup`, then `pnpm exec guidepup install`.
 // Serve the playground first: `pnpm --filter playground preview --port 4173`.
