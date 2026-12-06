@@ -1,6 +1,6 @@
 # Testing entry
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: seven structural fakes
+Status: Built (2026-12-06) · Tier 1.0 · Phase 4 · v0: seven structural fakes
 (`fakeForm`, `fakeTextField`, `fakeNumberField`, `fakeSelectField`,
 `fakeCheckboxField`, `fakeDateField`, `fakeRemoteForm`)
 
@@ -24,14 +24,17 @@ like a remote form, installing server issues directly.
 ```ts
 function fakeForm<Values, Result = unknown>(options?: {
   initialValues?: Partial<Values>;
-  /** The id of the form's element. Default: a fixed value per fake. */
+  /** The id of the form's element. Default "fake-form". */
   id?: string;
   /** Which shipped backend to behave like. Default "function". */
   like?: "function" | "sveltekit";
   /** Whether rules run in the browser. Default true. */
   clientValidation?: boolean;
-  /** Issues a validation produces, given the scope and the current values. */
-  onvalidate?: (scope: FormValidationScope, values: Partial<Values>) => readonly FormIssue[];
+  /** Issues a validation produces, given the scope and the current values. It may answer late. */
+  onvalidate?: (
+    scope: FormValidationScope,
+    values: Partial<Values>,
+  ) => readonly FormIssue[] | Promise<readonly FormIssue[]>;
   /** The outcome of a submission. Return issues to reject; throw to fail. */
   onsubmit?: (values: Partial<Values>) => Result | { issues: readonly FormIssue[] } | Promise<…>;
   /** Hold every validation until `releaseValidation()` is called. */
@@ -49,9 +52,35 @@ function fakeForm<Values, Result = unknown>(options?: {
   setServerIssues(issues: readonly FormIssue[]): void;
 };
 
-/** Runs the shared backend contract tests against a backend factory. */
-function testFormBackend(create: () => FormBackend<…>): void;
+/** Runs the shared backend contract tests against a backend made by `create`. */
+function testFormBackend(
+  create: (world: FormBackendWorld) => FormBackend<ContractValues, string | undefined>,
+): void;
+
+/** What the tests put a backend in front of. They decide what each of the two says. */
+interface FormBackendWorld {
+  /** The rules for the browser, a Standard Schema. `undefined`: make the backend without any. */
+  readonly rules: StandardSchemaV1<ContractValues, unknown> | undefined;
+  /** The server. It answers with a result or with issues, and rejects when a submission fails. */
+  server(
+    values: ContractValues,
+    validateOnly: boolean,
+  ): Promise<{ result?: string; issues?: readonly FormIssue[] }>;
+}
+
+/** The values the tests send: a field of each kind, and one inside a list. */
+type ContractValues = {
+  name: string;
+  seats: number;
+  news: boolean;
+  tags: string[];
+  ids: number[];
+  lines: { sku: string }[];
+};
 ```
+
+The entry imports `vitest`, which is an optional peer dependency of the
+package.
 
 ## Behavior
 
@@ -77,15 +106,43 @@ function testFormBackend(create: () => FormBackend<…>): void;
   DOM. There are no per-control fakes, because there are no per-control
   wrappers to test.
 - **Field names** are the paths themselves, index segments included.
-- **The form's `id`** defaults to a fixed value per fake, so server and
-  browser renders in a test agree; pass `id` in the options to choose it.
+- **The form's `id`** defaults to `"fake-form"`, so server and browser
+  renders in a test agree. Two fakes in one page each need an `id` of
+  their own.
 - **Validation can be held** to test ordering: that a gate does not open
-  before its validation settles.
+  before its validation settles. Every validation is held, the one a form
+  runs as it goes live included, and `releaseValidation()` lets the
+  oldest go.
 - State is reactive; changing the fake's answers updates the rendered
   form.
 - **`testFormBackend`** is the suite behind "every backend must"
   ([backend](backend.md#what-every-backend-must-do)), for a project that
-  writes a [custom backend](backend.md#custom-backends).
+  writes a [custom backend](backend.md#custom-backends). It registers its
+  tests where it is called, so it is called in a test file, and that file
+  runs in a browser (Vitest's browser mode): each test renders the
+  backend's form, with a plain input for each value under the name the
+  backend gives it, and submits it as a page does. The factory makes a
+  backend over the world it is handed:
+
+  ```ts
+  import { testFormBackend } from "@privaty/ui-forms/testing";
+
+  testFormBackend(
+    (world) =>
+      new QueueBackend({
+        schema: world.rules,
+        send: async (values) => {
+          const answer = await world.server(values, false);
+          if (answer.issues?.length) throw new Refused(answer.issues);
+          return answer.result;
+        },
+      }),
+  );
+  ```
+
+  A rule reads the backend's four flags and holds it to what a backend
+  with those flags does: one that says it has no server validation is
+  never asked to validate on `world.server`.
 
 ## Decisions
 
@@ -106,23 +163,64 @@ function testFormBackend(create: () => FormBackend<…>): void;
   test row editors and their own forms the same way. Carried over from
   v0.
 
+Found while building, on 2026-12-06:
+
+- **The factory of `testFormBackend` is handed a world.** The draft's
+  `create: () => FormBackend` left the suite no way to say what the rules
+  find and what the server answers. A backend is made over `world.rules`
+  and `world.server`, and each test steers the two. The values are the
+  suite's own, and the result is a text.
+- **The contract tests need a browser.** A backend like the SvelteKit one
+  submits from its form's submit event alone and reads its values out of
+  the document. So the suite renders the form of every backend and
+  submits it there. It was run in Vitest's browser mode, in Chromium,
+  Firefox and WebKit; a DOM made for tests was not tried.
+- **`vitest` is an optional peer dependency.** The contract tests import
+  `describe`, `it` and `expect`, and both halves are one entry, so
+  importing `fakeForm` loads Vitest as well (FO18).
+- **A flaw for every rule.** The package holds the suite to its word with
+  a backend that breaks one rule at a time: seventeen flaws for the
+  fifteen rules, each failing the rule it breaks, and a test that fails
+  when a rule has no flaw.
+- **The contract found one thing in a shipped backend.** The SvelteKit
+  backend showed what the server had refused while the next submission
+  was on its way ([sveltekit](sveltekit.md#decisions)).
+- **`onvalidate` may answer with a promise.** Rules can ask before they
+  answer, as a Standard Schema can.
+- **With `like: "sveltekit"` a validation judges the document too**, as
+  the backend it is like does, and not only a submission: `onvalidate` is
+  handed what the rendered form holds. Before a `Form` is mounted there is
+  no document, and it is handed the controller's values.
+- **`setServerIssues` shows what it installs.** A form shows what it held
+  when it went live, and issues installed afterwards are shown the same
+  way: at their fields at once, without an attempt.
+- **A throw from `onsubmit` is always a failure.** The fake has no
+  `mapError`: a refusal is returned as `{ issues }`. An empty list is no
+  refusal, and the object is then the result.
+- **The default id is a constant.** "A fixed value per fake" would have
+  needed a counter, which a server and a browser do not share.
+
 ## Acceptance checklist
 
-- [ ] `fakeForm` returns a controller that works with every component and
+- [x] `fakeForm` returns a controller that works with every component and
       wiring method in the package.
-- [ ] The in-memory backend passes the backend contract tests in both
+      _One page with a control for each of the five wiring methods (a list of numbers and a path into a list among them), `HiddenInput`, `FormError`, `SubmitButton` and `ResetButton`, in both `like` settings. The controls of core are not each gone through again: the wiring's journeys do that on the two shipped backends._
+- [x] The in-memory backend passes the backend contract tests in both
       `like` settings.
-- [ ] `onvalidate` and `onsubmit` control the outcome of each scope and
+- [x] `onvalidate` and `onsubmit` control the outcome of each scope and
       each submission; throwing produces a failure.
-- [ ] With `like: "function"`, `onsubmit` receives typed values; with
+- [x] With `like: "function"`, `onsubmit` receives typed values; with
       `like: "sveltekit"`, values read back from the form data.
-- [ ] Held validations can be released one at a time.
-- [ ] `setServerIssues` installs issues that then leave by the route of
+- [x] Held validations can be released one at a time.
+- [x] `setServerIssues` installs issues that then leave by the route of
       the chosen `like`, and that do not change `form.valid`.
-- [ ] `testFormBackend` fails for a backend that breaks any rule of the
+- [x] `testFormBackend` fails for a backend that breaks any rule of the
       contract.
-- [ ] The entry is not reachable from the main entry's import graph.
+- [x] The entry is not reachable from the main entry's import graph.
+      _Nor from the SvelteKit entry, and neither reaches `vitest` (`boundaries.test.ts`)._
 
 ## Open questions
 
-None.
+| #    | Question                                                                                                                                              | Leaning                                                                                                                                                 |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FO18 | Should the contract tests be an entry of their own, so that `fakeForm` can be imported where Vitest is not (Storybook, Playwright's component tests)? | Not until a project needs it. One entry is what was set out, and `vitest` is an optional peer. The split would be `@privaty/ui-forms/testing/contract`. |

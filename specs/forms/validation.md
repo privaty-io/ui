@@ -1,6 +1,6 @@
 # Validation model
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: exists; kept, with "touched"
+Status: Built (2026-12-06) · Tier 1.0 · Phase 1 · v0: exists; kept, with "touched"
 redefined through `onvaluecommit`, and extended to forms that submit to an
 API
 
@@ -358,10 +358,10 @@ Every item is tested against a controller from `createForm` and one from
 `remoteForm`, except where it names one.
 
 - [x] An untouched field shows no message while it is being edited.
-- [ ] A commit opens the field's gate only after the validation it
+- [x] A commit opens the field's gate only after the validation it
       started has settled; no stale message is ever rendered (tested with
       gated validation).
-      _Tested where the validation is a request, on a remote form. A gated schema on `createForm` is not._
+      _Where the validation is a request, on a remote form, and on a form made with `createForm` whose schema answers late (`controller/gating.svelte.test.ts`)._
 - [x] After a commit, messages update on every edit: immediately with
       rules in the browser, after the debounce with server validation
       only.

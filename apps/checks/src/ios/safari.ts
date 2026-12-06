@@ -1,5 +1,7 @@
 import { writeFileSync } from "node:fs";
+import { pause } from "../in-turn.ts";
 import { isRecord, numberAt, textAt } from "../json.ts";
+import { notice } from "../report.ts";
 import { send } from "./webdriver.ts";
 
 // Safari in the iOS Simulator, through an Appium server. Safari is two things to Appium. The
@@ -66,13 +68,21 @@ export class Safari {
   }
 
   /** Opens Safari on the simulator `udid` at `url`. */
-  static async open(server: string, udid: string, url: string): Promise<Safari> {
-    const created = await send(`${server}/session`, "POST", {
-      capabilities: { alwaysMatch: capabilities(udid, url) },
-    });
-    const id = textAt(created, "sessionId");
-    if (id === undefined) throw new Error(`No session: ${JSON.stringify(created).slice(0, 300)}`);
-    return new Safari(`${server}/session/${id}`);
+  static async open(server: string, udid: string, url: string, tries = 2): Promise<Safari> {
+    const asked = { capabilities: { alwaysMatch: capabilities(udid, url) } };
+    try {
+      const created = await send(`${server}/session`, "POST", asked);
+      const id = textAt(created, "sessionId");
+      if (id === undefined) throw new Error(`No session: ${JSON.stringify(created).slice(0, 300)}`);
+      return new Safari(`${server}/session/${id}`);
+    } catch (error) {
+      // Appium now and then finds no page in a Safari it has only just started ("none of
+      // them had pages"). Safari is up by the second time.
+      if (tries <= 1) throw error;
+      notice("Safari was opened twice", String(error).slice(0, 400));
+      await pause(5000);
+      return Safari.open(server, udid, url, tries - 1);
+    }
   }
 
   #call(method: string, path: string, body?: unknown): Promise<unknown> {

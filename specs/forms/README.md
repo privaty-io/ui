@@ -184,17 +184,17 @@ connection to the form.
 
 | Name                | What it is                                                                | In v0                                              | Tier | Phase | Spec                                       |
 | ------------------- | ------------------------------------------------------------------------- | -------------------------------------------------- | ---- | ----- | ------------------------------------------ |
-| `FormBackend`       | The interface a backend implements                                        | `ValidatableForm`, a partial slice                 | 1.0  | 1     | [Approved](backend.md)                     |
+| `FormBackend`       | The interface a backend implements                                        | `ValidatableForm`, a partial slice                 | 1.0  | 1     | [Built](backend.md)                        |
 | `createForm`        | Creates a controller that submits through a function                      | New                                                | 1.0  | 1     | [Built](submission.md)                     |
 | `mapProblemDetails` | The built-in mapper from an API's error response to issues                | New                                                | 1.0  | 1     | [Built](submission.md#the-built-in-mapper) |
 | `remoteForm`        | Creates a controller from a SvelteKit remote form                         | Built into `Form`                                  | 1.0  | 1     | [Built](sveltekit.md)                      |
-| `FormController`    | Values, display state and actions of one form                             | `FormState` plus logic inside `Form`               | 1.0  | 1     | [Approved](controller.md)                  |
-| Validation model    | When validation runs and when issues show                                 | Exists; kept, with "touched" redefined             | 1.0  | 1     | [Approved](validation.md)                  |
+| `FormController`    | Values, display state and actions of one form                             | `FormState` plus logic inside `Form`               | 1.0  | 1     | [Built](controller.md)                     |
+| Validation model    | When validation runs and when issues show                                 | Exists; kept, with "touched" redefined             | 1.0  | 1     | [Built](validation.md)                     |
 | Wiring              | `form.field`, `form.number`, `form.checked`, `form.list`, `form.range`    | `wireField` plus one wrapper component per control | 1.0  | 2     | [Built](wiring.md)                         |
 | `getForm`           | Returns the controller of the surrounding `Form`, for custom pieces       | `getFormContext`                                   | 1.0  | 3     | [Built](components/form.md#context)        |
 | Config: `form`      | `resolveMessage`, `mapError`, labels, recipes, default props              | In core's config                                   | 1.0  | 1     | [Built](controller.md#configuration)       |
-| `fakeForm`          | A controller on an in-memory backend, for tests                           | Seven structural fakes                             | 1.0  | 4     | [Approved](testing.md)                     |
-| `testFormBackend`   | The contract tests every backend must pass, runnable against a custom one | New                                                | 1.0  | 4     | [Approved](testing.md)                     |
+| `fakeForm`          | A controller on an in-memory backend, for tests                           | Seven structural fakes                             | 1.0  | 4     | [Built](testing.md)                        |
+| `testFormBackend`   | The contract tests every backend must pass, runnable against a custom one | New                                                | 1.0  | 4     | [Built](testing.md)                        |
 
 ### Components
 
@@ -252,10 +252,7 @@ Outlines, to be turned into full specs before they are built.
 | 5     | 1.x                     | `FormErrorSummary`, `UnsavedChanges`, file fields                                                                  | `ConfirmDialog` (phase 3), `FileInput` (phase 6) |
 | 6     | Later                   | Asynchronous field checks, field lists                                                                             | —                                                |
 
-Phases 1 to 3 are built. `FormBackend` and `FormController` stay
-`Approved` until phase 4 has closed what their checklists still hold, the
-contract tests and `fakeForm`; the validation model has one item open, a
-schema that answers late on a form made with `createForm`. Two items of
+Phases 1 to 4 are built, which is the package's tier 1.0. Two items of
 `Form` and `SubmitButton` wait for core's `Toolbar`, which is tier 1.x.
 
 What a test page cannot show is held by a check that is kept,

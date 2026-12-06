@@ -1,6 +1,6 @@
 # FormError
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `FormError`, restyled as an
+Status: Built (2026-12-06) · Tier 1.0 · Phase 3 · v0: `FormError`, restyled as an
 `Alert`
 
 ## Purpose

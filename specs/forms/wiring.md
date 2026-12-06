@@ -1,6 +1,6 @@
 # Wiring
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: `wireField`, plus one wrapper
+Status: Built (2026-12-06) · Tier 1.0 · Phase 2 · v0: `wireField`, plus one wrapper
 component per control
 
 ## Purpose

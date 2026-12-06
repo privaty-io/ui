@@ -1,4 +1,4 @@
-import type { FormValueKind } from "../backend/types.js";
+import type { FormValueKind } from "./types.js";
 
 export interface Named {
   path: string;

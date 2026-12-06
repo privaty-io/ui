@@ -1,6 +1,6 @@
 # Form controller
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `FormState`, plus the logic
+Status: Built (2026-12-06) · Tier 1.0 · Phase 1 · v0: `FormState`, plus the logic
 inside the `Form` component
 
 ## Purpose
@@ -320,9 +320,9 @@ Found while building, on 2026-12-06:
       without, and opens no gate.
 - [x] `resolveMessage`, `mapError` and labels come from the config around
       the `Form`.
-- [ ] Every item above holds for a controller made by `createForm`, by
+- [x] Every item above holds for a controller made by `createForm`, by
       `remoteForm` and by `fakeForm`.
-      _`fakeForm` is phase 4._
+      _For `fakeForm` by the contract, not item by item: its backend passes the tests the other two pass, in both of its settings, and a controller cannot tell which backend it holds (`boundaries.test.ts`). Its own tests take it through `ready`, `validate()`, a page with every wiring method, a refusal, a failure and a server's issue._
 - [x] Two controllers on one page are independent.
 - [x] No state leaks between two server requests.
 - [x] Development warnings: one path wired twice, one path with two kinds,

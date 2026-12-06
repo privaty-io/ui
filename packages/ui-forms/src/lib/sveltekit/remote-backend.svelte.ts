@@ -14,7 +14,7 @@ import type {
   FormValueKind,
 } from "../backend/types.js";
 import { issuesOf, nameOf, setField } from "./fields.js";
-import { readDocument, type Named } from "./read-document.js";
+import { readDocument, type Named } from "../backend/read-document.js";
 import type { RemoteLike, RemoteSubmission } from "./types.js";
 
 const none: readonly FormIssue[] = [];
@@ -61,6 +61,9 @@ export class RemoteBackend<Input, Output> implements FormBackend<Input, Output |
   #passes = $state(true);
   // What the framework holds is of an earlier use, and is not shown until it has let go of it.
   #hidden = $state(false);
+  // A submission is on its way. What the framework still holds is what the server said of the
+  // one before: it lets go of that when the answer is in, and the form as it sends.
+  #flying = $state(false);
   #stale = false;
   #turn = 0;
   #sent = 0;
@@ -155,7 +158,7 @@ export class RemoteBackend<Input, Output> implements FormBackend<Input, Output |
   }
 
   issues(): readonly FormIssue[] {
-    const found = this.#hidden ? none : issuesOf(this.#form.fields);
+    const found = this.#hidden || this.#flying ? none : issuesOf(this.#form.fields);
     if (!same(found, this.#shown)) this.#shown = found;
     return this.#shown;
   }
@@ -173,7 +176,13 @@ export class RemoteBackend<Input, Output> implements FormBackend<Input, Output |
     if (sending === undefined)
       throw new Error("Form: a remote form submits from its submit event.");
     const sent = this.#sent;
-    const passed = await sending.submit();
+    this.#flying = true;
+    let passed = false;
+    try {
+      passed = await sending.submit();
+    } finally {
+      this.#flying = false;
+    }
     // An answer that comes after a reset is the framework's all the same: it is let go of.
     if (sent !== this.#sent) this.#letGo();
     if (passed) return { status: "success", result: this.#form.result };

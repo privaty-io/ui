@@ -1,6 +1,6 @@
 # Submitting through SvelteKit: `remoteForm`
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: the only way; built into the
+Status: Built (2026-12-06) · Tier 1.0 · Phase 1 · v0: the only way; built into the
 `Form` component
 
 ## Purpose
@@ -262,6 +262,18 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
   callback catches what the controller's part throws and reports it with
   `reportError`. Left alone it becomes the framework's error page.
 
+Found by the contract tests, on 2026-12-06:
+
+- **What the server refused is hidden while the next submission is on its
+  way.** The framework replaces a remote form's issues when the answer
+  arrives, not when the request leaves (`form.svelte.js` of 3.4.0). The
+  [backend contract](backend.md#server-issues) has them gone at send, so
+  the backend hands out none from the moment it sends until the answer is
+  in. Before, a form kept the message of the last refusal beside a button
+  that was busy sending again. The kept check holds a submission of the
+  playground's `/remote-form` on its way and looks: with the hiding taken
+  out, the message stayed in Chromium, Firefox and WebKit.
+
 ## Acceptance checklist
 
 - [x] Nothing outside this entry point imports from SvelteKit.
@@ -302,8 +314,8 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
 - [x] A `MultiSelect` of numeric ids wired with `form.list` sends and
       reads back numbers.
       _Against the stand-in, with the control. The name and what the server reads back were seen on a real remote form with hidden inputs._
-- [ ] This backend passes the shared [backend](backend.md) contract tests.
-      _Phase 4._
+- [x] This backend passes the shared [backend](backend.md) contract tests.
+      _Over the stand-in for a remote form, in the three browsers. The one rule it had broken is held on the framework's own remote form as well, by the kept check._
 
 ## Open questions
 

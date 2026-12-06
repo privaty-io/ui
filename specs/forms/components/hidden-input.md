@@ -1,6 +1,6 @@
 # HiddenInput
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `HiddenInput`, with a name in
+Status: Built (2026-12-06) · Tier 1.0 · Phase 3 · v0: `HiddenInput`, with a name in
 place of a field object
 
 ## Purpose

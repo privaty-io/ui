@@ -107,6 +107,27 @@ async function refusals(tally: Tally, name: string, page: Page): Promise<void> {
   );
 }
 
+/** The same once more: what the server refused is no longer shown once the form is sent again. */
+async function resent(tally: Tally, name: string, page: Page): Promise<void> {
+  const held = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await held.promise;
+    await route.continue();
+  });
+  await save(page);
+  const gone = await until(page, `window.asked.text('${ERROR}') === ""`, 30);
+  const sending = (await flags(page, "order")).includes("submitting");
+  held.resolve();
+  const back = await until(page, `window.asked.text('${ERROR}') === "The list is closed"`);
+  await page.unroute("**/*");
+  tally.check(
+    `${name}: what the server refused is not shown while the next submission is on its way`,
+    gone && sending,
+    { gone, sending },
+  );
+  tally.check(`${name}: …and is shown again when the server refuses again`, back);
+}
+
 async function redirected(tally: Tally, name: string, page: Page): Promise<void> {
   await enter(page, "order", "Name", "elsewhere");
   await save(page);
@@ -132,6 +153,7 @@ async function ruled(tally: Tally, name: string, browser: Browser): Promise<void
   );
   await sent(tally, name, seen);
   await refusals(tally, name, page);
+  await resent(tally, name, page);
   await redirected(tally, name, page);
   tally.check(
     `${name}: /remote-form says nothing in the console on the way`,

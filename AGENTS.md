@@ -442,6 +442,15 @@ and is added to the rows of the packages below it.
   input) is `submitImplicitly` in `field/form-reset.svelte.ts`: through
   the form's first submit button, and not at all while that is disabled.
   `requestSubmit()` on the form asks no button.
+- `@privaty/ui-forms/testing` is published, and imports `vitest`. No
+  library code and no app imports it, and nothing an entry reaches is a
+  test or a fixture, which are not published (`boundaries.test.ts`).
+- A backend lets go of what the server refused as it sends, whatever its
+  framework keeps. SvelteKit holds a remote form's issues until the answer
+  to the next submission is in, and `RemoteBackend` hides them meanwhile.
+- What a form's document holds is read back by kind with `readDocument`
+  in `backend/read-document.ts`. A backend whose form a browser could send
+  alone reads with it, as the SvelteKit backend and the fake do.
 
 ## Styling
 
@@ -614,11 +623,11 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in about two minutes on twelve cores (120 s with
-  core's tier 1.0 and three phases of forms), and stays under three. It is run once an increment is finished; while working, run the
-  folders that were touched. A test that waits does so on a condition
-  (`expect.poll`), and shortens a delay through its token or with fake
-  timers.
+- The whole suite runs in about two minutes on twelve cores (127 s with tier
+  1.0 of core and of forms), and stays under three. It is run once an
+  increment is finished; while working, run the folders that were touched.
+  A test that waits does so on a condition (`expect.poll`), and shortens a
+  delay through its token or with fake timers.
 - The suite's time is its volume: a single render, key or press costs 5 to
   50 ms, three browsers over. What several components share is tested once,
   on the first of them, and the others test what differs: the choosers
@@ -853,6 +862,20 @@ and is added to the rows of the packages below it.
   the control writes its bound prop a moment later. A test that waits for
   the input waits for the bound value as well (`expect.poll(bound)`):
   read at once, it is the old one under load.
+- A backend is held to the contract with `testFormBackend`
+  (`testing/contract.ts` of `@privaty/ui-forms`), made over the world's
+  rules and server as `testing/contract.fixture.ts` makes the shipped
+  ones. A rule reads the backend's flags and never asks which backend it
+  has. A new rule gets a flaw in `testing/flawed-backend.fixture.ts`:
+  `contract-flaws.svelte.test.ts` fails on a rule that no flaw fails.
+- A validation that has to answer late is held: `fakeForm({
+  holdValidation: true })` and `releaseValidation()`, or rules whose
+  promise the test resolves (`controller/gating.svelte.test.ts`). The
+  validation a form runs as it goes live is held as well, and is the
+  first to be let go.
+- A fake form like `sveltekit` judges and sends what the page holds, and
+  one like `function` what it was handed. A value without a control is in
+  the submissions of the second alone.
 
 ## Checks
 
@@ -919,6 +942,9 @@ and is added to the rows of the packages below it.
   failed to end, twice. `src/ios/simulator.ts` opens the window itself, and
   nothing is attached to the phone before Safari is open: the film of the
   screen (`src/ios/film.ts`) starts after that.
+- Appium now and then finds no page in a Safari it has only just started,
+  and the session fails ("none of them had pages"). The check opens it a
+  second time, and says so in a notice.
 - Safari greets a new simulator with a tip that lies over the whole page
   and takes every press. It comes a few seconds after the page, so a check
   looks for it before each press, and closes it.
@@ -997,6 +1023,10 @@ and is added to the rows of the packages below it.
 - A remote form validates and submits with a post to the same address,
   and a browser hands a check no body of either. Which of them a request
   was is asked of the page (`attempted`).
+- A check that looks at a submission on its way holds its post with
+  `page.route`, on a form with rules in the browser: an attempt there
+  posts once. Without them the validation is a post as well, and comes
+  first.
 - `Tally.end()` says every failure again before the sum. A run of three
   browsers is read from its last lines.
 
