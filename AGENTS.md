@@ -395,6 +395,25 @@ and is added to the rows of the packages below it.
   (`defineRecipe`, `useRecipe`) is the entry `@privaty/ui/recipes`. The
   main entry does not hold it.
 - The playground imports its own modules by `#lib/…`.
+- A form's controller (`@privaty/ui-forms`) never asks which backend it
+  holds. It reads the four flags, the issue set and `clientValid`.
+  `boundaries.test.ts` holds the folders of the package apart: the main
+  entry reaches nothing of SvelteKit's.
+- What a controller knows is in its `FormCore`, reached with
+  `coreOf(controller)`. Nothing typed by `Result` is a member of
+  `FormController`: a page hands a `FormController<Values, Saved>` to a
+  prop that says `FormController<Values>`.
+- `formAttributes` writes state, the form's connection. It is called in a
+  component's script; called in markup, Svelte refuses the write.
+- What the wiring hands a control is made once for a path and a kind, with
+  getters for members. A spread reads every prop on every render.
+- SvelteKit declares the types of a remote form with `$app/server`. The
+  input of a remote form is a `type`, as a schema infers one: an
+  interface has no index signature and is refused.
+- The stand-in for a remote form (`sveltekit/remote.fixture.ts`) is written
+  from the framework's source. When SvelteKit changes version it is read
+  against the source again, and the check against the playground says
+  whether it still tells the truth.
 
 ## Styling
 
@@ -740,6 +759,16 @@ and is added to the rows of the packages below it.
   turned back with that of a plain one.
 - Node has no `KeyboardEvent`. A function that only reads a key event is
   given a plain object, cast.
+
+- A control that is typed into commits only a value that differs from the
+  last it committed. A test that wants a commit changes the value; a blur
+  alone commits nothing.
+- Two edits a test types are apart by what the machine has to do. A test
+  of a debounce sets its values in one go (`form.setValue` twice).
+- A script that takes a rule out to see its test fail reads both streams
+  of Vitest. The failures are on the second.
+- A fixture that has to be reactive and is no `.svelte.ts` uses
+  `createSubscriber` from `svelte/reactivity`.
 
 - With fake timers on, an awaited `userEvent` call and `expect.poll` move
   the fake clock on by themselves, 50 ms a retry. A test that counts

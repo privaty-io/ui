@@ -49,9 +49,11 @@ Common to all three:
   the [wiring](wiring.md#controls-outside-the-forms-element) hands to
   controls. The controller owns it, not the `Form` component, so that it
   is known wherever a control is wired, including before the `Form`
-  renders and on the server. It must be the same on server and browser;
-  the default is, and a custom one should be built from the component's
-  own generated id.
+  renders and on the server. A remote form's default is the same on a
+  server and in a browser. The default of `createForm` is not
+  ([submission](submission.md#createform)): hydration writes the
+  browser's everywhere at once. A custom one is built from the
+  component's own generated id.
 - Behavior that a project might want to default (reset on success, the
   marker policy, focus after a failed submit) is set on
   [`Form`](components/form.md), so it goes through config `defaults` like
@@ -263,41 +265,63 @@ be handled?
 - **Unmounted fields keep their value until reset.** Conditional sections
   that toggle should not lose input.
 
+Found while building, on 2026-12-06:
+
+- **A controller of any result is a controller.** A page hands
+  `FormController<Values, Saved>` to a component whose prop says
+  `FormController<Values>`. The class therefore holds nothing typed by
+  `Result` in a place TypeScript reads both ways: its state is kept beside
+  it, out of its type.
+- **`initialValues` of a controller may leave paths out.** `createForm`
+  asks for every field, because the values give the form its type. A
+  remote form's type comes from the framework, so `remoteForm` and a
+  controller made directly take a partial.
+- **The wiring hands out the same props for the same path and kind.** A
+  spread reads each prop on every render; the object is made once per
+  path and kind, and its members are getters.
+- **The default `id` of `createForm` differs between a server and a
+  browser** ([submission](submission.md#decisions)).
+
 ## Acceptance checklist
 
-- [ ] Field paths are typed from `Values`; a wrong path or a path of the
+- [x] Field paths are typed from `Values`; a wrong path or a path of the
       wrong kind does not compile.
-- [ ] `values` reflects every edit, typed as the control reports it, and
+- [x] `values` reflects every edit, typed as the control reports it, and
       holds paths set with `setValue` that have no control.
 - [ ] `dirty` returns to `false` when every value is edited back, for
       each kind, including `""` versus `null` versus `undefined`.
-- [ ] An unmounted field does not count toward `dirty` and keeps its value
+      _Tested for text. The other kinds come with their controls, phase 2._
+- [x] An unmounted field does not count toward `dirty` and keeps its value
       when shown again.
-- [ ] `setValue` and `setValues` update the wired controls and validate
+- [x] `setValue` and `setValues` update the wired controls and validate
       once, without opening a gate.
-- [ ] `reset()` restores initial values; `reset(values)` merges the given
+- [x] `reset()` restores initial values; `reset(values)` merges the given
       values over the baseline and leaves other paths' initial values
       alone.
-- [ ] `reset(values)` before a `Form` is mounted gives a clean controller:
+- [x] `reset(values)` before a `Form` is mounted gives a clean controller:
       the first render shows those values, no messages and `dirty` false.
 - [ ] `id` is on the form's element and in every wiring spread, and is
       identical on server and browser.
-- [ ] `ready` is `false` until the `Form` has mounted for a form made with
+      _On the element and in every spread: tested. Identical on a server and in a browser for a remote form and for an `id` that is passed; the default of `createForm` differs (Decisions), and what hydration does with it is checked against the playground in phase 3._
+- [x] `ready` is `false` until the `Form` has mounted for a form made with
       `createForm`, and `true` throughout for a remote form.
 - [ ] `submit()` behaves exactly like pressing the submit button,
       including being ignored while the button's gate is closed.
-- [ ] `valid` follows the table under [Valid](#valid) for a form with a
+      _Tested with a gate registered by hand. `SubmitButton` is phase 3._
+- [x] `valid` follows the table under [Valid](#valid) for a form with a
       schema, a remote form without one, and a `createForm` form without
       one; a lingering server issue never makes it false.
-- [ ] `validate()` uses scope `"client"` with a schema and `"full"`
+- [x] `validate()` uses scope `"client"` with a schema and `"full"`
       without, and opens no gate.
 - [ ] `resolveMessage`, `mapError` and labels come from the config around
       the `Form`.
+      _`Form` is what reads the config, phase 3._
 - [ ] Every item above holds for a controller made by `createForm`, by
       `remoteForm` and by `fakeForm`.
-- [ ] Two controllers on one page are independent.
-- [ ] No state leaks between two server requests.
-- [ ] Development warnings: one path wired twice, one path with two kinds,
+      _`fakeForm` is phase 4._
+- [x] Two controllers on one page are independent.
+- [x] No state leaks between two server requests.
+- [x] Development warnings: one path wired twice, one path with two kinds,
       one controller in two forms, `submit()` without a mounted `Form`.
 
 ## Open questions

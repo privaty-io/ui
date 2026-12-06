@@ -57,7 +57,7 @@
   "dependencies": {
     "@lucide/svelte": "catalog:",
     "clsx": "catalog:",
-    "esm-env": "^1.2.2",
+    "esm-env": "catalog:",
     "tailwind-merge": "catalog:"
   },
   "devDependencies": {

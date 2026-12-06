@@ -88,8 +88,10 @@ type FormValidationScope =
 
 type FormSubmitOutcome<Result> =
   | { status: "success"; result: Result | undefined }
-  /** The server judged the data invalid; its issues are now in the issue set. */
-  | { status: "rejected" };
+  /** The server judged the data invalid; its issues are now in the issue
+   *  set. `cause` is what a page is told through `onfailure` when the form
+   *  that sent the data is gone by then. */
+  | { status: "rejected"; cause: unknown };
 
 interface FormBackend<Values, Result = unknown> {
   /** True when "client" validation is available: a schema was given. */
@@ -107,9 +109,9 @@ interface FormBackend<Values, Result = unknown> {
    *  a server handles). False: only script can submit. */
   readonly submitsNatively: boolean;
 
-  /** Attributes for the `<form>` element. `onsubmit` is how the backend
-   *  hands a submit attempt that passed its browser-side gate to the
-   *  controller. */
+  /** Attributes for the `<form>` element. They cancel the native submit,
+   *  or leave it to a framework that does, and call `onsubmit` for an
+   *  attempt that is to be sent. */
   formAttributes(hooks: { onsubmit: () => void | Promise<void> }): HTMLFormAttributes;
 
   /** The `name` a field's control carries, for the given path and kind. */
@@ -120,8 +122,9 @@ interface FormBackend<Values, Result = unknown> {
   setValue(path: string, kind: FormValueKind, value: unknown): void;
 
   /** Runs validation and resolves when the issue set and `clientValid`
-   *  are up to date. */
-  validate(scope: FormValidationScope): Promise<void>;
+   *  are up to date. `values` is what the controller holds; a backend that
+   *  sends the document judges the document. */
+  validate(scope: FormValidationScope, values: Values): Promise<void>;
 
   /** Every current issue, the browser's and the server's together.
    *  Reactive. */
@@ -142,10 +145,9 @@ interface FormBackend<Values, Result = unknown> {
    *  the submission failed for a reason that is not about the data. */
   submit(values: Values): Promise<FormSubmitOutcome<Result>>;
 
-  /** True while a submission is in flight. Reactive. */
-  readonly submitting: boolean;
-
-  /** Clears the backend's own issue set and any state it keeps. */
+  /** Clears the backend's own issue set, and lets go of a submission that
+   *  is still on its way: its answer is returned to whoever waits for it
+   *  and changes nothing here. */
   reset(): void;
 
   /** Called when a `Form` renders the controller, with the `form` settings
@@ -154,16 +156,16 @@ interface FormBackend<Values, Result = unknown> {
 
   /** For a backend that sends the document: the values the document holds
    *  for the wired fields right now, by path, in their own types. Read once
-   *  when the form goes live, so the controller can adopt what was typed
-   *  before the script had loaded. A backend that locks its fields until
-   *  then does not implement it. */
-  readInput?(): Record<string, unknown>;
+   *  when the form goes live, from the form's element, so the controller
+   *  can adopt what was typed before the script had loaded. A backend that
+   *  locks its fields until then does not implement it. */
+  readInput?(form: HTMLFormElement): Record<string, unknown>;
 }
 ```
 
 `FormSettings` is the `form` key of the shared config
-([controller](controller.md#configuration)): `resolveMessage` and
-`mapError`.
+([controller](controller.md#configuration)) with its defaults filled in:
+`resolveMessage` and `mapError`.
 
 A custom backend is used by constructing the controller directly:
 `new FormController(backend, options)`
@@ -211,12 +213,14 @@ flags, the issue set and `clientValid`, and that is the whole reason one
   ([sveltekit](sveltekit.md#how-it-maps-onto-formbackend)). The controller
   builds [`valid`](controller.md#valid) and the
   [submit gate](validation.md#submit-attempt) on it.
-- **The browser-side gate is the backend's.** A backend with client
-  validation checks a submit attempt against the browser's rules before
-  calling `onsubmit`, and drops the attempt if they fail. It blocks on
-  those issues only, never on server issues it has kept: those are what
-  the submission is about to re-judge. A backend without client validation
-  calls `onsubmit` for every attempt.
+- **The gate of a submit attempt is the controller's.** It hears the
+  native `submit` event before anything else on the form does, validates,
+  and lets the attempt through to the backend's attributes only when the
+  browser's rules pass ([validation](validation.md#submit-attempt)). A
+  backend whose framework has a gate of its own (the SvelteKit one drops a
+  submit that fails its preflight) may keep it: by then the attempt has
+  passed the same rules. It never blocks on server issues it has kept:
+  those are what the submission is about to re-judge.
 - **The form element never navigates on its own account.** `formAttributes`
   always includes `method="post"`, so that even a submit the backend did
   not intercept sends the values in a request body and never puts them in
@@ -317,30 +321,62 @@ shipped ones pass, which the [testing entry](testing.md) makes runnable.
 - **`method="post"` always.** It is the backstop for the one failure that
   would be a privacy problem: values in a URL.
 
+Found while building, on 2026-12-06:
+
+- **`validate` is handed the controller's values.** The function backend
+  keeps no copy of them, and a schema needs something to judge. The
+  SvelteKit backend ignores the argument and judges the document, as it
+  does when it submits.
+- **No `submitting` on a backend.** The controller knows of an attempt
+  from the moment it passes the gate until `onsuccess` has run; a backend
+  only knows of the request in between. The one flag a page reads is the
+  controller's.
+- **`rejected` carries a `cause`.** A rejection that arrives after its
+  form was reset or left the page is reported through `onfailure`
+  ([validation](validation.md#a-submission-that-outlives-its-form)), and
+  only the backend knows what to hand over: the value `submit` rejected
+  with, or an error whose `cause` is the issues.
+- **`reset()` also lets go of a submission on its way.** Its answer is
+  still returned, and installs no issues.
+- **`readInput` takes the form's element.** A backend holds no element of
+  its own, and a form's controls may stand outside it
+  ([wiring](wiring.md#controls-outside-the-forms-element)): the element is
+  what finds them.
+- **The gate of an attempt moved to the controller.** The first draft
+  left it to each backend. One listener on the form's element opens the
+  error gates for a blocked attempt on every backend, and keeps an
+  attempt that is ignored (a second one while submitting, one while the
+  button's gate is closed) from reaching a framework at all.
+
 ## Acceptance checklist
 
-- [ ] No file outside the SvelteKit backend imports from SvelteKit, and
+- [x] No file outside the SvelteKit backend imports from SvelteKit, and
       the main entry's import graph does not reach it.
 - [ ] The function backend, the SvelteKit backend and the in-memory
       backend pass the same contract tests.
+      _Waits for the testing entry, phase 4._
 - [ ] Every row of [the difference table](#how-the-two-backends-differ)
       has a test for each of the two backends.
-- [ ] The controller's code has no branch on which backend it holds; it
+      _Phase 1 tests the rows a controller alone can show. `HiddenInput`
+      waits for phase 3, a list of numbers through a control for phase 2,
+      and what follows a success in SvelteKit (a refresh, a redirect) for
+      the playground check of phase 3._
+- [x] The controller's code has no branch on which backend it holds; it
       reads the four flags, the issue set and `clientValid`, and calls
       `readInput` where a backend has it.
-- [ ] `validate` calls settle in call order under artificial delay.
-- [ ] `rejected` leaves the server's issues in the issue set; `success`
+- [x] `validate` calls settle in call order under artificial delay.
+- [x] `rejected` leaves the server's issues in the issue set; `success`
       leaves none.
-- [ ] A failed submission throws and leaves values and issues untouched.
-- [ ] `dismissServerIssues` removes the server issues at one path and
+- [x] A failed submission throws and leaves values and issues untouched.
+- [x] `dismissServerIssues` removes the server issues at one path and
       under it (`tags` and `tags.2`) and nothing else, and does nothing on
       a backend with server validation.
-- [ ] `clientValid` is false exactly when the browser's rules report an
+- [x] `clientValid` is false exactly when the browser's rules report an
       issue, stays true while only server issues are present, and is true
       on a backend without client validation.
 - [ ] A list of numbers round-trips as numbers through both backends.
-- [ ] The `<form>` element always has `method="post"`.
-- [ ] A path with an index segment round-trips: the name a control gets,
+- [x] The `<form>` element always has `method="post"`.
+- [x] A path with an index segment round-trips: the name a control gets,
       and the path an issue for that entry comes back with.
 
 ## Open questions
