@@ -6,7 +6,7 @@
 import { inTurn, pause } from "../in-turn.ts";
 import { numberAt, textAt } from "../json.ts";
 import { inAModal, modals } from "./modals.ts";
-import { focusOn, MOVED, WATCH } from "./page.ts";
+import { focusOn, MOVED, reveal, WATCH } from "./page.ts";
 import { film } from "./film.ts";
 import { Safari } from "./safari.ts";
 import {
@@ -42,6 +42,10 @@ async function draggedPage(safari: Safari): Promise<void> {
 // itself. The phone moves a touch to what is near it by rules of its own, so what the page was
 // pressed on is written down and not held to anything: the field having the focus is.
 async function aboveTheBox(safari: Safari, label: string): Promise<void> {
+  // The page was scrolled back to its start, and the phone gives a field below its screen a
+  // place all the same.
+  await safari.page(reveal(label));
+  await pause(800);
   const frame = (await safari.frames({ type: "TextField", label })).at(-1);
   if (frame === undefined) {
     tally.check("a press just above the box of a field reaches the field", false, "no field");

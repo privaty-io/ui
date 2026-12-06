@@ -329,7 +329,9 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
       once each, "Comments, check box, not checked, On documents you own" from
       NVDA and "Comments On documents you own unchecked checkbox" from
       VoiceOver. NVDA with Firefox said "clickable" first, while the item
-      was a label around its box; see the Decisions. An invalid
+      was a label around its box; see the Decisions. Heard again on
+      2026-12-06 with the label beside the box: "Text message, check box, not
+      checked" from NVDA with Firefox, and no "clickable". An invalid
       checkbox has not been heard.)
 - [x] A toggle refused by a function binding leaves the box as it was.
 - [ ] The group's name, description and error are announced on entry; a
