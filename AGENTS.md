@@ -125,6 +125,8 @@ and is added to the rows of the packages below it.
   direction mark, U+2212, an en dash) is written as `\uXXXX` with upper-case hex, never
   as the character. A script that writes a source file can decode the
   escape on the way; grep the file for the escape afterwards.
+- `characters.test.ts` of core reads the source of every package and app
+  for such a character, and fails on one.
 - A component's props type lives in a `types.ts` next to the component, not
   in the component's module script. The type-aware lint sees a `.svelte`
   import as a default export only, so a type exported from a component file
@@ -227,6 +229,10 @@ and is added to the rows of the packages below it.
   on the page. A `MutationObserver` reports between two reports of a
   `ResizeObserver`, so observing from one is left to the next frame as
   well, as `watchScrolling` does.
+- What takes the focus behind something sticky (the header of a table) is
+  scrolled clear of it by the scroller's scroll padding in Chromium and
+  Firefox. WebKit scrolls for a focus without it: `keepFocusClear` in
+  `table/reveal.ts` of tables moves what took the focus by hand.
 - The lint allows one class to a file. State that is more than one thing
   is a file for each: the menu has its root, a level and a submenu.
 - A mark that slides to the chosen item of a row (the indicator of a
@@ -258,6 +264,10 @@ and is added to the rows of the packages below it.
 - Children a parent collects are met in the order they are created: one
   that is added later is met last, wherever it is written. Their order in
   the page is read from the page.
+- A child that draws nothing where it is written (a `Column` of a table)
+  says what it is as it is created, on a server too, and leaves a hidden
+  marker. Its parent renders its children first, in a hidden box, and
+  arranges what it collected by the order of the markers.
 - While focus is in a list with one tab stop, the stop is the item focus
   is on, not the chosen one. `Tab` goes on from where focus is to the next
   stop in the page, and a chosen item that stands later would be it.
@@ -438,6 +448,11 @@ and is added to the rows of the packages below it.
   (`config.ts` of forms). Core's defaults hold none of those labels: the
   key is optional, and the component reads it with a fallback. Default
   props are read with `useDefaults` from `@privaty/ui/recipes`.
+- A group of labels a sibling package adds may be set in part by a project,
+  and core's merge fills in nothing for a group it has no defaults of. The
+  package spreads its own under the config's (`tableLabels` in `config.ts`
+  of tables). An icon it adds is optional in `UiIcons` and read the same
+  way (`tableIcons`).
 - What implicit submission does (`Enter` in a control that is no native
   input) is `submitImplicitly` in `field/form-reset.svelte.ts`: through
   the form's first submit button, and not at all while that is disabled.
@@ -580,6 +595,17 @@ and is added to the rows of the packages below it.
   surface's recipe says what its overflow is. One that goes on below its edge
   (`overhang` in `theme/recipes/modals.ts`) is `overflow-visible`: WebKit
   clips both ways at a rounded corner when `overflow-x-clip` asks for one.
+- A container unit (`100cqw`) counts a classic scrollbar in, in Chromium.
+  What has to be as wide as a scroller shows takes the measured
+  `clientWidth` as a custom property, and the unit only until that is
+  there (`--ui-table-view-width`).
+- A table that is taller than its rows gives the rest to the rows whose
+  cells have no height. One empty row without one takes all of it when the
+  cells of the others have theirs; a spacer with a percentage height
+  makes the scroller overflow.
+- A `max-width` on a table cell holds while another column can take what
+  is left. In a table as wide as its box, with a width on every column,
+  the browser shares the rest among them.
 
 ## Tests
 
@@ -587,11 +613,18 @@ and is added to the rows of the packages below it.
   and WebKit, any other `*.test.ts` runs in Node. Every test must assert.
 - A browser test that measures or reads computed styles imports
   `testing/tailwind.css`; without it no utility has any effect.
+- A sibling package that measures has a stylesheet of its own for it, with
+  core's theme and its own (`testing/tailwind.fixture.css` of tables), and
+  `src/ambient.d.ts` to declare the import. In a folder that is published,
+  what is for tests has `.fixture.` in its name.
 - Helpers shared by tests are `*.fixture.ts` files, and components that
   exist for a test are `*.fixture.svelte`. Tests, fixtures and `testing/` are
   kept out of the published package by `files` in `package.json`.
 - A prop of a fixture is never named `props`. `render` takes that name for
   an option of its own and throws.
+- Two entries of a keyed `{#each}` with one key throw in development. A
+  fixture that has to render two of a kind keys them by something else,
+  as `key` of a column in `table/table.fixture.ts` does.
 - A test that renders on the server is a Node test, named `*.ssr.test.ts`.
 - A Node test imports no fixture that imports `vitest/browser`, and
   `testing/stage.fixture.ts` does. It casts the component itself.
@@ -981,6 +1014,10 @@ and is added to the rows of the packages below it.
   `pnpm --filter checks silent`, which prints what has the focus after
   each key. `Tab` leaves a control that is one tab stop (the segments of a
   date), and a key that leads elsewhere than was meant costs a run.
+- What a script makes a tab stop (a text that is clipped) is one a moment
+  after the page has loaded. A journey that starts at such a thing has the
+  tab index in its selector, and the silent run waits before its first key
+  as `walk` does.
 - Guidepup keeps the first phrase after a key and no more, unless it is
   asked for all of them (`screenReaderStartOptions: { capture: true }`).
   NVDA says an arrival in parts, the landmark first and the control after

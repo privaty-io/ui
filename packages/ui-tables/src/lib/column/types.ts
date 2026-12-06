@@ -1,0 +1,63 @@
+import type { Alignment } from "@privaty/ui";
+import type { Snippet } from "svelte";
+import type { ClassValue } from "svelte/elements";
+
+/** Classes for what a table renders for one column, added after the table's own `classes`. */
+export interface ColumnClasses {
+  header?: ClassValue | null;
+  cell?: ClassValue | null;
+  summary?: ClassValue | null;
+}
+
+export interface ColumnCellArgs<Row> {
+  row: Row;
+  /** What `accessor` gave for the row. */
+  value: unknown;
+  /** What the cell would have shown. */
+  text: string;
+}
+
+export interface ColumnSummaryArgs<Row> {
+  /** The rows that are shown. */
+  rows: readonly Row[];
+  /** Every row the table holds, before paging. */
+  allRows: readonly Row[];
+}
+
+/**
+ * One column of the `Table` it is written in. It renders nothing itself: the table renders its
+ * header, its cells and its summary from what is declared here.
+ *
+ * The row type comes from the first function whose parameter says it:
+ * `accessor={(product: Product) => product.supplier.name}`. A column with only `field` needs none.
+ */
+export interface ColumnProps<Row> {
+  /** Names the column within its table, and the property of a row it shows. Unique per table. */
+  field: string;
+  /** The header's text. */
+  label: string;
+  /** The column's value for a row. Default: the row's property named by `field`. */
+  accessor?: (row: Row) => unknown;
+  /** Turns the value into the cell's text. A number is not formatted without it. */
+  format?: (value: unknown, row: Row) => string;
+  /** Of header, cells and summary. `"end"` for numbers. Default `"start"`. */
+  align?: Alignment;
+  /** A CSS length. The column is exactly that wide, and text that is too long is clipped. */
+  width?: string;
+  /** Keeps the column at that edge while the others scroll sideways. Needs a `width`. */
+  pin?: Alignment;
+  /** Columns next to each other with one group share a header above theirs. */
+  group?: string;
+  /** This column says which row it is: its cells are row headers. */
+  rowHeader?: boolean;
+  /**
+   * A cell whose text is clipped is a tab stop, so the keyboard reaches the full text. Turn it
+   * off only where the row shows the same text elsewhere. Default `true`.
+   */
+  clippedFocusable?: boolean;
+  classes?: ColumnClasses;
+  /** Replaces what a cell shows. */
+  cell?: Snippet<[ColumnCellArgs<Row>]>;
+  /** The column's cell in the summary row, which exists once a column has one. */
+  summary?: Snippet<[ColumnSummaryArgs<Row>]>;
+}

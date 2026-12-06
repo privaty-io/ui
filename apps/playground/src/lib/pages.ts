@@ -95,6 +95,10 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
     ],
   },
   {
+    group: "Tables",
+    items: [["/table", "Table"]],
+  },
+  {
     // Not components: pages for what can only be looked at on a device.
     group: "Checks",
     items: [

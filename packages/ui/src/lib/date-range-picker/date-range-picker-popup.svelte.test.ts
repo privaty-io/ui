@@ -56,7 +56,7 @@ describe("DateRangePicker, the calendar", () => {
     await expect.poll(focused).toBe("2026-03-07");
     await userEvent.click(page.cell("2026-03-20"));
     const open = { start: "2026-03-20", end: null };
-    expect([page.value(), page.shown()]).toEqual([open, "20/03/2026 – dd/mm/yyyy"]);
+    expect([page.value(), page.shown()]).toEqual([open, "20/03/2026 \u2013 dd/mm/yyyy"]);
     expect(onvaluechange.mock.calls).toEqual([[open, { incomplete: true, unavailable: false }]]);
     expect([onvaluecommit.mock.calls.length, page.isOpen()]).toEqual([0, true]);
     await userEvent.click(page.cell("2026-03-16"));

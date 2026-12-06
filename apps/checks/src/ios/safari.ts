@@ -18,6 +18,11 @@ export interface Frame {
   height: number;
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
 function frameOf(value: unknown): Frame {
   const [x, y, width, height] = ["x", "y", "width", "height"].map((key) => numberAt(value, key));
   return { x: x ?? 0, y: y ?? 0, width: width ?? 0, height: height ?? 0 };
@@ -155,14 +160,14 @@ export class Safari {
     ]);
   }
 
-  /** A finger put down at `from`, moved up or down the screen to `to`, and lifted. */
-  async drag(x: number, from: number, to: number): Promise<void> {
+  /** A finger put down at one point of the screen, moved to another, and lifted. */
+  async slide(from: Point, to: Point): Promise<void> {
     await this.#enter("NATIVE_APP");
-    const at = (y: number, duration: number): unknown => ({
+    const at = (point: Point, duration: number): unknown => ({
       type: "pointerMove",
       duration,
-      x: Math.round(x),
-      y: Math.round(y),
+      x: Math.round(point.x),
+      y: Math.round(point.y),
     });
     await this.#finger([
       at(from, 0),
@@ -172,6 +177,11 @@ export class Safari {
       { type: "pause", duration: 120 },
       { type: "pointerUp", button: 0 },
     ]);
+  }
+
+  /** A finger put down at `from`, moved up or down the screen to `to`, and lifted. */
+  drag(x: number, from: number, to: number): Promise<void> {
+    return this.slide({ x, y: from }, { x, y: to });
   }
 
   /** Loads a page afresh. The page's context is found again after it. */

@@ -27,6 +27,9 @@ async function through(page: Page, journey: Journey): Promise<string> {
   const start = page.locator(journey.start).first();
   await start.waitFor({ timeout: 10_000 });
   await start.focus();
+  // As `walk` does: a page is still measuring as it loads, and what is clipped becomes a tab
+  // stop a moment after.
+  await pause(600);
   const lines: string[] = [];
   await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key) => {
     await press(page, key);

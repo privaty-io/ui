@@ -17,7 +17,7 @@ const whole = { incomplete: false, unavailable: false };
 describe("DateRangePicker, the field", () => {
   it("is one group of two dates, each named for what it is, with one tab stop", async () => {
     const page = await rangePage({ control: { error: "Too long." } });
-    expect(page.shown()).toBe("dd/mm/yyyy – dd/mm/yyyy");
+    expect(page.shown()).toBe("dd/mm/yyyy \u2013 dd/mm/yyyy");
     const label = page.root().querySelector("label") as HTMLElement;
     const [input, start, end] = [page.input(), page.group("start"), page.group("end")];
     expect([input.getAttribute("role"), input.getAttribute("aria-labelledby")]).toEqual([
@@ -56,7 +56,7 @@ describe("DateRangePicker, typing across two dates", () => {
     ]);
     expect("incomplete" in page.root().dataset).toBe(true);
     await userEvent.keyboard("12032026");
-    expect([page.value(), page.shown()]).toEqual([march, "07/03/2026 – 12/03/2026"]);
+    expect([page.value(), page.shown()]).toEqual([march, "07/03/2026 \u2013 12/03/2026"]);
     expect(onvaluechange.mock.lastCall).toEqual([march, whole]);
     expect(["incomplete" in page.root().dataset, "filled" in page.root().dataset]).toEqual([
       false,
@@ -94,7 +94,7 @@ describe("DateRangePicker, settling", () => {
     expect(onvaluecommit).not.toHaveBeenCalled();
     await userEvent.tab();
     await userEvent.tab();
-    expect([page.value(), page.shown()]).toEqual([march, "07/03/2026 – 12/03/2026"]);
+    expect([page.value(), page.shown()]).toEqual([march, "07/03/2026 \u2013 12/03/2026"]);
     expect(onvaluechange.mock.lastCall).toEqual([march, whole]);
     expect(onvaluecommit.mock.calls).toEqual([[march, whole]]);
   });
@@ -118,7 +118,7 @@ describe("DateRangePicker, the clipboard and bounds", () => {
     ["2026-04-01", "start", { start: "2026-04-01", end: "2026-03-12" }],
     ["2026-04-01/2026-04-09", "end", { start: "2026-04-01", end: "2026-04-09" }],
     ["2026-04-01T10:30", "end", { start: "2026-03-07", end: "2026-04-01" }],
-    ["01/04/2026 – 09/04/2026", "start", { start: "2026-04-01", end: "2026-04-09" }],
+    ["01/04/2026 \u2013 09/04/2026", "start", { start: "2026-04-01", end: "2026-04-09" }],
     ["sometime in April", "start", march],
   ] as const)("reads a pasted %j, in the %s, as %j", async ([text, end, value]) => {
     const onvaluechange = vi.fn<Changed>();
@@ -130,7 +130,7 @@ describe("DateRangePicker, the clipboard and bounds", () => {
 
   it("copies both dates as they are written, in a form it reads back", async () => {
     const page = await rangePage({ initial: march });
-    expect(page.copy()).toBe("07/03/2026 – 12/03/2026");
+    expect(page.copy()).toBe("07/03/2026 \u2013 12/03/2026");
   });
 
   it("reports a date its bounds rule out, whichever end it is", async () => {

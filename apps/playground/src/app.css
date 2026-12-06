@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@privaty/ui/theme.css";
 @import "@privaty/ui-forms/theme.css";
+@import "@privaty/ui-tables/theme.css";
 @import "@fontsource-variable/inter";
 
 /* The first lever a project has: tokens. The playground swaps the font and nothing else. */

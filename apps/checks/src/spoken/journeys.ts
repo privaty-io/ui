@@ -162,6 +162,32 @@ export const journeys: readonly Journey[] = [
     heard: [{ at: -1, says: /Copenhagen/u, never: /Copenhagen.*Copenhagen|clickable/iu }],
   },
   {
+    name: "table",
+    path: "/table",
+    start: 'main [data-test="short"] tbody a',
+    keys: ["Tab", "Tab"],
+    // A link in a row header: heard with the row it is in. The table's name is the scroller's
+    // too, where it is a group, and no third thing says it.
+    heard: [
+      { at: -1, says: /Nordlys/u, never: /clickable/iu },
+      { at: 0, says: /Hav/u, never: /clickable|first suppliers.*first suppliers/isu },
+    ],
+  },
+  {
+    name: "table-clipped",
+    path: "/table",
+    start: 'main [data-test="tall"] tbody [data-ui="truncate"][tabindex="0"]',
+    keys: ["Tab", "Tab"],
+    // A cell whose text is clipped is a tab stop, and is read whole, once.
+    heard: [
+      {
+        at: -1,
+        says: /nordlys@example\.com/u,
+        never: /clickable|nordlys@example\.com.*nordlys@example\.com/isu,
+      },
+    ],
+  },
+  {
     name: "dialog",
     path: "/dialog",
     start: 'main button[aria-haspopup="dialog"]',

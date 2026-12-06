@@ -458,27 +458,40 @@ the editor session's form ([row editing](../editing.md)).
   repeat information, and is named after what it controls so that turning
   it off is a visible decision.
 
+- **Found while building phase 1** (2026-12-06):
+  - **What a `Column` renders** is a hidden marker in a hidden box of the
+    table, which says where it is written
+    ([`Table`](./table.md#decisions)). Outside a table it renders nothing.
+  - **A value that is no text, number or nothing is shown as it says
+    itself** (`String(value)`): a date as its date string, a boolean as
+    `true`. A column that wants more has `format`.
+  - **`width` holds when something else can give**: a column without one,
+    or the table scrolling. See the table's
+    [layout](./table.md#layout).
+  - **The default of `align` comes from `defaults.Column`**, the only
+    default prop a column has so far.
+
 ## Acceptance checklist
 
-- [ ] A column with only `field` and `label` shows `row[field]` under its
+- [x] A column with only `field` and `label` shows `row[field]` under its
       label.
-- [ ] `accessor`, `format` and the `cell` snippet each change what a cell
+- [x] `accessor`, `format` and the `cell` snippet each change what a cell
       shows; the snippet receives `row`, `value` and `text`.
-- [ ] `null` and `undefined` show nothing; a number shows without
+- [x] `null` and `undefined` show nothing; a number shows without
       separators unless formatted.
-- [ ] Columns render in markup order, including one that appears later
+- [x] Columns render in markup order, including one that appears later
       in the middle.
-- [ ] Changing `label`, `width`, `pin`, `align` or `group` updates the
+- [x] Changing `label`, `width`, `pin`, `align` or `group` updates the
       table.
-- [ ] `width` fixes the width and clips text with `Truncate`; a clipped
+- [x] `width` fixes the width and clips text with `Truncate`; a clipped
       cell is a tab stop unless `clippedFocusable` is `false`.
-- [ ] `align` applies to header, cells and summary.
-- [ ] `pin` moves the column to its edge in markup and on screen; several
+- [x] `align` applies to header, cells and summary.
+- [x] `pin` moves the column to its edge in markup and on screen; several
       pins keep their order; a pin without `width` warns.
-- [ ] Adjacent columns with one `group` share a spanning header; the
+- [x] Adjacent columns with one `group` share a spanning header; the
       group label stays visible while its columns scroll; a pinned
       column leaves its group.
-- [ ] `rowHeader` renders row header cells.
+- [x] `rowHeader` renders row header cells.
 - [ ] `sortable`, `sortField` and `compare` behave as the data model
       specifies.
 - [ ] `editor` makes the column editable; `wire` wires the control with
@@ -488,13 +501,13 @@ the editor session's form ([row editing](../editing.md)).
       the keys travel in hidden inputs the table renders.
 - [ ] A column with `editEndField` seeds two fields from a range value and
       `wire.range()` wires one range control to both; misuse warns.
-- [ ] `summary` receives `rows` and `allRows`; the summary row exists
+- [x] `summary` receives `rows` and `allRows`; the summary row exists
       only when a column has one.
-- [ ] `classes` and the `data-column` attribute reach the column's parts;
+- [x] `classes` and the `data-column` attribute reach the column's parts;
       no cell carries `data-field`.
-- [ ] Development warnings: outside a table, duplicate `field`, `pin`
+- [x] Development warnings: outside a table, duplicate `field`, `pin`
       without `width`.
-- [ ] Columns are present in server-rendered markup.
+- [x] Columns are present in server-rendered markup.
 
 ## Open questions
 

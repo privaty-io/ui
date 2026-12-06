@@ -291,13 +291,14 @@ Announced politely through core's
 [announcer](../core/engines/announcer.md). The table renders no live
 region of its own.
 
-| When                               | Text                                                                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| The order changes through a header | `labels.table.sorted(label, direction)`, or `labels.table.unsorted`                                                         |
-| A reload finishes                  | `labels.table.rowCount(total)`: the total when known, else the number of rows shown                                         |
-| Rows start loading                 | `labels.table.loading`, by the [`LoadingOverlay`](../core/components/loading-overlay.md), once the spinner delay has passed |
+| When                               | Text                                                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| The order changes through a header | `labels.table.sorted(label, direction)`, or `labels.table.unsorted`                                                          |
+| A load finishes                    | `labels.table.rowCount(total)`: the total when known, else the number of rows shown. The first load of a rows source is one. |
+| Rows start loading                 | `labels.table.loading`, by the [`LoadingOverlay`](../core/components/loading-overlay.md), once the spinner delay has passed  |
 
-Not announced: the first render, and a page change (the pagination control
+Not announced: the first render of rows that are there from the start,
+and a page change (the pagination control
 announces its own page).
 
 ### Server rendering
@@ -360,9 +361,22 @@ props. Nothing is written during rendering.
 - **`rowKey` defaults to `id`.** Nearly every row has one; v0 required
   the prop on every table.
 
+- **Found while building phase 1** (2026-12-06):
+  - **The first load of a rows source ends like any other**, with the
+    row count announced. The overlay said that rows were loading, and
+    silence after that says nothing. Rows that are there when the table
+    is first rendered are not announced.
+  - **`loading` is true for a source that has no rows yet**, whatever its
+    own `loading` says: a source with nothing in `current` has not
+    loaded.
+  - **`fakeRowsSource`** is made with rows, or with none and its first
+    load on its way. `start()` begins a load, `finish(rows?)` ends it and
+    keeps the rows that were there when it is given none, and `set(rows)`
+    changes them with no load.
+
 ## Acceptance checklist
 
-- [ ] An array and a source each render their rows; a source without
+- [x] An array and a source each render their rows; a source without
       `current` renders the header and the loading state, on the server
       too.
 - [ ] Rows are never mutated by sorting or paging.
@@ -391,17 +405,22 @@ props. Nothing is written during rendering.
 - [ ] External processing without `total` renders no pagination and warns.
 - [ ] The loading overlay covers first load and reload; rows stay mounted;
       the empty state never shows while loading or while creating.
-- [ ] The empty title follows `filtered`; the `empty` snippet replaces it;
+      _Phase 1: first load and reload; the rows stay; no empty state while
+      loading. Creating comes with phase 4._
+- [x] The empty title follows `filtered`; the `empty` snippet replaces it;
       it stays centered in view under horizontal scroll.
 - [ ] Sorting and a finished reload are announced through core's
       announcer; first render and page changes are not; the table renders
       no live region.
-- [ ] The empty state is `sm` only when the table's own `density` is
+      _Phase 1: a finished load is announced and the first render is not;
+      the table has no live region. Sorting comes with phase 2._
+- [x] The empty state is `sm` only when the table's own `density` is
       `"compact"`.
 - [ ] Development warnings: missing key, duplicate key, a sort term no
       column can apply under internal processing, external paging without
       a total.
-- [ ] The package imports nothing from `@privaty/query`.
+      _Phase 1: the two warnings of keys._
+- [x] The package imports nothing from `@privaty/query`.
 
 ## Open questions
 

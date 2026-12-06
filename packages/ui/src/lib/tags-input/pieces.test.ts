@@ -36,7 +36,7 @@ describe("taking pieces as tags", () => {
   });
 
   it("neither adds nor refuses a piece of nothing but space", () => {
-    expect(take(["x"], ["", "  ", " "], rules)).toEqual({
+    expect(take(["x"], ["", "  ", "\u00A0"], rules)).toEqual({
       value: ["x"],
       added: [],
       refused: [],
