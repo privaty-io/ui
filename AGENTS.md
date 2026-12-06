@@ -438,6 +438,11 @@ and is added to the rows of the packages below it.
   (`config.ts` of forms). Core's defaults hold none of those labels: the
   key is optional, and the component reads it with a fallback. Default
   props are read with `useDefaults` from `@privaty/ui/recipes`.
+- A group of labels a sibling package adds may be set in part by a project,
+  and core's merge fills in nothing for a group it has no defaults of. The
+  package spreads its own under the config's (`tableLabels` in `config.ts`
+  of tables). An icon it adds is optional in `UiIcons` and read the same
+  way (`tableIcons`).
 - What implicit submission does (`Enter` in a control that is no native
   input) is `submitImplicitly` in `field/form-reset.svelte.ts`: through
   the form's first submit button, and not at all while that is disabled.

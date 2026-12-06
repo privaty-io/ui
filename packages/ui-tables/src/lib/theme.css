@@ -1,0 +1,13 @@
+/*
+ * The stylesheet of @privaty/ui-tables. Import it once, after the theme of core:
+ *
+ *   @import "tailwindcss";
+ *   @import "@privaty/ui/theme.css";
+ *   @import "@privaty/ui-tables/theme.css";
+ *
+ * It declares no token: a table reads its own (--ui-table-*) with core's as the fallback. It
+ * lets Tailwind find the classes the package's recipes use.
+ */
+
+/* The package's own files, relative to this one, in src/lib and in dist alike. */
+@source "./";

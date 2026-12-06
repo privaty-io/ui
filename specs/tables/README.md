@@ -171,6 +171,10 @@ phases, and the packages named, provide.
 | 4     | Editing                     | Editor sessions, create and edit rows                                                                                                   | Forms 1.0                                                                |
 | 5     | The rest                    | Tier 1.x capabilities, then later ones on demand                                                                                        |                                                                          |
 
+Phase 0 is built (2026-12-06): the package's stylesheet, the recipe of the
+table, its labels and icons, and the types that put all four into core's
+config.
+
 ## Changes from v0
 
 ### Renames
@@ -312,6 +316,22 @@ Requests, not workarounds. The last column says where each stands.
   ([editing](editing.md#deleting)).
 - **The renames from v0 are accepted** (decided 2026-12-01; D23): `field`,
   `accessor`, `detail` and the rest of the [renames table](#renames).
+
+- **Found while building phase 0** (2026-12-06):
+  - **An icon of this package is optional in core's `UiIcons`**, as its
+    group of labels is in `UiLabels`: core's defaults hold nothing of this
+    package's. A table reads its own where the config names none
+    (`tableIcons`, `tableLabels`), so a project that sets one label keeps
+    the others. The package's own icons come from the icon set core uses,
+    which is a dependency of this package for that.
+  - **The stylesheet declares no token.** A table reads `--ui-table-*` with
+    a token of core as the fallback, as every component token is read. The
+    three that give a cell its room fall back on tokens a density scope
+    sets (`--ui-control-height`, `--ui-control-padding`, `--ui-field-gap`).
+  - **`TableLabels` and `TableIcons` are exported**, for a project that
+    writes a label set of its own.
+  - **Default props so far**: `defaults.Table` takes `density`, and
+    `defaults.Column` `align`. Each phase adds what it builds.
 
 ## Open questions
 
