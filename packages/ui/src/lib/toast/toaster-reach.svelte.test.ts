@@ -237,7 +237,8 @@ describe("Toaster, on a narrow screen and on the way out", () => {
     await userEvent.click(page.piece("One", "close"));
     expect([item.dataset.state, item.inert]).toEqual(["closed", true]);
     expect(item.style.getPropertyValue("--ui-toast-height")).toBe(`${String(height)}px`);
-    await expect.poll(() => item.isConnected).toBe(false);
+    // A real transition: a browser under load takes more than a second over a tenth of one.
+    await expect.poll(() => item.isConnected, { timeout: 3000 }).toBe(false);
     expect(document.querySelectorAll('[data-ui="toast"]')).toHaveLength(1);
   });
 });

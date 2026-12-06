@@ -587,6 +587,21 @@ Corrections made while building `SegmentedControl` (D30):
   control says so on the root, and gives the description and the error no
   width of their own (`w-0 min-w-full`), so that they wrap in the control's
   width and add nothing to it.
+- **Under a finger a box takes a press a little above and below itself**
+  (was F3). The box of a control is as tall as the control height under
+  any pointer, 36 px or less, and
+  [conventions §11](../../conventions.md#11-responsive-and-touch) asks a
+  hit area as tall as the hit target of every interactive element. The box
+  is not made taller. With a coarse pointer it has a band as tall as the
+  hit target, centered on it and behind what it holds, so a press on the
+  text is still a press on the text. A press on the band is a press on the
+  box, which moves focus to the control as a press on its padding does. A
+  trigger that fills its box (`Select`, `MultiSelect`) reaches as far, and
+  opens its list. The band needs a box that does not clip: the rounding of
+  a `Textarea` moved from its box to the textarea. A band adds to what an
+  ancestor scrolls, as the hit area of a button does. Checked by emulating
+  a touch pointer in Chromium against the playground, in both densities: a
+  tap 3 px above and below every low box reaches its control.
 
 ## Acceptance checklist
 
@@ -633,7 +648,6 @@ shown in a test browser stays open, with what is missing.
 
 ## Open questions
 
-| #   | Question                                                                                                                                                                                                                                                                                                                           | Leaning                                                                                                                                                                                                                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F2  | Should a field be able to reserve space for one line of error, to avoid layout shift in dense forms?                                                                                                                                                                                                                               | Not as a prop. A project can set a minimum height on `field.error` through the recipe.                                                                                                                                                             |
-| F3  | Should the box of a text control have a hit area of 44 px on a coarse pointer? [Conventions §11](../../conventions.md#11-responsive-and-touch) asks it of every interactive element. The box is as tall as the control height under any pointer, 36 px or 28 px. The buttons inside it, a checkbox and a row of a list do have it. | Yes, without a taller box: an area behind the content of the box that reaches past it above and below, as a segment of a date field has. Not built at the close of tier 1.0: it changes the box every control shares, and wants a look on a phone. |
+| #   | Question                                                                                             | Leaning                                                                                |
+| --- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| F2  | Should a field be able to reserve space for one line of error, to avoid layout shift in dense forms? | Not as a prop. A project can set a minimum height on `field.error` through the recipe. |

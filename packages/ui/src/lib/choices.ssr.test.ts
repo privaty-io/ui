@@ -134,7 +134,7 @@ describe("a checkbox group on the server", () => {
 });
 
 describe("a radio group on the server", () => {
-  it("is a radio group with one tab stop, at the chosen option", () => {
+  it("is a radio group named by its label, with the chosen option checked", () => {
     const { body } = render(Radios, {
       props: { label: "Size", id: "size", options: sizes, value: "L" },
     });
@@ -149,25 +149,33 @@ describe("a radio group on the server", () => {
       "",
       undefined,
     ]);
-    expect(radios.map((radio) => attribute(radio, "tabindex"))).toEqual(["-1", "-1", "0", "-1"]);
     expect(radios.map((radio) => attribute(radio, "aria-posinset"))).toEqual(["1", "2", "3", "4"]);
     expect(radios.map((radio) => attribute(radio, "aria-setsize"))).toEqual(["4", "4", "4", "4"]);
   });
 
-  it("stops at the first and the last enabled option while nothing is chosen", () => {
+  // Until the script runs the radios are the browser's: they exclude each other by their name,
+  // and the browser picks the tab stop. The component takes both over as it mounts.
+  it("leaves the tab stop to the browser, with no tab index on any radio", () => {
     const { body } = render(Radios, { props: { label: "Size", options: sizes } });
     const radios = tags(body, 'data-ui="radio-group.input"');
-    expect(radios.map((radio) => attribute(radio, "tabindex"))).toEqual(["-1", "0", "-1", "0"]);
+    expect(radios.map((radio) => attribute(radio, "tabindex"))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     expect(radios.join("")).not.toContain(" checked");
   });
 
-  it("gives every radio a name of its own, and keeps the names out of every form", () => {
+  it("gives the radios of a group one name, which is not the field's and which no form submits", () => {
     const { body } = render(Radios, { props: { label: "Size", options: sizes, name: "size" } });
     const radios = tags(body, 'data-ui="radio-group.input"');
     const names = radios.map((radio) => attribute(radio, "name"));
-    expect(new Set(names).size).toBe(4);
+    expect(new Set(names).size).toBe(1);
+    expect(names.at(0)).not.toBe("");
     expect(names).not.toContain("size");
     expect(radios.map((radio) => attribute(radio, "form"))).toEqual(["", "", "", ""]);
+    expect(tags(body, 'type="hidden"').map((input) => attribute(input, "name"))).toEqual(["size"]);
   });
 });
 

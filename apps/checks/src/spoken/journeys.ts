@@ -10,6 +10,14 @@ export const journeys: readonly Journey[] = [
     path: "/checkbox-group",
     start: part("checkbox-group.input"),
     keys: ["Tab", "Space", "Tab", "Tab", "Tab", "Tab"],
+    // No label is around a box: NVDA with Firefox said "clickable" before one that was.
+    heard: [
+      { at: -1, never: /clickable/iu },
+      { at: 0, says: /Text message/u, never: /clickable/iu },
+      { at: 2, never: /clickable/iu },
+      { at: 4, never: /clickable/iu },
+      { at: 5, never: /clickable/iu },
+    ],
   },
   {
     name: "radio-group",

@@ -34,6 +34,9 @@ const body = [
   "has-[+[data-ui$='.footer']]:pb-[calc(var(--ui-modal-padding)-var(--ui-modal-gap,0.5rem))]",
   ...edgeFades,
   "scroll-py-(--ui-scroll-area-shadow-size,1.5rem)",
+  // It is a tab stop while the keyboard has no other way to scroll it. The ring is drawn inside
+  // the edge: the surface clips.
+  "outline-offset-[calc(var(--ui-focus-width)*-1)] outline-ui-focus focus-visible:outline-(length:--ui-focus-width)",
 ];
 
 // What a dialog, a drawer and a sheet lay out the same way: a header and a footer that stay,

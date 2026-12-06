@@ -168,7 +168,8 @@
       data-ui={sheet ? "sheet.body" : "popover.body"}
       data-shadows={sheet ? "" : undefined}
       class={sheet ? sheetStyle.part("body") : recipe.part("body", classes?.body)}
-      {@attach sheet && scrollEdges()}
+      {@attach sheet &&
+        scrollEdges("vertical", { labelledBy: title === undefined ? undefined : titleId })}
     >
       <div
         data-ui={sheet ? "popover" : undefined}

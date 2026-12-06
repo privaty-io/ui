@@ -218,6 +218,7 @@ One row per increment, newest last. The per-component state (`Approved` →
 | 6     | `Pagination`: pages as buttons or as links, a form that follows the room of its own box by a measure, a page size that keeps the user's place. Core tier 1.0 is built with it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Built 2026-12-04 |
 | 6     | The close of core tier 1.0: every spec of the tier compared with the code (props, parts, labels, default props, tokens, recipes), and every unticked checklist item gone through. One test holds every control that is a box to the control height, one every form control to the frame's markup, one the recipes to the tokens                                                                                                                                                                                                                                                                                                                                                                                         | Built 2026-12-05 |
 | -     | Checks beside the tests, in `apps/checks`, and the workflows that run them: the gates and a content security policy on Linux, the on-screen keyboard in Safari in the iOS Simulator, VoiceOver and NVDA over the playground. The theme switch adds no style element any more, which a strict policy refused. Extended on 2026-12-05 to every modal on the phone and to thirty journeys under the screen readers, which found: a select's value read cut short by VoiceOver, a calendar's day read twice, a closing modal that left focus on the body, a segment read as a percentage, a tall dialog that could not be scrolled above the keyboard on iOS, and a tooltip that made NVDA say "clickable" of its neighbors | Built 2026-12-05 |
+| -     | What the close of tier 1.0 had left open, settled: under a finger the box of a control takes a press a little above and below itself (F3); the row of an option is no label around its input, which NVDA with Firefox called clickable (CG2); the radios of a group are the browser's own group until the page has hydrated (RG2); the body of a modal is a tab stop while it overflows and holds none, so that the keys scroll it in Safari (L2); the recipe mechanism is an entry of its own, `@privaty/ui/recipes`, for the sibling packages and for a project's components                                                                                                                                          |
 
 What building settled, and where a spec was corrected for it, is in each
 spec's Decisions, and for the theme file in
@@ -256,17 +257,9 @@ in phase 5. The collection engine is built: the components of phase 6
 that stand on it (`Listbox`, `ContextMenu`, `Toolbar`, `Tree`) add what
 only they need.
 
-Not decided yet: how a sibling package reaches the recipe mechanism
-(`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`
-today. That is settled when the forms package is started, as an entry point
-of its own or as part of the main one.
-
-To investigate: before a page has hydrated, the radios of a `RadioGroup`
-do not exclude each other, and a keyboard user reaches only one of them.
-It follows from giving each radio a name of its own, which is what keeps
-tabbing right in every browser afterwards. A way to have both is written
-down, untried, as
-[RG2](core/components/radio-group.md#open-questions).
+A sibling package reaches the recipe mechanism (`defineRecipe`,
+`useRecipe`) through an entry point of its own, `@privaty/ui/recipes`, and
+so can a project.
 
 Not explained yet: about once in a hundred runs of the test suite,
 Playwright's Firefox loses its page a second or two into the run ("The

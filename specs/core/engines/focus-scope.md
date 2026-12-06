@@ -144,6 +144,10 @@ Corrections made while building phase 4 (D30):
   (`usingKeyboard`). A `Menu` moves focus from row to row itself and shows
   a ring only for a key: it asks as it opens, and decides for every move
   after that from the event that caused it.
+- **A body that is a tab stop only so that it can be scrolled is not
+  where a modal starts** ([layers](layers.md#decisions)). The first focus
+  passes over it as it passes over the close button, and takes it only
+  when nothing else is there.
 
 ## Acceptance checklist
 

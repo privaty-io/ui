@@ -1,9 +1,11 @@
 import type { Attachment } from "svelte/attachments";
+import { hasTabStop } from "../internal/focusable.js";
 import type { ScrollAreaOrientation } from "./types.js";
 
 // Which edges of a scrolling element have content beyond them, and what keeps that answer
 // current. `ScrollArea` marks its edges from it. So does the body of a modal, which is no
-// `ScrollArea`: it takes no name of its own and is no tab stop.
+// `ScrollArea`: it takes its name from the modal, and is a tab stop only where it is asked to
+// be one (`ScrollStop`).
 
 export interface Edges {
   top: boolean;
@@ -87,17 +89,46 @@ function mark(area: HTMLElement, edges: Edges): void {
   else delete dataset.overflowRight;
 }
 
+/** For an area that the keyboard has to be able to scroll, whatever it holds. */
+export interface ScrollStop {
+  /** The id of what names the area while it is a tab stop. */
+  labelledBy?: string | undefined;
+}
+
+// While the area overflows and nothing in it is a tab stop it is one itself, marked
+// `data-scroll-stop`: a browser that makes no stop of a scroller (Safari) leaves the keyboard
+// no way to scroll it otherwise. One that has the focus stays a stop until it is left.
+function markStop(area: HTMLElement, on: boolean, labelledBy?: string): void {
+  if (on === "scrollStop" in area.dataset) return;
+  if (on) {
+    area.dataset.scrollStop = "";
+    area.tabIndex = 0;
+    if (labelledBy === undefined) return;
+    area.setAttribute("role", "group");
+    area.setAttribute("aria-labelledby", labelledBy);
+    return;
+  }
+  if (document.activeElement === area) return;
+  delete area.dataset.scrollStop;
+  for (const name of ["tabindex", "role", "aria-labelledby"]) area.removeAttribute(name);
+}
+
 /**
  * Marks the element it is attached to with `data-overflow-top` and the like, one for each edge
  * that has content beyond it. The fade is `edgeFades` in the recipes, on an element that also
- * has `data-shadows`.
+ * has `data-shadows`. With `stop` the area is a tab stop as well, while that is the only way
+ * for the keyboard to scroll it.
  */
 export function scrollEdges(
   orientation: ScrollAreaOrientation = "vertical",
+  stop?: ScrollStop,
 ): Attachment<HTMLElement> {
   return (area) => {
     let shown = "";
-    const stop = watchScrolling(area, () => {
+    const end = watchScrolling(area, () => {
+      if (stop) {
+        markStop(area, overflows(area, orientation) && !hasTabStop(area), stop.labelledBy);
+      }
       const edges = edgesOf(area, orientation);
       const next = JSON.stringify(edges);
       if (next === shown) return;
@@ -105,8 +136,9 @@ export function scrollEdges(
       mark(area, edges);
     });
     return () => {
-      stop();
+      end();
       mark(area, { top: false, bottom: false, left: false, right: false });
+      if (stop) markStop(area, false);
     };
   };
 }

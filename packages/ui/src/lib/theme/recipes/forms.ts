@@ -1,5 +1,5 @@
 import { defineRecipe } from "../../recipes/recipe.js";
-import { sizeScope } from "./foundations.js";
+import { hitBand, sizeScope } from "./foundations.js";
 
 // The frame every form control has, the box of the ones that have a box, and the controls.
 //
@@ -129,7 +129,8 @@ export const fieldRecipe = defineRecipe("field", {
  */
 export const controlRecipe = defineRecipe("control", {
   base: [
-    "flex h-ui-control w-full min-w-0 cursor-text items-center gap-ui-control px-ui-control",
+    "relative isolate flex h-ui-control w-full min-w-0 cursor-text items-center gap-ui-control px-ui-control",
+    hitBand,
     "rounded-ui-control border-ui border-ui-line-control bg-ui-sunken text-ui-control text-ui-text",
     "outline-offset-(--ui-focus-offset) outline-ui-focus transition-colors duration-ui-fast",
     // The ring is the box's while the control has keyboard focus. A built-in button draws its own.
@@ -267,13 +268,14 @@ export const textareaRecipe = defineRecipe("textarea", {
     lg: "",
   },
   parts: {
-    // As tall as its text. The padding is the textarea's, so its scrollbar is at the box's edge.
-    control: "h-auto items-stretch overflow-hidden p-0 [[data-label-placement=floating]>&]:h-auto",
+    // As tall as its text. The padding is the textarea's, so its scrollbar is at the box's edge,
+    // and so is the rounding that keeps it in the corners: a box that clipped would cut its band.
+    control: "h-auto items-stretch p-0 [[data-label-placement=floating]>&]:h-auto",
     // One row is exactly as tall as an input: the padding is what a line leaves of that height.
     // Under a floating label it is what an input's text has around it there. `rows` and
     // `maxRows` reach the textarea as `--textarea-rows` and `--textarea-max-rows`.
     input: [
-      "resize-none overflow-y-auto field-sizing-content",
+      "resize-none overflow-y-auto rounded-[calc(var(--ui-radius-control)-var(--ui-line-width))] field-sizing-content",
       "[--textarea-pad:calc((var(--ui-control-height)-1lh)/2-var(--ui-line-width))] [[data-label-placement=floating]>*>&]:[--textarea-pad:calc((var(--ui-control-height)-1lh)/2-var(--ui-line-width)-0.1875rem)]",
       "px-ui-control py-(--textarea-pad) min-h-[calc(var(--textarea-rows)*1lh+2*var(--textarea-pad))] max-h-[calc(var(--textarea-max-rows)*1lh+2*var(--textarea-pad))]",
     ],

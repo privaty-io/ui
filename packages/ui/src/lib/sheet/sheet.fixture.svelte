@@ -9,8 +9,11 @@
     sheet?: Partial<SheetProps>;
     /** The binding refuses to close. */
     refuse?: boolean;
-    /** What the body holds: buttons, a text field before them, more than fits, or a field after that. */
-    content?: "buttons" | "field" | "long" | "deep";
+    /**
+     * What the body holds: buttons, a text field before them, more than fits, a field after
+     * that, or more than fits with nothing in it that takes focus.
+     */
+    content?: "buttons" | "field" | "long" | "deep" | "text";
     footed?: boolean;
     duration?: string;
   }
@@ -51,8 +54,10 @@
     {/snippet}
     {#snippet children({ close })}
       {#if content === "field"}<input data-test="field" aria-label="Name" />{/if}
-      <button type="button" data-test="first" onclick={close}>Copy link</button>
-      {#if content === "long" || content === "deep"}
+      {#if content !== "text"}
+        <button type="button" data-test="first" onclick={close}>Copy link</button>
+      {/if}
+      {#if content === "long" || content === "deep" || content === "text"}
         <div data-test="tall" style="height: 2000px">Long</div>
       {/if}
       {#if content === "deep"}<input data-test="deep" aria-label="Last" />{/if}

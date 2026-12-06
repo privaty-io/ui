@@ -6,7 +6,7 @@
 import { inTurn, pause } from "../in-turn.ts";
 import { numberAt, textAt } from "../json.ts";
 import { inAModal, modals } from "./modals.ts";
-import { focusOn, MOVED, WATCH } from "./page.ts";
+import { focusOn, MOVED, reveal, WATCH } from "./page.ts";
 import { film } from "./film.ts";
 import { Safari } from "./safari.ts";
 import {
@@ -38,6 +38,35 @@ async function draggedPage(safari: Safari): Promise<void> {
   tally.check("a finger dragged on the page scrolls it", moves.length > 0, moves.length);
 }
 
+// The box of a field is lower than a finger's hit target, and takes a press a little above
+// itself. The phone moves a touch to what is near it by rules of its own, so what the page was
+// pressed on is written down and not held to anything: the field having the focus is.
+async function aboveTheBox(safari: Safari, label: string): Promise<void> {
+  // The page was scrolled back to its start, and the phone gives a field below its screen a
+  // place all the same.
+  await safari.page(reveal(label));
+  await pause(800);
+  const frame = (await safari.frames({ type: "TextField", label })).at(-1);
+  if (frame === undefined) {
+    tally.check("a press just above the box of a field reaches the field", false, "no field");
+    return;
+  }
+  const [x, y] = [frame.x + frame.width / 2, frame.y - 3];
+  let landed = false;
+  await inTurn(["tap", "touch"] as const, async (way) => {
+    if (landed) return;
+    await closeTip(safari);
+    if (way === "tap") await safari.tap(x, y);
+    else await safari.touch(x, y);
+    await pause(2500);
+    landed = (await safari.page(`return ${focusOn(label)};`)) === true;
+  });
+  await state(safari, "4-above-the-box");
+  tally.check("a press just above the box of a field reaches the field", landed, { frame, y });
+  await safari.page("document.activeElement.blur(); window.scrollTo(0, 0);");
+  await pause(1500);
+}
+
 // A field in the page itself: the browser is left to it.
 async function inThePage(safari: Safari): Promise<void> {
   const before = await state(safari, "1-loaded", true);
@@ -59,6 +88,7 @@ async function inThePage(safari: Safari): Promise<void> {
   await pause(1500);
   const away = await state(safari, "3-keyboard-away");
   tally.check("the keyboard goes when the field is left", away.keyboard === null, away.keyboard);
+  await aboveTheBox(safari, label);
   section("the page", 0);
 }
 

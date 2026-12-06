@@ -12,6 +12,15 @@ export const edgeFades = [
   "data-overflow-left:[--ui-scroll-area-fade-left:var(--ui-scroll-area-shadow-size,1.5rem)] data-overflow-right:[--ui-scroll-area-fade-right:var(--ui-scroll-area-shadow-size,1.5rem)]",
 ];
 
+// The hit area of a box under a finger: as tall as the hit target where the box is lower, and
+// behind what the box holds, so that a press on the text is still a press on the text. The box
+// says `relative isolate`: "behind" then stays inside it. A press on the band is one on the box.
+export const hitBand =
+  "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-z-1 pointer-coarse:before:inset-y-[min(0px,calc((100%-var(--ui-hit-target))/2))]";
+// The same for a part that fills its box with `after:absolute after:inset-0`.
+export const hitBandOver =
+  "pointer-coarse:after:inset-y-[min(0px,calc((100%-var(--ui-hit-target))/2))]";
+
 // Points the current-size tokens at one size, for a component that was given a `size`. Everything
 // inside it reads the unsuffixed tokens, so no part has to know the size.
 export const sizeScope = {

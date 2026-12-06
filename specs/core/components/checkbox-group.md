@@ -23,20 +23,20 @@ Use something else when:
 element and the label names the group. It has the field parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part             | `data-ui`                         | Element                   | Notes                                                  |
-| ---------------- | --------------------------------- | ------------------------- | ------------------------------------------------------ |
-| Root             | `checkbox-group`                  | `<div role="group">`      | The target element. Takes `class`.                     |
-| Control          | `checkbox-group.control`          | `<div>`                   | Holds the items.                                       |
-| Group            | `checkbox-group.group`            | `<div>`                   | One per option group.                                  |
-| Group label      | `checkbox-group.group-label`      | `<div>`                   |                                                        |
-| Item             | `checkbox-group.item`             | `<label>`                 | One option: box and text. The whole item is pressable. |
-| Input            | `checkbox-group.input`            | `<input type="checkbox">` | Invisible, one per item.                               |
-| Box              | `checkbox-group.box`              | `<span>`                  | The drawn box.                                         |
-| Indicator        | `checkbox-group.indicator`        | icon                      | The check mark.                                        |
-| Item icon        | `checkbox-group.item-icon`        | icon                      | The option's `icon`, between the box and the label.    |
-| Item label       | `checkbox-group.item-label`       | `<span>`                  | The option's `label`.                                  |
-| Item description | `checkbox-group.item-description` | `<span>`                  | The option's `description`.                            |
-| Form inputs      | —                                 | `<input hidden>`          | One per entry of `value`, when `name` is given.        |
+| Part             | `data-ui`                         | Element                   | Notes                                                                               |
+| ---------------- | --------------------------------- | ------------------------- | ----------------------------------------------------------------------------------- |
+| Root             | `checkbox-group`                  | `<div role="group">`      | The target element. Takes `class`.                                                  |
+| Control          | `checkbox-group.control`          | `<div>`                   | Holds the items.                                                                    |
+| Group            | `checkbox-group.group`            | `<div>`                   | One per option group.                                                               |
+| Group label      | `checkbox-group.group-label`      | `<div>`                   |                                                                                     |
+| Item             | `checkbox-group.item`             | `<div>`                   | One option: box and text. The whole item is pressable.                              |
+| Input            | `checkbox-group.input`            | `<input type="checkbox">` | Invisible, one per item.                                                            |
+| Box              | `checkbox-group.box`              | `<span>`                  | The drawn box.                                                                      |
+| Indicator        | `checkbox-group.indicator`        | icon                      | The check mark.                                                                     |
+| Item icon        | `checkbox-group.item-icon`        | icon                      | The option's `icon`, between the box and the label.                                 |
+| Item label       | `checkbox-group.item-label`       | `<label>`                 | The option's `label`, tied to the input with `for`. Its hit area is the whole item. |
+| Item description | `checkbox-group.item-description` | `<span>`                  | The option's `description`.                                                         |
+| Form inputs      | —                                 | `<input hidden>`          | One per entry of `value`, when `name` is given.                                     |
 
 ## API
 
@@ -294,6 +294,15 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
 - **The group can be focused from script, and passes focus on** to its
   first checked option, or else its first enabled one. That is also what a
   press on the group's label does.
+- **The item is no `<label>` around its box** (was CG2). Firefox gives a
+  label that holds a control a click action, and NVDA, which reads a
+  checkbox from its browse mode, then said "clickable" before every
+  option. The label is the item's text, beside the input and tied to it
+  with `for`. It lays a hit area of its own behind the whole item, and the
+  icon and the description let a press through to it: a press anywhere on
+  the item still toggles, and what a project renders inside the label (a
+  link) is still pressed itself. [`RadioGroup`](./radio-group.md) draws
+  its items the same way.
 
 ## Acceptance checklist
 
@@ -319,7 +328,10 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
       with Chromium and with Firefox: the name, the state and the description,
       once each, "Comments, check box, not checked, On documents you own" from
       NVDA and "Comments On documents you own unchecked checkbox" from
-      VoiceOver. NVDA with Firefox says "clickable" first (CG2). An invalid
+      VoiceOver. NVDA with Firefox said "clickable" first, while the item
+      was a label around its box; see the Decisions. Heard again on
+      2026-12-06 with the label beside the box: "Text message, check box, not
+      checked" from NVDA with Firefox, and no "clickable". An invalid
       checkbox has not been heard.)
 - [x] A toggle refused by a function binding leaves the box as it was.
 - [ ] The group's name, description and error are announced on entry; a
@@ -338,7 +350,6 @@ Shared recipes: `field` for the label, marker and messages. The `box` and
 
 ## Open questions
 
-| #   | Question                                                                                                                                                                                                                                                                                                                                                                                                                                 | Leaning                                                                                                                                                                                                                                                                         |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CG1 | Should the group enforce a maximum number of choices (disable the rest at the limit)?                                                                                                                                                                                                                                                                                                                                                    | Not in 1.0. It is validation; disabling boxes without saying why confuses.                                                                                                                                                                                                      |
-| CG2 | NVDA with Firefox says "clickable" before every option ("clickable, Text message, check box, not checked"). Firefox gives a `<label>` that has a control a click action, NVDA reads a checkbox from its browse mode, and there the label around the box is something it enters. Chromium has no such action, and a radio is read in focus mode, so `RadioGroup` is not affected. Should an option stop being a `<label>` around its box? | Leave it for 1.0. The way out is a `<div>` for the row and a `<label for>` around the text alone, which changes the markup, the recipe and what a press between box and text does, for one word in one pairing. Most pages that wrap a checkbox in its label are read this way. |
+| #   | Question                                                                              | Leaning                                                                    |
+| --- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| CG1 | Should the group enforce a maximum number of choices (disable the rest at the limit)? | Not in 1.0. It is validation; disabling boxes without saying why confuses. |

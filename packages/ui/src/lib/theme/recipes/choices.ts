@@ -36,7 +36,7 @@ export const checkboxRecipe = defineRecipe("checkbox", {
       "outline-offset-(--ui-focus-offset) outline-ui-focus transition-colors duration-ui-fast",
       "[input:focus-visible+&]:outline-(length:--ui-focus-width)",
       "[input:not(:disabled,[aria-disabled=true],[data-readonly],[data-invalid],:checked,[data-indeterminate]):hover+&]:border-ui-line-control-hover",
-      "[label:hover>input:not(:disabled,[aria-disabled=true],[data-readonly],[data-invalid],:checked,[data-indeterminate])+&]:border-ui-line-control-hover",
+      "[div:hover>input:not(:disabled,[aria-disabled=true],[data-readonly],[data-invalid],:checked,[data-indeterminate])+&]:border-ui-line-control-hover",
       "[input:is(:checked,[data-indeterminate]):not([data-readonly])+&]:bg-ui-accent",
       "[input:is(:checked,[data-indeterminate]):not([data-readonly],[data-invalid])+&]:border-ui-accent",
       "[input[data-invalid]+&]:border-ui-critical-line",
@@ -100,14 +100,16 @@ const choiceOrientations = {
   vertical: "[--choice-direction:column] [--choice-wrap:nowrap]",
   horizontal: "[--choice-direction:row] [--choice-wrap:wrap]",
 } as const;
-// One option: the mark, then its icon, label and description. The whole of it is the hit area.
+// One option: the mark, then its icon, label and description. The whole of it is the hit area:
+// the label lays a band of its own behind everything in the row (`choiceParts.itemLabel`), and
+// what is no part of the label lets a press through to it.
 // The drawn mark (`data-choice-mark`) and the native input share the first cell, centered on
 // the first line of the label; `--choice-mark` is the mark's size, which the item declares.
 const choiceItem = [
-  "grid min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)] text-ui-control leading-normal text-ui-text",
+  "relative isolate grid min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)] text-ui-control leading-normal text-ui-text",
   "pointer-coarse:min-h-ui-hit pointer-coarse:content-center",
   "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:text-ui-disabled has-[input[aria-disabled=true]]:cursor-not-allowed has-[input[aria-disabled=true]]:text-ui-disabled",
-  // An option is a label, which forced colors dims for no state: it is told to.
+  // Forced colors dims an option for no state: it is told to.
   "forced-colors:has-[input:disabled]:text-[GrayText] forced-colors:has-[input[aria-disabled=true]]:text-[GrayText]",
   "has-[input[data-readonly]]:cursor-default",
   "*:data-choice-mark:col-start-1 *:data-choice-mark:row-start-1 *:data-choice-mark:me-2 *:data-choice-mark:mt-[calc((1lh-var(--choice-mark))/2)] *:data-choice-mark:self-start",
@@ -116,9 +118,9 @@ const choiceParts = {
   groupLabel: "w-full text-ui-sm text-ui-muted",
   input:
     "col-start-1 row-start-1 m-0 mt-[calc((1lh-var(--choice-mark))/2)] size-(--choice-mark) cursor-[inherit] appearance-none self-start opacity-0",
-  itemIcon: "col-start-2 row-start-1 me-1.5 self-center text-ui-muted",
-  itemLabel: "col-start-3 row-start-1 min-w-0",
-  itemDescription: "col-start-3 row-start-2 min-w-0 text-ui-sm text-ui-muted",
+  itemIcon: "pointer-events-none col-start-2 row-start-1 me-1.5 self-center text-ui-muted",
+  itemLabel: "col-start-3 row-start-1 min-w-0 before:absolute before:inset-0 before:-z-1",
+  itemDescription: "pointer-events-none col-start-3 row-start-2 min-w-0 text-ui-sm text-ui-muted",
 } as const;
 
 export const checkboxGroupRecipe = defineRecipe("checkboxGroup", {
@@ -155,7 +157,7 @@ export const radioGroupRecipe = defineRecipe("radioGroup", {
       "rounded-ui-pill border-ui border-ui-line-control bg-ui-sunken text-ui-on-accent",
       "outline-offset-(--ui-focus-offset) outline-ui-focus transition-colors duration-ui-fast",
       "[input:focus-visible+&]:outline-(length:--ui-focus-width)",
-      "[label:hover>input:not(:disabled,[aria-disabled=true],[data-readonly],[data-invalid],:checked)+&]:border-ui-line-control-hover",
+      "[div:hover>input:not(:disabled,[aria-disabled=true],[data-readonly],[data-invalid],:checked)+&]:border-ui-line-control-hover",
       "[input:checked:not([data-readonly])+&]:bg-ui-accent [input:checked:not([data-readonly],[data-invalid])+&]:border-ui-accent",
       "[input[data-invalid]+&]:border-ui-critical-line",
       "[input[data-readonly]+&]:border-dashed [input[data-readonly]+&]:bg-transparent [input[data-readonly]+&]:text-ui-text",

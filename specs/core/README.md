@@ -42,14 +42,15 @@ other packages' jobs.
   Tailwind.
 - Right-to-left layouts, list virtualization, charts, rich-text editing.
 
-**Public surface.** Three entry points in 1.0, and a fourth after it:
+**Public surface.** Three entry points in 1.0, and two after it:
 
-| Entry                   | Holds                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| `@privaty/ui`           | Every component, function and type, as named exports                            |
-| `@privaty/ui/theme.css` | Tokens and Tailwind wiring, imported once per project                           |
-| `@privaty/ui/testing`   | Test helpers                                                                    |
-| `@privaty/ui/locales/*` | Label sets for other languages, Danish first. Optional imports, after 1.0 (D25) |
+| Entry                   | Holds                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `@privaty/ui`           | Every component, function and type, as named exports                                               |
+| `@privaty/ui/theme.css` | Tokens and Tailwind wiring, imported once per project                                              |
+| `@privaty/ui/recipes`   | `defineRecipe` and `useRecipe`: what a sibling package or a project styles its own components with |
+| `@privaty/ui/testing`   | Test helpers. After 1.0: nothing is specified for it yet, and nothing built                        |
+| `@privaty/ui/locales/*` | Label sets for other languages, Danish first. Optional imports, after 1.0 (D25)                    |
 
 ## How core is layered
 

@@ -390,6 +390,20 @@ type CloseReason =
 - **The header of a modal has a place before its title** (`lead` of the
   header). The way back out of a submenu stands there in a menu that is a
   sheet. (Building `Menu`, D30.)
+- **A modal's body is a tab stop while the keyboard has no other way to
+  scroll it** (was L2). Where the body overflows and holds nothing that
+  takes focus, focus is on the header or the footer, and Safari, which
+  makes no tab stop of a scroller, leaves the keys nothing to scroll. The
+  body is then a tab stop itself, marked `data-scroll-stop`: a group named
+  by the modal's title, with a ring inside its edge. It is one in every
+  browser, so the order of the keys is the same everywhere. A modal does
+  not put its first focus there: that stays on the first control, and the
+  body is a last resort as the close button is. The sheet of a `Popover`
+  does the same. The sheet of a chooser, a picker or a menu does not: its
+  list takes no focus by design, and the keys move through it from the
+  trigger or the search field. Checked against the playground in
+  Chromium, Firefox and WebKit: `Tab` reaches the body of a dialog of
+  text alone, and `PageDown` and the arrow keys scroll it.
 
 ## Acceptance checklist
 
@@ -428,7 +442,6 @@ type CloseReason =
 
 ## Open questions
 
-| #   | Question                                                                                                                                                                                     | Leaning                                                                                                                   |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| L1  | Should a client-side navigation close open popups automatically?                                                                                                                             | Yes for popups and hints, no for modals and notices. Most are unmounted with their page anyway.                           |
-| L2  | A modal's body that scrolls and holds nothing that takes focus cannot be scrolled from the keyboard where the browser makes no tab stop of a scroller (Safari). Should the body be one then? | Yes, as a `ScrollArea` is, named by the modal's title. It changes the order of focus in a modal, so it is its own change. |
+| #   | Question                                                         | Leaning                                                                                         |
+| --- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| L1  | Should a client-side navigation close open popups automatically? | Yes for popups and hints, no for modals and notices. Most are unmounted with their page anyway. |

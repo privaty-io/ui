@@ -99,7 +99,14 @@
     {#if lead}{@render lead()}{/if}
     <ModalHeader {overlay} {partsName} {id} {title} {description} {closeLabel} {grip} {part} />
     {#if body}
-      <div data-ui="{partsName}.body" data-shadows class={part("body")} {@attach scrollEdges()}>
+      <div
+        data-ui="{partsName}.body"
+        data-shadows
+        class={part("body")}
+        {@attach scrollEdges("vertical", {
+          labelledBy: title === undefined ? undefined : `${id}-title`,
+        })}
+      >
         {@render body()}
       </div>
     {/if}
