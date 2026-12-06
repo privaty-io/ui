@@ -20,8 +20,9 @@ export class Tally {
     console.log(line);
   }
 
-  /** Says the sum, and sets the exit code of the process. */
+  /** Says what failed once more, where the end of a log is all that is read, and the sum. */
   end(): void {
+    for (const line of this.said) if (line.startsWith("FAIL")) console.log(line);
     console.log(
       this.failed === 0 ? `all ${String(this.passed)} ok` : `${String(this.failed)} failed`,
     );

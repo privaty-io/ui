@@ -21,3 +21,6 @@ export {
   type RecipeOverride,
 } from "./recipes/recipe.js";
 export { useRecipe, type RecipeClassNames } from "./recipes/use-recipe.js";
+// The default props of such a component, from `defaults.<Name>` of the config. The name is typed
+// by adding it to `UiDefaults`, in the same way.
+export { useDefaults } from "./config/use-defaults.js";

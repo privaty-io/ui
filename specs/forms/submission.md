@@ -253,14 +253,15 @@ other way to submit.
 - [`SubmitButton`](components/submit-button.md#before-the-form-is-live) is
   disabled until the form is live, and looks disabled. A form whose
   default button is disabled is also not submitted by `Enter`.
-- Wired controls are read-only until the form is live: the
-  [wiring](wiring.md#what-the-wiring-supplies) supplies `readonly` while
-  `form.ready` is false. The controller holds the values, and it only
+- Wired controls take no edits until the form is live: the
+  [wiring](wiring.md#what-the-wiring-supplies) supplies `readonly="busy"`
+  while `form.ready` is false. They are drawn as they will be once it is:
+  nothing in the form changes its look at hydration but the submit button. The controller holds the values, and it only
   hears of an edit through a callback that does not exist before
   hydration, so text typed into a server-rendered field in that window
   would be shown and then silently not sent. Locking the fields for that
   moment means nothing a user types can be lost. Server markup and the
-  browser's first render agree (both read-only); the lock lifts when the
+  browser's first render agree (both locked); the lock lifts when the
   `Form` has mounted.
 - The `<form>` has `method="post"` and no `action`. If a native submit
   happens anyway (a hand-written submit button), the browser posts the
@@ -398,12 +399,10 @@ Found while building, on 2026-12-06:
       of the values in their own types.
 - [x] Values that have no control on screen are in the snapshot.
 - [x] A resolved promise is a success and its value reaches `onsuccess`.
-- [ ] A rejection that the mapper turns into issues is a rejection: field
+- [x] A rejection that the mapper turns into issues is a rejection: field
       issues at their fields, the rest in `FormError`, values kept.
-      _The controller's part is tested: the issues at their fields, the rest in `formErrors`, the values kept. `FormError` is phase 3._
-- [ ] A rejection the mapper returns `null` for is a failure: the general
+- [x] A rejection the mapper returns `null` for is a failure: the general
       message, `onfailure` called, values kept.
-      _The controller's part is tested. The general message is `FormError`'s, phase 3._
 - [x] An issue for a path with no mounted field, and an issue inside a
       list field's value, are both visible somewhere.
 - [x] Changing a field removes that field's server issues, including ones
@@ -419,12 +418,12 @@ Found while building, on 2026-12-06:
 - [x] The schema runs when the `Form` mounts, on every edit and after a
       reset, and never on the server; `submit` is never called on the
       server.
-- [ ] The submit button is disabled and every wired control is read-only
+- [x] The submit button is disabled and every wired control is read-only
       until the form is live; the form has `method="post"`, no `action`,
       and `novalidate`.
-      _The controls and the form's attributes are tested. The button is phase 3._
-- [ ] Server and browser markup match for the same `initialValues`.
-      _Apart from the default `id`. Checked against the playground with the page of phase 3: a test page cannot hydrate._
+      _Locked, and not drawn read-only: `readonly="busy"` (wiring, Decisions)._
+- [x] Server and browser markup match for the same `initialValues`.
+      _Apart from the default `id`, which the browser writes over the server's (Decisions). The kept check holds the playground's forms to it on a dev server: no warning as they hydrate, every control naming a form that is there._
 - [x] The main entry imports nothing from SvelteKit.
 
 ## Open questions

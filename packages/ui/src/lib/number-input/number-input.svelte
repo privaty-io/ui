@@ -119,7 +119,7 @@
     input: () => fieldInput,
   });
   const editable = $derived(!field.disabled && !field.readonly);
-  const steppers = $derived((steppersProp ?? defaults()?.steppers ?? true) && !field.readonly);
+  const steppers = $derived((steppersProp ?? defaults()?.steppers ?? true) && !field.shownReadonly);
 
   // The numeric keypads of iOS have no minus key, so a field that takes negative numbers gets
   // the full keyboard there. It is known only once the page runs.
@@ -149,7 +149,7 @@
     name="number-input.{part}"
     tabindex={-1}
     aria-label={config.labels.numberInput[part]}
-    aria-disabled={entry.canStep(direction) ? undefined : "true"}
+    aria-disabled={entry.hasRoom(direction) ? undefined : "true"}
     disabled={field.disabled}
     class={recipe.part(part, classes?.[part])}
     onpointerdown={(event) => {

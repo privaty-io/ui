@@ -204,7 +204,11 @@ export class NumberEntry {
 
   /** Whether a step in this direction would move the value. */
   canStep(direction: 1 | -1): boolean {
-    if (!this.#options.editable()) return false;
+    return this.#options.editable() && this.hasRoom(direction);
+  }
+
+  /** Whether the limits leave room in this direction. What a stepper looks by. */
+  hasRoom(direction: 1 | -1): boolean {
     const { min, max } = this.#options.limits();
     if (this.value === null) return true;
     return direction > 0

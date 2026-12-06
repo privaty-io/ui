@@ -22,6 +22,12 @@ describe("DateInput, in a form", () => {
     expect(page.submitted()).toBe('[["born","2026-03-07"]]');
   });
 
+  it("submits nothing with Enter while the form's submit button is disabled", async () => {
+    const page = await segmentedPage({ control: { name: "born" }, form: true, gated: true });
+    await page.type("070326{Enter}");
+    expect([page.value(), page.submitted()]).toEqual(["2026-03-07", ""]);
+  });
+
   it("returns to where it started when the form is reset, leftovers and all", async () => {
     const page = await segmentedPage({ control: { name: "born" }, form: true });
     await page.type("07");

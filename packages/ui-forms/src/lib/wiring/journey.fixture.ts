@@ -88,6 +88,8 @@ async function isSent({ page, wired, form, sent, release, log }: Walk): Promise<
   await expect.poll(() => page.error()).toBe("");
   await page.press();
   await expect.poll(() => page.readonly()).toBe(true);
+  // For the moment only: it is not drawn read-only.
+  expect(page.drawnReadonly()).toBe(false);
   const [first = {}] = sent;
   release();
   // A submission that went through resets the form.

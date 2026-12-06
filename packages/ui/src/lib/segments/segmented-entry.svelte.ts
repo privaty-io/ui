@@ -1,7 +1,7 @@
 import { flushSync, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import { announce } from "../announcer/announcer.js";
-import { handleChoiceReset, owningForm } from "../field/form-reset.svelte.js";
+import { handleChoiceReset, owningForm, submitImplicitly } from "../field/form-reset.svelte.js";
 import { kindsOf, type SegmentKind } from "../formatting/segments.js";
 import { listen } from "./segment-events.js";
 import type {
@@ -252,7 +252,7 @@ export class SegmentedEntry {
     // Firefox submits before the page has caught up with what was just written.
     flushSync();
     const owner = this.#owner;
-    if (owner instanceof HTMLFormElement) owner.requestSubmit();
+    if (owner instanceof HTMLFormElement) submitImplicitly(owner);
   }
 
   paste(text: string): void {

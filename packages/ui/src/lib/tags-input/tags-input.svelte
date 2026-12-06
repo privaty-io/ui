@@ -168,7 +168,7 @@
           <li>
             <Tag
               size={field.size}
-              onremove={usable
+              onremove={field.tools
                 ? () => {
                     entry.remove(index);
                   }
@@ -225,7 +225,7 @@
       {@render trailing()}
     </span>
   {/if}
-  {#if clearable && tags.length > 0 && usable}
+  {#if clearable && tags.length > 0 && field.tools}
     <!-- Not a tab stop: with a keyboard, Backspace takes one away after the other. -->
     <ControlButton
       name="tags-input.clear"

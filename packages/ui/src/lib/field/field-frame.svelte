@@ -58,7 +58,7 @@
   data-floated={field.placement === "floating" && field.floated ? "" : undefined}
   data-invalid={field.invalid ? "" : undefined}
   data-disabled={field.disabled ? "" : undefined}
-  data-readonly={field.readonly ? "" : undefined}
+  data-readonly={field.shownReadonly ? "" : undefined}
   data-required={field.required ? "" : undefined}
   data-size={field.size}
   class={recipe.root(

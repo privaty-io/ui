@@ -1,9 +1,8 @@
 import type { Component } from "svelte";
 import { rules } from "../backend/schema.fixture.js";
-import { mapProblemDetails } from "../backend/problem-details.js";
 import type { FormIssue } from "../backend/types.js";
 import type { FormController } from "../controller/controller.js";
-import type { FormConnection } from "../controller/types.js";
+import type { Connection } from "../controller/host.fixture.js";
 import { sameValue } from "../controller/values.js";
 import { createForm } from "../create-form.js";
 import { fakeRemote, type FakeRemote } from "../sveltekit/remote.fixture.js";
@@ -66,25 +65,12 @@ export interface WiredPage {
   form: FormController<Sheet>;
   wired: Wired;
   heard?: Hearing;
-  connection?: Partial<FormConnection<unknown>>;
+  connection?: Connection;
   /** The control stands after the form's element, not in it. */
   outside?: boolean;
   shown?: boolean;
   /** A read-only `Fieldset` stands around the control. */
   locked?: boolean;
-}
-
-/** What a page of these tests gives the controller it renders, with what the test changes. */
-export function connecting(
-  over: () => Partial<FormConnection<unknown>>,
-): () => FormConnection<unknown> {
-  return () => ({
-    settings: { resolveMessage: (issue) => issue.message, mapError: mapProblemDetails },
-    validationDebounce: 20,
-    resetOnSuccess: true,
-    focusOnError: true,
-    ...over(),
-  });
 }
 
 export interface EveryPage {

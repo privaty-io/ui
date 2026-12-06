@@ -306,22 +306,20 @@ Found while building, on 2026-12-06:
       alone.
 - [x] `reset(values)` before a `Form` is mounted gives a clean controller:
       the first render shows those values, no messages and `dirty` false.
-- [ ] `id` is on the form's element and in every wiring spread, and is
+- [x] `id` is on the form's element and in every wiring spread, and is
       identical on server and browser.
-      _On the element and in every spread: tested. Identical on a server and in a browser for a remote form and for an `id` that is passed; the default of `createForm` differs (Decisions), and what hydration does with it is checked against the playground in phase 3._
+      _Identical for a remote form and for an `id` that is passed. The default of `createForm` differs (Decisions): the browser's takes the server's place as the form hydrates, on the element and on every control, which the kept check holds the playground to._
 - [x] `ready` is `false` until the `Form` has mounted for a form made with
       `createForm`, and `true` throughout for a remote form.
-- [ ] `submit()` behaves exactly like pressing the submit button,
+- [x] `submit()` behaves exactly like pressing the submit button,
       including being ignored while the button's gate is closed.
-      _Tested with a gate registered by hand. `SubmitButton` is phase 3._
 - [x] `valid` follows the table under [Valid](#valid) for a form with a
       schema, a remote form without one, and a `createForm` form without
       one; a lingering server issue never makes it false.
 - [x] `validate()` uses scope `"client"` with a schema and `"full"`
       without, and opens no gate.
-- [ ] `resolveMessage`, `mapError` and labels come from the config around
+- [x] `resolveMessage`, `mapError` and labels come from the config around
       the `Form`.
-      _`Form` is what reads the config, phase 3._
 - [ ] Every item above holds for a controller made by `createForm`, by
       `remoteForm` and by `fakeForm`.
       _`fakeForm` is phase 4._

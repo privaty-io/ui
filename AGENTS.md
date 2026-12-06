@@ -424,6 +424,24 @@ and is added to the rows of the packages below it.
   from the framework's source. When SvelteKit changes version it is read
   against the source again, and the check against the playground says
   whether it still tells the truth.
+- A lock that lasts a moment (a form being sent, a dialog confirming) is
+  `readonly="busy"`, never `true`: the field takes no edits and is drawn
+  as it was. A control draws what it has for editing (a clear button,
+  steppers, the remove of a tag) by `field.tools`, and what those do asks
+  `field.readonly`. A style goes by `data-readonly`, which a busy field
+  does not have.
+- A piece of a form that takes `form` (a button, the error) finds its
+  controller with `formOf` from `form/context.ts`: the prop, else the
+  `Form` around it.
+- A sibling package adds its labels, default props and recipes to core's
+  `UiLabels`, `UiDefaults` and `UiRecipes` by declaration merging
+  (`config.ts` of forms). Core's defaults hold none of those labels: the
+  key is optional, and the component reads it with a fallback. Default
+  props are read with `useDefaults` from `@privaty/ui/recipes`.
+- What implicit submission does (`Enter` in a control that is no native
+  input) is `submitImplicitly` in `field/form-reset.svelte.ts`: through
+  the form's first submit button, and not at all while that is disabled.
+  `requestSubmit()` on the form asks no button.
 
 ## Styling
 
@@ -596,8 +614,8 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in about two minutes on twelve cores (115 s with
-  core's tier 1.0 and the wiring of forms), and stays under three. It is run once an increment is finished; while working, run the
+- The whole suite runs in about two minutes on twelve cores (120 s with
+  core's tier 1.0 and three phases of forms), and stays under three. It is run once an increment is finished; while working, run the
   folders that were touched. A test that waits does so on a condition
   (`expect.poll`), and shortens a delay through its token or with fake
   timers.
@@ -808,15 +826,21 @@ and is added to the rows of the packages below it.
   reads the region there, on whichever page it is.
 - A new control that is a box joins the list of
   `theme/sizes.svelte.test.ts`, which holds them all to the control height
-  of their size and their density. A new form control joins the list of
-  `fields.ssr.test.ts`, which holds the frame of each to one markup, and
-  is a row of `wiring/controls.fixture.ts` and a line of
+  of their size and their density. A new form control joins the table in
+  `testing/form-controls.fixture.ts`, which `fields.ssr.test.ts` holds to
+  one frame and `fields-busy.ssr.test.ts` to the look of a field that is
+  busy; a tool it draws joins `field/busy.svelte.test.ts`, which presses
+  each. It is a row of `wiring/controls.fixture.ts` and a line of
   `wiring/every.fixture.svelte` in `@privaty/ui-forms`: the first takes it
   through a form of either backend, the second checks its types against
   the wiring. A component that has nothing to do in a browser (a `Badge`)
   is rendered on a server in `components.ssr.test.ts`.
 - Layers that are opened in the same moment close each other. A test that
   wants the lists of several controls opens them one after the other.
+- Every test page of `@privaty/ui-forms` renders `Form`: a controller
+  without one is not live. `form/pieces.fixture.ts` stages a form of
+  either backend and is what a Node test reads; `form/page.fixture.ts`
+  renders it and reads the page, and imports `vitest/browser`.
 - A package's `exports` point at its source inside the workspace, and its
   `publishConfig` at `dist`. A check of the published types maps the name
   to `dist/index.d.ts` with `paths`, after a build.
@@ -961,6 +985,20 @@ and is added to the rows of the packages below it.
 - A server a check started is stopped by the id that listens on its port
   (`ss -ltnp`). `pkill -f` with a pattern that stands in its own command
   line stops the shell that runs it.
+- `pnpm --filter checks forms` takes the playground's `/form` and
+  `/remote-form` through the framework's own remote form. It runs against
+  a dev server (`PLAYGROUND=http://localhost:5173`): Svelte says that
+  markup differs as a page hydrates in development only. The first load
+  of a page there compiles it, so the check loads both once before it
+  counts anything.
+- A field that is required has its marker in its label. A check finds a
+  text field by role and name (`getByRole("textbox", { name, exact: true
+  })`); `getByLabel` with `exact` finds none.
+- A remote form validates and submits with a post to the same address,
+  and a browser hands a check no body of either. Which of them a request
+  was is asked of the page (`attempted`).
+- `Tally.end()` says every failure again before the sum. A run of three
+  browsers is read from its last lines.
 
 ## Commits
 

@@ -191,25 +191,25 @@ connection to the form.
 | `FormController`    | Values, display state and actions of one form                             | `FormState` plus logic inside `Form`               | 1.0  | 1     | [Approved](controller.md)                  |
 | Validation model    | When validation runs and when issues show                                 | Exists; kept, with "touched" redefined             | 1.0  | 1     | [Approved](validation.md)                  |
 | Wiring              | `form.field`, `form.number`, `form.checked`, `form.list`, `form.range`    | `wireField` plus one wrapper component per control | 1.0  | 2     | [Built](wiring.md)                         |
-| `getForm`           | Returns the controller of the surrounding `Form`, for custom pieces       | `getFormContext`                                   | 1.0  | 3     | [Approved](components/form.md#context)     |
-| Config: `form`      | `resolveMessage`, `mapError`, labels, recipes, default props              | In core's config                                   | 1.0  | 1     | [Approved](controller.md#configuration)    |
+| `getForm`           | Returns the controller of the surrounding `Form`, for custom pieces       | `getFormContext`                                   | 1.0  | 3     | [Built](components/form.md#context)        |
+| Config: `form`      | `resolveMessage`, `mapError`, labels, recipes, default props              | In core's config                                   | 1.0  | 1     | [Built](controller.md#configuration)       |
 | `fakeForm`          | A controller on an in-memory backend, for tests                           | Seven structural fakes                             | 1.0  | 4     | [Approved](testing.md)                     |
 | `testFormBackend`   | The contract tests every backend must pass, runnable against a custom one | New                                                | 1.0  | 4     | [Approved](testing.md)                     |
 
 ### Components
 
-| Name                      | What it is                                                                   | In v0    | Tier  | Phase | Spec                                    |
-| ------------------------- | ---------------------------------------------------------------------------- | -------- | ----- | ----- | --------------------------------------- |
-| `Form`                    | The `<form>` element, connected to a controller                              | Exists   | 1.0   | 3     | [Approved](components/form.md)          |
-| `SubmitButton`            | Submits; busy while submitting                                               | `Submit` | 1.0   | 3     | [Approved](components/submit-button.md) |
-| `ResetButton`             | Returns the form to its initial values                                       | `Reset`  | 1.0   | 3     | [Approved](components/reset-button.md)  |
-| `FormError`               | The message for errors that belong to no field                               | Exists   | 1.0   | 3     | [Approved](components/form-error.md)    |
-| `HiddenInput`             | A value that rides along with the submission                                 | Exists   | 1.0   | 3     | [Approved](components/hidden-input.md)  |
-| `FormErrorSummary`        | A list of every visible field error, each linking to its field               | New      | 1.x   | 5     | [Outline](#later)                       |
-| `UnsavedChanges`          | Asks before leaving a form with unsaved edits                                | New      | 1.x   | 5     | [Outline](#later)                       |
-| File fields               | `form.files` for core's `FileInput`                                          | New      | 1.x   | 5     | [Outline](#later)                       |
-| Asynchronous field checks | Asking the server about one field while the user edits (is this name taken?) | New      | Later | 6     | [Outline](#later)                       |
-| Field lists               | Add and remove repeated groups of fields                                     | New      | Later | 6     | [Outline](#later)                       |
+| Name                      | What it is                                                                   | In v0    | Tier  | Phase | Spec                                 |
+| ------------------------- | ---------------------------------------------------------------------------- | -------- | ----- | ----- | ------------------------------------ |
+| `Form`                    | The `<form>` element, connected to a controller                              | Exists   | 1.0   | 3     | [Built](components/form.md)          |
+| `SubmitButton`            | Submits; busy while submitting                                               | `Submit` | 1.0   | 3     | [Built](components/submit-button.md) |
+| `ResetButton`             | Returns the form to its initial values                                       | `Reset`  | 1.0   | 3     | [Built](components/reset-button.md)  |
+| `FormError`               | The message for errors that belong to no field                               | Exists   | 1.0   | 3     | [Built](components/form-error.md)    |
+| `HiddenInput`             | A value that rides along with the submission                                 | Exists   | 1.0   | 3     | [Built](components/hidden-input.md)  |
+| `FormErrorSummary`        | A list of every visible field error, each linking to its field               | New      | 1.x   | 5     | [Outline](#later)                    |
+| `UnsavedChanges`          | Asks before leaving a form with unsaved edits                                | New      | 1.x   | 5     | [Outline](#later)                    |
+| File fields               | `form.files` for core's `FileInput`                                          | New      | 1.x   | 5     | [Outline](#later)                    |
+| Asynchronous field checks | Asking the server about one field while the user edits (is this name taken?) | New      | Later | 6     | [Outline](#later)                    |
+| Field lists               | Add and remove repeated groups of fields                                     | New      | Later | 6     | [Outline](#later)                    |
 
 ### Later
 
@@ -252,11 +252,16 @@ Outlines, to be turned into full specs before they are built.
 | 5     | 1.x                     | `FormErrorSummary`, `UnsavedChanges`, file fields                                                                  | `ConfirmDialog` (phase 3), `FileInput` (phase 6) |
 | 6     | Later                   | Asynchronous field checks, field lists                                                                             | —                                                |
 
-Phases 1 and 2 are built. `FormBackend`, `FormController`, the validation
-model and the config stay `Approved` until the phases that build on them
-have closed what their checklists still hold: each open item names its
-phase. The wiring has one item open, which a test page cannot show: that
-a wired page hydrates without warnings.
+Phases 1 to 3 are built. `FormBackend` and `FormController` stay
+`Approved` until phase 4 has closed what their checklists still hold, the
+contract tests and `fakeForm`; the validation model has one item open, a
+schema that answers late on a form made with `createForm`. Two items of
+`Form` and `SubmitButton` wait for core's `Toolbar`, which is tier 1.x.
+
+What a test page cannot show is held by a check that is kept,
+`pnpm --filter checks forms` (`apps/checks/src/forms.ts`): the
+playground's `/form` and `/remote-form` in Chromium, Firefox and WebKit,
+on the framework's own remote form. CI runs it against a dev server.
 
 Phases 1 to 3 can start as soon as core's phase 2 is built. `createForm`
 is built first within phase 1; it has no dependency outside the package,
@@ -284,7 +289,7 @@ gets a wiring test per backend and nothing else.
 | `disabledUntil` (`"dirty-and-valid"`, `"valid"`, `"none"`)                                                                                         | `enabledWhen` (`"dirty-and-valid"`, `"valid"`, `"always"`)                                 | Names what turns the button on.                                                                                                |
 | `submittingLabel`, the hand-built spinner                                                                                                          | Core `Button`'s `loading`                                                                  | The button keeps its width and name while busy; no second label needed.                                                        |
 | Touched when the field received input (after validation)                                                                                           | Touched when the control commits (after validation)                                        | Every core control reports a commit the same way; errors no longer appear on the first keystroke.                              |
-| Controls locked with CSS and swallowed keys while submitting                                                                                       | `readonly` from the wiring                                                                 | `readonly` works on every core control.                                                                                        |
+| Controls locked with CSS and swallowed keys while submitting                                                                                       | `readonly="busy"` from the wiring                                                          | `readonly` works on every core control.                                                                                        |
 | Majority rule for markers, computed from registered fields                                                                                         | `marker` on `Form`: an explicit policy, or `"auto"` for the majority rule                  | The policy is ambient in core; a form sets it for its fields.                                                                  |
 | `labels.form.required`, `labels.form.optional`                                                                                                     | Core's `labels.field.required`, `labels.field.optional`                                    | The marker is core's.                                                                                                          |
 | `labels.form.submit`, `labels.form.reset`, `labels.form.generalError`                                                                              | `labels.submitButton.label`, `labels.resetButton.label`, `labels.formError.general`        | Label keys are named after the component that renders them ([conventions §2](../conventions.md#2-naming)).                     |
@@ -301,7 +306,7 @@ server validation without one and server-produced issues refreshed by full
 validation while they are present; submissions always judged by the
 server; reset on success; values kept and a general error shown when a
 submission fails; `readonly`, never `disabled`, to lock a form while it
-submits.
+submits, and with nothing drawn differently meanwhile (`"busy"`).
 
 ## What this needs from core
 

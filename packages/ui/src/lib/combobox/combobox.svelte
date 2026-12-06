@@ -128,6 +128,7 @@
   const usable = $derived(!field.disabled && !field.readonly);
   const clearable = $derived(clearableProp ?? defaults()?.clearable ?? !field.required);
   const canClear = $derived(clearable && usable && (query !== "" || chosen !== null));
+  const showsClear = $derived(clearable && field.tools && (query !== "" || chosen !== null));
 
   const combo = new Combo<V, O>({
     uid,
@@ -245,7 +246,7 @@
       combo.fieldKey(event);
     }}
   />
-  {#if canClear}
+  {#if showsClear}
     <!-- Not a tab stop: with a keyboard, the field is cleared by deleting its text. -->
     <ControlButton
       name="combobox.clear"
@@ -253,7 +254,9 @@
       tabindex={-1}
       aria-label={labels.clear}
       class={recipe.part("clear", classes?.clear)}
-      onclick={combo.clear}
+      onclick={() => {
+        if (canClear) combo.clear();
+      }}
     />
   {/if}
   <!-- Not a tab stop either: the list opens for an arrow key, and for what is typed. -->
@@ -264,7 +267,7 @@
     aria-label={labels.open}
     aria-expanded={open}
     aria-controls={controls}
-    disabled={!usable}
+    disabled={!field.tools}
     class={recipe.part("chevron", classes?.chevron)}
     onclick={combo.toggle}
   />

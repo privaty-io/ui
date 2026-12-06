@@ -21,9 +21,12 @@ export const personRules = rules<Person>((values) => [
     : [{ path: "email", message: "email is no address" }]),
 ]);
 
+/** What a page gives the `Form` it renders: the props that reach the controller. */
+export type Connection = Partial<Omit<FormConnection<unknown>, "settings">>;
+
 export interface HostPage {
   form: FormController<Person>;
-  connection?: Partial<FormConnection<unknown>>;
+  connection?: Connection;
   /** Whether the field for the email is in the page. */
   shown?: boolean;
   /** Wires the name to a second control. */

@@ -65,9 +65,10 @@ describe.for(backends)("%s, rendered on a server", (backend) => {
     const { form } = made(backend, first);
     const html = render(PageOf, { props: { form, wired: first } }).body;
     // A remote form has an action: what is typed before the script runs is sent all the same.
-    expect([form.ready, html.includes('data-readonly=""')]).toEqual(
-      backend === "createForm" ? [false, true] : [true, false],
-    );
+    const locked = / (?:readonly=""|aria-readonly="true")/u.test(html);
+    expect([form.ready, locked]).toEqual(backend === "createForm" ? [false, true] : [true, false]);
+    // Locked for the moment: the control is drawn as it will be once the form is live.
+    expect(html).not.toContain('data-readonly=""');
   });
 });
 

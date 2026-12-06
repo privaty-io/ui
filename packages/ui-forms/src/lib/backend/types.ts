@@ -20,7 +20,7 @@ export interface FormIssue {
 export type FormValidationScope = "client" | "full";
 
 export type FormSubmitOutcome<Result> =
-  | { status: "success"; result: Result | undefined }
+  | { status: "success"; result: Result }
   /**
    * The server judged the data invalid, and its issues are in the issue set. `cause` is what a
    * page is told when the form that sent the data is gone by then.

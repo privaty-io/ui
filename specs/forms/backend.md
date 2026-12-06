@@ -355,12 +355,12 @@ Found while building, on 2026-12-06:
 - [ ] The function backend, the SvelteKit backend and the in-memory
       backend pass the same contract tests.
       _Waits for the testing entry, phase 4._
-- [ ] Every row of [the difference table](#how-the-two-backends-differ)
+- [x] Every row of [the difference table](#how-the-two-backends-differ)
       has a test for each of the two backends.
-      _Phase 1 tests the rows a controller alone can show. `HiddenInput`
-      waits for phase 3, and what follows a success in SvelteKit (a
-      refresh, a redirect) for the playground check of phase 3. A list of
-      numbers goes through a control since phase 2._
+      _The rows a controller alone can show since phase 1, a list of
+      numbers through a control since phase 2, `HiddenInput` since phase 3,
+      and what follows a success in SvelteKit (a refresh, a redirect) in
+      the kept check against the playground._
 - [x] The controller's code has no branch on which backend it holds; it
       reads the four flags, the issue set and `clientValid`, and calls
       `readInput` where a backend has it.

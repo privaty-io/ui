@@ -134,7 +134,8 @@ enforces all three, so they hold however the attempt started. The native
 submit event of an ignored attempt is cancelled, so nothing reaches the
 backend, or the framework behind a remote form.
 
-While a submission is in flight the wired controls are read-only and the
+While a submission is in flight the wired controls take no edits
+(`readonly="busy"`: they look as they did) and the
 submit button shows and announces the busy state. The form's root is not
 marked busy: `aria-busy` on a container holds back the reading of
 everything inside it, and the form's labels, values and messages must stay
@@ -210,8 +211,10 @@ have no such delay.
 
 ### Layout
 
-The form stacks its children vertically with one gap. Anything else is
-markup inside `children` or classes on the root.
+The form stacks its children vertically with one gap. A `<button>` that
+is a child of the form keeps its own width and stands at the start; a row
+of buttons is a `<div>` of the page's. Anything else is markup inside
+`children` or classes on the root.
 
 ### Server rendering
 
@@ -386,44 +389,82 @@ stylesheet, `@privaty/ui-forms/theme.css`
   itself, because a backend's own browser-side gate can drop an attempt
   before any callback runs.
 
+Found while building, on 2026-12-06:
+
+- **`onsuccess` is handed the result in the form's own type.** The
+  controller has a second type parameter for it, and so has `Form`. A
+  remote form's is `Output | undefined`: the framework has no result while
+  a redirect is on its way.
+- **`action` and `enctype` are written after the rest props.** A form made
+  with `createForm` has neither, and a page's `action` would have landed
+  on the element.
+- **An attempt that is ignored reaches nobody.** While the gate of the
+  submit button is closed, neither the backend nor the page's `onsubmit`
+  hears of `Enter` or of `form.submit()`.
+- **A `<button>` that is a child of the form keeps its own width.** The
+  stack is a grid, and a grid stretches its items. The package's buttons
+  are meant to be written straight into the form.
+- **`auto` marks nothing until it has counted.** A server renders no
+  marker under that policy, and the count follows fields that come and go.
+- **`Enter` in a segmented date goes by the submit button.** Core
+  submitted the form from script there, whatever the button said. It now
+  submits through the form's first submit button, as a browser does for a
+  native input, and not at all while that button is disabled.
+- **The lock looks like nothing.** The first build handed the controls
+  `readonly` while the form was sent, and before a form made with
+  `createForm` was live. Core draws a read-only field with a dashed box
+  and without its marker, its steppers and its clear button, so every
+  such form arrived from the server looking read-only and changed its
+  look at hydration, and again for the length of every submission. The
+  wiring now hands `readonly="busy"`, which core added for this
+  ([field](../../core/engines/field.md#decisions)): no edits, and nothing
+  drawn differently.
+
 ## Acceptance checklist
 
-- [ ] Renders a `<form>` with the backend's attributes, `method="post"`,
+- [x] Renders a `<form>` with the backend's attributes, `method="post"`,
       `novalidate` and the controller's `id`.
-- [ ] A submit button, `Enter` in a text field, and `form.submit()` each
+- [x] A submit button, `Enter` in a text field, and `form.submit()` each
       start one submit attempt, and none of them navigates.
-- [ ] Every transition of the [validation model](../validation.md) is
+- [x] Every transition of the [validation model](../validation.md) is
       reachable through this component (its checklist runs against a
       rendered `Form`), for a controller from each backend.
-- [ ] `onsuccess` receives the result before the reset; `onfailure`
+      _The tests of the validation model and of submitting render a `Form` since this phase, on both backends._
+- [x] `onsuccess` receives the result before the reset; `onfailure`
       receives the thrown error; neither fires for a rejection while the
       form is mounted.
-- [ ] The form counts as submitting until a promise returned by
+      _In the tests of submitting, which render a `Form`._
+- [x] The form counts as submitting until a promise returned by
       `onsuccess` settles, and resets only then; if `onsuccess` throws,
       the values are kept.
-- [ ] After a blocked or rejected submit, focus is on the first field with
+- [x] After a blocked or rejected submit, focus is on the first field with
       a message, for a text input, a select trigger, a radio group (its
       checked or first enabled option) and a segmented date input;
       `focusOnError={false}` leaves focus alone.
-- [ ] With every control rendered outside the form's element: values are
+      _Every form control of core, in its journey ([wiring](../wiring.md#decisions)); `focusOnError={false}` in the tests of what is visible._
+- [x] With every control rendered outside the form's element: values are
       sent, `Enter` submits, reset restores, messages show, and focus
       after a failed submit lands on the first problem in document order.
-- [ ] `Enter` in a typed-entry control, native or scripted, does nothing
+      _Every form control of core, in its journey, which runs inside the element and outside it._
+- [x] `Enter` in a typed-entry control, native or scripted, does nothing
       while the form's submit button is disabled.
-- [ ] `marker` sets the policy for fields inside and not outside; an inner
+      _A text field here; a segmented date in core, which now submits through the form's first submit button and not at all while that is disabled (Decisions)._
+- [x] `marker` sets the policy for fields inside and not outside; an inner
       `Fieldset` can override it; `auto` marks the minority and recounts
       when fields are added or removed.
-- [ ] `data-submitting`, `data-dirty` and `data-ready` follow the state;
+- [x] `data-submitting`, `data-dirty` and `data-ready` follow the state;
       the root never has `aria-busy`.
 - [ ] An attempt started by `Enter` or by `form.submit()` is ignored while
       the `SubmitButton`'s gate is closed, also when that button is only
       marked `aria-disabled` (inside a core `Toolbar`).
-- [ ] `getForm()` returns the controller inside and `undefined` outside.
-- [ ] A consumer `onsubmit` handler runs as well.
-- [ ] Rest props, `class` and `ref` reach the `<form>`; `action` and
+      _Everything but the `Toolbar`, which is tier 1.x of core. The gate is the controller's and asks no attribute, which is what the tests hold._
+- [x] `getForm()` returns the controller inside and `undefined` outside.
+- [x] A consumer `onsubmit` handler runs as well.
+- [x] Rest props, `class` and `ref` reach the `<form>`; `action` and
       `method` cannot be overridden.
-- [ ] Server-renders with initial values and hydrates without warnings;
+- [x] Server-renders with initial values and hydrates without warnings;
       `form.ready` turns true when the component has mounted.
+      _On a server in `pieces.ssr.test.ts`; hydration against the playground on a dev server, in three browsers, by the kept check (`pnpm --filter checks forms`)._
 
 ## Open questions
 

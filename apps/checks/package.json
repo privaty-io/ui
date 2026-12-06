@@ -6,6 +6,7 @@
     "check": "tsc --noEmit",
     "lint": "oxlint -c ../../oxlint.config.ts",
     "csp": "node src/csp.ts",
+    "forms": "node src/forms.ts",
     "spoken": "playwright test --config src/spoken/playwright.config.ts",
     "silent": "node src/spoken/silent.ts"
   },

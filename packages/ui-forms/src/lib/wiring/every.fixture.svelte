@@ -26,17 +26,11 @@
     TimePicker,
     WeekPicker,
   } from "@privaty/ui";
-  import { coreOf } from "../controller/internals.js";
-  import { formAttributes } from "../controller/mounting.js";
-  import { connecting, type EveryPage } from "./sheet.fixture.js";
+  import Form from "../form/form.svelte";
+  import type { EveryPage } from "./sheet.fixture.js";
 
   let { form }: EveryPage = $props();
 
-  // svelte-ignore state_referenced_locally
-  const attributes = formAttributes(
-    coreOf(form),
-    connecting(() => ({})),
-  );
   const words = ["One", "Two", "Three"];
   const numbers = [
     { value: 1, label: "One" },
@@ -44,7 +38,7 @@
   ];
 </script>
 
-<form {...attributes}>
+<Form {form} validationDebounce={20}>
   <TextInput label="TextInput" {...form.field("text")} />
   <Textarea label="Textarea" {...form.field("text")} />
   <PasswordInput label="PasswordInput" {...form.field("text")} />
@@ -90,4 +84,4 @@
   <Calendar label="Calendar of a range" mode="range" {...form.range("from", "to")} />
   <DateRangePicker label="DateRangePicker" {...form.range("from", "to")} />
   <button type="submit">Save</button>
-</form>
+</Form>

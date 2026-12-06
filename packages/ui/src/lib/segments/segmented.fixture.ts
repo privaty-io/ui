@@ -33,6 +33,8 @@ export interface PageProps {
    * form, whose id is `owner`.
    */
   form?: boolean | "outside";
+  /** The form's submit button is disabled. */
+  gated?: boolean;
 }
 
 const PageOf = Page as unknown as Component<PageProps, { set: (next: string | null) => void }>;

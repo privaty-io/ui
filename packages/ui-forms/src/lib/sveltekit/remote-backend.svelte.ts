@@ -49,7 +49,7 @@ function forget(element: HTMLFormElement): void {
 }
 
 /** The backend of `remoteForm`: the framework validates, submits and keeps the issues. */
-export class RemoteBackend<Input, Output> implements FormBackend<Input, Output> {
+export class RemoteBackend<Input, Output> implements FormBackend<Input, Output | undefined> {
   readonly clientValidation: boolean;
   readonly serverValidation = true;
   readonly keepsServerIssues = true;
@@ -168,7 +168,7 @@ export class RemoteBackend<Input, Output> implements FormBackend<Input, Output> 
     // The server is asked again instead.
   }
 
-  async submit(): Promise<FormSubmitOutcome<Output>> {
+  async submit(): Promise<FormSubmitOutcome<Output | undefined>> {
     const sending = this.#sending;
     if (sending === undefined)
       throw new Error("Form: a remote form submits from its submit event.");

@@ -293,8 +293,8 @@ saved.
 ### While submitting
 
 - Further submit attempts are ignored.
-- Wired controls are read-only ([wiring](wiring.md#what-the-wiring-supplies));
-  they are never disabled. (They are also read-only before a form made
+- Wired controls take no edits ([wiring](wiring.md#what-the-wiring-supplies)),
+  and look as they did; they are never disabled. (They are locked the same way before a form made
   with `createForm` is live; see
   [submission](submission.md#before-the-form-is-live).) A disabled control loses focus, and on a
   backend that sends the document's form data it would drop out of what is
@@ -377,10 +377,9 @@ Every item is tested against a controller from `createForm` and one from
 - [x] `createForm` without a schema: an attempt always reaches `submit`.
 - [x] Rejected: server issues shown at their fields, values kept, focus on
       the first of them.
-- [ ] An issue for a path with no mounted field, an issue inside a list
+- [x] An issue for a path with no mounted field, an issue inside a list
       field's value, and an issue with no path are each visible after the
       attempt, at the field or in `FormError` as specified.
-      _In `formErrors`, by the owner of a path and at a list's control: tested. In `FormError`: phase 3._
 - [x] A form issue from the browser's rules is not shown before a submit
       attempt.
 - [x] Remote form: while server issues are present, edits trigger
@@ -394,10 +393,9 @@ Every item is tested against a controller from `createForm` and one from
       issues in place; they are cleared when a submission is sent.
 - [x] Server issues present is detected at mount from issues the backend
       already holds.
-- [ ] Failure: submit error set, `onfailure` called, general message shown,
+- [x] Failure: submit error set, `onfailure` called, general message shown,
       values kept; a failed validation request during a submit is handled
       the same way and does not reach the page's error boundary.
-      _Tested, a failed validation request included, apart from the message, which is `FormError`'s._
 - [x] Success: `onsuccess` with the result, then the reset (unless turned
       off); an error thrown by `onsuccess` is a failure and the values are
       kept.

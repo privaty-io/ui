@@ -167,7 +167,7 @@
       {@render trailing()}
     </span>
   {/if}
-  {#if clearable && entry.filled && !field.disabled && !field.readonly}
+  {#if clearable && entry.filled && field.tools}
     <!-- Not a tab stop: with a keyboard, text is cleared by deleting it. -->
     <ControlButton
       name="text-input.clear"
@@ -176,6 +176,7 @@
       aria-label={config.labels.textInput.clear}
       class={recipe.part("clear", classes?.clear)}
       onclick={() => {
+        if (field.readonly) return;
         entry.write("", "clear");
         input?.focus();
       }}

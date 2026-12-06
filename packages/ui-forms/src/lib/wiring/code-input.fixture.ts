@@ -9,7 +9,7 @@ export interface CodeInputProps {
   name?: string;
   form?: string;
   error?: readonly string[];
-  readonly?: boolean;
+  readonly?: boolean | "busy";
   onvaluechange?: (value: string) => void;
   onvaluecommit?: (value: string) => void;
   /** Everything else goes to the input: the attachment of the wiring among it. */

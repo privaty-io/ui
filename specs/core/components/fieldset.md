@@ -44,7 +44,7 @@ Rest props go to the `<fieldset>`. The props type extends
 | `label`          | `string \| Snippet`                       | required | The legend; names the group. Required unless `aria-label` or `aria-labelledby` is passed. |
 | `description`    | `string \| Snippet`                       | —        | Shown under the legend and linked with `aria-describedby`.                                |
 | `disabled`       | `boolean`                                 | `false`  | Disables every control inside. Cannot be undone by a control's own prop.                  |
-| `readonly`       | `boolean`                                 | —        | Passed to the fields inside.                                                              |
+| `readonly`       | `boolean \| "busy"`                       | —        | Passed to the fields inside. `"busy"`: for the moment only, drawn as without it.          |
 | `size`           | `Size`                                    | —        | Passed to the fields inside.                                                              |
 | `labelPlacement` | `LabelPlacement`                          | —        | Passed to the fields inside. It does not move the legend, which is always on top.         |
 | `marker`         | `"required" \| "optional" \| "none"`      | —        | The marker policy for the fields inside.                                                  |
@@ -107,6 +107,11 @@ The exact order of sources is in the
 
 There is no native read-only state for a fieldset, so `readonly` reaches
 library controls only. A bare native element inside is not affected.
+
+`readonly="busy"` locks the fields for the moment, while a section is
+being saved: they take no edits and are drawn as they were
+([field](../engines/field.md#busy)). The fieldset has `data-readonly` only
+for `true`.
 
 ### Layout
 
@@ -186,7 +191,12 @@ defaults to a multiple of `--ui-field-gap`).
 
 ```svelte
 <!-- Lock a section while it is being saved; mark optional fields instead -->
-<Fieldset label="Profile" readonly={saving} marker="optional" labelPlacement="start">…</Fieldset>
+<Fieldset
+  label="Profile"
+  readonly={saving ? "busy" : false}
+  marker="optional"
+  labelPlacement="start">…</Fieldset
+>
 ```
 
 ```svelte
@@ -229,6 +239,13 @@ Corrections made while building (D30):
 - **The context it sets is public** as `setFieldContext`, with
   `getFieldContext` to read it
   ([field engine](../engines/field.md#fieldset)).
+
+Found while building the forms package, on 2026-12-06:
+
+- **`readonly` takes `"busy"`**, as every form control does
+  ([field](../engines/field.md#busy)). The usage sketch locked a section
+  while it was saved with `readonly={saving}`, which drew every field in
+  it read-only for that moment.
 
 ## Acceptance checklist
 

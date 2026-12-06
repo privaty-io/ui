@@ -8,7 +8,8 @@ export type FieldMarker = "required" | "optional" | "none";
 export interface FieldContext {
   /** Disables every field inside. A field cannot undo it. */
   disabled?: boolean;
-  readonly?: boolean;
+  /** `"busy"`: for the moment only. The fields take no edits and look as they did. */
+  readonly?: boolean | "busy";
   size?: Size;
   labelPlacement?: LabelPlacement;
   /** Which fields get a visible marker. */
@@ -18,7 +19,10 @@ export interface FieldContext {
 /** What `getFieldContext` returns: every value settled, apart from a size nothing has set. */
 export interface FieldContextValues {
   disabled: boolean;
+  /** The fields take no edits, by design or for the moment. */
   readonly: boolean;
+  /** …for the moment only: they look as they did. */
+  busy: boolean;
   /** Undefined where no container sets one: the density decides. */
   size: Size | undefined;
   labelPlacement: LabelPlacement;
@@ -27,13 +31,24 @@ export interface FieldContextValues {
 
 const contextKey = Symbol("privaty-ui.field");
 
+type Lock = FieldContext["readonly"];
+
+/**
+ * What locks a field, of its own value and the one around it. Its own counts, `false` too.
+ * Only `"busy"` does not undo a `true` around it: what is read-only by design looks so while
+ * its form is being sent as well.
+ */
+export function lockOf(own: Lock, around: Lock): Lock {
+  return own === "busy" && around === true ? true : (own ?? around);
+}
+
 type ReadContext = () => FieldContext;
 
 function merge(around: FieldContext, own: FieldContext): FieldContext {
   return {
     // Sticky, as on a native fieldset: an inner container cannot enable what an outer one disabled.
     disabled: around.disabled === true || own.disabled === true ? true : undefined,
-    readonly: own.readonly ?? around.readonly,
+    readonly: lockOf(own.readonly, around.readonly),
     size: own.size ?? around.size,
     labelPlacement: own.labelPlacement ?? around.labelPlacement,
     marker: own.marker ?? around.marker,
@@ -78,7 +93,10 @@ export function getFieldContext(): FieldContextValues {
       return read().disabled ?? false;
     },
     get readonly() {
-      return read().readonly ?? false;
+      return (read().readonly ?? false) !== false;
+    },
+    get busy() {
+      return read().readonly === "busy";
     },
     get size() {
       return read().size;

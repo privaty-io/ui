@@ -139,6 +139,7 @@
   const usable = $derived(!field.disabled && !field.readonly);
   const clearable = $derived(clearableProp ?? defaults()?.clearable ?? !field.required);
   const canClear = $derived(clearable && chosen !== null && usable);
+  const showsClear = $derived(clearable && chosen !== null && field.tools);
   const valueId = $derived(`${field.id}-value`);
   const readonlyId = $derived(`${field.id}-readonly`);
 
@@ -285,7 +286,7 @@
       <span id={readonlyId} class="sr-only">{labels.readonly}</span>
     {/if}
   </svelte:element>
-  {#if canClear}
+  {#if showsClear}
     <!-- Not a tab stop: with a keyboard, Backspace and Delete on the trigger clear. -->
     <ControlButton
       name="select.clear"

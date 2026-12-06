@@ -277,6 +277,15 @@ Corrections made while building (D30):
   entry for a prop that cannot be defaulted is ignored, with a warning in
   development.
 
+Found while building the forms package, on 2026-12-06:
+
+- **A sibling package's labels are optional keys.** It adds them to
+  `UiLabels` by declaration merging, and core's default config cannot
+  hold them. Its components read each with a fallback of their own.
+- **`useDefaults` is in the `recipes` entry.** A component of a sibling
+  package reads its default props the way core's do, and the main entry
+  holds only what a project configures with.
+
 ## Acceptance checklist
 
 - [x] With no `setUiConfig` call every component renders with the defaults.
@@ -289,9 +298,11 @@ Corrections made while building (D30):
       non-defaultable entries warn in development.
 - [x] Replacing an icon by name changes it in every component that uses
       that name.
-- [ ] Another package's labels, recipes and defaults are typed and
-      overridable through the same call. (Waits for the first sibling package
-      that brings some of its own.)
+- [x] Another package's labels, recipes and defaults are typed and
+      overridable through the same call. (`@privaty/ui-forms` adds its own
+      to `UiLabels`, `UiDefaults` and `UiRecipes` by declaration merging,
+      and its tests set a label, a default prop and a recipe through the
+      config around a `Form`.)
 - [x] Server and client render identical text for a fixed `locale`.
 
 ## Open questions

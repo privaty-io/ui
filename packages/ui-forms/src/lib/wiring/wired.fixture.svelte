@@ -1,8 +1,7 @@
 <script lang="ts">
   import { Fieldset } from "@privaty/ui";
-  import { coreOf } from "../controller/internals.js";
-  import { formAttributes } from "../controller/mounting.js";
-  import { connecting, type WiredPage } from "./sheet.fixture.js";
+  import Form from "../form/form.svelte";
+  import type { WiredPage } from "./sheet.fixture.js";
 
   let {
     form,
@@ -13,12 +12,6 @@
     shown = true,
     locked = false,
   }: WiredPage = $props();
-
-  // svelte-ignore state_referenced_locally
-  const attributes = formAttributes(
-    coreOf(form),
-    connecting(() => connection),
-  );
 </script>
 
 {#snippet control()}
@@ -33,12 +26,12 @@
   </div>
 {/snippet}
 
-<form {...attributes}>
+<Form {form} validationDebounce={20} {...connection}>
   {#if shown && !outside}
     {@render control()}
   {/if}
   <button type="submit">Save</button>
-</form>
+</Form>
 {#if shown && outside}
   {@render control()}
 {/if}

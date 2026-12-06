@@ -24,7 +24,7 @@ export interface FormConnection<Result> {
   validationDebounce: number;
   resetOnSuccess: boolean;
   focusOnError: boolean;
-  onsuccess?: ((result: Result | undefined) => unknown) | undefined;
+  onsuccess?: ((result: Result) => unknown) | undefined;
   onfailure?: ((error: unknown) => unknown) | undefined;
 }
 
@@ -38,8 +38,11 @@ export interface FormWiringOptions<Value> {
 interface WiredProps {
   /** The visible messages of the field. Empty while its gate is closed. */
   error: readonly string[];
-  /** While the form submits, and before a form made with `createForm` is live. */
-  readonly: true | undefined;
+  /**
+   * While the form submits, and before a form made with `createForm` is live: the control
+   * takes no edits for the moment, and looks as it did.
+   */
+  readonly: "busy" | undefined;
   /** The id of the form's element, so a control outside it belongs to the form. */
   form: string;
   /** Tells the form where the control is, and when it is in the document. */

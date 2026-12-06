@@ -19,9 +19,9 @@ export type { RemoteFormLike, RemoteFormOptions } from "./sveltekit/types.js";
 export function remoteForm<Input extends RemoteFormInput, Output>(
   form: RemoteFormLike<Input, Output>,
   options: RemoteFormOptions<Input> = {},
-): FormController<Input, Output> {
+): FormController<Input, Output | undefined> {
   const backend = new RemoteBackend<Input, Output>(form, options.schema);
-  return new FormController<Input, Output>(backend, {
+  return new FormController<Input, Output | undefined>(backend, {
     initialValues: options.initialValues,
     id: options.id ?? idOfAction(form.action),
   });

@@ -40,7 +40,9 @@ export async function wiredPage(options: WiredPage) {
       Object.fromEntries(pathsOf(wired).map((path) => [path, form.value(path)])),
     error: (): string =>
       control().querySelector('[data-ui="field.error"]')?.textContent.trim() ?? "",
-    readonly: (): boolean => control().querySelector("[data-readonly]") !== null,
+    // What a control says to the browser or to a reader. A busy one is not drawn read-only.
+    readonly: (): boolean => control().querySelector('[readonly], [aria-readonly="true"]') !== null,
+    drawnReadonly: (): boolean => control().querySelector("[data-readonly]") !== null,
     /** Presses the form's button, from the button: a failed attempt has to take the focus away. */
     press: async (): Promise<void> => {
       save.focus();

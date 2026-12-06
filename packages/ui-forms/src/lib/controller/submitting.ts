@@ -75,7 +75,7 @@ export function attempt<Values, Result>(core: FormCore<Values, Result>, event: E
 async function succeeded<Values, Result>(
   core: FormCore<Values, Result>,
   epoch: number,
-  result: Result | undefined,
+  result: Result,
   from: FormConnection<Result> | undefined,
 ): Promise<void> {
   if (epoch === core.epoch) core.serverIssues = false;

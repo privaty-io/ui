@@ -253,6 +253,10 @@ Corrections made while building (D30):
   such a recipe in config under its name, like any of the library's. A
   package types that key by adding it to `UiRecipes`. The main entry keeps
   what a project configures with (`replace` and the config types).
+- **The entry holds `useDefaults` as well** (2026-12-06). A component of
+  a sibling package reads its default props from config the way core's
+  do, under a name the package adds to `UiDefaults`. The forms package was
+  the first to need it.
 
 ## Acceptance checklist
 

@@ -146,6 +146,7 @@
   const usable = $derived(!field.disabled && !field.readonly);
   const clearable = $derived(clearableProp ?? defaults()?.clearable ?? true);
   const canClear = $derived(clearable && chosen.length > 0 && usable);
+  const showsClear = $derived(clearable && chosen.length > 0 && field.tools);
   const valueId = $derived(`${field.id}-value`);
   const readonlyId = $derived(`${field.id}-readonly`);
 
@@ -321,7 +322,7 @@
     <MultiSelectTags
       items={tags}
       size={field.size}
-      removable={usable}
+      removable={field.tools}
       labelledBy={label === undefined ? undefined : field.labelId}
       {tag}
       {recipe}
@@ -332,7 +333,7 @@
       }}
     />
   {/if}
-  {#if canClear}
+  {#if showsClear}
     <!-- Not a tab stop: with a keyboard, Backspace takes one away after the other. -->
     <ControlButton
       name="multi-select.clear"

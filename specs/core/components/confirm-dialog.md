@@ -159,7 +159,8 @@ Off unless `confirmPhrase` is given. With it:
 - The field starts empty every time the dialog opens. If `confirmPhrase`
   changes while it is open, what was typed is compared against the new
   phrase.
-- While confirming, the field is read-only.
+- While confirming, the field takes no edits and looks as it did
+  (`readonly="busy"`, [field](../engines/field.md#busy)).
 - The field does not suggest or correct: no autofill, no automatic
   capitals, no spell checking.
 

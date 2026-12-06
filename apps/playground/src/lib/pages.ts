@@ -68,6 +68,7 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
       ["/week-picker", "WeekPicker"],
       ["/field", "Field"],
       ["/fieldset", "Fieldset"],
+      ["/form", "Form"],
     ],
   },
   {
@@ -96,6 +97,9 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
   {
     // Not components: pages for what can only be looked at on a device.
     group: "Checks",
-    items: [["/keyboard", "On-screen keyboard"]],
+    items: [
+      ["/keyboard", "On-screen keyboard"],
+      ["/remote-form", "Remote form"],
+    ],
   },
 ];

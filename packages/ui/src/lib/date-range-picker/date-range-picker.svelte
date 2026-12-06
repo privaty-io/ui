@@ -194,7 +194,7 @@
   });
 
   const clearable = $derived(clearableProp ?? defaults()?.clearable ?? !field.required);
-  const clears = $derived(clearable && entry.touched && !locked);
+  const clears = $derived(clearable && entry.touched && field.tools);
   // What is submitted is in order, whether or not it was settled.
   const submitted = $derived(inOrder(entry.range));
   // The popup is named as the field is: by its label, or by what the consumer gave.
@@ -229,7 +229,7 @@
     icon="calendar"
     aria-label={labels.open}
     disabled={field.disabled}
-    aria-disabled={field.readonly ? true : undefined}
+    aria-disabled={field.shownReadonly ? true : undefined}
     class={recipe.part("button", classes?.button)}
     {...picker.triggerProps}
   />

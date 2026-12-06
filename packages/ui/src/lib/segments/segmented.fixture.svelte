@@ -15,6 +15,7 @@
     initial,
     locale = "en-GB",
     form = false,
+    gated = false,
     open: opens,
   }: PageProps = $props();
 
@@ -58,7 +59,7 @@
     {#if form === true}
       {@render field()}
     {/if}
-    <button type="submit">Submit</button>
+    <button type="submit" disabled={gated}>Submit</button>
     <button type="reset">Reset</button>
   </form>
   {#if form === "outside"}

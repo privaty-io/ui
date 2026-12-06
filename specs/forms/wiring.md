@@ -97,17 +97,17 @@ not wired by `form.list`: an object per entry is a field list
 
 The props are an opaque set: spread all of them. For reference, they are:
 
-| Prop            | From                                                                                                                                                                                                                                                  |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`          | The backend's name for this field: the path itself for a form made with `createForm`, the framework's name for a remote form. `form.range` supplies `startName` and `endName` instead.                                                                |
-| `value`         | The field's current value. `form.checked` supplies `checked` instead.                                                                                                                                                                                 |
-| `defaultValue`  | The field's initial value, so the control's own reset target is the form's. `form.checked` supplies `defaultChecked`.                                                                                                                                 |
-| `error`         | The field's visible messages: a list, empty while its gate is closed ([validation](validation.md)).                                                                                                                                                   |
-| `readonly`      | `true` while the form is submitting, and while it is not yet [ready](controller.md#ready) (a form made with `createForm`, before its `Form` has mounted in the browser); otherwise not set, so the control's default, a `Fieldset` or config applies. |
-| `form`          | The `id` of the form's element (the controller's `id`), as the native `form` attribute. Core puts it on the control's native or hidden input. See [Controls outside the form's element](#controls-outside-the-forms-element).                         |
-| `onvaluechange` | Reports an edit to the form. `form.checked` supplies `oncheckedchange` instead.                                                                                                                                                                       |
-| `onvaluecommit` | Reports a commit to the form.                                                                                                                                                                                                                         |
-| An attachment   | Reaches the control's target element with the other rest props. Tells the form when the control is in the document, and which element it is.                                                                                                          |
+| Prop            | From                                                                                                                                                                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`          | The backend's name for this field: the path itself for a form made with `createForm`, the framework's name for a remote form. `form.range` supplies `startName` and `endName` instead.                                                                                                                                                           |
+| `value`         | The field's current value. `form.checked` supplies `checked` instead.                                                                                                                                                                                                                                                                            |
+| `defaultValue`  | The field's initial value, so the control's own reset target is the form's. `form.checked` supplies `defaultChecked`.                                                                                                                                                                                                                            |
+| `error`         | The field's visible messages: a list, empty while its gate is closed ([validation](validation.md)).                                                                                                                                                                                                                                              |
+| `readonly`      | `"busy"` while the form is submitting, and while it is not yet [ready](controller.md#ready) (a form made with `createForm`, before its `Form` has mounted in the browser): the control takes no edits and looks as it did ([field](../core/engines/field.md#busy)). Otherwise not set, so the control's default, a `Fieldset` or config applies. |
+| `form`          | The `id` of the form's element (the controller's `id`), as the native `form` attribute. Core puts it on the control's native or hidden input. See [Controls outside the form's element](#controls-outside-the-forms-element).                                                                                                                    |
+| `onvaluechange` | Reports an edit to the form. `form.checked` supplies `oncheckedchange` instead.                                                                                                                                                                                                                                                                  |
+| `onvaluecommit` | Reports a commit to the form.                                                                                                                                                                                                                                                                                                                    |
+| An attachment   | Reaches the control's target element with the other rest props. Tells the form when the control is in the document, and which element it is.                                                                                                                                                                                                     |
 
 Nothing else. In particular the wiring does not set `label`,
 `description`, `required`, `disabled`, `invalid`, `placeholder`, `options`
@@ -183,13 +183,13 @@ name and belongs to the form.
 
 Spread order decides, as with any props.
 
-| Written after the spread                          | Effect                                                                                                                               |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `required`, `disabled`, `label`, appearance props | Normal; the wiring does not set them.                                                                                                |
-| `readonly`                                        | Replaces the wiring's. Combine it with the form's state to keep the lock: `readonly={locked \|\| form.submitting \|\| !form.ready}`. |
-| `error`                                           | Replaces the wiring's. To add a message, combine: `error={[...form.errors("name"), extra]}`.                                         |
-| `onvaluechange`, `onvaluecommit`                  | Replaces the wiring's and disconnects the field. Use the options of the wiring method instead.                                       |
-| `name`, `value`, `defaultValue`, `form`           | Breaks the connection. Never do this.                                                                                                |
+| Written after the spread                          | Effect                                                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `required`, `disabled`, `label`, appearance props | Normal; the wiring does not set them.                                                                                                                   |
+| `readonly`                                        | Replaces the wiring's. Combine it with the form's state to keep the lock: `readonly={locked \|\| (form.submitting \|\| !form.ready ? "busy" : false)}`. |
+| `error`                                           | Replaces the wiring's. To add a message, combine: `error={[...form.errors("name"), extra]}`.                                                            |
+| `onvaluechange`, `onvaluecommit`                  | Replaces the wiring's and disconnects the field. Use the options of the wiring method instead.                                                          |
+| `name`, `value`, `defaultValue`, `form`           | Breaks the connection. Never do this.                                                                                                                   |
 
 Props written before the spread are replaced by the wiring's where they
 collide. Write the spread first or last; the convention in examples is
@@ -342,6 +342,13 @@ server.
   the rest of the time would override a surrounding `Fieldset`. Before a
   form made with `createForm` is live, an edit could not reach the
   controller, so the field is locked instead of losing what was typed.
+- **The lock is `"busy"`, not `true`** (found on 2026-12-06, with the
+  first page that showed a whole form). A field that is read-only by
+  design is drawn so: a dashed box, no marker, no steppers, no clear
+  button. The lock of a form lasts a moment, and a form whose every field
+  changed its look at hydration and for each submission was jumpy. A
+  field inside a `Fieldset` that is read-only by design stays drawn so
+  while the form is sent.
 - **A list states its element type in the wiring.** Types disappear at
   runtime, an empty list says nothing about its entries, and a backend
   that sends form data has to know how to read each entry back.
@@ -424,7 +431,7 @@ Every item holds for a form made with `createForm` and for a remote form.
       test per control and backend: value in, edit out, commit, visible
       error, read-only while submitting, what is sent, reset, focus after
       a failed submit, unmount.
-      _`FileInput` is tier 1.x of core. A remote form is the stand-in's; the framework itself is the kept check of phase 3._
+      _`FileInput` is tier 1.x of core. Against the stand-in for a remote form here; the framework itself in the kept check (`pnpm --filter checks forms`), with a control of each kind._
 - [x] The same tests pass with the control rendered outside the form's
       element.
 - [x] A path with an index segment is wired and typed; a remote form sends
@@ -451,9 +458,9 @@ Every item holds for a form made with `createForm` and for a remote form.
       compile.
 - [x] The same markup works unchanged when the controller is swapped
       between the two backends.
-- [ ] Server-rendered markup contains names and initial values, and
+- [x] Server-rendered markup contains names and initial values, and
       hydrates without warnings.
-      _The markup is tested for every control and both backends. A test page cannot hydrate: the warnings are looked for by the kept check of phase 3, against the playground._
+      _The markup is tested for every control and both backends. Hydration is the kept check's: the playground's two form pages on a dev server, in three browsers, with nothing said in the console._
 
 ## Open questions
 

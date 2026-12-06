@@ -65,8 +65,8 @@ export function valueProps<Values, Result, Value, Reported>(
     get error(): readonly string[] {
       return core.messages([field], field);
     },
-    get readonly(): true | undefined {
-      return core.locked ? true : undefined;
+    get readonly(): "busy" | undefined {
+      return core.locked ? "busy" : undefined;
     },
     form: core.id,
     onvaluechange: (value, detail) => {
@@ -98,8 +98,8 @@ export function checkedProps<Values, Result>(
     get error(): readonly string[] {
       return core.messages([field], field);
     },
-    get readonly(): true | undefined {
-      return core.locked ? true : undefined;
+    get readonly(): "busy" | undefined {
+      return core.locked ? "busy" : undefined;
     },
     form: core.id,
     oncheckedchange: (checked, detail) => {
@@ -155,8 +155,8 @@ export function rangeProps<Values, Result>(
     get error(): readonly string[] {
       return core.messages(fields, memo);
     },
-    get readonly(): true | undefined {
-      return core.locked ? true : undefined;
+    get readonly(): "busy" | undefined {
+      return core.locked ? "busy" : undefined;
     },
     form: core.id,
     onvaluechange: (range, detail) => {

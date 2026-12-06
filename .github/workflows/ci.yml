@@ -49,6 +49,16 @@ jobs:
             sleep 1
           done
           node apps/checks/src/csp.ts 2>&1 | tee csp.log
+      # Against a dev server: only one says when the markup differs as a page hydrates.
+      - name: Forms on the framework's own remote form
+        if: always()
+        run: |
+          nohup pnpm --filter playground dev --host 127.0.0.1 --port 5174 > forms-dev.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:5174/ && break
+            sleep 1
+          done
+          PLAYGROUND=http://127.0.0.1:5174 node apps/checks/src/forms.ts 2>&1 | tee forms.log
       - name: Say how it went
         if: always()
-        run: node apps/checks/src/report.ts steps.log csp.log
+        run: node apps/checks/src/report.ts steps.log csp.log forms.log

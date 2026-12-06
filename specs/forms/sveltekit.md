@@ -236,8 +236,10 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
   reads back, the id after hydration (a key with a space and a slash
   included), the preflight, an issue raised with `invalid(…)`, an issue of
   the form as a whole, a reset, a success, and a second form on a remote
-  form that was refused. That look was a one-off; the check that is kept
-  comes with the playground's page in phase 3.
+  form that was refused. That look was a one-off. The check that is kept came with
+  phase 3: `apps/checks/src/forms.ts` goes through the playground's
+  `/form` and `/remote-form`, and CI runs it against a dev server, which
+  is the one place Svelte says when markup differs as a page hydrates.
 - **The types of a remote form are the framework's.** They are declared
   with `$app/server`, not exported by `@sveltejs/kit`, and the entry
   refers to them there. `remoteForm` takes the two types the framework
@@ -263,40 +265,40 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
 ## Acceptance checklist
 
 - [x] Nothing outside this entry point imports from SvelteKit.
-- [ ] Every row of the mapping is verified against the installed version,
+- [x] Every row of the mapping is verified against the installed version,
       with a test per row.
-      _Each row has a test against the stand-in, and was seen to hold on a real remote form (Decisions). The kept check against the framework itself is phase 3._
+      _Each row has a test against the stand-in. What a page can show of them holds on the framework itself, in the kept check: the names by kind, what the server reads back, the id, the preflight, both kinds of validation, the issues, a reset and a success._
 - [x] A form of core controls of every kind (text, number, checkbox,
       select, date, multi-select) submits the values the user sees, as the
       strings core documents.
-      _Every control of core, in its [journey](wiring.md#decisions), against the stand-in. The framework itself is the kept check of phase 3._
-- [ ] The name on a control's native or hidden input is what the server
+      _Every control of core against the stand-in, in its [journey](wiring.md#decisions); one of each kind against the framework, in the kept check._
+- [x] The name on a control's native or hidden input is what the server
       receives the value under.
-      _Seen in the one-off look at a real remote form (Decisions). The check that is kept comes with the playground's page, phase 3._
-- [ ] A field issue from the server's schema, and one raised with
+      _The kept check (`pnpm --filter checks forms`), on the playground's `/remote-form`, in Chromium, Firefox and WebKit. The server answers with what it received under each name._
+- [x] A field issue from the server's schema, and one raised with
       `invalid(…)` in the handler, each appear at their field; a form
       issue appears in `FormError`.
-      _Seen in the one-off look at a real remote form (Decisions). The check that is kept comes with the playground's page, phase 3._
+      _The kept check (`pnpm --filter checks forms`), on the playground's `/remote-form`, in Chromium, Firefox and WebKit._
 - [x] With a `schema`, edits are checked without a request; without one,
       with a debounced request.
 - [x] While server issues are present, edits ask the server again; a
       clean answer returns to browser-only checks.
-- [ ] A keyed instance (`form.for(key)`) gives an independent controller
+- [x] A keyed instance (`form.for(key)`) gives an independent controller
       with its own form `id`, identical on server and browser.
-      _The id is tested, and was seen to be the same after hydration. Two instances side by side: phase 3._
+      _The kept check (`pnpm --filter checks forms`), on the playground's `/remote-form`, in Chromium, Firefox and WebKit. Two instances side by side, one key with a space and a slash._
 - [x] A path with an index segment gets the name the server reads the list
       entry from, and an issue for that entry appears at its control.
 - [x] A control associated with the form through the `form` attribute is
       part of what is validated and submitted.
-- [ ] Queries refreshed by the handler update the page, and a redirect is
+- [x] Queries refreshed by the handler update the page, and a redirect is
       followed, exactly as without this package.
-      _Phase 3, against the playground._
+      _The kept check (`pnpm --filter checks forms`), on the playground's `/remote-form`, in Chromium, Firefox and WebKit. The refreshed query arrives with the form's answer, on no request of its own._
 - [x] `clientValid` (and so `form.valid`) is false exactly when the
       preflight schema fails, and stays true while only server issues are
       present.
-- [ ] Text typed before the form is live is sent with a submit, and is in
+- [x] Text typed before the form is live is sent with a submit, and is in
       `form.values` once the form is live.
-      _What the document holds is taken for an edit as the form goes live: tested, and seen on a real remote form. Typing before the script has loaded is checked in phase 3._
+      _The kept check (`pnpm --filter checks forms`), on the playground's `/remote-form`, in Chromium, Firefox and WebKit. The page's scripts are held back while the text is typed._
 - [x] A `MultiSelect` of numeric ids wired with `form.list` sends and
       reads back numbers.
       _Against the stand-in, with the control. The name and what the server reads back were seen on a real remote form with hidden inputs._

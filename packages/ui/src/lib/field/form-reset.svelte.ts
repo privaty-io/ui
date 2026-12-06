@@ -53,6 +53,24 @@ export function owningForm(root: Element | null, form: string | undefined): Elem
   return document.querySelector(`form[id="${CSS.escape(form)}"]`);
 }
 
+function submits(element: Element): element is HTMLButtonElement | HTMLInputElement {
+  if (element instanceof HTMLButtonElement) return element.type === "submit";
+  return (
+    element instanceof HTMLInputElement && (element.type === "submit" || element.type === "image")
+  );
+}
+
+/**
+ * What `Enter` in a native text input does to its form, for a control that is none: the form is
+ * submitted through its default button, the first submit button that belongs to it, and not at
+ * all while that button is disabled. A form without one is submitted as it is.
+ */
+export function submitImplicitly(form: HTMLFormElement): void {
+  const button = [...form.elements].find((element) => submits(element));
+  if (button === undefined) form.requestSubmit();
+  else if (!button.disabled) form.requestSubmit(button);
+}
+
 interface ChoiceResetOptions {
   /**
    * Every checkbox or radio of the control that a form owns, with whether the reset target has

@@ -113,7 +113,7 @@
   });
 
   const clearable = $derived(clearableProp ?? defaults()?.clearable ?? !field.required);
-  const clears = $derived(clearable && entry.touched && !field.disabled && !field.readonly);
+  const clears = $derived(clearable && entry.touched && field.tools);
 
   /** Moves focus to the first empty segment, or to the first. */
   export function focus(): void {
