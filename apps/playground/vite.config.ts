@@ -33,6 +33,8 @@ export default defineConfig({
       },
       adapter: adapter(),
       csp: policy === "" ? undefined : csp,
+      // The forms package is tried against a real remote form.
+      experimental: { remoteFunctions: true },
     }),
   ],
 });

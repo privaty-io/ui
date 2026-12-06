@@ -18,7 +18,11 @@ export interface FieldContractProps {
   invalid?: boolean;
   required?: boolean;
   disabled?: boolean;
-  readonly?: boolean;
+  /**
+   * Takes no edits. `"busy"`: for the moment only, as while a form is being sent. The control
+   * takes none then either, and looks as it did: it keeps its marker, its box and its buttons.
+   */
+  readonly?: boolean | "busy";
   /** Without it the control takes the size of its fieldset, or the size in effect where it is. */
   size?: Size;
   /** The id of the control itself, so a `<label for>` elsewhere names and focuses it. */

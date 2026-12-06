@@ -41,6 +41,8 @@ export interface DateInputProps
   clearable?: boolean;
   /** The value is submitted under this name, as `YYYY-MM-DD`, by a hidden input. */
   name?: string;
+  /** The id of the form the control belongs to, when it does not stand inside it. */
+  form?: string;
   /** At the start of the box. */
   icon?: IconSource;
   /** Content before the segments. It replaces `icon`. */

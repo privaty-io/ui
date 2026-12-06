@@ -1,0 +1,12 @@
+/*
+ * The stylesheet of @privaty/ui-forms. Import it once, after the theme of core:
+ *
+ *   @import "tailwindcss";
+ *   @import "@privaty/ui/theme.css";
+ *   @import "@privaty/ui-forms/theme.css";
+ *
+ * It declares no token. It lets Tailwind find the classes the package's recipes use.
+ */
+
+/* The package's own files, relative to this one, in src/lib and in dist alike. */
+@source "./";

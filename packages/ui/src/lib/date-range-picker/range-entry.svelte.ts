@@ -22,6 +22,8 @@ export interface RangeEntryOptions {
   oncommit: (value: DateRange, detail: SegmentedDetail) => void;
   disabled: () => boolean;
   readonly: () => boolean;
+  /** The `form` prop of the control. */
+  form: () => string | undefined;
   /** What stands between the two dates, for the clipboard. */
   separator: () => string;
 }
@@ -77,6 +79,7 @@ export class RangeEntry {
       },
       disabled: options.disabled,
       readonly: options.readonly,
+      form: options.form,
       beyond: (direction) => {
         if (which === "start" && direction === 1) this.#first(this.end)?.focus();
         if (which === "end" && direction === -1) this.start.focus(true);

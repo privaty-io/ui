@@ -26,7 +26,7 @@ differences between them are in
 
 ```ts
 // @privaty/ui-forms
-function createForm<Values extends Record<string, unknown>, Result = unknown>(
+function createForm<Values extends object, Result = unknown>(
   options: FormOptions<Values, Result>,
 ): FormController<Values, Result>;
 
@@ -67,8 +67,12 @@ type FormErrorMapper = (error: unknown) => readonly FormIssue[] | null;
   answers.
 - **`mapError`** is normally not passed: an application has one API and
   one error format, so the mapper is set once in config.
-- **`id`**, when given, should be built from the component's own generated
-  id so it matches between server and browser; the default does.
+- **`id`** is normally not passed. The default is unique among the forms
+  of a page, on a server and in a browser, and is not the same string on
+  both: hydration writes the browser's onto the form and onto every wired
+  control at once. Where something outside the form goes by the id (a
+  stylesheet, a test), pass one built from the component's own generated
+  id (`$props.id()`), which is the same on both.
 
 Where and when to call it, and what the returned controller offers, is in
 [controller](controller.md#creating-a-controller).
@@ -375,36 +379,53 @@ the [tracker](../README.md#decisions-so-far) as D26 and D27.
   `name` instead of `body.name`. Treating it as a field is the reading
   that shows the message where the user can act on it.
 
+Found while building, on 2026-12-06:
+
+- **`Values extends object`.** `Record<string, unknown>` refuses an
+  interface, and the type of a form's values is most often one, generated
+  from the API's document.
+- **The default `id` is not the same on a server and in a browser.** The
+  draft said it was. A function has no way to Svelte's per-component id,
+  and a counter in a module counts every request on a server. The two
+  counters are told apart (`ui-form-s3`, `ui-form-1`) so that no two
+  forms of one page share an id during hydration, and Svelte writes an
+  attribute that differs. A remote form's id is made of its action and is
+  the same on both.
+
 ## Acceptance checklist
 
-- [ ] `submit` is called once per accepted attempt, with a plain snapshot
+- [x] `submit` is called once per accepted attempt, with a plain snapshot
       of the values in their own types.
-- [ ] Values that have no control on screen are in the snapshot.
-- [ ] A resolved promise is a success and its value reaches `onsuccess`.
+- [x] Values that have no control on screen are in the snapshot.
+- [x] A resolved promise is a success and its value reaches `onsuccess`.
 - [ ] A rejection that the mapper turns into issues is a rejection: field
       issues at their fields, the rest in `FormError`, values kept.
+      _The controller's part is tested: the issues at their fields, the rest in `formErrors`, the values kept. `FormError` is phase 3._
 - [ ] A rejection the mapper returns `null` for is a failure: the general
       message, `onfailure` called, values kept.
-- [ ] An issue for a path with no mounted field, and an issue inside a
+      _The controller's part is tested. The general message is `FormError`'s, phase 3._
+- [x] An issue for a path with no mounted field, and an issue inside a
       list field's value, are both visible somewhere.
-- [ ] Changing a field removes that field's server issues, including ones
+- [x] Changing a field removes that field's server issues, including ones
       at a path under it, and no others; the next submission that is sent
       and a reset remove all; a blocked attempt removes none.
-- [ ] Server issues do not block a resubmit and do not affect `valid`.
-- [ ] `mapProblemDetails` finds the document in each of the six places
+- [x] Server issues do not block a resubmit and do not affect `valid`.
+- [x] `mapProblemDetails` finds the document in each of the six places
       and in that order; maps every row of the location table; ignores the
       status; skips entries without a message; returns `null` when nothing
       qualifies and for a thrown value that is not an object; never
       throws; never shows `detail` or `title`.
-- [ ] `form.mapError` from config is used unless the option is given.
-- [ ] The schema runs when the `Form` mounts, on every edit and after a
+- [x] `form.mapError` from config is used unless the option is given.
+- [x] The schema runs when the `Form` mounts, on every edit and after a
       reset, and never on the server; `submit` is never called on the
       server.
 - [ ] The submit button is disabled and every wired control is read-only
       until the form is live; the form has `method="post"`, no `action`,
       and `novalidate`.
+      _The controls and the form's attributes are tested. The button is phase 3._
 - [ ] Server and browser markup match for the same `initialValues`.
-- [ ] The main entry imports nothing from SvelteKit.
+      _Apart from the default `id`. Checked against the playground with the page of phase 3: a test page cannot hydrate._
+- [x] The main entry imports nothing from SvelteKit.
 
 ## Open questions
 

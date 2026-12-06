@@ -22,6 +22,12 @@ describe("DateInput, in a form", () => {
     expect(page.submitted()).toBe('[["born","2026-03-07"]]');
   });
 
+  it("submits nothing with Enter while the form's submit button is disabled", async () => {
+    const page = await segmentedPage({ control: { name: "born" }, form: true, gated: true });
+    await page.type("070326{Enter}");
+    expect([page.value(), page.submitted()]).toEqual(["2026-03-07", ""]);
+  });
+
   it("returns to where it started when the form is reset, leftovers and all", async () => {
     const page = await segmentedPage({ control: { name: "born" }, form: true });
     await page.type("07");
@@ -48,5 +54,19 @@ describe("DateInput, a value from outside", () => {
     page.set(null);
     await expect.poll(page.shown).toBe("dd/mm/yyyy");
     expect("incomplete" in page.root().dataset).toBe(false);
+  });
+});
+
+describe("DateInput, outside its form", () => {
+  it("belongs to the form its `form` names: Enter submits it, and a reset reaches it", async () => {
+    const page = await segmentedPage({
+      control: { name: "born", form: "owner" },
+      initial: "2026-03-07",
+      form: "outside",
+    });
+    await page.type("{ArrowUp}{Enter}", "year");
+    expect(page.submitted()).toBe('[["born","2027-03-07"]]');
+    await page.press("reset");
+    await expect.poll(page.value).toBe("2026-03-07");
   });
 });

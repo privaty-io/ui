@@ -72,11 +72,11 @@ Not taken: `trailing` (the end of the box belongs to the toggle) and
 
 ### Callbacks
 
-| Callback           | Arguments                                | Notes                                                  |
-| ------------------ | ---------------------------------------- | ------------------------------------------------------ |
-| `onvaluechange`    | `(value, { reason: "input" })`           | On every edit.                                         |
-| `onvaluecommit`    | `(value, { reason: "blur" \| "enter" })` | On `Enter` and blur, if changed since the last commit. |
-| `onrevealedchange` | `(revealed, {})`                         | When the user toggles.                                 |
+| Callback           | Arguments                                | Notes                                              |
+| ------------------ | ---------------------------------------- | -------------------------------------------------- |
+| `onvaluechange`    | `(value, { reason: "input" })`           | On every edit.                                     |
+| `onvaluecommit`    | `(value, { reason: "blur" \| "enter" })` | On `Enter` and blur, if the user changed the text. |
+| `onrevealedchange` | `(revealed, {})`                         | When the user toggles.                             |
 
 ### Exported methods
 

@@ -27,6 +27,7 @@
     visibleMonth = $bindable(),
     startName,
     endName,
+    form,
     min,
     max,
     isDateDisabled,
@@ -101,6 +102,7 @@
     oncommit: (next, detail) => onvaluecommit?.(next, detail),
     disabled: () => field.disabled,
     readonly: () => field.readonly,
+    form: () => form,
     separator: () => labels.separator,
   });
   const fieldInput = $derived({
@@ -192,7 +194,7 @@
   });
 
   const clearable = $derived(clearableProp ?? defaults()?.clearable ?? !field.required);
-  const clears = $derived(clearable && entry.touched && !locked);
+  const clears = $derived(clearable && entry.touched && field.tools);
   // What is submitted is in order, whether or not it was settled.
   const submitted = $derived(inOrder(entry.range));
   // The popup is named as the field is: by its label, or by what the consumer gave.
@@ -227,7 +229,7 @@
     icon="calendar"
     aria-label={labels.open}
     disabled={field.disabled}
-    aria-disabled={field.readonly ? true : undefined}
+    aria-disabled={field.shownReadonly ? true : undefined}
     class={recipe.part("button", classes?.button)}
     {...picker.triggerProps}
   />
@@ -382,7 +384,7 @@
   {control}
   aside={popup}
   submit={[
-    { name: startName, value: submitted.start ?? "" },
-    { name: endName, value: submitted.end ?? "" },
+    { name: startName, value: submitted.start ?? "", form },
+    { name: endName, value: submitted.end ?? "", form },
   ]}
 />

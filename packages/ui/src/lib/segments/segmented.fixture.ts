@@ -28,8 +28,13 @@ export interface PageProps {
   initial?: string | null;
   /** Default `en-GB`: day, month, year, and 24 hours. */
   locale?: string;
-  /** Puts the control in a form, with a button to submit and one to reset. */
-  form?: boolean;
+  /**
+   * Puts the control in a form, with a button to submit and one to reset. `outside`: after the
+   * form, whose id is `owner`.
+   */
+  form?: boolean | "outside";
+  /** The form's submit button is disabled. */
+  gated?: boolean;
 }
 
 const PageOf = Page as unknown as Component<PageProps, { set: (next: string | null) => void }>;

@@ -24,7 +24,12 @@
     ".": {
       "svelte": "./src/lib/index.js",
       "default": "./src/lib/index.js"
-    }
+    },
+    "./sveltekit": {
+      "svelte": "./src/lib/sveltekit.js",
+      "default": "./src/lib/sveltekit.js"
+    },
+    "./theme.css": "./src/lib/theme.css"
   },
   "publishConfig": {
     "types": "./dist/index.d.ts",
@@ -34,7 +39,13 @@
         "types": "./dist/index.d.ts",
         "svelte": "./dist/index.js",
         "default": "./dist/index.js"
-      }
+      },
+      "./sveltekit": {
+        "types": "./dist/sveltekit.d.ts",
+        "svelte": "./dist/sveltekit.js",
+        "default": "./dist/sveltekit.js"
+      },
+      "./theme.css": "./dist/theme.css"
     },
     "access": "public"
   },
@@ -44,16 +55,29 @@
     "lint": "oxlint -c ../../oxlint.config.ts",
     "prepack": "pnpm build"
   },
+  "dependencies": {
+    "@standard-schema/spec": "^1.1.0",
+    "esm-env": "catalog:"
+  },
   "devDependencies": {
     "@privaty/ui": "workspace:*",
+    "@sveltejs/kit": "catalog:",
     "@sveltejs/package": "catalog:",
+    "@types/node": "catalog:",
     "publint": "catalog:",
     "svelte": "catalog:",
     "svelte-check": "catalog:",
+    "tailwindcss": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
     "@privaty/ui": "workspace:^",
+    "@sveltejs/kit": "^3.4.0",
     "svelte": "^5.57.0"
+  },
+  "peerDependenciesMeta": {
+    "@sveltejs/kit": {
+      "optional": true
+    }
   }
 }

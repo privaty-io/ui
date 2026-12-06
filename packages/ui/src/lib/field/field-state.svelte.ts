@@ -3,41 +3,13 @@ import { untrack } from "svelte";
 import { announce } from "../announcer/announcer.js";
 import { getUiConfig } from "../config/context.svelte.js";
 import type { LabelPlacement } from "../types.js";
-import { readFieldContext } from "./context.svelte.js";
+import { lockOf, readFieldContext } from "./context.svelte.js";
 import { targetOf } from "./target.js";
+import type { FieldOptions } from "./options.js";
 import type { FieldChoiceProps, FieldControlProps, FieldGroupProps, FieldInput } from "./types.js";
 
 // The field engine: what every form control resolves the same way. A control creates one
 // `FieldState` from its props and renders inside `FieldFrame`, which draws from it.
-
-/**
- * What a control is, which decides where its label can go (conventions §8). `box`: every
- * placement. `plain`: no box to float in, so `floating` is `top`; a group is one of these.
- * `inline`: the label stays beside it whatever the form says.
- */
-export type FieldKind = "box" | "plain" | "inline";
-
-export interface FieldOptions {
-  /** The component's name, for warnings: `TextInput`. */
-  component: string;
-  /** The id of the instance, from the control's own `$props.id()`. */
-  uid: string;
-  kind: () => FieldKind;
-  /**
-   * A native labelable target is named by the label's `for`, any other by `aria-labelledby`.
-   * `Field` cannot tell what it is handed and says "unknown": the label then does both.
-   */
-  labelable: boolean | "unknown";
-  /** The target is a text input: with a floating label, the browser tells whether it is empty. */
-  text?: boolean;
-  /**
-   * The target's role cannot carry `aria-required` (a plain group). A required field then says
-   * so in its name, with `labels.field.requiredText`.
-   */
-  requiredInName?: boolean;
-  /** The contract props as the control was given them, and what it knows about itself. */
-  input: () => FieldInput;
-}
 
 function messagesOf(error: FieldInput["error"]): string[] {
   if (error === undefined) return [];
@@ -68,7 +40,17 @@ export class FieldState {
   readonly disabled = $derived.by(
     () => this.#context().disabled === true || (this.#input.disabled ?? false),
   );
-  readonly readonly = $derived.by(() => this.#input.readonly ?? this.#context().readonly ?? false);
+  readonly #lock = $derived.by(
+    () => lockOf(this.#input.readonly, this.#context().readonly) ?? false,
+  );
+  /** Takes no edits, by design or for the moment. What a control acts on. */
+  readonly readonly = $derived.by(() => this.#lock !== false);
+  /**
+   * Read-only for the moment only (`readonly="busy"`: a form that is being sent). The field
+   * looks as it did. What a control draws goes by `tools`, and the styles by `data-readonly`,
+   * which a busy field does not have.
+   */
+  readonly busy = $derived.by(() => this.#lock === "busy");
   readonly size = $derived.by(
     () => this.#input.size ?? this.#context().size ?? this.#input.defaults?.size,
   );
@@ -86,7 +68,7 @@ export class FieldState {
     return asked === "floating" && this.kind !== "box" ? "top" : asked;
   });
   readonly marker = $derived.by((): "required" | "optional" | undefined => {
-    if (this.disabled || this.readonly) return undefined;
+    if (this.disabled || this.shownReadonly) return undefined;
     const policy = this.#context().marker ?? this.#config.field.marker;
     if (policy === "required") return this.required ? "required" : undefined;
     return policy === "optional" && !this.required ? "optional" : undefined;
@@ -116,6 +98,19 @@ export class FieldState {
     ];
     return ids.filter((id) => present(id)).join(" ") || undefined;
   });
+
+  /** Read-only, and drawn so: by design. */
+  get shownReadonly(): boolean {
+    return this.readonly && !this.busy;
+  }
+
+  /**
+   * Whether the control draws what it has for editing: a clear button, steppers, the buttons
+   * that remove a tag. A busy field keeps them, and they do nothing: what acts asks `readonly`.
+   */
+  get tools(): boolean {
+    return !this.disabled && !this.shownReadonly;
+  }
 
   /** Create it while the component initializes. */
   constructor(options: FieldOptions) {
@@ -219,7 +214,7 @@ export class FieldState {
     return {
       disabled: this.disabled ? true : undefined,
       "data-invalid": this.invalid ? "" : undefined,
-      "data-readonly": this.readonly ? "" : undefined,
+      "data-readonly": this.shownReadonly ? "" : undefined,
     };
   }
 

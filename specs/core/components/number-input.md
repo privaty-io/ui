@@ -135,8 +135,9 @@ attributes); `size` (the shared `Size`); `type` (not accepted).
 
 - If committing changed the number (clamped or rounded), `onvaluechange`
   fires with `reason: "commit"`, then `onvaluecommit`.
-- `onvaluecommit` fires only if the value differs from the last committed
-  one, as on [`TextInput`](./text-input.md#change-and-commit).
+- `onvaluecommit` fires only if the user changed the value, and it differs
+  from what it was when they began, as on
+  [`TextInput`](./text-input.md#change-and-commit).
 - Nothing is clamped or rounded while typing. Typing `5` on the way to
   `50` with `min={10}` must not turn into `10`.
 - `step` does not restrict what can be typed. With `step={5}`, `12` is a

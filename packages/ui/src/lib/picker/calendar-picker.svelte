@@ -32,6 +32,7 @@
     isDateDisabled,
     clearable: clearableProp,
     name,
+    form,
     icon,
     leading,
     trailing,
@@ -105,6 +106,7 @@
     oncommit: (next, detail) => onvaluecommit?.(next, detail),
     disabled: () => field.disabled,
     readonly: () => field.readonly,
+    form: () => form,
   });
   const fieldInput = $derived({
     label,
@@ -190,7 +192,7 @@
   });
 
   const clearable = $derived(clearableProp ?? defaults?.clearable ?? !field.required);
-  const clears = $derived(clearable && entry.touched && !locked);
+  const clears = $derived(clearable && entry.touched && field.tools);
   const now = $derived(calendar.today);
   // The popup is named as the field is: by its label, or by what the consumer gave.
   const labelledBy = $derived(
@@ -210,7 +212,7 @@
     icon="calendar"
     aria-label={labels.open}
     disabled={field.disabled}
-    aria-disabled={field.readonly ? true : undefined}
+    aria-disabled={field.shownReadonly ? true : undefined}
     class={recipe.part("button", classes?.button)}
     {...picker.triggerProps}
   />
@@ -325,5 +327,5 @@
   }}
   {control}
   aside={popup}
-  submit={{ name, value: value ?? "" }}
+  submit={{ name, value: value ?? "", form }}
 />

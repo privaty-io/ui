@@ -197,6 +197,9 @@ catalogs:
     clsx:
       specifier: ^2.1.1
       version: 2.1.1
+    esm-env:
+      specifier: ^1.2.2
+      version: 1.2.2
     playwright:
       specifier: ^1.65.1
       version: 1.65.1
@@ -319,6 +322,12 @@ importers:
       '@privaty/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@privaty/ui-forms':
+        specifier: workspace:*
+        version: link:../../packages/ui-forms
+      '@standard-schema/spec':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@sveltejs/adapter-node':
         specifier: ^6.0.2
         version: 6.0.5(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -359,7 +368,7 @@ importers:
         specifier: 'catalog:'
         version: 2.1.1
       esm-env:
-        specifier: ^1.2.2
+        specifier: 'catalog:'
         version: 1.2.2
       tailwind-merge:
         specifier: 'catalog:'
@@ -388,13 +397,26 @@ importers:
         version: 6.0.3
 
   packages/ui-forms:
+    dependencies:
+      '@standard-schema/spec':
+        specifier: ^1.1.0
+        version: 1.1.0
+      esm-env:
+        specifier: 'catalog:'
+        version: 1.2.2
     devDependencies:
       '@privaty/ui':
         specifier: workspace:*
         version: link:../ui
+      '@sveltejs/kit':
+        specifier: 'catalog:'
+        version: 3.4.0(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.1)(typescript@6.0.3)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
       '@sveltejs/package':
         specifier: 'catalog:'
         version: 3.0.3(svelte@5.59.1)(typescript@6.0.3)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -404,6 +426,9 @@ importers:
       svelte-check:
         specifier: 'catalog:'
         version: 4.7.8(picomatch@4.0.7)(svelte@5.59.1)(typescript@6.0.3)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

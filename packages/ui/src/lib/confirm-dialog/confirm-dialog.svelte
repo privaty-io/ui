@@ -134,7 +134,7 @@
         oninput={(event) => {
           typed = event.currentTarget.value;
         }}
-        readonly={busy}
+        readonly={busy ? "busy" : undefined}
         autocomplete="off"
         autocapitalize="off"
         autocorrect="off"

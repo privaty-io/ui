@@ -114,6 +114,7 @@
   }
 
   function clear(): void {
+    if (!editable) return;
     entry.write("", "clear");
     entry.commit("clear", true);
     input?.focus();
@@ -179,7 +180,7 @@
       {@render trailing()}
     </span>
   {/if}
-  {#if clearable && entry.filled && editable}
+  {#if clearable && entry.filled && field.tools}
     <!-- Not a tab stop: Escape is its key. -->
     <ControlButton
       name="search-input.clear"

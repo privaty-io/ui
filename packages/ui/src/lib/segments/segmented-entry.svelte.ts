@@ -1,10 +1,16 @@
 import { flushSync, untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import { announce } from "../announcer/announcer.js";
-import { handleChoiceReset } from "../field/form-reset.svelte.js";
+import { handleChoiceReset, owningForm, submitImplicitly } from "../field/form-reset.svelte.js";
 import { kindsOf, type SegmentKind } from "../formatting/segments.js";
 import { listen } from "./segment-events.js";
-import type { SegmentAdapter, SegmentedDetail, SegmentItem, SegmentParts } from "./types.js";
+import type {
+  SegmentAdapter,
+  SegmentedDetail,
+  SegmentedEntryOptions,
+  SegmentItem,
+  SegmentParts,
+} from "./types.js";
 import { described, erased, settled, stepped, typedInto, type Typing } from "./segment-edits.js";
 import { digitOf, segmentName } from "./typing.js";
 
@@ -12,28 +18,12 @@ import { digitOf, segmentName } from "./typing.js";
 // segments, the value they make, change and commit, and form reset. A control creates one
 // for each value it holds (a range has two) and draws it with `SegmentGroup`.
 
-export interface SegmentedEntryOptions {
-  adapter: SegmentAdapter;
-  /** The `value` prop, and writing it. */
-  value: () => string | null | undefined;
-  set: (next: string | null) => void;
-  defaultValue: () => string | null | undefined;
-  onchange: (value: string | null, detail: SegmentedDetail) => void;
-  oncommit: (value: string | null, detail: SegmentedDetail) => void;
-  disabled: () => boolean;
-  readonly: () => boolean;
-  /** For two groups in one box: an arrow or a finished segment at an end goes on from here. */
-  beyond?: (direction: -1 | 1) => void;
-  /** Whether this group has the control's tab stop. Default: it has. */
-  stop?: () => boolean;
-  /** `Enter`, for two groups in one box: the control settles both, in place of `commit`. */
-  onenter?: () => void;
-}
-
 export class SegmentedEntry {
   readonly #options: SegmentedEntryOptions;
   readonly #mounted: string | null;
-  #committed: string;
+  // What the value was when the user began to change it. `undefined`: nothing was changed
+  // since it last settled. A value that came through the prop is nobody's to report.
+  #base: string | undefined;
   /** The element that holds the segments. Written by `attach`. */
   group = $state.raw<HTMLElement | null>(null);
   // What was typed counts while the value is the one it was typed on.
@@ -65,7 +55,6 @@ export class SegmentedEntry {
     this.#options = options;
     this.#mounted = untrack(() => this.value);
     this.#typed = { base: this.#mounted, parts: untrack(() => this.#adapter.read(this.#mounted)) };
-    this.#committed = untrack(() => this.#key);
     // A value from outside takes the place of what was typed, leftovers included.
     $effect.pre(() => {
       const value = this.value;
@@ -74,12 +63,17 @@ export class SegmentedEntry {
       this.#typing = null;
     });
     handleChoiceReset({
-      owner: () => this.group?.closest("form"),
+      owner: () => this.#owner,
       apply: () => {
         const target = options.defaultValue();
         this.#take(target === undefined ? this.#mounted : target);
       },
     });
+  }
+
+  // The form the control belongs to: the one its `form` names, or else the one it stands in.
+  get #owner(): Element | null {
+    return owningForm(this.group, this.#options.form?.());
   }
 
   get #adapter(): SegmentAdapter {
@@ -154,6 +148,7 @@ export class SegmentedEntry {
       value = this.#adapter.write(parts);
     }
     const before = this.value;
+    this.#base ??= this.#key;
     this.#typing = typing;
     this.#typed = { base: value, parts };
     if (value === before) return;
@@ -166,7 +161,7 @@ export class SegmentedEntry {
     this.#typing = null;
     this.#typed = { base: value, parts: this.#adapter.read(value) };
     this.#options.set(value);
-    this.#committed = this.#key;
+    this.#base = undefined;
   }
 
   #digit(kind: SegmentKind, digit: string): SegmentKind {
@@ -256,7 +251,8 @@ export class SegmentedEntry {
     (this.#options.onenter ?? this.commit.bind(this, false))();
     // Firefox submits before the page has caught up with what was just written.
     flushSync();
-    this.group?.closest("form")?.requestSubmit();
+    const owner = this.#owner;
+    if (owner instanceof HTMLFormElement) submitImplicitly(owner);
   }
 
   paste(text: string): void {
@@ -291,10 +287,14 @@ export class SegmentedEntry {
     this.focus();
   }
 
-  /** Reports the value as settled. Unless `always`, only when it differs from the last report. */
+  /**
+   * Reports the value as settled. Unless `always`, only when the user changed it and it differs
+   * from what it was before.
+   */
   commit(always = false): void {
-    if (!always && this.#key === this.#committed) return;
-    this.#committed = this.#key;
+    const base = this.#base;
+    this.#base = undefined;
+    if (!always && (base === undefined || this.#key === base)) return;
     this.#options.oncommit(this.value, this.detail);
   }
 }

@@ -126,3 +126,18 @@ describe("DateInput, commit", () => {
     expect([day.textContent, page.focused()]).toEqual(["12", "month"]);
   });
 });
+
+describe("DateInput, commit and a value from outside", () => {
+  it("reports no date that a script set, and goes by what was there when the user began", async () => {
+    const onvaluecommit = vi.fn<Changed>();
+    const page = await segmentedPage({ control: { onvaluecommit } });
+    page.set("2026-03-07");
+    await expect.poll(page.value).toBe("2026-03-07");
+    page.segment("day").focus();
+    await userEvent.tab();
+    expect(onvaluecommit).not.toHaveBeenCalled();
+    await page.type("{ArrowUp}", "year");
+    await userEvent.tab();
+    expect(onvaluecommit.mock.calls).toEqual([["2027-03-07", whole]]);
+  });
+});

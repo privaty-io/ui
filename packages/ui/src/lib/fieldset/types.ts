@@ -20,8 +20,8 @@ export interface FieldsetProps extends Omit<HTMLFieldsetAttributes, "class" | "c
   description?: string | Snippet;
   /** Disables every control inside. A control's own prop cannot undo it. */
   disabled?: boolean;
-  /** For the fields inside. */
-  readonly?: boolean;
+  /** For the fields inside. `"busy"`: for the moment only, and they look as they did. */
+  readonly?: boolean | "busy";
   /** For the fields inside. Buttons and other components are not sized by it. */
   size?: Size;
   /** For the fields inside. The legend stays on top. */

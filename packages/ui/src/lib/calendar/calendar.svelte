@@ -36,6 +36,7 @@
     onvaluechange,
     onvaluecommit,
     onvisiblemonthchange,
+    onfocus,
     label,
     labelPlacement,
     description,
@@ -212,8 +213,14 @@
   controlAttributes={{
     ...rest,
     role: "group",
+    // The target of a field takes focus from a script, and passes it on to the cell.
+    tabindex: -1,
     ...field.groupProps,
     "aria-disabled": field.disabled ? true : undefined,
+    onfocus: (event: FocusEvent & { currentTarget: HTMLDivElement }) => {
+      onfocus?.(event);
+      if (event.target === event.currentTarget) focus();
+    },
   }}
   {control}
   aside={(months ?? defaults()?.months) === 2 ? aside : undefined}

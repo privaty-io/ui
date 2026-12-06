@@ -295,8 +295,10 @@ apart by hand:
 
 Used this way the field has no attachment, so the form does not know where
 it is: it is treated as mounted for as long as the form is, and is skipped
-when focusing the first field with a message. Spreading the attachment
-onto the input as well (it is part of the props) removes both limits.
+when focusing the first field with a message. The attachment is part of
+the props, under a key that markup cannot write: `attachmentOf(color)`,
+from the main entry, hands it out, and `{@attach attachmentOf(color)}` on
+the input removes both limits.
 
 ### Server rendering
 
@@ -364,42 +366,94 @@ server.
   read the `name` from the event target, which is why only native inputs
   worked.
 
+Found while building, on 2026-12-06:
+
+- **One journey for every control.** The table in
+  `wiring/controls.fixture.ts` has a row for each form control of core,
+  the choosers once with texts and once with numbers: 29 rows for 22
+  controls. A row says the method, three values and how a user changes the
+  control, and nothing else. `journey.fixture.ts` takes each row through
+  one render: the value comes in, passing through reports nothing, an edit
+  goes out and is committed, the field leaves the page and returns, a
+  submit is refused, a script sets a value, the submission is held, and
+  the form is reset. It runs for both backends, with the control inside
+  the form's element and outside it. A new form control of core is a row
+  there and a line in `wiring/every.fixture.svelte`.
+- **The types are checked on a page of their own.**
+  `wiring/every.fixture.svelte` spreads each method onto each control it
+  is for, with nothing cast, so the type check is what says that one props
+  type fits a text control and a chooser. The check refuses a method on a
+  control it is not for; that was tried on six of them.
+- **A control reports only what its user changed.** The typed controls of
+  core compared a commit with the last value they had committed, so a
+  value a script had set was reported as a commit the next time the field
+  was left, and opened its gate. They now compare with the value the user
+  began to change
+  ([conventions](../conventions.md#4-state-and-bindings)). Core's three
+  engines for typed values were corrected.
+- **The target of every control takes focus from a script.** A `Calendar`
+  did not: its target had no tab index, so a refused submit left the focus
+  on the button. It passes the focus on to its day now.
+- **`form` reaches every named input, the reset and `Enter`.** `DateInput`,
+  `TimeInput`, the four pickers with a field and `DateRangePicker` took no
+  `form` prop: outside the form's element their value was not in the
+  form's data. The journey outside the element is what found it.
+- **A `SearchInput` shows no message for leaving it.** It commits where a
+  search is run or cleared, and `Enter` in a form is a submit attempt. Its
+  gate opens with the attempt, or with the clear button.
+- **An unchecked box is nothing to a remote form.** Form data has no entry
+  for it, so the handler reads the field as missing where `createForm`
+  sends `false`. A rule that wants the box checked asks for `true`.
+- **`attachmentOf`** is exported from the main entry, for the field wired
+  by hand. The attachment is in the props under a symbol, which markup has
+  no way to name.
+- **Not tried per control:** `setValue` to the value a control already
+  shows. The prop does not change then, so the control is given nothing;
+  that is an argument and no test.
+- **The cost of the journeys** is 348 tests and 80 seconds of test time,
+  the three browsers together. The dimension that doubles it, the control
+  outside the form's element, is the one that found a bug, so it is kept
+  whole.
+
 ## Acceptance checklist
 
 Every item holds for a form made with `createForm` and for a remote form.
 
-- [ ] Every core form control except `FileInput` is wired by exactly one
+- [x] Every core form control except `FileInput` is wired by exactly one
       of the five methods with no control-specific code, covered by one
       test per control and backend: value in, edit out, commit, visible
       error, read-only while submitting, what is sent, reset, focus after
       a failed submit, unmount.
-- [ ] The same tests pass with the control rendered outside the form's
+      _`FileInput` is tier 1.x of core. A remote form is the stand-in's; the framework itself is the kept check of phase 3._
+- [x] The same tests pass with the control rendered outside the form's
       element.
-- [ ] A path with an index segment is wired and typed; a remote form sends
+- [x] A path with an index segment is wired and typed; a remote form sends
       it under the framework's name for it, and `createForm` holds it at
       that position in the values.
-- [ ] A range shows the messages of both paths, start first, and one
+- [x] A range shows the messages of both paths, start first, and one
       commit opens both gates.
-- [ ] `form.list` with `of: "number"` gives a list of numbers to `submit`
+- [x] `form.list` with `of: "number"` gives a list of numbers to `submit`
       and to a remote form's handler alike; omitting it for a numeric
       path, or passing it for a string path, does not compile.
-- [ ] A wired control is read-only before a `createForm` form is live and
+- [x] A wired control is read-only before a `createForm` form is live and
       while any form submits, and at no other time.
-- [ ] The name on the control's native or hidden input is the backend's.
-- [ ] `setValue` and reset update the control without the control firing
+- [x] The name on the control's native or hidden input is the backend's.
+- [x] `setValue` and reset update the control without the control firing
       a callback.
-- [ ] Callbacks given as options run after the form has handled the event.
-- [ ] A control inside a read-only `Fieldset` stays read-only when the
+- [x] Callbacks given as options run after the form has handled the event.
+- [x] A control inside a read-only `Fieldset` stays read-only when the
       form is idle.
-- [ ] A custom control that follows the five-point contract is wired by
+- [x] A custom control that follows the five-point contract is wired by
       spread exactly like a core control.
-- [ ] The by-hand form with `Field` works for a native input.
-- [ ] A wrong path, or a path whose type does not fit the method, does not
+- [x] The by-hand form with `Field` works for a native input.
+      _With `attachmentOf` it takes the focus of a refused submit as well._
+- [x] A wrong path, or a path whose type does not fit the method, does not
       compile.
-- [ ] The same markup works unchanged when the controller is swapped
+- [x] The same markup works unchanged when the controller is swapped
       between the two backends.
 - [ ] Server-rendered markup contains names and initial values, and
       hydrates without warnings.
+      _The markup is tested for every control and both backends. A test page cannot hydrate: the warnings are looked for by the kept check of phase 3, against the playground._
 
 ## Open questions
 

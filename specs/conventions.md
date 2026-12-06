@@ -296,8 +296,10 @@ Every bindable prop `x` has one matching callback `onxchange`:
   controls with no in-between state (a select, a checkbox) it fires together
   with the change. Every value control has both, so a forms layer can
   validate "on commit" without knowing which control it is talking to.
-  A typed control commits only when the value differs from the last one it
-  committed, so tabbing through an untouched field commits nothing. A spec
+  A typed control commits only what its user changed: a value that differs
+  from the one it had when the user began to change it. Tabbing through an
+  untouched field commits nothing, and neither does leaving a field whose
+  value came through the prop. A spec
   may narrow when its control commits (a `SearchInput` commits on Enter and
   on clear, not on blur).
 

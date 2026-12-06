@@ -357,62 +357,66 @@ saved.
 Every item is tested against a controller from `createForm` and one from
 `remoteForm`, except where it names one.
 
-- [ ] An untouched field shows no message while it is being edited.
+- [x] An untouched field shows no message while it is being edited.
 - [ ] A commit opens the field's gate only after the validation it
       started has settled; no stale message is ever rendered (tested with
       gated validation).
-- [ ] After a commit, messages update on every edit: immediately with
+      _Tested where the validation is a request, on a remote form. A gated schema on `createForm` is not._
+- [x] After a commit, messages update on every edit: immediately with
       rules in the browser, after the debounce with server validation
       only.
-- [ ] Tabbing through unchanged fields opens no gates.
-- [ ] A chooser or checkbox opens its gate on the first change.
-- [ ] A submit attempt opens every gate, including when it is blocked.
-- [ ] With rules in the browser: blocked by their issues only; a lingering
+- [x] Tabbing through unchanged fields opens no gates.
+      _Each control of core is passed through in its [journey](wiring.md#decisions), after a value from a script as well._
+- [x] A chooser or checkbox opens its gate on the first change.
+- [x] A submit attempt opens every gate, including when it is blocked.
+- [x] With rules in the browser: blocked by their issues only; a lingering
       server issue does not block (the resubmission-deadlock regression
       test).
-- [ ] Remote form without a schema: validates fully before the gates open
+- [x] Remote form without a schema: validates fully before the gates open
       and is blocked by any issue.
-- [ ] `createForm` without a schema: an attempt always reaches `submit`.
-- [ ] Rejected: server issues shown at their fields, values kept, focus on
+- [x] `createForm` without a schema: an attempt always reaches `submit`.
+- [x] Rejected: server issues shown at their fields, values kept, focus on
       the first of them.
 - [ ] An issue for a path with no mounted field, an issue inside a list
       field's value, and an issue with no path are each visible after the
       attempt, at the field or in `FormError` as specified.
-- [ ] A form issue from the browser's rules is not shown before a submit
+      _In `formErrors`, by the owner of a path and at a list's control: tested. In `FormError`: phase 3._
+- [x] A form issue from the browser's rules is not shown before a submit
       attempt.
-- [ ] Remote form: while server issues are present, edits trigger
+- [x] Remote form: while server issues are present, edits trigger
       debounced full validation; a clean result restores browser-only
       checks.
-- [ ] `createForm`: changing a field removes that field's server issues,
+- [x] `createForm`: changing a field removes that field's server issues,
       including ones at a path under it, and leaves the others; the schema
       keeps running on every edit while server issues are present; a
       form-level server issue stays until the next submission is sent.
-- [ ] An attempt blocked by the browser's rules leaves earlier server
+- [x] An attempt blocked by the browser's rules leaves earlier server
       issues in place; they are cleared when a submission is sent.
-- [ ] Server issues present is detected at mount from issues the backend
+- [x] Server issues present is detected at mount from issues the backend
       already holds.
 - [ ] Failure: submit error set, `onfailure` called, general message shown,
       values kept; a failed validation request during a submit is handled
       the same way and does not reach the page's error boundary.
-- [ ] Success: `onsuccess` with the result, then the reset (unless turned
+      _Tested, a failed validation request included, apart from the message, which is `FormError`'s._
+- [x] Success: `onsuccess` with the result, then the reset (unless turned
       off); an error thrown by `onsuccess` is a failure and the values are
       kept.
-- [ ] Reset clears gates, the submit error and server issues, and
+- [x] Reset clears gates, the submit error and server issues, and
       revalidates silently.
-- [ ] With rules in the browser, validation runs once at mount without
+- [x] With rules in the browser, validation runs once at mount without
       showing anything, and not on the server.
-- [ ] Remote form: text typed into a field before the form is live is in
+- [x] Remote form: text typed into a field before the form is live is in
       `form.values` and counts toward `dirty` once it is live, with no
       message shown.
-- [ ] An older validation result never overwrites a newer one.
-- [ ] A second submit attempt during a submission is ignored, and so is
+- [x] An older validation result never overwrites a newer one.
+- [x] A second submit attempt during a submission is ignored, and so is
       any attempt while the form is not ready or the submit button's gate
       is closed, including `form.submit()`.
-- [ ] A submission that settles after its `Form` unmounted, or after
+- [x] A submission that settles after its `Form` unmounted, or after
       `form.reset()`, changes nothing on the controller; `onsuccess` or
       `onfailure` is still called, and a rejection is reported through
       `onfailure`.
-- [ ] Unmounting mid-validation produces no error.
+- [x] Unmounting mid-validation produces no error.
 
 ## Open questions
 

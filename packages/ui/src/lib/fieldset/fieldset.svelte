@@ -1,7 +1,7 @@
 <script lang="ts">
   import { DEV } from "esm-env";
   import { useDefaults } from "../config/use-defaults.js";
-  import { readFieldContext, setFieldContext } from "../field/context.svelte.js";
+  import { lockOf, readFieldContext, setFieldContext } from "../field/context.svelte.js";
   import Content from "../internal/content.svelte";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { fieldsetRecipe } from "../theme/recipes.js";
@@ -59,7 +59,7 @@
   {disabled}
   aria-describedby={describedBy}
   data-disabled={disabled || around().disabled === true ? "" : undefined}
-  data-readonly={(readonly ?? around().readonly) ? "" : undefined}
+  data-readonly={lockOf(readonly, around().readonly) === true ? "" : undefined}
   data-size={size}
   class={recipe.root(undefined, className)}
 >

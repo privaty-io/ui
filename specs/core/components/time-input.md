@@ -211,7 +211,7 @@ label, holding spinbutton segments named "Hour, Opens at" and so on, with
 - With a `name`, a hidden input carries the value as `HH:mm`, or
   `HH:mm:ss` with `granularity="second"`. An empty or incomplete control
   submits an empty string.
-- `disabled`, `readonly`, reset and `Enter` as in
+- `disabled`, `readonly`, reset, `Enter` and `form` as in
   [`DateInput`](./date-input.md#forms).
 
 ## Styling hooks
@@ -287,6 +287,9 @@ Corrections made while building (D30):
 - **A value is not rewritten to fit the control.** One without seconds in a
   control that shows them is shown with `00` and stays as it came until it is
   edited, as one with seconds does in a control that shows none.
+- **`form` is a prop,** added on 2026-12-06 with
+  [`DateInput`](./date-input.md#decisions)'s: outside its form's element
+  the control was not in the form's data.
 
 ## Acceptance checklist
 

@@ -15,6 +15,7 @@
     initial,
     locale = "en-GB",
     form = false,
+    gated = false,
     open: opens,
   }: PageProps = $props();
 
@@ -47,17 +48,23 @@
   {/if}
 {/snippet}
 
-{#if form}
+{#if form !== false}
   <form
+    id="owner"
     onsubmit={(event) => {
       event.preventDefault();
       submitted = JSON.stringify([...new FormData(event.currentTarget)]);
     }}
   >
-    {@render field()}
-    <button type="submit">Submit</button>
+    {#if form === true}
+      {@render field()}
+    {/if}
+    <button type="submit" disabled={gated}>Submit</button>
     <button type="reset">Reset</button>
   </form>
+  {#if form === "outside"}
+    {@render field()}
+  {/if}
 {:else}
   {@render field()}
 {/if}

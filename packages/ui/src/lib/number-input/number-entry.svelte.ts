@@ -47,8 +47,9 @@ export class NumberEntry {
   readonly #mounted: number | null;
   // What this component last wrote or was given. A value that differs came from outside.
   #seen: number | null;
-  // What was last reported as settled.
-  #committed: number | null;
+  // What the value was when the user began to change it. A value that came through the prop
+  // is nobody's to report.
+  #base: number | null = null;
   // Whether the user typed or stepped since the value last settled. An untouched value is
   // never clamped or rounded: tabbing through a field changes nothing.
   #touched = false;
@@ -70,7 +71,6 @@ export class NumberEntry {
     this.#options = options;
     this.#mounted = untrack(() => this.value);
     this.#seen = this.#mounted;
-    this.#committed = this.#mounted;
     this.#keepEarlyText();
     // The prop is the source of truth: when it changes from outside, the user's text gives way.
     $effect.pre(() => {
@@ -85,7 +85,6 @@ export class NumberEntry {
         this.#write(this.#resetTarget);
         this.#draft = null;
         this.#touched = false;
-        this.#committed = this.value;
       },
     });
   }
@@ -144,7 +143,7 @@ export class NumberEntry {
     const early = textTypedEarly(uid, id ?? uid);
     if (early === undefined) return;
     this.#draft = early;
-    this.#touched = true;
+    this.#touch();
     const typed = untrack(() => this.#read(early));
     if (typed === undefined || Object.is(typed, this.#mounted)) return;
     this.#write(typed);
@@ -153,10 +152,16 @@ export class NumberEntry {
     });
   }
 
+  // The user begins to change the value: from here on there is something to settle.
+  #touch(): void {
+    if (!this.#touched) this.#base = this.value;
+    this.#touched = true;
+  }
+
   /** For the input's `input` event. A complete number is written as it stands. */
   edited(element: HTMLInputElement): void {
     this.#draft = element.value;
-    this.#touched = true;
+    this.#touch();
     const typed = this.#read(element.value);
     if (typed !== undefined) this.#change(typed, "input");
   }
@@ -181,28 +186,29 @@ export class NumberEntry {
    * again. Text that is no number gives way to the last number there was.
    */
   settle(reason: NumberInputCommitDetail["reason"]): void {
-    if (this.#touched) {
-      this.#touched = false;
-      const typed = this.#draft === null ? this.value : (this.#read(this.#draft) ?? this.value);
-      const format = this.#options.format();
-      let next = typed;
-      if (typed !== null) {
-        const within = clamp(typed, this.#options.limits());
-        next = parseNumber(formatNumber(within, format), format) ?? within;
-      }
-      this.#draft = null;
-      this.#change(next, "commit");
-      // What the user typed was replaced, so they are told.
-      if (!Object.is(next, typed)) announce(this.#options.corrected(formatNumber(next, format)));
+    if (!this.#touched) return;
+    this.#touched = false;
+    const typed = this.#draft === null ? this.value : (this.#read(this.#draft) ?? this.value);
+    const format = this.#options.format();
+    let next = typed;
+    if (typed !== null) {
+      const within = clamp(typed, this.#options.limits());
+      next = parseNumber(formatNumber(within, format), format) ?? within;
     }
-    if (Object.is(this.value, this.#committed)) return;
-    this.#committed = this.value;
-    this.#options.oncommit(this.value, reason);
+    this.#draft = null;
+    this.#change(next, "commit");
+    // What the user typed was replaced, so they are told.
+    if (!Object.is(next, typed)) announce(this.#options.corrected(formatNumber(next, format)));
+    if (!Object.is(this.value, this.#base)) this.#options.oncommit(this.value, reason);
   }
 
   /** Whether a step in this direction would move the value. */
   canStep(direction: 1 | -1): boolean {
-    if (!this.#options.editable()) return false;
+    return this.#options.editable() && this.hasRoom(direction);
+  }
+
+  /** Whether the limits leave room in this direction. What a stepper looks by. */
+  hasRoom(direction: 1 | -1): boolean {
     const { min, max } = this.#options.limits();
     if (this.value === null) return true;
     return direction > 0
@@ -216,7 +222,7 @@ export class NumberEntry {
     const from = this.#draft === null ? this.value : (this.#read(this.#draft) ?? this.value);
     const next = stepped(from, direction, amount, this.#options.limits());
     this.#draft = null;
-    this.#touched = true;
+    this.#touch();
     this.#change(next, "step");
   }
 }
