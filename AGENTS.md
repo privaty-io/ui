@@ -942,6 +942,9 @@ and is added to the rows of the packages below it.
   failed to end, twice. `src/ios/simulator.ts` opens the window itself, and
   nothing is attached to the phone before Safari is open: the film of the
   screen (`src/ios/film.ts`) starts after that.
+- Appium now and then finds no page in a Safari it has only just started,
+  and the session fails ("none of them had pages"). The check opens it a
+  second time, and says so in a notice.
 - Safari greets a new simulator with a tip that lies over the whole page
   and takes every press. It comes a few seconds after the page, so a check
   looks for it before each press, and closes it.
