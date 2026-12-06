@@ -258,6 +258,11 @@ Settled or corrected while building (2026-12-02):
 - **Text that is already over `maxlength`** is handled as on `TextInput`:
   nothing more is let in, and the native attribute is left out so that the
   field never fails validation.
+- **The rounding that keeps the scrollbar inside the corners is the
+  textarea's**, not that of a box that clips. Under a finger the box has a
+  hit area that reaches out of it
+  ([field engine](../engines/field.md#decisions)), and a box that clipped
+  would cut it off.
 
 ## Acceptance checklist
 

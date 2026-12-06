@@ -70,7 +70,8 @@ export function takesText(element: HTMLElement): boolean {
 /**
  * Moves focus into a surface that has just opened: to what `choice` returns, else the element
  * marked `autofocus`, else the first one `Tab` stops at, else the surface. A close button
- * (`data-layer-close`) is the last resort among those. With `text` off, a text field that
+ * (`data-layer-close`) is the last resort among those, and so is a body that is a stop only so
+ * that the keyboard can scroll it (`data-scroll-stop`). With `text` off, a text field that
  * would be first leaves focus on the surface: nothing raises a keyboard that was not asked
  * for, and reading starts at the top.
  */
@@ -78,7 +79,9 @@ export function focusInto(surface: HTMLElement, choice: InitialFocus = "auto", t
   if (choice === "none") return;
   const chosen = typeof choice === "function" ? choice() : null;
   const stops = tabStopsIn(surface);
-  const first = stops.find((stop) => !("layerClose" in stop.dataset));
+  const first = stops.find(
+    (stop) => !("layerClose" in stop.dataset) && !("scrollStop" in stop.dataset),
+  );
   const found = !text && first && takesText(first) ? surface : (first ?? stops[0]);
   const target = chosen ?? surface.querySelector<HTMLElement>("[autofocus]") ?? found ?? surface;
   focusQuietly(target);

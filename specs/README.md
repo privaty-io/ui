@@ -256,17 +256,9 @@ in phase 5. The collection engine is built: the components of phase 6
 that stand on it (`Listbox`, `ContextMenu`, `Toolbar`, `Tree`) add what
 only they need.
 
-Not decided yet: how a sibling package reaches the recipe mechanism
-(`defineRecipe`, `useRecipe`). They are not exported from `@privaty/ui`
-today. That is settled when the forms package is started, as an entry point
-of its own or as part of the main one.
-
-To investigate: before a page has hydrated, the radios of a `RadioGroup`
-do not exclude each other, and a keyboard user reaches only one of them.
-It follows from giving each radio a name of its own, which is what keeps
-tabbing right in every browser afterwards. A way to have both is written
-down, untried, as
-[RG2](core/components/radio-group.md#open-questions).
+A sibling package reaches the recipe mechanism (`defineRecipe`,
+`useRecipe`) through an entry point of its own, `@privaty/ui/recipes`, and
+so can a project.
 
 Not explained yet: about once in a hundred runs of the test suite,
 Playwright's Firefox loses its page a second or two into the run ("The

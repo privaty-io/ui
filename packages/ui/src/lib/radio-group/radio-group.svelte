@@ -58,6 +58,10 @@
 
   // Where focus is, while it is in the group: the one item that Tab then stops at.
   let active = $state(-1);
+  // Until the component has mounted the radios are the browser's: one name for the group, and
+  // no tab index. In the markup a server sent they then exclude each other, the browser picks
+  // the tab stop and its arrow keys move the choice, with no script there to do any of it.
+  let ours = $state(false);
 
   const fieldInput = $derived({
     label,
@@ -148,7 +152,10 @@
           (item) => !item.disabled && checkedEarly(uid, choiceId(id ?? uid, item.index)) === true,
         ),
   );
-  onMount(show);
+  onMount(() => {
+    show();
+    ours = true;
+  });
   if (early && early.key !== mounted) {
     value = early.key;
     onMount(() => {
@@ -183,22 +190,24 @@
 </script>
 
 {#snippet mark({ item, id: inputId, labelledBy, describedBy: own }: ChoiceMarkArgs<V, O>)}
-  <!-- Every radio has a name of its own, which makes it a group of one to the browser, and
-       tabbing and movement stay the library's. Without a name WebKit takes every radio on the
-       page for one group: Tab passes over the next RadioGroup, and its own arrow keys cross
-       into it. With one name for the group the browsers decide the tab stop, and Firefox
-       then reaches no option of a group with nothing chosen and a disabled first option. A
-       `form` that names no form keeps the names out of every submission; the hidden input is
-       what submits. A browser does not count radios that share no name, so the position is
-       given. A disabled option is not natively disabled, so that it can still be the value
-       shown. -->
+  <!-- Once the component has mounted every radio has a name of its own, which makes it a
+       group of one to the browser, and tabbing and movement are the library's. Without a name
+       WebKit takes every radio on the page for one group: Tab passes over the next RadioGroup,
+       and its own arrow keys cross into it. With one name for the group the browsers decide
+       the tab stop, and Firefox then reaches no option of a group with nothing chosen and a
+       disabled first option, which has a tab index of -1 from us. Before it has mounted that
+       is what the radios have all the same, one name and no tab index: the browser's group is
+       better than none. A `form` that names no form keeps the names out of every submission;
+       the hidden input is what submits. A browser does not count radios that share no name,
+       so the position is given. A disabled option is not natively disabled, so that it can
+       still be the value shown. -->
   <input
     type="radio"
     data-ui="radio-group.input"
     id={inputId}
-    name={`${uid}-${item.index}`}
+    name={ours ? `${uid}-${item.index}` : uid}
     form=""
-    tabindex={isTabStop(item.index) ? 0 : -1}
+    tabindex={ours ? (isTabStop(item.index) ? 0 : -1) : undefined}
     aria-labelledby={labelledBy}
     aria-describedby={describedBy(own)}
     aria-posinset={item.index + 1}

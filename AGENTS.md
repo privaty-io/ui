@@ -90,10 +90,17 @@ and is added to the rows of the packages below it.
   as a property in an effect and marked with a data attribute, which a
   server can render and the styles go by. It is never written as an
   attribute.
-- Each radio of a `RadioGroup` has a name of its own and `form=""`. Radios
-  that share a name are one group to the browser, and in WebKit so are all
-  radios without one; the browser then decides the tab stop and moves the
-  choice itself. The radio group's spec has what each browser does.
+- Each radio of a `RadioGroup` has a name of its own and `form=""` once the
+  component has mounted. Radios that share a name are one group to the
+  browser, and in WebKit so are all radios without one; the browser then
+  decides the tab stop and moves the choice itself. The server's markup
+  asks for exactly that, with one name for the group and no tab index:
+  until a script runs, the browser's group is the only one there is. The
+  radio group's spec has what each browser does.
+- The row of an option (`collection/choice-list.svelte`) is no `<label>`
+  around its input. Firefox gives a label that holds a control a click
+  action, and NVDA then says "clickable" before the option. The label is
+  the text beside the input, with `for`.
 - A component that takes options is generic over one type, the entry of
   `options`, with no constraint, and gets its value and option types from
   it with `OptionValueOf` and `OptionOf`. A constraint that names `string`
@@ -137,6 +144,12 @@ and is added to the rows of the packages below it.
   lines around the frame, as `Sheet` is. Its surface is a `<div
   role="dialog">`, never a `<dialog>`: a browser focuses a `<dialog>` by rules
   of its own, after the library's.
+- The body of a modal is a tab stop while it overflows and nothing in it
+  takes focus (`scrollEdges` with a `stop`): Safari makes no tab stop of a
+  scroller, and the keyboard could not scroll it. A modal does not start
+  there (`focusInto` passes over `data-scroll-stop`). A scroller whose
+  content takes no focus by design, the list in the sheet of a chooser,
+  does not ask for it.
 - An option of `Overlay` that reads the overlay it is given to needs the
   annotation `const overlay: Overlay = new Overlay(…)`. Without it the type
   refers to itself.
@@ -378,6 +391,9 @@ and is added to the rows of the packages below it.
 - An anchor has no disabled state. A link that goes nowhere for the moment
   has no `href`, and `role="link"`, `aria-disabled="true"` and
   `tabindex="0"` in its place.
+- What a sibling package or a project needs of the recipe mechanism
+  (`defineRecipe`, `useRecipe`) is the entry `@privaty/ui/recipes`. The
+  main entry does not hold it.
 - The playground imports its own modules by `#lib/…`.
 
 ## Styling
@@ -398,6 +414,14 @@ and is added to the rows of the packages below it.
 - A field's state is on its root, and its parts are styled from there with a
   child selector, never with `group` or `in-`. A field can stand inside
   another field's control, and those would reach into it.
+- A hit area that reaches out of a box with things in it to press lies
+  behind them: the box says `relative isolate` and the pseudo-element
+  `-z-1`, as `hitBand` in `theme/recipes/foundations.ts` does for the box
+  of a control under a finger. In front it would take the presses on the
+  text. What stands over the band and is no part of what is pressed (an
+  icon, a description) says `pointer-events-none`.
+- A box that clips cuts off its own hit area. Rounding that a scrollbar
+  needs goes on the scroller, as on the textarea.
 - Forced colors keeps borders and does not paint fills. A box that marks a
   boundary has a border, transparent where the look has none, and a fill
   that has to be seen names a system color under `forced-colors:`.
@@ -517,6 +541,14 @@ and is added to the rows of the packages below it.
   `testing/stage.fixture.ts` does. It casts the component itself.
 - `nameOf` in the stage reads a name that comes by `aria-labelledby`. An
   `aria-label` is read from the attribute.
+- `not.toBeNull()` passes for `undefined`, which is what
+  `closest(…)?.querySelector(…)` gives when `closest` found nothing.
+  Assert what the thing is: `toBeInstanceOf(SVGElement)`.
+- A new rule is tried with the rule taken out: its test has to fail then.
+  Where a modal first puts focus is tested on `focusInto` with a surface
+  staged by hand (`focus-scope/focus.svelte.test.ts`): through a
+  component, what an attachment marks is marked after the modal has taken
+  focus, and the test passes without the rule.
 - `hidden` of an element is `boolean | "until-found"`, and the lint
   refuses `!element.hidden`. Compare it with `false`.
 - `testing/stage.fixture.ts` renders any component inside config and density
@@ -595,6 +627,10 @@ and is added to the rows of the packages below it.
     with `page.mouse`.
   - The shell sets `BROWSER`, for the editor. A script that takes its
     browser from the environment uses another name.
+  - The playground's `Toaster` is a popover that is always open. A script
+    that asks whether a layer is open leaves `[data-layer-exempt]` out.
+  - A touch pointer is emulated in Chromium with `hasTouch` and `isMobile`
+    on the context: `(pointer: coarse)` matches then.
   - Firefox says "scroll-linked positioning effect" in the console of every
     anchored layer that follows a scroll. A check leaves that message out.
 - The dev server has to be restarted after dependencies change. It answers
@@ -816,6 +852,9 @@ and is added to the rows of the packages below it.
 - What the phone calls visible is asked of the phone (`visible == 1`). A
   field it has pushed off its screen still has a place, with a `y` below
   nothing.
+- The phone moves a touch to what is near it, by rules of its own. A
+  simulator check of a hit area holds to what the press did, and writes
+  down what it landed on.
 - A color is read off the phone's screenshot (`src/ios/pixels.ts`), by the
   points of the screen. Whether a strip is a sheet's or the page's is asked
   there, and no measure of the page answers it.

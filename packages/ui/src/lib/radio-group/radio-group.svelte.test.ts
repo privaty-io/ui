@@ -79,7 +79,11 @@ describe("RadioGroup", () => {
     const ham = radioOf(root, "Ham");
     const group = part(root, "radio-group.group");
     expect(byId(ham.getAttribute("aria-describedby"))?.textContent).toBe("Smoked");
-    expect(ham.closest("label")?.querySelector('[data-ui="radio-group.item-icon"]')).not.toBeNull();
+    expect(
+      ham
+        .closest('[data-ui="radio-group.item"]')
+        ?.querySelector('[data-ui="radio-group.item-icon"]'),
+    ).toBeInstanceOf(SVGElement);
     expect(group.getAttribute("role")).toBe("group");
     expect(nameOf(group)).toBe("Greens");
     expect(radiosOf(group).map((input) => nameOf(input))).toEqual(["Rocket", "Basil"]);

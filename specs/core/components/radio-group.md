@@ -24,20 +24,20 @@ Use something else when:
 element and the label names the group. It has the field parts
 (`field.label`, `field.marker`, `field.error`, `field.description`) plus:
 
-| Part             | `data-ui`                      | Element                   | Notes                                                    |
-| ---------------- | ------------------------------ | ------------------------- | -------------------------------------------------------- |
-| Root             | `radio-group`                  | `<div role="radiogroup">` | The target element. Takes `class`.                       |
-| Control          | `radio-group.control`          | `<div>`                   | Holds the items.                                         |
-| Group            | `radio-group.group`            | `<div>`                   | One per option group.                                    |
-| Group label      | `radio-group.group-label`      | `<div>`                   |                                                          |
-| Item             | `radio-group.item`             | `<label>`                 | One option: radio and text. The whole item is pressable. |
-| Input            | `radio-group.input`            | `<input type="radio">`    | Invisible, one per item.                                 |
-| Radio            | `radio-group.radio`            | `<span>`                  | The drawn circle.                                        |
-| Indicator        | `radio-group.indicator`        | `<span>`                  | The dot of the chosen option.                            |
-| Item icon        | `radio-group.item-icon`        | icon                      | The option's `icon`, between the radio and the label.    |
-| Item label       | `radio-group.item-label`       | `<span>`                  | The option's `label`.                                    |
-| Item description | `radio-group.item-description` | `<span>`                  | The option's `description`.                              |
-| Form input       | —                              | `<input hidden>`          | Only with a `name`. Carries the value.                   |
+| Part             | `data-ui`                      | Element                   | Notes                                                                               |
+| ---------------- | ------------------------------ | ------------------------- | ----------------------------------------------------------------------------------- |
+| Root             | `radio-group`                  | `<div role="radiogroup">` | The target element. Takes `class`.                                                  |
+| Control          | `radio-group.control`          | `<div>`                   | Holds the items.                                                                    |
+| Group            | `radio-group.group`            | `<div>`                   | One per option group.                                                               |
+| Group label      | `radio-group.group-label`      | `<div>`                   |                                                                                     |
+| Item             | `radio-group.item`             | `<div>`                   | One option: radio and text. The whole item is pressable.                            |
+| Input            | `radio-group.input`            | `<input type="radio">`    | Invisible, one per item.                                                            |
+| Radio            | `radio-group.radio`            | `<span>`                  | The drawn circle.                                                                   |
+| Indicator        | `radio-group.indicator`        | `<span>`                  | The dot of the chosen option.                                                       |
+| Item icon        | `radio-group.item-icon`        | icon                      | The option's `icon`, between the radio and the label.                               |
+| Item label       | `radio-group.item-label`       | `<label>`                 | The option's `label`, tied to the input with `for`. Its hit area is the whole item. |
+| Item description | `radio-group.item-description` | `<span>`                  | The option's `description`.                                                         |
+| Form input       | —                              | `<input hidden>`          | Only with a `name`. Carries the value.                                              |
 
 There is no standalone `Radio` component: one radio button on its own has
 no use.
@@ -290,7 +290,7 @@ items).
   it stays in the accessibility tree and can be the displayed value.
 - **No way to clear.** That is what a radio group means. A "none" option
   is explicit and visible.
-- **Every radio has a name of its own, and no form owns it.** The spec
+- **Once mounted, every radio has a name of its own, and no form owns it.** The spec
   had the radios carry no `name`. WebKit takes all radios without one, in
   one form, for a single group: from a radio in one `RadioGroup`, `Tab`
   then passes over the next `RadioGroup` altogether, and its own arrow
@@ -319,12 +319,20 @@ items).
   sketch said `checked`.
 - **The root is a `<div role="radiogroup">`**, not a `fieldset` with a
   `legend` ([field engine](../engines/field.md#groups)).
-- **Before the page has hydrated nothing unchecks a radio.** With a name
-  of its own each one is alone, so two can be pressed and both show as
-  chosen until the script runs. The one later in the list is then taken,
-  the other unchecked, and the choice reported once. A press in a
-  read-only group or on a disabled option is put back. Whether this can be
-  done better is open, as RG2.
+- **Until the component has mounted the radios are the browser's** (was
+  RG2). The server gives the radios of a group one name, which no other
+  group has, and no tab index. With no script there they exclude each
+  other, the browser picks the tab stop, and its arrow keys move the
+  choice. As it mounts, the component gives every radio a name of its own
+  and takes over the tab stop and the keys. The chosen radio stays chosen
+  through the change of name, and a choice made before is reported once.
+  A press in a read-only group or on a disabled option is put back; so is
+  a disabled option the browser's keys chose, which they can, since it is
+  not natively disabled. Checked against the playground with its scripts
+  held back, in Chromium, Firefox and WebKit.
+- **The item is no `<label>` around its radio**, as in
+  [`CheckboxGroup`](./checkbox-group.md#decisions), whose markup it
+  shares.
 - **Under forced colors the chosen radio is filled with `Highlight`** and
   its dot drawn in `HighlightText`; in a read-only group, which has no
   fill, the dot is `CanvasText`. A disabled option names `GrayText`.
@@ -372,8 +380,7 @@ items).
 
 ## Open questions
 
-| #   | Question                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Leaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| RG1 | Should there be a `variant` that draws each option as a bordered card (plan pickers, large choices)?                                                                                                                                                                                                                                                                                                                                                                                                      | Not in 1.0. The `item` part and the `option` snippet already allow it; add the variant when a second project builds the same thing.                                                                                                                                                                                                                                                                                                                                                                                |
-| RG2 | Can the radios of a group exclude each other before the page has hydrated? Each has a name of its own from the server on, so two can be pressed and both show as chosen until the script runs. The same markup leaves a keyboard user with the one tab stop until then: the other radios are out of the tab order and no script answers the arrow keys (read from the markup, not tried).                                                                                                                 | Probably, and to be investigated. To try first: the server gives every radio of a group one name, so the browser treats them as a native group until the script runs, and the component gives each its own name once it has mounted. To check in the three browsers: that the chosen radio stays chosen when the names change; that a group with nothing chosen can be tabbed into before hydration, also in Firefox with a first option that is disabled; that an early choice is still reported once. Not tried. |
-| RG3 | VoiceOver with WebKit says "1 of 1" of every radio. WebKit counts native radios by their shared `name` and takes no `aria-posinset` or `aria-setsize` on them: a page of three ways to write a group showed it (one name: "1 of 3"; a name each, with the attributes: "1 of 1"; no name, with the attributes: no position at all, and one tab stop). The radios have a name each because a shared one hands the tab stop and the arrow keys to the browser, which is what the names were taken apart for. | Leave it for 1.0: the name, the state and the group are said. The way out is a radio that is no native input, which gives up what RG2 is about as well, and is decided with it.                                                                                                                                                                                                                                                                                                                                    |
+| #   | Question                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Leaning                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RG1 | Should there be a `variant` that draws each option as a bordered card (plan pickers, large choices)?                                                                                                                                                                                                                                                                                                                                                                                                      | Not in 1.0. The `item` part and the `option` snippet already allow it; add the variant when a second project builds the same thing.                                                                                                                                                                                                                                                                                                     |
+| RG3 | VoiceOver with WebKit says "1 of 1" of every radio. WebKit counts native radios by their shared `name` and takes no `aria-posinset` or `aria-setsize` on them: a page of three ways to write a group showed it (one name: "1 of 3"; a name each, with the attributes: "1 of 1"; no name, with the attributes: no position at all, and one tab stop). The radios have a name each because a shared one hands the tab stop and the arrow keys to the browser, which is what the names were taken apart for. | Leave it for 1.0: the name, the state and the group are said. The way out is a radio that is no native input, which gives up what RG2 is about as well, and is decided with it. Weighed again when RG2 was settled: one name for the group after mounting as well would let WebKit count, and brings back what the names of their own are there for, a group with nothing chosen and a disabled first option that Firefox cannot reach. |

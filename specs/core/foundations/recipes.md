@@ -247,6 +247,12 @@ Corrections made while building (D30):
   comes before them in the component's chain.
 - **Every class is checked against Tailwind** by a test, which is what keeps
   a class assembled at run time out of a recipe.
+- **The mechanism is an entry point of its own, `@privaty/ui/recipes`**:
+  `defineRecipe` and `useRecipe`, with their types. A sibling package and
+  a project style their own components with it, and a project overrides
+  such a recipe in config under its name, like any of the library's. A
+  package types that key by adding it to `UiRecipes`. The main entry keeps
+  what a project configures with (`replace` and the config types).
 
 ## Acceptance checklist
 

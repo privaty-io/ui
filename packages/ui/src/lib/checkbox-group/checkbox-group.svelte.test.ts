@@ -63,20 +63,44 @@ describe("CheckboxGroup", () => {
     ]);
     expect(described?.textContent).toBe("Smoked");
     expect(
-      ham.closest("label")?.querySelector('[data-ui="checkbox-group.item-icon"]'),
-    ).not.toBeNull();
+      ham
+        .closest('[data-ui="checkbox-group.item"]')
+        ?.querySelector('[data-ui="checkbox-group.item-icon"]'),
+    ).toBeInstanceOf(SVGElement);
     expect(boxOf(root, "Plain").hasAttribute("aria-describedby")).toBe(false);
     expect(group.getAttribute("role")).toBe("group");
     expect(nameOf(group)).toBe("Greens");
     expect(boxesOf(group).map((input) => nameOf(input))).toEqual(["Rocket", "Basil"]);
   });
+});
 
-  it("puts each option in a label of its own, so that its text toggles it", async () => {
+describe("CheckboxGroup, the row of an option", () => {
+  // No label is around a box: NVDA with Firefox says "clickable" before one that is.
+  it("ties the text of each option to its box with a label beside it", async () => {
     const [root] = await checkboxGroups([{ options: mixed }]);
     const items = parts(root, "checkbox-group.item");
-    expect(items.map((item) => item.tagName)).toEqual(["LABEL", "LABEL", "LABEL", "LABEL"]);
+    const boxes = boxesOf(root);
+    expect(items.map((item) => item.tagName)).toEqual(["DIV", "DIV", "DIV", "DIV"]);
+    expect(boxes.map((box) => box.closest("label"))).toEqual([null, null, null, null]);
+    expect(
+      items.map((item, index) => {
+        const label = part(item, "checkbox-group.item-label") as HTMLLabelElement;
+        return label.tagName === "LABEL" && label.htmlFor === boxes.at(index)?.id;
+      }),
+    ).toEqual([true, true, true, true]);
+  });
+
+  it("takes a press anywhere on the row of an option", async () => {
+    const [root] = await checkboxGroups([{ options: mixed }]);
+    const items = parts(root, "checkbox-group.item");
+    const row = items[1].getBoundingClientRect();
+    const described = part(items[1], "checkbox-group.item-description").getBoundingClientRect();
     await userEvent.click(part(items[1], "checkbox-group.item-label"));
-    await userEvent.click(part(items[1], "checkbox-group.item-description"));
+    expect(checkedOf(root)).toEqual([false, true, false, false]);
+    // The description is no part of the label, and lets the press through to the row.
+    await userEvent.click(items[1], {
+      position: { x: described.left - row.left + 4, y: described.top - row.top + 4 },
+    });
     await userEvent.click(part(items[0], "checkbox-group.item-label"));
     expect(checkedOf(root)).toEqual([true, false, false, false]);
   });
@@ -154,7 +178,7 @@ describe("CheckboxGroup and what a project hands it", () => {
       render: () => `<b data-test="own">${args().option.label}: ${args().option.description}</b>`,
     }));
     const [root] = await checkboxGroups([{ options: mixed, option }]);
-    const item = boxOf(root, "Ham: Smoked").closest("label");
+    const item = boxOf(root, "Ham: Smoked").closest('[data-ui="checkbox-group.item"]');
     expect(item?.querySelector('[data-test="own"]')?.textContent).toBe("Ham: Smoked");
     expect(item?.querySelector('[data-ui="checkbox-group.item-description"]')).toBeNull();
     expect(item?.querySelector('[data-ui="checkbox-group.item-icon"]')).toBeNull();

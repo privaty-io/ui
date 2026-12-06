@@ -1,4 +1,5 @@
 import { defineRecipe } from "../../recipes/recipe.js";
+import { hitBandOver } from "./foundations.js";
 
 // Lists of things to choose from, and the choosers that open one.
 //
@@ -89,6 +90,7 @@ export const selectRecipe = defineRecipe("select", {
       "flex min-w-0 flex-1 cursor-[inherit] items-center gap-ui-control self-stretch bg-transparent text-start outline-none select-none",
       // Its hit area is the whole box: a press anywhere on the box opens the list.
       "after:absolute after:inset-0",
+      hitBandOver,
       // Without a search field it is no button, and nothing dims it by itself.
       "forced-colors:aria-disabled:text-[GrayText]",
     ],
@@ -122,6 +124,7 @@ export const multiSelectRecipe = defineRecipe("multiSelect", {
     trigger: [
       "flex min-w-0 flex-1 cursor-[inherit] items-center self-stretch bg-transparent text-start outline-none select-none",
       "after:absolute after:inset-0 data-filled:absolute data-filled:inset-0",
+      hitBandOver,
       "forced-colors:aria-disabled:text-[GrayText]",
     ],
     leading: "",

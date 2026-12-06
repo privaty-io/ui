@@ -10,7 +10,8 @@ type PartsOf<Definition> = Definition extends { parts?: infer Parts }
   ? keyof Parts & string
   : never;
 
-interface RecipeClassNames<Part extends string> {
+/** What `useRecipe` returns: the classes of the root and of each part. */
+export interface RecipeClassNames<Part extends string> {
   /** The root's classes for the current value of each axis, with the instance's `class` last. */
   root: (axes?: RecipeAxes, instance?: ClassValue | null) => string;
   /** A part's classes, with the instance's `classes.<part>` last. */

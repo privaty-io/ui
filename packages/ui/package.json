@@ -24,6 +24,10 @@
       "svelte": "./src/lib/index.js",
       "default": "./src/lib/index.js"
     },
+    "./recipes": {
+      "svelte": "./src/lib/recipes.js",
+      "default": "./src/lib/recipes.js"
+    },
     "./theme.css": "./src/lib/theme.css"
   },
   "publishConfig": {
@@ -34,6 +38,11 @@
         "types": "./dist/index.d.ts",
         "svelte": "./dist/index.js",
         "default": "./dist/index.js"
+      },
+      "./recipes": {
+        "types": "./dist/recipes.d.ts",
+        "svelte": "./dist/recipes.js",
+        "default": "./dist/recipes.js"
       },
       "./theme.css": "./dist/theme.css"
     },
