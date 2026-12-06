@@ -175,13 +175,13 @@ never different words for the same thing.
 
 ### Control state
 
-| Concept                              | Prop       | Type      | Notes                                                  |
-| ------------------------------------ | ---------- | --------- | ------------------------------------------------------ |
-| Cannot be used at all                | `disabled` | `boolean` | See the table in [§4](#disabled-readonly-and-loading). |
-| Can be read and focused, not changed | `readonly` | `boolean` | Works on every form control, not only text inputs.     |
-| Must have a value                    | `required` | `boolean` |                                                        |
-| Currently failing validation         | `invalid`  | `boolean` | Defaults to "an `error` is present".                   |
-| Busy; activation is ignored for now  | `loading`  | `boolean` |                                                        |
+| Concept                              | Prop       | Type                | Notes                                                                                                                                            |
+| ------------------------------------ | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cannot be used at all                | `disabled` | `boolean`           | See the table in [§4](#disabled-readonly-and-loading).                                                                                           |
+| Can be read and focused, not changed | `readonly` | `boolean \| "busy"` | Works on every form control, not only text inputs. `"busy"`: for the moment only, and drawn as without it ([field](core/engines/field.md#busy)). |
+| Must have a value                    | `required` | `boolean`           |                                                                                                                                                  |
+| Currently failing validation         | `invalid`  | `boolean`           | Defaults to "an `error` is present".                                                                                                             |
+| Busy; activation is ignored for now  | `loading`  | `boolean`           |                                                                                                                                                  |
 
 ### Text and content
 
@@ -337,7 +337,9 @@ These three mean the same thing on every component:
 
 Carried over from v0: never switch a control to `disabled` to lock it
 during a submit. Disabled controls drop out of the submitted data. Use
-`readonly` or `loading`.
+`readonly` or `loading`. A form control that is locked only for the
+moment takes `readonly="busy"`: it takes no edits and is drawn as it was
+([field](core/engines/field.md#busy)).
 
 `loading` in this table is about the control itself: a button whose action
 is running, a switch whose change is being saved. On a control that shows

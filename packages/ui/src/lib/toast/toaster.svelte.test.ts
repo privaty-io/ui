@@ -143,10 +143,13 @@ describe("Toaster, when time stands still", () => {
     page.item("Saved").focus();
     pass(10_000);
     await userEvent.hover(page.item("Saved"));
+    // Firefox under load says the pointer has moved before the page has heard of it.
+    await expect.poll(() => page.item("Saved").matches(":hover")).toBe(true);
     page.get("before").focus();
     pass(10_000);
     press(page.item("Saved"));
     await pointerAway();
+    await expect.poll(() => page.item("Saved").matches(":hover")).toBe(false);
     pass(10_000);
     expect(page.titles()).toEqual(["Saved"]);
     // It goes on with what was left of its time.

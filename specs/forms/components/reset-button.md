@@ -1,6 +1,6 @@
 # ResetButton
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `Reset`, reworked
+Status: Built (2026-12-06) · Tier 1.0 · Phase 3 · v0: `Reset`, reworked
 
 ## Purpose
 
@@ -127,18 +127,19 @@ No recipe and no tokens of its own: the look is `recipes.button`.
 
 ## Acceptance checklist
 
-- [ ] Renders a core `Button` with `type="reset"`; every `Button` prop
+- [x] Renders a core `Button` with `type="reset"`; every `Button` prop
       passes through. The root is `data-ui="reset-button"`.
-- [ ] Disabled while pristine and while submitting; enabled as soon as a
+- [x] Disabled while pristine and while submitting; enabled as soon as a
       field differs from its initial value, and disabled again when it is
       edited back.
-- [ ] Pressing it restores every wired control, of every kind, and closes
+- [x] Pressing it restores every wired control, of every kind, and closes
       all gates, with a controller from either backend.
-- [ ] The default label comes from `labels.resetButton.label`.
-- [ ] Works outside the form's element with a `form` prop.
-- [ ] Outside any form and without a `form` prop: disabled, with a
+      _The press on text fields here, on both backends; every kind of control through the form's native reset, in its journey ([wiring](../wiring.md#decisions))._
+- [x] The default label comes from `labels.resetButton.label`.
+- [x] Works outside the form's element with a `form` prop.
+- [x] Outside any form and without a `form` prop: disabled, with a
       development warning.
-- [ ] With `form={null}`: disabled, no warning.
+- [x] With `form={null}`: disabled, no warning.
 
 ## Open questions
 

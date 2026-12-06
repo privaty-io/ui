@@ -1,6 +1,6 @@
 # HiddenInput
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `HiddenInput`, with a name in
+Status: Built (2026-12-06) · Tier 1.0 · Phase 3 · v0: `HiddenInput`, with a name in
 place of a field object
 
 ## Purpose
@@ -157,23 +157,34 @@ const form = createForm({
 - **`form` accepts `null`**, as on the other pieces that can sit outside
   the form's element.
 
+Found while building, on 2026-12-06:
+
+- **The value is the form's from the first render, on a server too.** It
+  is written into the values and into what a reset returns to, which is
+  why it never makes the form dirty and why a reset leaves it.
+- **A number is written as `NumberInput` writes one**, without an
+  exponent, so both backends read the same text back.
+- **The path is typed where the component knows the form's values**: with
+  the `form` prop, or with its type parameter. Context cannot carry them.
+
 ## Acceptance checklist
 
-- [ ] Renders `<input type="hidden">` with the backend's name for the path
+- [x] Renders `<input type="hidden">` with the backend's name for the path
       and kind (string or number).
-- [ ] On a remote form, the submitted value follows the `value` prop.
-- [ ] On a form made with `createForm`, the object `submit` receives holds
+- [x] On a remote form, the submitted value follows the `value` prop.
+- [x] On a form made with `createForm`, the object `submit` receives holds
       the value at that path, in its own type.
-- [ ] Changing `value` leaves `form.dirty` untouched and opens no gate;
+- [x] Changing `value` leaves `form.dirty` untouched and opens no gate;
       `form.valid` reflects the new value.
-- [ ] A form reset does not change it.
-- [ ] An issue for its path is shown by `FormError` and warns in
+- [x] A form reset does not change it.
+- [x] An issue for its path is shown by `FormError` and warns in
       development.
-- [ ] Works outside the form's element with a `form` prop.
-- [ ] Outside any form and without a `form` prop: renders nothing, with a
+- [x] Works outside the form's element with a `form` prop.
+- [x] Outside any form and without a `form` prop: renders nothing, with a
       development warning.
-- [ ] With `form={null}`: renders nothing, no warning.
-- [ ] The path is type-checked against the form's value type.
+- [x] With `form={null}`: renders nothing, no warning.
+- [x] The path is type-checked against the form's value type.
+      _Where the controller is handed as `form`. Context carries no types, so inside a `Form` the component's own type parameter says them, or the prop._
 
 ## Open questions
 

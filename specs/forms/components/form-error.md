@@ -1,6 +1,6 @@
 # FormError
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `FormError`, restyled as an
+Status: Built (2026-12-06) · Tier 1.0 · Phase 3 · v0: `FormError`, restyled as an
 `Alert`
 
 ## Purpose
@@ -221,31 +221,44 @@ No tokens of its own.
 - **Its own `data-ui` on the root**, with `Alert`'s part names inside, as
   the conventions set for a component that wraps one other.
 
+Found while building, on 2026-12-06:
+
+- **Several messages are read as several sentences.** `Alert` announces
+  the text of its body, and the items of a list have nothing between
+  them there. Each item ends in a space the eye does not see.
+- **`politeness` is `Alert`'s prop and holds for both.** What the
+  component says of a change by itself follows it, and `"off"` silences
+  that too.
+- **The labels are optional in the config's type.** They are added to
+  core's `UiLabels` by declaration merging, and core's defaults do not
+  hold them, so the component reads each with its English fallback.
+
 ## Acceptance checklist
 
-- [ ] Renders nothing while there is no failure and no issue of the
+- [x] Renders nothing while there is no failure and no issue of the
       form's own.
-- [ ] A failed submission shows `labels.formError.general`, and never the
+- [x] A failed submission shows `labels.formError.general`, and never the
       thrown error's own text.
-- [ ] Issues with no path, and issues for a path with no mounted field,
+- [x] Issues with no path, and issues for a path with no mounted field,
       are shown, resolved through `resolveMessage`; issues that a mounted
       field shows are not.
-- [ ] Nothing is shown before the first submit attempt, except issues the
+- [x] Nothing is shown before the first submit attempt, except issues the
       backend already held when the form mounted.
-- [ ] One message renders as text, several as a list.
-- [ ] The general message leaves on the next submit attempt and on reset.
-- [ ] It is announced assertively when it appears (by `Alert`) and when
+- [x] One message renders as text, several as a list.
+- [x] The general message leaves on the next submit attempt and on reset.
+- [x] It is announced assertively when it appears (by `Alert`) and when
       its text changes while visible (by this component, through
       `announce`), and not again while unchanged; the root has no
       live-region role; focus is not moved.
-- [ ] A form-level server issue survives a submit attempt that the
+      _With `politeness` set to `off`, which is `Alert`'s own prop, it says nothing by itself either._
+- [x] A form-level server issue survives a submit attempt that the
       browser's rules block, and leaves when a submission is sent.
-- [ ] The root is `data-ui="form-error"`.
-- [ ] With `form={null}`: nothing rendered, no warning.
-- [ ] The `children` snippet receives the messages and the thrown value.
-- [ ] `Alert` props pass through; `tone` cannot be changed.
-- [ ] Works outside the form's element with a `form` prop.
-- [ ] All of the above with a controller from either backend.
+- [x] The root is `data-ui="form-error"`.
+- [x] With `form={null}`: nothing rendered, no warning.
+- [x] The `children` snippet receives the messages and the thrown value.
+- [x] `Alert` props pass through; `tone` cannot be changed.
+- [x] Works outside the form's element with a `form` prop.
+- [x] All of the above with a controller from either backend.
 
 ## Open questions
 

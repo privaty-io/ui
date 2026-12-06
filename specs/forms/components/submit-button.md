@@ -1,6 +1,6 @@
 # SubmitButton
 
-Status: Approved · Tier 1.0 · Phase 3 · v0: `Submit`, reworked
+Status: Built (2026-12-06) · Tier 1.0 · Phase 3 · v0: `Submit`, reworked
 
 ## Purpose
 
@@ -221,33 +221,50 @@ that should reach submit buttons only selects the root's `data-ui`.
   component that wraps another, and it makes the extra attribute
   unnecessary.
 
+Found while building, on 2026-12-06:
+
+- **The gate is a function the button hands the controller**, kept in
+  `gates` of the form's core while the button is in the page. A form with
+  two submit buttons is open while one of them is.
+- **A remote form's button is off in the server's markup under the
+  default gate.** The form is ready, but it is pristine, and
+  `"dirty-and-valid"` asks for an edit. With `enabledWhen="always"` it is
+  on from the first paint. The package promises nothing for a page whose
+  script never runs ([README](../README.md#scope)), so this was left as
+  the gate has it; it is one more argument in FO2.
+- **Its own `loading` and `disabled` add to the form's.** Either one keeps
+  a press from submitting, and `disabled` closes the gate for `Enter` as
+  well.
+
 ## Acceptance checklist
 
-- [ ] Renders a core `Button` with `type="submit"` and `variant="primary"`
+- [x] Renders a core `Button` with `type="submit"` and `variant="primary"`
       by default; every `Button` prop passes through. The root is
       `data-ui="submit-button"` and the inner parts keep `Button`'s
       names.
-- [ ] Each `enabledWhen` value gates as in the table, updating on every
+- [x] Each `enabledWhen` value gates as in the table, updating on every
       edit.
-- [ ] A server issue left from a rejection does not disable the button.
-- [ ] For a form made with `createForm`: disabled in server markup and
+- [x] A server issue left from a rejection does not disable the button.
+- [x] For a form made with `createForm`: disabled in server markup and
       until the `Form` has mounted, then enabled as the gate allows, with
       no hydration warning. For a remote form: not held back.
-- [ ] While the form submits: loading, focusable, a second activation
+      _On a server in `pieces.ssr.test.ts`, in the browser once the form is live, and hydration by the kept check._
+- [x] While the form submits: loading, focusable, a second activation
       does nothing.
-- [ ] The default label comes from `labels.submitButton.label`;
+- [x] The default label comes from `labels.submitButton.label`;
       `children` replaces it.
 - [ ] While the gate is closed, `Enter` does not submit from a text input
       or from a segmented date input, `form.submit()` does nothing, and a
       button inside a core `Toolbar` (focusable, `aria-disabled`) does not
       submit when activated.
-- [ ] With a `form` prop outside the form's element, it submits that form
+      _Everything but the `Toolbar`, which is tier 1.x of core. A segmented date is tested in core (`date-input-form.svelte.test.ts`)._
+- [x] With a `form` prop outside the form's element, it submits that form
       and `Enter` in a field uses it as the default button.
-- [ ] Outside any form and without a `form` prop: disabled, with a
+- [x] Outside any form and without a `form` prop: disabled, with a
       development warning, no throw.
-- [ ] With `form={null}`: disabled, no warning; it starts working when a
+- [x] With `form={null}`: disabled, no warning; it starts working when a
       controller is passed.
-- [ ] `disabled` and `loading` props combine with the form's state.
+- [x] `disabled` and `loading` props combine with the form's state.
 
 ## Open questions
 

@@ -1,6 +1,8 @@
+import type { PartialUiConfig } from "@privaty/ui";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
+import type { FormIssue } from "../backend/types.js";
 import { markersPage, piecesPage } from "./page.fixture.js";
 import { backends, staged } from "./pieces.fixture.js";
 
@@ -126,5 +128,38 @@ describe("the marker policy of a Form", () => {
     await expect.poll(shown).toEqual(["", "", "optional"]);
     await page.rerender({ required: [true, false, false, false, false] });
     await expect.poll(shown).toEqual(["required", "", "", "", ""]);
+  });
+});
+
+describe("the config around a Form", () => {
+  it("words its messages and reads what a submission threw", async () => {
+    const { form, next, sent, release } = staged("createForm", { ruled: true });
+    const config = {
+      form: {
+        resolveMessage: (issue: FormIssue) => `Config: ${issue.message}`,
+        mapError: (): FormIssue[] => [{ path: "email", message: "taken" }],
+      },
+    };
+    const page = await piecesPage({ form, config, submit: { enabledWhen: "always" } });
+    await page.press(page.submit());
+    expect(form.errors("name")).toEqual(["Config: name is required"]);
+    await page.enter("Name", "Ada");
+    next.fail = new Error("an answer no default would read");
+    await page.press(page.submit());
+    await expect.poll(() => sent.length).toBe(1);
+    release();
+    await expect.poll(() => form.errors("email")).toEqual(["Config: taken"]);
+  });
+
+  it("sets the default props and the classes of the package's components", async () => {
+    const { form } = staged("createForm");
+    const config = {
+      defaults: { SubmitButton: { enabledWhen: "always" } },
+      recipes: { form: { base: "from-the-config" } },
+    } satisfies PartialUiConfig;
+    const page = await piecesPage({ form, config });
+    // Under the gate it has by itself, a form nobody edited has its button off.
+    await expect.poll(() => page.on()).toEqual([true, false]);
+    expect(page.element.classList.contains("from-the-config")).toBe(true);
   });
 });

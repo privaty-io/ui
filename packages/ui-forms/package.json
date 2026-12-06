@@ -29,6 +29,10 @@
       "svelte": "./src/lib/sveltekit.js",
       "default": "./src/lib/sveltekit.js"
     },
+    "./testing": {
+      "svelte": "./src/lib/testing.js",
+      "default": "./src/lib/testing.js"
+    },
     "./theme.css": "./src/lib/theme.css"
   },
   "publishConfig": {
@@ -44,6 +48,11 @@
         "types": "./dist/sveltekit.d.ts",
         "svelte": "./dist/sveltekit.js",
         "default": "./dist/sveltekit.js"
+      },
+      "./testing": {
+        "types": "./dist/testing.d.ts",
+        "svelte": "./dist/testing.js",
+        "default": "./dist/testing.js"
       },
       "./theme.css": "./dist/theme.css"
     },
@@ -68,15 +77,20 @@
     "svelte": "catalog:",
     "svelte-check": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@privaty/ui": "workspace:^",
     "@sveltejs/kit": "^3.4.0",
-    "svelte": "^5.57.0"
+    "svelte": "^5.57.0",
+    "vitest": "^5.0.0"
   },
   "peerDependenciesMeta": {
     "@sveltejs/kit": {
+      "optional": true
+    },
+    "vitest": {
       "optional": true
     }
   }

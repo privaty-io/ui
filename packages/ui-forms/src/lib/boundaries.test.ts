@@ -55,6 +55,27 @@ describe("the folders of the forms package", () => {
     expect(users).toContain("sveltekit.ts");
   });
 
+  it("keep the testing entry, and the test runner it imports, out of the other two", () => {
+    const tested = (entry: string): string[] => {
+      const { files, names } = reach(entry);
+      return [...files.filter((file) => file.startsWith("testing")), ...names].filter(
+        (name) => name.startsWith("testing") || name.startsWith("vitest"),
+      );
+    };
+    expect([tested("index.ts"), tested("sveltekit.ts")]).toEqual([[], []]);
+    const testing = reach("testing.ts");
+    expect(testing.names).toContain("vitest");
+    expect(testing.files.filter((file) => file.startsWith("sveltekit"))).toEqual([]);
+    expect(testing.names.filter((name) => fromKit(name))).toEqual([]);
+  });
+
+  it("reach nothing from an entry that is not published", () => {
+    const unpublished = ["index.ts", "sveltekit.ts", "testing.ts"].map((entry) =>
+      reach(entry).files.filter((file) => !isSource(file)),
+    );
+    expect(unpublished).toEqual([[], [], []]);
+  });
+
   it("keep the controller from knowing which backend it holds", () => {
     const files = readdirSync(join(root, "controller"), { encoding: "utf8" }).filter((file) =>
       isSource(file),

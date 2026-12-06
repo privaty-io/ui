@@ -189,7 +189,9 @@ With a `leading` or `trailing` snippet it is always floated.
 - `disabled`: not focusable, not editable, steppers disabled, not
   submitted.
 - `readonly`: focusable, text selectable, no typing, no stepping, steppers
-  hidden, submitted.
+  hidden, submitted. `readonly="busy"`: the same, with the steppers drawn
+  as they were ([field](../engines/field.md#busy)); a press on one does
+  nothing.
 - `invalid`: the box takes the invalid style; the error is linked.
 
 ### Small screens and touch

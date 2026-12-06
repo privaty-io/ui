@@ -1,6 +1,6 @@
 # Backend
 
-Status: Approved · Tier 1.0 · Phase 1 · v0: `ValidatableForm`, a partial
+Status: Built (2026-12-06) · Tier 1.0 · Phase 1 · v0: `ValidatableForm`, a partial
 structural slice of a SvelteKit remote form
 
 ## Purpose
@@ -348,19 +348,31 @@ Found while building, on 2026-12-06:
   attempt that is ignored (a second one while submitting, one while the
   button's gate is closed) from reaching a framework at all.
 
+Found while building the contract tests, on 2026-12-06:
+
+- **The contract is fifteen tests.** They are
+  [`testFormBackend`](testing.md), written from "What every backend must
+  do" and "Server issues". Each reads the backend's flags and holds it
+  to what a backend with those flags does.
+- **Cleared at send is the backend's to keep, whatever its framework
+  does.** SvelteKit keeps what a remote form was refused until the answer
+  to the next submission is in. The tests found the SvelteKit backend
+  showing it for that long, and it hides it now
+  ([sveltekit](sveltekit.md#decisions)).
+
 ## Acceptance checklist
 
 - [x] No file outside the SvelteKit backend imports from SvelteKit, and
       the main entry's import graph does not reach it.
-- [ ] The function backend, the SvelteKit backend and the in-memory
+- [x] The function backend, the SvelteKit backend and the in-memory
       backend pass the same contract tests.
-      _Waits for the testing entry, phase 4._
-- [ ] Every row of [the difference table](#how-the-two-backends-differ)
+      _`testFormBackend`, in Chromium, Firefox and WebKit: the function backend, the SvelteKit backend over the stand-in for a remote form, and the in-memory backend in both of its settings._
+- [x] Every row of [the difference table](#how-the-two-backends-differ)
       has a test for each of the two backends.
-      _Phase 1 tests the rows a controller alone can show. `HiddenInput`
-      waits for phase 3, and what follows a success in SvelteKit (a
-      refresh, a redirect) for the playground check of phase 3. A list of
-      numbers goes through a control since phase 2._
+      _The rows a controller alone can show since phase 1, a list of
+      numbers through a control since phase 2, `HiddenInput` since phase 3,
+      and what follows a success in SvelteKit (a refresh, a redirect) in
+      the kept check against the playground._
 - [x] The controller's code has no branch on which backend it holds; it
       reads the four flags, the issue set and `clientValid`, and calls
       `readInput` where a backend has it.

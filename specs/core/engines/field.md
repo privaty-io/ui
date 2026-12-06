@@ -50,6 +50,7 @@ A box control's `control` part is the visible box. Inside it, in order:
   already has focus keeps it and sees no blur.
 - Read-only is drawn with a dashed border and no fill, and disabled is
   dimmed. Both read without color, and the border survives forced colors.
+  A field that is only [busy](#busy) is drawn as it was.
 - A built-in button that repeats an editing key of the target (clear,
   which is `Backspace` or `Delete`; the steppers, which are the arrow keys)
   is not a tab stop. Every other built-in button is one: a button that
@@ -73,7 +74,7 @@ On the root, for styling:
 | `data-floated`         | The placement is `floating` and the component knows the label is out of the value's place: the control is filled, has focus inside, or is always floated. |
 | `data-invalid`         | `invalid`.                                                                                                                                                |
 | `data-disabled`        | `disabled`.                                                                                                                                               |
-| `data-readonly`        | `readonly`.                                                                                                                                               |
+| `data-readonly`        | `readonly` is `true`: read-only by design. A field that is [busy](#busy) does not have it.                                                                |
 | `data-required`        | `required`.                                                                                                                                               |
 | `data-size`            | `size` is set.                                                                                                                                            |
 
@@ -219,7 +220,38 @@ The policy comes from the nearest `Fieldset` that sets one, else config
   plain group, a grid), a required field's label gets the visually hidden
   text `labels.field.requiredText` ("required") instead, as the part
   `field.required-text` at the end of the label.
-- Disabled and read-only fields show no marker.
+- Disabled and read-only fields show no marker. A field that is only
+  [busy](#busy) keeps its own.
+
+## Busy
+
+`readonly` takes a third value, `"busy"`: the field takes no edits for the
+moment, because of something that will pass. A form hands it to its
+controls while it is being sent, and until it is live. Read-only by design
+(`true`) says what the field is; busy says nothing about the field at all.
+
+|                                          | `readonly`     | `readonly="busy"`                |
+| ---------------------------------------- | -------------- | -------------------------------- |
+| Takes edits                              | No             | No                               |
+| Focusable, submitted                     | Yes            | Yes                              |
+| Says so to the browser and to a reader   | Yes            | Yes                              |
+| `data-readonly`, the dashed box, no fill | Yes            | No                               |
+| Marker                                   | Not shown      | As without it                    |
+| Clear button, steppers, a tag's remove   | Not drawn      | Drawn, and do nothing            |
+| What opens it (a chevron, a calendar)    | Says it is off | As without it, and does not open |
+
+- A busy field is drawn exactly as the same field without the prop. The
+  server's markup of the two differs in what says "read-only" to the
+  browser and to a reader, and in nothing a style goes by.
+- The cursor and the hover of a busy control stay those of one that can be
+  changed. It lasts a moment, and the button that started it shows the
+  wait.
+- `"busy"` does not undo a `true` around it: inside a `Fieldset` that is
+  read-only by design, a control that is handed `"busy"` stays drawn
+  read-only. A control's own `true` or `false` counts as before.
+- `Fieldset` and `setFieldContext` take the same three values, and
+  `getFieldContext` says `readonly` (no edits, for either reason) and
+  `busy`.
 
 ## Errors
 
@@ -333,7 +365,7 @@ values without rendering a fieldset:
 ```ts
 interface FieldContext {
   disabled?: boolean;
-  readonly?: boolean;
+  readonly?: boolean | "busy";
   size?: Size;
   labelPlacement?: LabelPlacement;
   marker?: "required" | "optional" | "none";
@@ -344,7 +376,10 @@ function setFieldContext(values: FieldContext | (() => FieldContext)): void;
 /** Every value settled, apart from a size that nothing has set. */
 interface FieldContextValues {
   disabled: boolean;
+  /** No edits, by design or for the moment. */
   readonly: boolean;
+  /** …for the moment only. */
+  busy: boolean;
   /** Undefined where no container sets one: the density decides. */
   size: Size | undefined;
   labelPlacement: LabelPlacement;
@@ -397,7 +432,9 @@ What a control gets from the engine (internal, described so specs can refer
 to it):
 
 - the resolved `id`, label placement, size, disabled and read-only state,
-  and marker
+  and marker; whether the lock is only for the moment (`busy`), and whether
+  the control draws what it has for editing (`tools`: not while disabled
+  or read-only by design)
 - the props for the target element (id, ARIA wiring, disabled, and with a
   floating label the placeholder and `data-field-probe`), given the
   control's placeholder and whether its target is a text input
@@ -603,6 +640,28 @@ Corrections made while building `SegmentedControl` (D30):
   a touch pointer in Chromium against the playground, in both densities: a
   tap 3 px above and below every low box reaches its control.
 
+Found while building the forms package, on 2026-12-06:
+
+- **`readonly="busy"`.** A form locks its controls while it is sent, and
+  before it is live, and had only `readonly` to do it with. The first page
+  that showed a whole form arrived from the server with every field in
+  the read-only look and without its markers, changed at hydration, and
+  did the same again for each submission. Nothing about the fields had
+  changed either time. The lock stays what it was for the browser and for
+  a reader, and the look is kept: [Busy](#busy). A union on the one prop,
+  not a second prop, so that there is one lock with one order of
+  precedence, and a wiring hands over one thing.
+- **What a control draws and what it does are asked separately.** A
+  control used to leave out its clear button and its steppers whenever it
+  took no edits. `tools` says whether they are drawn, and what they do
+  still asks `readonly`. A stepper looks by the limits alone
+  (`hasRoom`), and steps only where the control takes edits.
+- **`Enter` in a segmented control submits through the form's first
+  submit button** (`submitImplicitly`), and not at all while that button
+  is disabled, as a browser does for a native input. It called
+  `requestSubmit()` on the form before, which no disabled button holds
+  back.
+
 ## Acceptance checklist
 
 The engine is built for every control of phase 2. An item that cannot be
@@ -645,6 +704,12 @@ shown in a test browser stays open, with what is missing.
       (Checked against the playground in all three engines, the text also
       with a browser in another locale than the server; a test page
       cannot hydrate.)
+- [x] `readonly="busy"` takes no edits and is drawn as without it, for
+      every form control: the same server markup but for what says
+      "read-only", no `data-readonly`, the marker kept, and every button
+      it keeps does nothing when pressed. (`fields-busy.ssr.test.ts`,
+      `field/busy.svelte.test.ts`; each rule was taken out and its test
+      failed.)
 
 ## Open questions
 
