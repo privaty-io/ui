@@ -365,10 +365,9 @@ Every item is tested against a controller from `createForm` and one from
 - [x] After a commit, messages update on every edit: immediately with
       rules in the browser, after the debounce with server validation
       only.
-- [ ] Tabbing through unchanged fields opens no gates.
-      _Rests on core's controls, which commit nothing that did not change. Tested per control in phase 2._
-- [ ] A chooser or checkbox opens its gate on the first change.
-      _Phase 2._
+- [x] Tabbing through unchanged fields opens no gates.
+      _Each control of core is passed through in its [journey](wiring.md#decisions), after a value from a script as well._
+- [x] A chooser or checkbox opens its gate on the first change.
 - [x] A submit attempt opens every gate, including when it is blocked.
 - [x] With rules in the browser: blocked by their issues only; a lingering
       server issue does not block (the resubmission-deadlock regression
@@ -381,7 +380,7 @@ Every item is tested against a controller from `createForm` and one from
 - [ ] An issue for a path with no mounted field, an issue inside a list
       field's value, and an issue with no path are each visible after the
       attempt, at the field or in `FormError` as specified.
-      _In `formErrors` and by the owner of a path: tested. At a list control and in `FormError`: phases 2 and 3._
+      _In `formErrors`, by the owner of a path and at a list's control: tested. In `FormError`: phase 3._
 - [x] A form issue from the browser's rules is not shown before a submit
       attempt.
 - [x] Remote form: while server issues are present, edits trigger

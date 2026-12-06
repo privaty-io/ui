@@ -299,6 +299,9 @@ Corrections made while building (D30):
 - **The shell is `DatePicker`'s** in everything else: where focus returns, the
   button, `Alt+ArrowDown` and `Alt+ArrowUp`, and what an outside press does
   ([its spec](./date-picker.md#decisions)).
+- **`form` is a prop,** added on 2026-12-06 with
+  [`DateInput`](./date-input.md#decisions)'s: outside its form's element
+  the control was not in the form's data.
 
 ## Acceptance checklist
 

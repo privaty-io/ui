@@ -479,6 +479,10 @@ Corrections made while building (D30):
 - **A value on a day that is ruled out, or a bound that cannot be read, is no
   error.** The day shows as selected, and a malformed `min` or `max` is
   ignored.
+- **The element with the field's id takes focus from a script.** It is no
+  tab stop, and it hands the focus on to the day the keyboard is on. A
+  form that moves focus to its first field with a message knows only that
+  element; without this a refused submit left the focus where it was.
 
 ## Acceptance checklist
 

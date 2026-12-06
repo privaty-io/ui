@@ -27,6 +27,7 @@
     visibleMonth = $bindable(),
     startName,
     endName,
+    form,
     min,
     max,
     isDateDisabled,
@@ -101,6 +102,7 @@
     oncommit: (next, detail) => onvaluecommit?.(next, detail),
     disabled: () => field.disabled,
     readonly: () => field.readonly,
+    form: () => form,
     separator: () => labels.separator,
   });
   const fieldInput = $derived({
@@ -382,7 +384,7 @@
   {control}
   aside={popup}
   submit={[
-    { name: startName, value: submitted.start ?? "" },
-    { name: endName, value: submitted.end ?? "" },
+    { name: startName, value: submitted.start ?? "", form },
+    { name: endName, value: submitted.end ?? "", form },
   ]}
 />

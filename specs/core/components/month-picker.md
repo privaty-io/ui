@@ -226,7 +226,7 @@ A move past `min` or `max` lands on the bound.
 
 - With a `name`, a hidden input carries the value as `YYYY-MM`; an empty
   or incomplete control submits an empty string.
-- `disabled`, `readonly` and reset as in
+- `disabled`, `readonly`, reset and `form` as in
   [`DateInput`](./date-input.md#forms).
 
 ## Styling hooks
@@ -289,6 +289,9 @@ Corrections made while building (D30):
   year.** `{month}/{year}` in American English, `{year}-{month}` in Swedish.
 - **The popup opens on the year of the value, else on this year,** and the
   Today action picks this month.
+- **`form` is a prop,** added on 2026-12-06 with
+  [`DateInput`](./date-input.md#decisions)'s: outside its form's element
+  the control was not in the form's data.
 
 ## Acceptance checklist
 

@@ -84,10 +84,10 @@ Rest props go to the input group (`date-input.input`).
 
 ### Callbacks
 
-| Callback        | Arguments                  | Notes                                                                                                                                                           |
-| --------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onvaluechange` | `(value, DateInputDetail)` | Whenever `value` changes: a date becomes complete, a complete date is edited into another, or it stops being complete (`null`).                                 |
-| `onvaluecommit` | `(value, DateInputDetail)` | When focus leaves the control or `Enter` is pressed, if the value or its `incomplete` state differs from the last commit; and when the clear button is pressed. |
+| Callback        | Arguments                  | Notes                                                                                                                                               |
+| --------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onvaluechange` | `(value, DateInputDetail)` | Whenever `value` changes: a date becomes complete, a complete date is edited into another, or it stops being complete (`null`).                     |
+| `onvaluecommit` | `(value, DateInputDetail)` | When focus leaves the control or `Enter` is pressed, if the user changed the value or its `incomplete` state; and when the clear button is pressed. |
 
 Moving between segments is not a blur. Typing digits into a segment of an
 incomplete date changes nothing bound and fires nothing.
@@ -292,6 +292,9 @@ Each segment follows the ARIA spinbutton pattern.
 - `disabled` removes it from the submission; `readonly` does not.
 - A form reset returns it to `defaultValue`, or to the value at mount, and
   discards typed leftovers.
+- `form` is the id of the form the control belongs to, when it does not
+  stand inside it. The hidden input carries it, and the reset and `Enter`
+  are that form's.
 - No constraint attributes are rendered, so the browser never validates
   the date ([field engine](../engines/field.md#no-browser-validation)).
 - **Autofill is not supported in 1.0.** The segments are not a native form
@@ -423,8 +426,13 @@ Corrections made while building (D30):
   caught up.
 - **Reset goes through the field engine's `handleChoiceReset`,** as the choice
   controls do. There is no native input for a form to reset.
-- **No `form` prop.** The hidden input stands in the field and belongs to the
-  form around it.
+- **`form` is a prop,** as the
+  [field engine](../engines/field.md#form-participation) says of every
+  control. The control was first built without one, its hidden input
+  belonging to the form around it. A wired control outside its form's
+  element was then missing from the form's data, which the forms package
+  found on 2026-12-06. The segment engine takes the id, so the reset it
+  listens for and the form `Enter` submits are the named form's.
 - **Copy takes the date as the field shows it,** from whichever segment has
   focus, and a paste replaces the whole date. Both were tried with the keys of
   each browser, from one field into another.

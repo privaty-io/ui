@@ -43,8 +43,9 @@ export class TextEntry<Change extends string = never, Commit extends string = st
   readonly #options: TextEntryOptions<Change, Commit>;
   // The text it mounted with: the reset target, unless `defaultValue` gives another.
   readonly #mounted: string;
-  // What was last reported as settled.
-  #committed: string;
+  // What the text was when the user began to change it. `undefined`: nothing was changed since
+  // the text last settled. A text that came through the prop is nobody's to report.
+  #base: string | undefined;
 
   /** The text, with `undefined` read as empty. */
   readonly text = $derived.by(() => this.#options.value() ?? "");
@@ -57,14 +58,13 @@ export class TextEntry<Change extends string = never, Commit extends string = st
   constructor(options: TextEntryOptions<Change, Commit>) {
     this.#options = options;
     this.#mounted = untrack(() => this.text);
-    this.#committed = this.#mounted;
     this.#keepEarlyText();
     handleFormReset({
       element: options.element,
       target: () => this.#resetTarget,
       apply: () => {
         options.set(this.#resetTarget);
-        this.#committed = this.text;
+        this.#base = undefined;
         options.onreset?.();
       },
     });
@@ -93,6 +93,7 @@ export class TextEntry<Change extends string = never, Commit extends string = st
     const { uid, id, set, onchange } = this.#options;
     const early = textTypedEarly(uid, id ?? uid);
     if (early === undefined || early === this.#mounted) return;
+    this.#base = this.#mounted;
     set(early);
     onMount(() => {
       onchange(early, "input");
@@ -101,6 +102,7 @@ export class TextEntry<Change extends string = never, Commit extends string = st
 
   /** Writes text the user produced, and reports the change. */
   write(next: string, reason: Change | "input"): void {
+    this.#base ??= this.text;
     this.#options.set(next);
     this.#options.onchange(next, reason);
     // The prop is the source of truth: a binding that refused or changed the write shows.
@@ -130,10 +132,14 @@ export class TextEntry<Change extends string = never, Commit extends string = st
     if (this.tooLong && event.inputType.startsWith("insert")) event.preventDefault();
   }
 
-  /** Reports the text as settled. Unless `always`, only when it differs from the last report. */
+  /**
+   * Reports the text as settled. Unless `always`, only when the user changed it and it differs
+   * from what it was before.
+   */
   commit(reason: Commit, always = false): void {
-    if (!always && this.text === this.#committed) return;
-    this.#committed = this.text;
+    const base = this.#base;
+    this.#base = undefined;
+    if (!always && (base === undefined || this.text === base)) return;
     this.#options.oncommit(this.text, reason);
   }
 }

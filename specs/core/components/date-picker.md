@@ -352,6 +352,9 @@ Corrections made while building (D30):
 - **After an outside press on a spot that takes no focus, focus goes back to
   the field.** Chromium then reports the commit at once; Firefox and WebKit
   report it when the field is left. The difference is known and not fixed.
+- **`form` is a prop,** added on 2026-12-06 with
+  [`DateInput`](./date-input.md#decisions)'s: outside its form's element
+  the control was not in the form's data.
 
 ## Acceptance checklist
 

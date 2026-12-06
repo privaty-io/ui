@@ -190,7 +190,7 @@ connection to the form.
 | `remoteForm`        | Creates a controller from a SvelteKit remote form                         | Built into `Form`                                  | 1.0  | 1     | [Built](sveltekit.md)                      |
 | `FormController`    | Values, display state and actions of one form                             | `FormState` plus logic inside `Form`               | 1.0  | 1     | [Approved](controller.md)                  |
 | Validation model    | When validation runs and when issues show                                 | Exists; kept, with "touched" redefined             | 1.0  | 1     | [Approved](validation.md)                  |
-| Wiring              | `form.field`, `form.number`, `form.checked`, `form.list`, `form.range`    | `wireField` plus one wrapper component per control | 1.0  | 2     | [Approved](wiring.md)                      |
+| Wiring              | `form.field`, `form.number`, `form.checked`, `form.list`, `form.range`    | `wireField` plus one wrapper component per control | 1.0  | 2     | [Built](wiring.md)                         |
 | `getForm`           | Returns the controller of the surrounding `Form`, for custom pieces       | `getFormContext`                                   | 1.0  | 3     | [Approved](components/form.md#context)     |
 | Config: `form`      | `resolveMessage`, `mapError`, labels, recipes, default props              | In core's config                                   | 1.0  | 1     | [Approved](controller.md#configuration)    |
 | `fakeForm`          | A controller on an in-memory backend, for tests                           | Seven structural fakes                             | 1.0  | 4     | [Approved](testing.md)                     |
@@ -252,9 +252,11 @@ Outlines, to be turned into full specs before they are built.
 | 5     | 1.x                     | `FormErrorSummary`, `UnsavedChanges`, file fields                                                                  | `ConfirmDialog` (phase 3), `FileInput` (phase 6) |
 | 6     | Later                   | Asynchronous field checks, field lists                                                                             | —                                                |
 
-Phase 1 is built. `FormBackend`, `FormController`, the validation model
-and the config stay `Approved` until the phases that build on them have
-closed what their checklists still hold: each open item names its phase.
+Phases 1 and 2 are built. `FormBackend`, `FormController`, the validation
+model and the config stay `Approved` until the phases that build on them
+have closed what their checklists still hold: each open item names its
+phase. The wiring has one item open, which a test page cannot show: that
+a wired page hydrates without warnings.
 
 Phases 1 to 3 can start as soon as core's phase 2 is built. `createForm`
 is built first within phase 1; it has no dependency outside the package,

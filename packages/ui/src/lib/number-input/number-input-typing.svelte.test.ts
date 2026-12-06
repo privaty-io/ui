@@ -222,3 +222,19 @@ describe("NumberInput commit of what is not new", () => {
     await expect.poll(() => announced()).toEqual(["Changed to 100"]);
   });
 });
+
+describe("NumberInput commit and a number from outside", () => {
+  it("reports no number that a script set, and goes by what was there when the user began", async () => {
+    const { calls, ...input } = recorded();
+    const screen = await render(Bound, { initial: 5, input });
+    const field = inputOf(screen.container);
+    exports(screen).set(8);
+    await expect.poll(() => field.value).toBe("8");
+    field.focus();
+    field.blur();
+    expect(calls).toEqual([]);
+    await userEvent.fill(field, "5");
+    field.blur();
+    expect(calls.at(-1)).toEqual(["commit", 5, "blur"]);
+  });
+});

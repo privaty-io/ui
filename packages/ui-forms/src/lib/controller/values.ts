@@ -58,6 +58,16 @@ export function sameValue(first: unknown, second: unknown): boolean {
 }
 
 /**
+ * A copy of values that shares no object and no list with them. What is neither (a date, a
+ * file) is kept as it is: nothing writes into those.
+ */
+export function copyOf(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((entry: unknown) => copyOf(entry));
+  if (!isPlain(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, held]) => [key, copyOf(held)]));
+}
+
+/**
  * `over` laid over `base`: an object goes key by key, anything else replaces what was there. A
  * key given as `undefined` counts as not given.
  */

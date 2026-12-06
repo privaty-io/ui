@@ -13,6 +13,7 @@ export type {
   FormValueKind,
 } from "./backend/types.js";
 export type { FormConfig } from "./config.js";
+export { attachmentOf } from "./controller/attachment.js";
 export { FormController } from "./controller/controller.js";
 export type { FormFieldValue, FormPath, FormPathOf, FormValueAt } from "./controller/path-types.js";
 export type {

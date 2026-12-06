@@ -66,3 +66,24 @@ export type SegmentItem =
       /** Whether it is typed with digits. */
       numeric: boolean;
     };
+
+/** What a control hands the `SegmentedEntry` it creates. */
+export interface SegmentedEntryOptions {
+  adapter: SegmentAdapter;
+  /** The `value` prop, and writing it. */
+  value: () => string | null | undefined;
+  set: (next: string | null) => void;
+  defaultValue: () => string | null | undefined;
+  onchange: (value: string | null, detail: SegmentedDetail) => void;
+  oncommit: (value: string | null, detail: SegmentedDetail) => void;
+  disabled: () => boolean;
+  readonly: () => boolean;
+  /** The `form` prop: the id of the form the control belongs to when it stands outside it. */
+  form?: () => string | undefined;
+  /** For two groups in one box: an arrow or a finished segment at an end goes on from here. */
+  beyond?: (direction: -1 | 1) => void;
+  /** Whether this group has the control's tab stop. Default: it has. */
+  stop?: () => boolean;
+  /** `Enter`, for two groups in one box: the control settles both, in place of `commit`. */
+  onenter?: () => void;
+}

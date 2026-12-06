@@ -220,3 +220,19 @@ describe("TextInput limit and counter", () => {
     expect(plain.querySelector('[data-ui="text-input.counter"]')).toBeNull();
   });
 });
+
+describe("TextInput commit and text from outside", () => {
+  it("reports no text that a script set, and goes by what was there when the user began", async () => {
+    const onvaluecommit = vi.fn<Commit>();
+    const screen = await render(Bound, { initial: "Ada", input: { onvaluecommit } });
+    const input = inputOf(screen.container);
+    exports(screen).set("Grace");
+    await expect.poll(() => input.value).toBe("Grace");
+    input.focus();
+    input.blur();
+    expect(onvaluecommit).not.toHaveBeenCalled();
+    await userEvent.fill(input, "Ada");
+    input.blur();
+    expect(onvaluecommit.mock.calls).toEqual([["Ada", { reason: "blur" }]]);
+  });
+});

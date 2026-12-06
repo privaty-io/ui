@@ -266,10 +266,10 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
 - [ ] Every row of the mapping is verified against the installed version,
       with a test per row.
       _Each row has a test against the stand-in, and was seen to hold on a real remote form (Decisions). The kept check against the framework itself is phase 3._
-- [ ] A form of core controls of every kind (text, number, checkbox,
+- [x] A form of core controls of every kind (text, number, checkbox,
       select, date, multi-select) submits the values the user sees, as the
       strings core documents.
-      _Phase 2._
+      _Every control of core, in its [journey](wiring.md#decisions), against the stand-in. The framework itself is the kept check of phase 3._
 - [ ] The name on a control's native or hidden input is what the server
       receives the value under.
       _Seen in the one-off look at a real remote form (Decisions). The check that is kept comes with the playground's page, phase 3._
@@ -286,9 +286,8 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
       _The id is tested, and was seen to be the same after hydration. Two instances side by side: phase 3._
 - [x] A path with an index segment gets the name the server reads the list
       entry from, and an issue for that entry appears at its control.
-- [ ] A control associated with the form through the `form` attribute is
+- [x] A control associated with the form through the `form` attribute is
       part of what is validated and submitted.
-      _Phase 2._
 - [ ] Queries refreshed by the handler update the page, and a redirect is
       followed, exactly as without this package.
       _Phase 3, against the playground._
@@ -298,9 +297,9 @@ Found while building, against SvelteKit 3.4.0, on 2026-12-06:
 - [ ] Text typed before the form is live is sent with a submit, and is in
       `form.values` once the form is live.
       _What the document holds is taken for an edit as the form goes live: tested, and seen on a real remote form. Typing before the script has loaded is checked in phase 3._
-- [ ] A `MultiSelect` of numeric ids wired with `form.list` sends and
+- [x] A `MultiSelect` of numeric ids wired with `form.list` sends and
       reads back numbers.
-      _The name and what the server reads back were seen with hidden inputs. The control is phase 2._
+      _Against the stand-in, with the control. The name and what the server reads back were seen on a real remote form with hidden inputs._
 - [ ] This backend passes the shared [backend](backend.md) contract tests.
       _Phase 4._
 

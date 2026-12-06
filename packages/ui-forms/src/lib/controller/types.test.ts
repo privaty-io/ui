@@ -81,6 +81,8 @@ describe("the wiring of a form, in its types", () => {
     form.field("paid");
     // @ts-expect-error a list of numbers says so
     form.list("seats");
+    // @ts-expect-error and a list of texts does not
+    form.list("tags", { of: "number" });
     expect(form.list("seats", { of: "number" }).name).toBe("seats");
   });
 

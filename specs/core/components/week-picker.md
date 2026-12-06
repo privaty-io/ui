@@ -256,7 +256,7 @@ A move past `min` or `max` lands on the bound.
 
 - With a `name`, a hidden input carries the value as `YYYY-Www`
   (`2026-W10`); an empty or incomplete control submits an empty string.
-- `disabled`, `readonly` and reset as in
+- `disabled`, `readonly`, reset and `form` as in
   [`DateInput`](./date-input.md#forms).
 
 ## Styling hooks
@@ -337,6 +337,9 @@ Corrections made while building (D30):
   year with 52 weeks lowers it, and the correction is announced.
 - **A pasted week is read in the order of the field's pattern,** so a pattern
   with the year first reads the year first.
+- **`form` is a prop,** added on 2026-12-06 with
+  [`DateInput`](./date-input.md#decisions)'s: outside its form's element
+  the control was not in the form's data.
 
 ## Acceptance checklist
 

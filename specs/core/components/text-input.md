@@ -129,9 +129,9 @@ hints instead:
   deleting, pasting, cutting, dropping text, autofill, and the clear
   button.
 - `onvaluecommit` fires on `Enter` and when the input loses focus, in both
-  cases only if the text differs from the last committed text (at first,
-  the text it mounted with). Tabbing through an untouched field commits
-  nothing.
+  cases only if the user changed the text, and it differs from what it was
+  when they began. Tabbing through an untouched field commits nothing, and
+  neither does leaving one whose text came through the prop.
 - `Enter` commits before any form submission it causes. It commits
   whatever the consumer's `onkeydown` does: preventing the default there
   stops the form's submit, not the commit.
@@ -376,6 +376,14 @@ Corrections made while building (D30):
 - **`pattern`, `min`, `max`, `step`, `list`, `multiple`, `accept` and
   `checked` are excluded by the props type only.** Passed through a cast
   they are rendered; the component removes nothing a consumer forces in.
+- **A commit is of what the user changed.** The control first compared a
+  commit with the last text it had committed. A text that a script had set
+  through the prop was then reported as a commit when the field was next
+  left, though nobody had typed. It compares with the text the user began
+  to change now, and forgets that when the field settles or is reset.
+  `NumberInput` and the segment engine do the same. Found by the forms
+  package on 2026-12-06: a value set with `setValue` opened the field's
+  gate on the next `Tab` through it.
 
 ## Acceptance checklist
 

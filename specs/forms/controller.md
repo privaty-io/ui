@@ -281,6 +281,13 @@ Found while building, on 2026-12-06:
   path and kind, and its members are getters.
 - **The default `id` of `createForm` differs between a server and a
   browser** ([submission](submission.md#decisions)).
+- **The values a form holds, the values a reset returns to and the
+  `initialValues` it was given are three objects.** They were one on a
+  server, where a snapshot of state is no copy: `setValue` there wrote
+  into what a reset returns to, and into the object the page had passed,
+  which a module may share between requests. The controller copies now,
+  objects and lists, and leaves a date or a file as it is. The test of
+  `dirty` in Node found it; a browser never showed it.
 
 ## Acceptance checklist
 
@@ -288,9 +295,8 @@ Found while building, on 2026-12-06:
       wrong kind does not compile.
 - [x] `values` reflects every edit, typed as the control reports it, and
       holds paths set with `setValue` that have no control.
-- [ ] `dirty` returns to `false` when every value is edited back, for
+- [x] `dirty` returns to `false` when every value is edited back, for
       each kind, including `""` versus `null` versus `undefined`.
-      _Tested for text. The other kinds come with their controls, phase 2._
 - [x] An unmounted field does not count toward `dirty` and keeps its value
       when shown again.
 - [x] `setValue` and `setValues` update the wired controls and validate

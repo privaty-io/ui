@@ -83,6 +83,13 @@ and is added to the rows of the packages below it.
   `CheckedEntry` in `field/checked-entry.svelte.ts`. A group whose options
   are all visible draws them with `collection/choice-list.svelte` and
   resets through `handleChoiceReset`.
+- A control takes `form`, the id of a form it does not stand in, and
+  hands it to its named input (`submit` of `FieldFrame`), to what listens
+  for the form's reset and to what `Enter` submits (`owningForm` in
+  `field/form-reset.svelte.ts`). The element with the field's id takes
+  focus from a script, and passes it on where it is no tab stop itself, as
+  the root of a `Calendar` does: a form knows a control by that element
+  alone.
 - A control tells the engine whether its target can take a label's `for`
   (`labelable`). A group says no: its target is a `<div>`, and the label
   names it by id.
@@ -407,6 +414,9 @@ and is added to the rows of the packages below it.
   component's script; called in markup, Svelte refuses the write.
 - What the wiring hands a control is made once for a path and a kind, with
   getters for members. A spread reads every prop on every render.
+- A snapshot of state is no copy on a server. Values that have to be
+  apart (a form's own, those a reset returns to, those a page passed in)
+  are copied with `copyOf` from `controller/values.ts`.
 - SvelteKit declares the types of a remote form with `$app/server`. The
   input of a remote form is a `type`, as a schema infers one: an
   interface has no index signature and is refused.
@@ -586,8 +596,8 @@ and is added to the rows of the packages below it.
   takes a `locale` of its own.
 - Playwright's headless Firefox hides every scrollbar. Compare with a probe
   element instead of expecting a value.
-- The whole suite runs in about a minute and a half on twelve cores (98 s
-  with the 55 components of tier 1.0), and stays under three. It is run once an increment is finished; while working, run the
+- The whole suite runs in about two minutes on twelve cores (115 s with
+  core's tier 1.0 and the wiring of forms), and stays under three. It is run once an increment is finished; while working, run the
   folders that were touched. A test that waits does so on a condition
   (`expect.poll`), and shortens a delay through its token or with fake
   timers.
@@ -760,15 +770,22 @@ and is added to the rows of the packages below it.
 - Node has no `KeyboardEvent`. A function that only reads a key event is
   given a plain object, cast.
 
-- A control that is typed into commits only a value that differs from the
-  last it committed. A test that wants a commit changes the value; a blur
-  alone commits nothing.
+- A control that is typed into commits only what its user changed: a value
+  that differs from the one it had when they began. A test that wants a
+  commit types; a blur alone commits nothing, and neither does a value
+  set through the prop.
 - Two edits a test types are apart by what the machine has to do. A test
   of a debounce sets its values in one go (`form.setValue` twice).
 - A script that takes a rule out to see its test fail reads both streams
   of Vitest. The failures are on the second.
 - A fixture that has to be reactive and is no `.svelte.ts` uses
   `createSubscriber` from `svelte/reactivity`.
+- A table that a browser test and a server test both read keeps the
+  browser out of its imports: `hands()` in `wiring/gestures.fixture.ts`
+  of `@privaty/ui-forms` imports `vitest/browser` when a gesture is made.
+- A tag is read out of server markup with its quotes in mind. A class may
+  hold a `>`, and a pattern that stops at the first one cuts the tag
+  short.
 
 - With fake timers on, an awaited `userEvent` call and `expect.poll` move
   the fake clock on by themselves, 50 ms a retry. A test that counts
@@ -792,9 +809,12 @@ and is added to the rows of the packages below it.
 - A new control that is a box joins the list of
   `theme/sizes.svelte.test.ts`, which holds them all to the control height
   of their size and their density. A new form control joins the list of
-  `fields.ssr.test.ts`, which holds the frame of each to one markup. A
-  component that has nothing to do in a browser (a `Badge`) is rendered on
-  a server in `components.ssr.test.ts`.
+  `fields.ssr.test.ts`, which holds the frame of each to one markup, and
+  is a row of `wiring/controls.fixture.ts` and a line of
+  `wiring/every.fixture.svelte` in `@privaty/ui-forms`: the first takes it
+  through a form of either backend, the second checks its types against
+  the wiring. A component that has nothing to do in a browser (a `Badge`)
+  is rendered on a server in `components.ssr.test.ts`.
 - Layers that are opened in the same moment close each other. A test that
   wants the lists of several controls opens them one after the other.
 - A package's `exports` point at its source inside the workspace, and its

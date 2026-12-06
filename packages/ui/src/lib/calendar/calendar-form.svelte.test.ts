@@ -119,3 +119,15 @@ describe("Calendar, its size", () => {
     );
   });
 });
+
+describe("Calendar, focus from a script", () => {
+  it("takes it on the element with the field's id, and passes it on to the cell the keys are on", async () => {
+    const onfocus = vi.fn<() => void>();
+    const page = await calendarPage({ calendar: { id: "when", onfocus }, initial: "2026-03-07" });
+    const target = page.container.querySelector<HTMLElement>("#when");
+    expect([target, target?.tabIndex]).toEqual([page.control(), -1]);
+    target?.focus();
+    expect(document.activeElement).toBe(page.cell("2026-03-07"));
+    expect(onfocus).toHaveBeenCalledOnce();
+  });
+});

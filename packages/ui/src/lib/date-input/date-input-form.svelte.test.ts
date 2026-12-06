@@ -50,3 +50,17 @@ describe("DateInput, a value from outside", () => {
     expect("incomplete" in page.root().dataset).toBe(false);
   });
 });
+
+describe("DateInput, outside its form", () => {
+  it("belongs to the form its `form` names: Enter submits it, and a reset reaches it", async () => {
+    const page = await segmentedPage({
+      control: { name: "born", form: "owner" },
+      initial: "2026-03-07",
+      form: "outside",
+    });
+    await page.type("{ArrowUp}{Enter}", "year");
+    expect(page.submitted()).toBe('[["born","2027-03-07"]]');
+    await page.press("reset");
+    await expect.poll(page.value).toBe("2026-03-07");
+  });
+});

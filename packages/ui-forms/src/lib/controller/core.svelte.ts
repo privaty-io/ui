@@ -5,7 +5,7 @@ import { nextFormId } from "./ids.js";
 import { assign, type AssignedIssues } from "./issues.js";
 import type { FormConnection, FormControllerOptions } from "./types.js";
 import { Validator } from "./validator.js";
-import { kindOf, mergeOver, readAt, sameValue, writeAt } from "./values.js";
+import { copyOf, kindOf, mergeOver, readAt, sameValue, writeAt } from "./values.js";
 import { WiredField } from "./wired-field.svelte.js";
 
 type Store = Record<string, unknown>;
@@ -31,8 +31,10 @@ function isStore(value: unknown): value is Store {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// A snapshot is no copy on a server. The store, what a reset returns to and what the page
+// passed in are three things: an edit of the first is not to reach the others.
 function toStore(values: unknown): Store {
-  const copy: unknown = $state.snapshot(values);
+  const copy = copyOf($state.snapshot(values));
   return isStore(copy) ? copy : {};
 }
 
@@ -94,7 +96,7 @@ export class FormCore<Values, Result> {
   /** A plain copy of the values, for a backend to judge or to send. */
   snapshot(): Values {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- as above
-    return $state.snapshot(this.store) as Values;
+    return copyOf($state.snapshot(this.store)) as Values;
   }
 
   get ready(): boolean {

@@ -47,17 +47,23 @@
   {/if}
 {/snippet}
 
-{#if form}
+{#if form !== false}
   <form
+    id="owner"
     onsubmit={(event) => {
       event.preventDefault();
       submitted = JSON.stringify([...new FormData(event.currentTarget)]);
     }}
   >
-    {@render field()}
+    {#if form === true}
+      {@render field()}
+    {/if}
     <button type="submit">Submit</button>
     <button type="reset">Reset</button>
   </form>
+  {#if form === "outside"}
+    {@render field()}
+  {/if}
 {:else}
   {@render field()}
 {/if}

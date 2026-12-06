@@ -64,6 +64,8 @@ export interface DateRangePickerProps
   startName?: string;
   /** The same for the end. Either can be given without the other. */
   endName?: string;
+  /** The id of the form the control belongs to, when it does not stand inside it. */
+  form?: string;
   /**
    * The earliest date, for both ends. The calendar does not offer what lies before it; typed,
    * such a date is reported `unavailable`.

@@ -277,6 +277,9 @@ across both dates, plus:
   Either name can be given without the other.
 - There is no single-field form of the value. Passing `name` is a
   development warning.
+- `form` is the id of the form both inputs belong to, when the control
+  does not stand inside it, as on
+  [`DateInput`](./date-input.md#forms).
 - What is submitted is the value as it stands; ends typed in reverse and
   not yet committed are put in order before submission.
 - `disabled` removes both from the submission; `readonly` does not.
@@ -385,6 +388,9 @@ Corrections made while building (D30):
 - **The shell is `DatePicker`'s** in everything else: where focus returns,
   where the popup opens, the button, the sheet's footer and its Clear action
   ([its spec](./date-picker.md#decisions)).
+- **`form` is a prop,** added on 2026-12-06 with
+  [`DateInput`](./date-input.md#decisions)'s: outside its form's element
+  the control was not in the form's data.
 
 ## Acceptance checklist
 

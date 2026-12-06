@@ -358,9 +358,9 @@ Found while building, on 2026-12-06:
 - [ ] Every row of [the difference table](#how-the-two-backends-differ)
       has a test for each of the two backends.
       _Phase 1 tests the rows a controller alone can show. `HiddenInput`
-      waits for phase 3, a list of numbers through a control for phase 2,
-      and what follows a success in SvelteKit (a refresh, a redirect) for
-      the playground check of phase 3._
+      waits for phase 3, and what follows a success in SvelteKit (a
+      refresh, a redirect) for the playground check of phase 3. A list of
+      numbers goes through a control since phase 2._
 - [x] The controller's code has no branch on which backend it holds; it
       reads the four flags, the issue set and `clientValid`, and calls
       `readInput` where a backend has it.
@@ -374,7 +374,7 @@ Found while building, on 2026-12-06:
 - [x] `clientValid` is false exactly when the browser's rules report an
       issue, stays true while only server issues are present, and is true
       on a backend without client validation.
-- [ ] A list of numbers round-trips as numbers through both backends.
+- [x] A list of numbers round-trips as numbers through both backends.
 - [x] The `<form>` element always has `method="post"`.
 - [x] A path with an index segment round-trips: the name a control gets,
       and the path an issue for that entry comes back with.

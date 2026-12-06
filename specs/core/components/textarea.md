@@ -68,10 +68,10 @@ None of its own. `label` and `description` accept a snippet.
 
 ### Callbacks
 
-| Callback        | Arguments                      | Notes                                                         |
-| --------------- | ------------------------------ | ------------------------------------------------------------- |
-| `onvaluechange` | `(value, { reason: "input" })` | On every edit.                                                |
-| `onvaluecommit` | `(value, { reason: "blur" })`  | When focus leaves, if the text changed since the last commit. |
+| Callback        | Arguments                      | Notes                                            |
+| --------------- | ------------------------------ | ------------------------------------------------ |
+| `onvaluechange` | `(value, { reason: "input" })` | On every edit.                                   |
+| `onvaluecommit` | `(value, { reason: "blur" })`  | When focus leaves, if the user changed the text. |
 
 Native handlers reach the `<textarea>` untouched.
 
