@@ -286,16 +286,6 @@ HTML file with no library code. It was met in a check against the
 playground, not in the test run, and whether it is the same fault as the
 one above is not known. Query by `data-ui` there.
 
-Not explained either: under the whole suite, and in Firefox alone, a test
-of the toaster fails now and then ("stands still with focus inside, under
-the pointer and with a pointer down" in `toast/toaster.svelte.test.ts`): the
-toast is gone where it should stand still. On 2026-12-06 it failed in two of
-three runs of the whole suite, once beside a test of the tooltip's delay.
-Its folder passes by itself, three times over; so does Firefox with the
-whole suite by itself, and so does the file with every core kept busy. What
-the three have in common is a real pointer under a held clock. The line
-that fails has not been read off a failing run yet, which is the next step.
-
 ## How a component spec is laid out
 
 Every component spec has the same sections in the same order, so two specs

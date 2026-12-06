@@ -762,6 +762,15 @@ and is added to the rows of the packages below it.
   load the report, and that of an `IntersectionObserver`, comes more than two
   frames later. `settled` in `positioning/anchor-to.svelte.test.ts` waits
   until nothing was written for a few frames in a row.
+- A pointer a test makes up has an id no real pointer has (`madeUp` in
+  `gestures/swipe.fixture.ts`). Firefox numbers the mouse of each page as the
+  pages come, so under the whole suite a low number is the real mouse's now
+  and then. A move of the real mouse is then a move of the pressed pointer,
+  and what the test pressed is dragged away.
+- A time the library counts by the machine's clock (the moment after a
+  tooltip has closed in which the next opens at once) is tested with that
+  clock held and moved by the test: `vi.spyOn(performance, "now")`. A hover
+  takes a browser under the whole suite more than a second.
 - A coarse pointer is given to a test by answering the media query, as
   `coarsePointer()` in `truncate/truncate.fixture.ts` does.
 - A script that edits a file the formatter has been over matches short strings
@@ -1007,7 +1016,9 @@ and is added to the rows of the packages below it.
 - What a screen reader is taken through is a journey in
   `src/spoken/journeys.ts`: a page, the control it starts at, and keys.
   What was said after each key is written down, and `heard` holds a key to
-  what every reader says there (`says`) and to what none may (`never`).
+  what every reader says there (`says`) and to what none may (`never`),
+  and with `on` only where the focus is on what it names: the `Tab` of
+  macOS stops at no link.
   The readers word the same thing differently, so `says` asks for the
   word that matters and no sentence.
 - A journey is gone through without a reader first, with

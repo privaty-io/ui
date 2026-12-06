@@ -2,7 +2,7 @@
 // inside it, and what is to stay stays. No test browser has a finger that a scroller follows.
 import { pause } from "../in-turn.ts";
 import { numberAt } from "../json.ts";
-import type { Point, Safari } from "./safari.ts";
+import type { Frame, Point, Safari } from "./safari.ts";
 import { closeTip, laidOut, out, say, section, tally } from "./steps.ts";
 
 const tableIn = (test: string): string => `
@@ -47,16 +47,18 @@ export const textAt = (test: string, text: string): string => `${tableIn(test)}
  */
 async function middleOf(safari: Safari, test: string, text: string): Promise<Point> {
   const page = await safari.page(textAt(test, text));
-  const frame = (await safari.frames({ label: text })).at(-1);
+  const [x, y] = [numberAt(page, "x"), numberAt(page, "y")];
+  // Another table of the page may hold the same text: the one meant is the nearest to where
+  // the page has it.
+  const away = (frame: Frame): number => Math.abs(frame.x - x) + Math.abs(frame.y - y);
+  const frames = await safari.frames({ label: text });
+  const frame = frames.toSorted((one, other) => away(one) - away(other)).at(0);
   const middle = { x: numberAt(page, "middleX"), y: numberAt(page, "middleY") };
   if (frame === undefined) {
     tally.note(`the phone has no "${text}" on its screen: the finger goes by the page's own count`);
     return { x: middle.x, y: middle.y + 60 };
   }
-  return {
-    x: middle.x + frame.x - numberAt(page, "x"),
-    y: middle.y + frame.y - numberAt(page, "y"),
-  };
+  return { x: middle.x + frame.x - x, y: middle.y + frame.y - y };
 }
 
 async function columns(safari: Safari): Promise<void> {

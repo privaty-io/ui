@@ -32,6 +32,11 @@ export interface Journey {
 export interface Heard {
   /** After which key, counted from the first of `keys`. -1 is the arrival at the start. */
   at: number;
+  /**
+   * What has the focus then, for this to hold: its tag, its role and its name. A `Tab` of
+   * macOS passes over links, and what is said where it stops instead is held to nothing.
+   */
+  on?: RegExp;
   says?: RegExp;
   never?: RegExp;
 }
@@ -136,8 +141,9 @@ export function transcript(journey: Journey, said: readonly Said[]): string {
 /** What a journey was to hear and did not, or heard and was not to. */
 export function misheard(journey: Journey, said: readonly Said[]): string[] {
   const found: string[] = [];
-  for (const { at, says, never } of journey.heard ?? []) {
+  for (const { at, on, says, never } of journey.heard ?? []) {
     const entry = said.at(at + 2);
+    if (on?.test(entry?.focused ?? "") === false) continue;
     const text = entry?.since.join(" | ") ?? "";
     const where = `${journey.name}, after ${entry?.after ?? "?"} (${String(at)})`;
     if (says && !says.test(text)) found.push(`${where}: no ${String(says)} in "${text}"`);

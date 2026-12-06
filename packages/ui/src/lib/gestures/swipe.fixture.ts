@@ -26,12 +26,17 @@ async function pass(ms: number): Promise<void> {
   clock += ms;
 }
 
+// The id of the fixture's mouse, which no real pointer has. A low number is the real mouse's now
+// and then: Firefox numbers the mouse of each page as the pages come. A move of the real mouse
+// is then a move of the pressed one to the engine, and what was pressed is dragged away.
+const madeUp = 2 ** 30;
+
 function pointer(type: string, at: Point): PointerEvent {
   return timed(
     new PointerEvent(type, {
       bubbles: true,
       cancelable: true,
-      pointerId: 7,
+      pointerId: madeUp,
       pointerType: "mouse",
       isPrimary: true,
       button: 0,

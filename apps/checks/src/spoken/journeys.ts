@@ -167,10 +167,15 @@ export const journeys: readonly Journey[] = [
     start: 'main [data-test="short"] tbody a',
     keys: ["Tab", "Tab"],
     // A link in a row header: heard with the row it is in. The table's name is the scroller's
-    // too, where it is a group, and no third thing says it.
+    // too, where it is a group, and no third thing says it. Safari's `Tab` stops at no link.
     heard: [
-      { at: -1, says: /Nordlys/u, never: /clickable/iu },
-      { at: 0, says: /Hav/u, never: /clickable|first suppliers.*first suppliers/isu },
+      { at: -1, on: /^a\b/u, says: /Nordlys/u, never: /clickable/iu },
+      {
+        at: 0,
+        on: /^a\b/u,
+        says: /Hav/u,
+        never: /clickable|first suppliers.*first suppliers/isu,
+      },
     ],
   },
   {
@@ -178,14 +183,9 @@ export const journeys: readonly Journey[] = [
     path: "/table",
     start: 'main [data-test="tall"] tbody [data-ui="truncate"][tabindex="0"]',
     keys: ["Tab", "Tab"],
-    // A cell whose text is clipped is a tab stop, and is read whole, once.
-    heard: [
-      {
-        at: -1,
-        says: /nordlys@example\.com/u,
-        never: /clickable|nordlys@example\.com.*nordlys@example\.com/isu,
-      },
-    ],
+    // A cell whose text is clipped is a tab stop, and is read whole, once. NVDA spells an
+    // address out ("at example dot com"): the word is asked for, and not the address.
+    heard: [{ at: -1, says: /example/iu, never: /clickable|example.*example/isu }],
   },
   {
     name: "dialog",

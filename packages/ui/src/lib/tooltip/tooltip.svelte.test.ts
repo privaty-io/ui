@@ -34,17 +34,28 @@ describe("Tooltip, when it opens", () => {
     expect(page.bubbles()).toHaveLength(0);
   });
 
-  it("opens the next one at once while one shows, and for a moment after it has closed", async () => {
+  it("opens the next one at once while one shows and for a moment after it has closed, and not after that", async () => {
     const page = await tooltipPage({ options: { openDelay: 5000 } });
     await page.tabTo("first");
     await expect.poll(() => page.shown()).toBe("Saves the page");
     await userEvent.hover(page.get("second"));
     await expect.poll(() => page.shown()).toBe("Copy link");
 
+    // The moment is counted by the machine's clock, and a hover takes a browser under load
+    // longer than it lasts. The clock stands still from here, and is moved by the test.
+    const closed = performance.now();
+    const clock = vi.spyOn(performance, "now").mockReturnValue(closed);
     await userEvent.unhover(page.get("second"));
     await expect.poll(() => page.bubbles()).toHaveLength(0);
     await userEvent.hover(page.get("second"));
     await expect.poll(() => page.shown()).toBe("Copy link");
+
+    await userEvent.unhover(page.get("second"));
+    await expect.poll(() => page.bubbles()).toHaveLength(0);
+    clock.mockReturnValue(closed + 301);
+    await userEvent.hover(page.get("second"));
+    await wait(60);
+    expect(page.bubbles()).toHaveLength(0);
   });
 });
 
