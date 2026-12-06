@@ -774,6 +774,19 @@ it; the spread is ordinary props.
     scrolling region**: a wheel, a touch, a press or a key. Until then it
     is applied again when the first rows of a rows source come and when
     the fonts have loaded, since both move the columns.
+  - **Heard with the screen readers** (2026-12-06, on the playground's
+    `/table`). NVDA, with Chromium and with Firefox, says on its way into
+    a cell the scrolling region as a grouping with the table's name, the
+    table with its name and its count of rows and columns, then the row
+    header, the row, the column header and the column before the cell. A
+    link in a row header is said with its row, and a clipped cell is read
+    whole, once. VoiceOver with WebKit says the cell, the table's name and
+    its count, and calls a clipped cell that has the focus a group. A
+    scrolling region that is a tab stop is "Budget by month, group" to it.
+    In Firefox the region is a tab stop of the browser's own whatever it
+    holds, and NVDA reads the whole table as the focus lands there:
+    [SA3](../../core/components/scroll-area.md#open-questions) of the
+    scroll area.
 
 ## Acceptance checklist
 
