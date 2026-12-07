@@ -11,7 +11,16 @@ export interface Supplier {
   note: string;
 }
 
-const cities = ["Aarhus", "Odense", "Aalborg", "Esbjerg", "Randers", "Kolding", "Vejle", "Horsens"];
+export const cities = [
+  "Aarhus",
+  "Odense",
+  "Aalborg",
+  "Esbjerg",
+  "Randers",
+  "Kolding",
+  "Vejle",
+  "Horsens",
+];
 const names = [
   "Nordlys Papir",
   "Hav & Havn Fiskeri",

@@ -104,6 +104,15 @@ describe("the wiring of a form, in its types", () => {
     expectTypeOf<Parameters<typeof untyped.field>[0]>().toEqualTypeOf<string>();
     expect(loose.id).toBe(saved.id);
   });
+
+  it("takes any path where its values are a record under any name, as one that is not typed", () => {
+    const record = createForm<Record<string, unknown>>({ initialValues: {}, submit: nothing });
+    expectTypeOf<FormPath<Record<string, unknown>>>().toEqualTypeOf<string>();
+    expectTypeOf(record.field("lines.0.sku").value).toEqualTypeOf<string | undefined>();
+    expectTypeOf(record.number("lines.0.amount").value).toEqualTypeOf<number | undefined>();
+    const untyped: FormController = record;
+    expect(untyped.id).toBe(record.id);
+  });
 });
 
 describe("the form settings of a config", () => {

@@ -1,18 +1,28 @@
 <!-- Internal. The header of a table: the group row where a column has a group, and the row of
      column headers. -->
 <script lang="ts" generics="Row">
-  import { getUiConfig, Icon, Truncate, VisuallyHidden } from "@privaty/ui";
+  import {
+    getFieldContext,
+    getUiConfig,
+    Icon,
+    IconButton,
+    RequiredMarker,
+    Truncate,
+    VisuallyHidden,
+  } from "@privaty/ui";
   import { useRecipe } from "@privaty/ui/recipes";
   import type { ColumnEntry } from "../column/entry.js";
   import { tableIcons, tableLabels } from "../config.js";
   import { directionOf, sortFieldOf } from "../data/sorting.js";
   import type { TableSortDirection, TableSortTerm } from "../data/types.js";
   import { tableRecipe } from "../theme/recipes.js";
+  import type { RowTools } from "./tools.js";
   import type { TableClasses } from "./types.js";
   import type { Side, TableView } from "./view.svelte.js";
 
   interface Props {
     view: TableView<Row>;
+    tools: RowTools<Row>;
     classes: TableClasses | undefined;
     sort: readonly TableSortTerm[];
     /** The header of a sortable column was pressed. */
@@ -21,20 +31,38 @@
     placed: boolean;
   }
 
-  const { view, classes, sort, onsort, placed }: Props = $props();
+  const { view, tools, classes, sort, onsort, placed }: Props = $props();
 
   const config = getUiConfig();
+  // The marker policy around the table: a fieldset or a form may have set one.
+  const fields = getFieldContext();
   const recipe = useRecipe(tableRecipe);
   const icons = $derived(tableIcons(config));
   const labels = $derived(tableLabels(config));
   const said = { asc: "ascending", desc: "descending" } as const;
+  // Whether an editor is open or not, so that no header moves as one opens. A header has no
+  // room for "(optional)": the columns that are required are marked under that policy too.
+  const marking = $derived(
+    (tools.editor.creatable || tools.editor.editable) && fields.marker !== "none",
+  );
 </script>
 
-{#snippet label(column: ColumnEntry<Row>, stop: boolean)}
+{#snippet name(column: ColumnEntry<Row>, stop: boolean)}
   {#if column.width === undefined}
     {column.label}
   {:else}
     <Truncate focusable={stop && column.clippedFocusable}>{column.label}</Truncate>
+  {/if}
+{/snippet}
+
+{#snippet label(column: ColumnEntry<Row>, stop: boolean)}
+  {#if marking && column.required && column.editor}
+    <!-- One box, so that the marker stands beside a label that clips. -->
+    <span data-ui="table.header-label" class={recipe.part("headerLabel", classes?.headerLabel)}>
+      {@render name(column, stop)}<RequiredMarker />
+    </span>
+  {:else}
+    {@render name(column, stop)}
   {/if}
 {/snippet}
 
@@ -147,9 +175,25 @@
         scope="col"
         data-ui="table.actions-header"
         {...view.side("actions")}
+        data-adds={tools.editor.creatable ? "" : undefined}
         class={recipe.part("actionsHeader", classes?.actionsHeader)}
       >
-        {labels.actions}
+        {#if tools.editor.creatable}
+          <VisuallyHidden>{labels.actions}</VisuallyHidden>
+          <!-- One editor is open at a time, and none opens while one is being saved. -->
+          <IconButton
+            id="{tools.id}-add"
+            icon={config.icons.plus}
+            label={labels.add}
+            data-action="add"
+            disabled={tools.editor.creating !== undefined || tools.editor.saving}
+            onclick={() => {
+              tools.editor.start({ mode: "create" });
+            }}
+          />
+        {:else}
+          {labels.actions}
+        {/if}
       </th>
     {/if}
   </tr>

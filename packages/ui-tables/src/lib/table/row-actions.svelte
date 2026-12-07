@@ -8,11 +8,13 @@
   interface Props {
     tools: RowTools<Row>;
     entry: KeyedRow<Row>;
+    /** What the ids of the row's parts start with. */
+    base: string;
     /** The id of the cell that says which row this is, where a column is the row header. */
     described: string | undefined;
   }
 
-  const { tools, entry, described }: Props = $props();
+  const { tools, entry, base, described }: Props = $props();
 
   const config = getUiConfig();
   const labels = $derived(tableLabels(config));
@@ -20,6 +22,21 @@
 </script>
 
 {#snippet defaults()}
+  {#if tools.editor.editable && entry.key !== undefined}
+    {@const key = entry.key}
+    <!-- No other editor opens while one is being saved. -->
+    <IconButton
+      id="{base}-edit"
+      icon={icons.edit}
+      label={labels.edit}
+      data-action="edit"
+      aria-describedby={described}
+      disabled={tools.editor.saving}
+      onclick={() => {
+        tools.editor.start({ mode: "edit", key });
+      }}
+    />
+  {/if}
   {#if tools.deletable}
     <IconButton
       icon={icons.delete}

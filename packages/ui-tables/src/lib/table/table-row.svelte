@@ -1,12 +1,16 @@
-<!-- Internal. One row of a table, and under it its detail while that is open. -->
+<!-- Internal. One row of a table, and under it its detail while that is open. While the row is
+     edited its editable columns hold their controls, and its actions cell the editor's form. -->
 <script lang="ts" generics="Row">
   import { getUiConfig, Icon, Truncate } from "@privaty/ui";
   import { useRecipe } from "@privaty/ui/recipes";
   import { untrack } from "svelte";
   import { tableLabels } from "../config.js";
+  import EditorActions from "../editor/editor-actions.svelte";
+  import EditorControl from "../editor/editor-control.svelte";
+  import EditorMessages from "../editor/editor-messages.svelte";
   import { tableRecipe } from "../theme/recipes.js";
   import RowActions from "./row-actions.svelte";
-  import type { KeyedRow } from "./rows.js";
+  import { rowId, type KeyedRow } from "./rows.js";
   import type { RowTools } from "./tools.js";
   import type { TableClasses } from "./types.js";
   import type { TableView } from "./view.svelte.js";
@@ -25,8 +29,8 @@
   const config = getUiConfig();
   const recipe = useRecipe(tableRecipe);
   const labels = $derived(tableLabels(config));
-  // A key may hold a space, and an id may not.
-  const base = $derived(`${tools.id}-${encodeURIComponent(entry.name)}`);
+  const base = $derived(rowId(tools.id, entry.name));
+  const session = $derived(tools.editor.of(entry));
   const open = $derived(tools.detail !== undefined && tools.expansion.has(entry.key));
   // What a control of the row is described by: the cell that says which row it is.
   const described = $derived(view.rowHeader ? `${base}-header` : undefined);
@@ -45,6 +49,7 @@
 
 <tr
   data-ui="table.row"
+  data-editing={session ? "" : undefined}
   data-expanded={open ? "" : undefined}
   aria-rowindex={place}
   class={recipe.part("row", classes?.row)}
@@ -76,22 +81,32 @@
     </td>
   {/if}
   {#each view.columns as column (column.field)}
-    {@const value = column.value(entry.row)}
-    {@const text = column.text(value, entry.row)}
+    <!-- A column that came while the editor was open has no field in it. -->
+    {@const field = session?.plan.fields.get(column.field)}
     <svelte:element
       this={column.rowHeader ? "th" : "td"}
       scope={column.rowHeader ? "row" : undefined}
       id={column === view.rowHeader ? described : undefined}
       data-ui="table.cell"
       {...view.place(column)}
+      data-editor={field ? "" : undefined}
+      data-flush={field && tools.labelPlacement === "hidden" ? "" : undefined}
       class={recipe.part("cell", [classes?.cell, column.classes?.cell])}
     >
-      {#if column.cell}
-        {@render column.cell({ row: entry.row, value, text })}
-      {:else if column.width === undefined}
-        {text}
+      {#if session && field}
+        {#key session.id}
+          <EditorControl {tools} {session} {column} {field} row={entry.row} />
+        {/key}
       {:else}
-        <Truncate focusable={column.clippedFocusable}>{text}</Truncate>
+        {@const value = column.value(entry.row)}
+        {@const text = column.text(value, entry.row)}
+        {#if column.cell}
+          {@render column.cell({ row: entry.row, value, text })}
+        {:else if column.width === undefined}
+          {text}
+        {:else}
+          <Truncate focusable={column.clippedFocusable}>{text}</Truncate>
+        {/if}
       {/if}
     </svelte:element>
   {/each}
@@ -101,10 +116,17 @@
       {...view.side("actions")}
       class={recipe.part("actions", classes?.actions)}
     >
-      <RowActions {tools} {entry} {described} />
+      {#if session}
+        {#key session.id}<EditorActions {tools} {session} row={entry.row} />{/key}
+      {:else}
+        <RowActions {tools} {entry} {base} {described} />
+      {/if}
     </td>
   {/if}
 </tr>
+{#if session}
+  {#key session.id}<EditorMessages {session} span={view.span} {place} {classes} />{/key}
+{/if}
 {#if open && entry.key !== undefined}
   <!-- It has the place of its row: it is no row of the rows there are. -->
   <tr

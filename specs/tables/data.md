@@ -1,6 +1,6 @@
 # Data model
 
-Status: Approved · Tier 1.0 · Phase 1–2 · v0: `rows`, `RowsSource`,
+Status: Built (2026-12-07) · Tier 1.0 · Phase 1–2 · v0: `rows`, `RowsSource`,
 `rowKey`, the loading veil and the empty row inside `Table`; client
 sorting inside `Table`; server sorting through a query definition
 
@@ -432,10 +432,11 @@ props. Nothing is written during rendering.
       with `onpagechange` and `reason: "correction"`; no other callback
       fires without a press.
 - [x] External processing without `total` renders no pagination and warns.
-- [ ] The loading overlay covers first load and reload; rows stay mounted;
+- [x] The loading overlay covers first load and reload; rows stay mounted;
       the empty state never shows while loading or while creating.
       _Phase 1: first load and reload; the rows stay; no empty state while
       loading. Creating comes with phase 4._
+      _Phase 4: a table without rows says so until a row is added, and again once that is let go._
 - [x] The empty title follows `filtered`; the `empty` snippet replaces it;
       it stays centered in view under horizontal scroll.
 - [x] Sorting and a finished reload are announced through core's

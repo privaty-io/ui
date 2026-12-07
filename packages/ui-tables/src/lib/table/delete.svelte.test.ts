@@ -2,7 +2,16 @@ import "../testing/tailwind.fixture.css";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { cleanup } from "vitest-browser-svelte";
-import { deletes, focused, part, parts, question, show, silence } from "../testing/page.fixture.js";
+import {
+  deletes,
+  focused,
+  part,
+  parts,
+  pointerAway,
+  question,
+  show,
+  silence,
+} from "../testing/page.fixture.js";
 import { people, type Deleted, type Person } from "./table.fixture.js";
 
 const press = async (index: number): Promise<void> => {
@@ -39,9 +48,12 @@ const naming = (row: Person): { title: string; description: string } => ({
   description: `${row.name} is gone for good.`,
 });
 
-afterEach(() => {
+// The pointer is left over the action a test pressed, and the next test's table has an action
+// in that place: its tooltip opens over the action of the row above.
+afterEach(async () => {
   cleanup();
   vi.restoreAllMocks();
+  await pointerAway();
 });
 
 describe("a press on Delete", () => {

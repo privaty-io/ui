@@ -1,5 +1,6 @@
 import { announce } from "@privaty/ui";
 import { expect } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import Page from "../table/table.fixture.svelte";
 import { people, plain, type TablePage } from "../table/table.fixture.js";
@@ -112,4 +113,18 @@ export function question(): HTMLElement | null {
 export function opened(): unknown {
   const { expanded } = document.querySelector<HTMLElement>('[data-test="box"]')?.dataset ?? {};
   return JSON.parse(expanded ?? "null");
+}
+
+/**
+ * Moves the pointer off everything a test renders. It stays where the last test left it, and
+ * an action the next test renders there is hovered: its tooltip then lies over the action of
+ * the next row. For the `afterEach` of a file that presses actions, after `cleanup()`.
+ */
+export async function pointerAway(): Promise<void> {
+  const corner = document.createElement("div");
+  corner.id = "pointer-away";
+  corner.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px";
+  document.body.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
 }

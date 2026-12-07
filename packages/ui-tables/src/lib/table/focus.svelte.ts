@@ -1,7 +1,8 @@
 import { flushSync, tick } from "svelte";
 
 // Focus is never left on what is no longer there. A row that leaves with the focus in it,
-// and a question about a row that is gone when it is answered, hand it to the scroller.
+// and a question about a row that is gone when it is answered, hand it to the scroller. An
+// editor that closes hands it to the action that opened it.
 
 function adrift(): boolean {
   const active = document.activeElement;
@@ -50,6 +51,28 @@ export class TableFocus {
     if (!scroller || !(active instanceof HTMLElement) || !scroller.contains(active)) return;
     void tick().then(() => {
       if (!active.isConnected && adrift()) this.#hold(scroller);
+    });
+  }
+
+  /**
+   * For the moment before an editor leaves the page. Where the focus is in it, the focus goes
+   * to the action that opened it, by its id, and to the scroller where that is gone as well.
+   */
+  after(opener: string): void {
+    const scroller = this.#scroller();
+    const active = document.activeElement;
+    // The nearest scroller: an editor of a table inside a detail is that table's.
+    const inside = active?.closest("tr[data-editing], [data-ui='table.scroll']");
+    if (!scroller || !(inside instanceof HTMLTableRowElement) || !scroller.contains(inside)) return;
+    // A control is left while it is still whole. Taken out of the page with the focus in
+    // it, it would be told so after what it reads has gone: the arguments of the snippet it
+    // was written in.
+    if (active instanceof HTMLElement) active.blur();
+    void tick().then(() => {
+      if (!adrift()) return;
+      const action = scroller.querySelector<HTMLElement>(`[id="${CSS.escape(opener)}"]`);
+      if (action) action.focus();
+      else this.#hold(scroller);
     });
   }
 

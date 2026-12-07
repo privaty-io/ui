@@ -1,4 +1,5 @@
-import type { Density, Key } from "@privaty/ui";
+import type { Density, Key, LabelPlacement } from "@privaty/ui";
+import type { FormController, FormOptions, SubmitButtonEnabledWhen } from "@privaty/ui-forms";
 import type { Snippet } from "svelte";
 import type { ClassValue, HTMLTableAttributes } from "svelte/elements";
 import type { TableController } from "../controller/controller.svelte.js";
@@ -11,6 +12,13 @@ import type {
   TableSortChangeDetail,
   TableSortTerm,
 } from "../data/types.js";
+import type {
+  TableEditing,
+  TableEditingChangeDetail,
+  TableEditorValues,
+  TableFormContentArgs,
+  TableUpdateDetail,
+} from "../editor/types.js";
 import type { tableRecipe } from "../theme/recipes.js";
 
 /** Classes for the parts of a table, by the part's name in camelCase. */
@@ -88,6 +96,34 @@ export interface TableProps<Row> extends Omit<HTMLTableAttributes, "class" | "ch
   total?: number;
   /** Bindable. The keys of the rows whose detail is open. The table writes a new list. */
   expanded?: Key[];
+  /**
+   * Bindable. The open editor: `null`, `{ mode: "create" }` or `{ mode: "edit", key }`. One is
+   * open at a time. The table sets it back to `null` where it cannot open what it names.
+   */
+  editing?: TableEditing;
+  /**
+   * Checks the values of an editor in the browser before they are saved, with `oncreate` and
+   * `onupdate`. Without it the answer of the API is the one validation.
+   */
+  editorSchema?: FormOptions<TableEditorValues, unknown>["schema"];
+  /**
+   * The other way to save: gives each editor its form, from `createForm` or `remoteForm`.
+   * Called once as an editor opens, with the row, or with `undefined` for a new one. The
+   * table sets the form's values from the columns.
+   */
+  editorForm?: (row: Row | undefined) => FormController;
+  /** Rows can be created. Default: `oncreate` or `editorForm` is given. */
+  creatable?: boolean;
+  /** Rows can be edited. Default: `onupdate` or `editorForm` is given. */
+  editable?: boolean;
+  /**
+   * How the controls of an editor show their label. Default `"floating"`: the row that is
+   * edited is taller than the others. `"hidden"` keeps it as tall, with the names in the
+   * column headers alone.
+   */
+  editorLabelPlacement?: LabelPlacement;
+  /** When an editor's save action can be pressed. Default: as a `SubmitButton`. */
+  saveEnabledWhen?: SubmitButtonEnabledWhen;
   /** Holds the table's state outside it. A prop that is given wins over it, for that prop. */
   controller?: TableController;
   /** A header was pressed. */
@@ -109,6 +145,16 @@ export interface TableProps<Row> extends Omit<HTMLTableAttributes, "class" | "ch
    * a function gives them for the row, and either may ask for a phrase to be typed.
    */
   confirmDelete?: boolean | TableDeleteConfirmation | ((row: Row) => TableDeleteConfirmation);
+  /**
+   * Saves a new row, and puts an Add action in the header of the actions. The table adds
+   * nothing: the row is there when `rows` holds it. While a promise it returns is pending
+   * the editor is busy; one that rejects leaves it open, with what the form reads of it.
+   */
+  oncreate?: (values: TableEditorValues) => unknown;
+  /** Saves a row that was edited, and puts an Edit action on every row. As `oncreate`. */
+  onupdate?: (values: TableEditorValues, detail: TableUpdateDetail<Row>) => unknown;
+  /** The table wrote `editing`: `detail.reason` says why. */
+  oneditingchange?: (editing: TableEditing, detail: TableEditingChangeDetail) => void;
   /** Sets the density of the table and of everything in it. Default: what surrounds it. */
   density?: Density;
   /** The `field` of the column to scroll to when the table first shows. */
@@ -121,6 +167,11 @@ export interface TableProps<Row> extends Omit<HTMLTableAttributes, "class" | "ch
   detail?: Snippet<[TableDetailArgs<Row>]>;
   /** Replaces what a row's actions cell holds, and gives the table an actions column. */
   actions?: Snippet<[TableActionsArgs<Row>]>;
+  /**
+   * Rendered inside the form of an editor, beside its actions: for a `HiddenInput` and
+   * whatever else the form needs that no column holds.
+   */
+  formContent?: Snippet<[TableFormContentArgs<Row>]>;
   /** Replaces what an empty table shows. */
   empty?: Snippet<[TableEmptyArgs]>;
   class?: ClassValue | null;

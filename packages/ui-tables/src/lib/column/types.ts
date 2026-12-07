@@ -1,6 +1,7 @@
 import type { Alignment } from "@privaty/ui";
 import type { Snippet } from "svelte";
 import type { ClassValue } from "svelte/elements";
+import type { ColumnEditorArgs, ColumnEditorGroup } from "../editor/types.js";
 
 /** Classes for what a table renders for one column, added after the table's own `classes`. */
 export interface ColumnClasses {
@@ -61,7 +62,32 @@ export interface ColumnProps<Row> {
   sortField?: string;
   /** Two rows in ascending order. For a table that sorts its rows itself (internal processing). */
   compare?: (a: Row, b: Row) => number;
+  /** The column's control has to be filled in: it is told so, and the header is marked. */
+  required?: boolean;
+  /** What the column's field starts as in the editor of a new row. Empty without it. */
+  createValue?: unknown;
+  /**
+   * What the column's field starts as in the editor of a row, where the control needs another
+   * form of the value than the cell shows. Default: what `accessor` gives.
+   */
+  editValue?: (row: Row) => unknown;
+  /** The form path the column's control is wired to. Default: `field`. */
+  editField?: string;
+  /**
+   * Makes the column a range column: the form path of the range's end, with `editField` as
+   * its start. The column's value is then `{ start, end }`, and its control is wired with
+   * `wire.range()`.
+   */
+  editEndField?: string;
+  /** Makes the column's field one entry of a list in the form. */
+  editorGroup?: ColumnEditorGroup;
   classes?: ColumnClasses;
+  /**
+   * The column's control in the row that is edited, and in the row for a new one. With it
+   * the column can be edited. Spread what `wire` gives onto the control:
+   * `<TextInput {...wire.field()} />`.
+   */
+  editor?: Snippet<[ColumnEditorArgs<Row>]>;
   /** Replaces what a cell shows. */
   cell?: Snippet<[ColumnCellArgs<Row>]>;
   /** The column's cell in the summary row, which exists once a column has one. */

@@ -120,20 +120,20 @@ Each layer uses only the layers above it, and the packages named.
 
 ### Machinery
 
-| Name              | What it is                                                                                                                                | In v0                                                                                                    | Tier | Phase | Spec                         |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---- | ----- | ---------------------------- |
-| Data model        | Rows, a rows source, row keys, `sort`, `page` and `pageSize` as bindable state, internal or external processing, loading and empty states | `rows`, `RowsSource`, `rowKey`, the veil, the empty row; sort state inside the table or in a query value | 1.0  | 1–2   | [Approved](data.md)          |
-| `TableController` | A table's state and imperative actions as one object                                                                                      | Exists; held only the editor state and a scroll request                                                  | 1.0  | 2     | [Approved](controller.md)    |
-| Row editing       | Create, edit and delete rows inline, one editor session at a time, saved by plain functions or by a form the page supplies                | Exists, on SvelteKit remote forms directly                                                               | 1.0  | 3–4   | [Approved](editing.md)       |
-| Config: `table`   | Labels, recipes, icons, default props                                                                                                     | Labels in core's config; `tableTheme`                                                                    | 1.0  | 0     | Approved, per component spec |
-| `fakeRowsSource`  | A rows source a test can drive                                                                                                            | Fake remote forms                                                                                        | 1.0  | 1     | [Approved](#testing)         |
+| Name              | What it is                                                                                                                                | In v0                                                                                                    | Tier | Phase | Spec                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---- | ----- | ------------------------- |
+| Data model        | Rows, a rows source, row keys, `sort`, `page` and `pageSize` as bindable state, internal or external processing, loading and empty states | `rows`, `RowsSource`, `rowKey`, the veil, the empty row; sort state inside the table or in a query value | 1.0  | 1–2   | [Built](data.md)          |
+| `TableController` | A table's state and imperative actions as one object                                                                                      | Exists; held only the editor state and a scroll request                                                  | 1.0  | 2     | [Built](controller.md)    |
+| Row editing       | Create, edit and delete rows inline, one editor session at a time, saved by plain functions or by a form the page supplies                | Exists, on SvelteKit remote forms directly                                                               | 1.0  | 3–4   | [Built](editing.md)       |
+| Config: `table`   | Labels, recipes, icons, default props                                                                                                     | Labels in core's config; `tableTheme`                                                                    | 1.0  | 0     | Built, per component spec |
+| `fakeRowsSource`  | A rows source a test can drive                                                                                                            | Fake remote forms                                                                                        | 1.0  | 1     | [Built](#testing)         |
 
 ### Components
 
-| Name     | What it is                                                                | In v0  | Tier | Phase | Spec                             |
-| -------- | ------------------------------------------------------------------------- | ------ | ---- | ----- | -------------------------------- |
-| `Table`  | The table: header, rows, summary, expansion, actions, editors, pagination | Exists | 1.0  | 1–4   | [Approved](components/table.md)  |
-| `Column` | Declares one column inside a `Table`                                      | Exists | 1.0  | 1     | [Approved](components/column.md) |
+| Name     | What it is                                                                | In v0  | Tier | Phase | Spec                          |
+| -------- | ------------------------------------------------------------------------- | ------ | ---- | ----- | ----------------------------- |
+| `Table`  | The table: header, rows, summary, expansion, actions, editors, pagination | Exists | 1.0  | 1–4   | [Built](components/table.md)  |
+| `Column` | Declares one column inside a `Table`                                      | Exists | 1.0  | 1     | [Built](components/column.md) |
 
 `FilterBar`, which v0 shipped in this package, is now
 [`@privaty/ui-query`'s](../query-ui/components/filter-bar.md).
@@ -192,8 +192,20 @@ Phase 3 is built (2026-12-07): rows that open a detail (`detail`,
 with its question (`ondelete`, `confirmDelete`). The playground's `/table`
 has three tiles for them, the simulator check opens a detail and deletes a
 row with a finger, and two journeys take the readers over a toggle and a
-delete. What the specs say of creating and editing rows is not built, and
-their checklists say which items are open.
+delete.
+
+Phase 4 is built (2026-12-07): creating and editing rows in place. One
+editor is open at a time, saved by the page's functions (`oncreate`,
+`onupdate`, with `editorSchema` for rules in the browser) or by a form the
+page supplies (`editorForm`); `editing` is bound, plain or the
+controller's, which has `startCreate`, `startEdit`, `closeEditor` and the
+editor's `form`. The playground's `/table` has three tiles for it, one of
+them on SvelteKit's own remote form, the simulator check opens, saves and
+cancels an editor with a finger, and two journeys take the readers through
+an edit and an add. With it tier 1.0 of the package is built. What is left
+open in the checklists, each with its reason: an editor that awaits, which
+is not part of 1.0; driving a table from a query state, which comes with
+`@privaty/ui-query`; and row selection, which is tier 1.x.
 
 ## Changes from v0
 

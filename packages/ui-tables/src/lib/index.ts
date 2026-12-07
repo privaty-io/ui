@@ -10,6 +10,18 @@ export type {
   ColumnSummaryArgs,
 } from "./column/types.js";
 export type {
+  ColumnEditorArgs,
+  ColumnEditorGroup,
+  ColumnWiredProps,
+  ColumnWiring,
+  TableEditing,
+  TableEditingChangeDetail,
+  TableEditingChangeReason,
+  TableEditorValues,
+  TableFormContentArgs,
+  TableUpdateDetail,
+} from "./editor/types.js";
+export type {
   TableExpandedChangeDetail,
   TablePageChangeDetail,
   TablePageChangeReason,

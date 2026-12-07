@@ -29,6 +29,17 @@ function stays(target: HTMLElement, cell: Element): boolean {
   return false;
 }
 
+/**
+ * The room the actions of a row that is edited take at the end, where they stay though the
+ * actions of the other rows scroll: in a narrow container.
+ */
+function ownEnd(cell: Element): number {
+  const row = cell.parentElement;
+  if (row?.matches("tr[data-editing]") !== true) return 0;
+  const actions = row.querySelector(":scope > [data-side='actions']");
+  return actions && sticks(actions) ? actions.getBoundingClientRect().width : 0;
+}
+
 interface Standing {
   /** The table stays where it was last seen: a scroll that comes of a focus is taken back. */
   stay: () => void;
@@ -84,7 +95,8 @@ export function keepFocusClear(
     const cell = target.closest("td, th");
     const section = cell?.closest("thead, tbody, tfoot");
     if (!cell || section?.parentElement !== table) return;
-    const { head, foot, start, end } = sizes();
+    const { head, foot, start } = sizes();
+    const end = Math.max(sizes().end, ownEnd(cell));
     const view = scroller.getBoundingClientRect();
     const box = target.getBoundingClientRect();
     const top = view.top + scroller.clientTop;

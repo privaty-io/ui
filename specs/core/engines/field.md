@@ -222,6 +222,13 @@ The policy comes from the nearest `Fieldset` that sets one, else config
   `field.required-text` at the end of the label.
 - Disabled and read-only fields show no marker. A field that is only
   [busy](#busy) keeps its own.
+- **`RequiredMarker`** draws the required marker and the hidden word after
+  it for what says that something is required and is no field: the
+  header of a table's column. It is exported with the form controls, has
+  no props and follows no policy; whoever renders it asks
+  `getFieldContext()` whether a marker is shown here. It uses the `marker`
+  part of the field's recipe, so it looks as a field's does, and the
+  parts are the same two: `field.marker` and `field.required-text`.
 
 ## Busy
 
@@ -661,6 +668,13 @@ Found while building the forms package, on 2026-12-06:
   is disabled, as a browser does for a native input. It called
   `requestSubmit()` on the form before, which no disabled button holds
   back.
+
+- **`RequiredMarker` is a component of its own** (2026-12-07, with the
+  editors of `@privaty/ui-tables`). The header of a column that is
+  required has to say so, and the label of the control under it may be
+  hidden. The table drew the marker by the field's recipe itself at
+  first, which was a second copy of the markup; `fields.ssr.test.ts`
+  holds the component to what a field writes.
 
 ## Acceptance checklist
 

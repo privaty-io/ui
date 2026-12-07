@@ -1,7 +1,9 @@
 import type { Key } from "@privaty/ui";
+import type { FormController } from "@privaty/ui-forms";
 import { untrack } from "svelte";
 import { sizeOf, usualPageSize } from "../data/paging.js";
 import type { TableSortTerm } from "../data/types.js";
+import type { TableEditing } from "../editor/types.js";
 import { attach, type Attached, type TableLink } from "./link.js";
 
 export interface TableControllerState {
@@ -27,6 +29,8 @@ export class TableController {
   pageSize = $state(usualPageSize);
   /** The keys of the rows whose detail is open. The table writes a new list. */
   expanded: Key[] = $state.raw([]);
+  /** The open editor, or `null`. The table sets it back to `null` where it cannot open it. */
+  editing: TableEditing = $state.raw(null);
   #table = $state.raw<TableLink | null>(null);
   #wanted: string | undefined;
 
@@ -40,6 +44,26 @@ export class TableController {
   /** True while a table is rendered with this controller. */
   get attached(): boolean {
     return this.#table !== null;
+  }
+
+  /** The form of the editor that is open, or `null`. */
+  get form(): FormController | null {
+    return this.#table?.form() ?? null;
+  }
+
+  /** Opens the editor of a new row. */
+  startCreate(): void {
+    this.editing = { mode: "create" };
+  }
+
+  /** Opens the editor of the row with that key. */
+  startEdit(key: Key): void {
+    this.editing = { mode: "edit", key };
+  }
+
+  /** Closes the editor. While its save is on its way it stays until that has settled. */
+  closeEditor(): void {
+    this.editing = null;
   }
 
   /**

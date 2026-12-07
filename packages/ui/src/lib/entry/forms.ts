@@ -16,6 +16,7 @@ export {
   type FieldMarker,
 } from "../field/context.svelte.js";
 export { default as Field } from "../field/field.svelte";
+export { default as RequiredMarker } from "../field/required-marker.svelte";
 export type {
   FieldClasses,
   FieldContractProps,
