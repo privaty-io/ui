@@ -9,6 +9,7 @@ export interface Reader {
   type(text: string): Promise<void>;
   lastSpokenPhrase(): Promise<string>;
   spokenPhraseLog(): Promise<string[]>;
+  itemText(): Promise<string>;
   clearSpokenPhraseLog(): Promise<void>;
   navigateToWebContent(): Promise<void>;
 }
@@ -49,6 +50,8 @@ export interface Said {
   phrase: string;
   /** Everything it said after the key, until it fell silent. */
   since: string[];
+  /** What it has under its cursor, asked for where its log caught nothing of the arrival. */
+  item: string;
 }
 
 // What has the focus: the tag, the role or type, the label, and the row a list is at. What
@@ -76,6 +79,24 @@ export const FOCUSED = `(() => {
 async function heardAfter(reader: Reader): Promise<string[]> {
   await pause(300);
   return (await reader.spokenPhraseLog()).filter((phrase) => phrase !== "");
+}
+
+// VoiceOver ends what it says of a control with how to use one: "You are currently on a
+// button. To click this button, press Control-Option-Space." It says nothing of the page,
+// and is left out of the lines that are read. `journeys.json` has all of it.
+const hints =
+  /You are currently on [^.]*\.(?: (?:To |Type text or|Press Control-Option)[^.]*\.)*\.?/gu;
+const withoutHints = (phrase: string): string => phrase.replaceAll(hints, "").trim();
+
+// Now and then VoiceOver's log holds those hints for a key and nothing of what it arrived
+// at, a second time as surely as the first. A reader that arrives says the role at the
+// least, so such a log is no sign of a control without a name: it shows nothing. What the
+// reader has under its cursor is asked for then, and the journey is held to that.
+function caughtNothing(since: readonly string[]): boolean {
+  return (
+    since.length > 0 &&
+    since.every((phrase) => phrase.includes("You are currently on") && withoutHints(phrase) === "")
+  );
 }
 
 async function step(reader: Reader, key: string): Promise<void> {
@@ -119,21 +140,18 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
     await step(reader, key);
     const since = await heardAfter(reader);
     const focused = await page.evaluate<string>(FOCUSED);
-    said.push({ after: key, focused, phrase: since.at(-1) ?? "", since });
+    const item = caughtNothing(since) ? await reader.itemText().catch(() => "") : "";
+    said.push({ after: key, focused, phrase: since.at(-1) ?? "", since, item });
   });
   return said;
 }
 
-// VoiceOver ends what it says of a control with how to use one: "You are currently on a
-// button. To click this button, press Control-Option-Space." It says nothing of the page,
-// and is left out of the lines that are read. `journeys.json` has all of it.
-const hint = /\s*You are currently on .*$/u;
-
 /** A journey as lines of text: the key, what has the focus, and what was said. */
 export function transcript(journey: Journey, said: readonly Said[]): string {
   const lines = said.map((entry) => {
-    const told = entry.since.map((phrase) => phrase.replace(hint, "")).join(" | ");
-    return `  ${entry.after} [${entry.focused}]: ${told}`;
+    const told = entry.since.map(withoutHints).join(" | ");
+    const under = entry.item === "" ? "" : ` (not caught; under the cursor: ${entry.item})`;
+    return `  ${entry.after} [${entry.focused}]: ${told}${under}`;
   });
   return `${journey.name} (${journey.path})\n${lines.join("\n")}`;
 }
@@ -146,7 +164,9 @@ export function misheard(journey: Journey, said: readonly Said[]): string[] {
     if (on?.test(entry?.focused ?? "") === false) continue;
     const text = entry?.since.join(" | ") ?? "";
     const where = `${journey.name}, after ${entry?.after ?? "?"} (${String(at)})`;
-    if (says && !says.test(text)) found.push(`${where}: no ${String(says)} in "${text}"`);
+    const item = entry?.item ?? "";
+    const held = item === "" ? text : `${text} | under the cursor: ${item}`;
+    if (says && !says.test(held)) found.push(`${where}: no ${String(says)} in "${held}"`);
     if (never?.test(text) === true) found.push(`${where}: ${String(never)} in "${text}"`);
   }
   return found;
