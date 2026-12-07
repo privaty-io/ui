@@ -18,13 +18,16 @@
     group,
     rowHeader,
     clippedFocusable,
+    sortable,
+    sortField,
+    compare,
     classes,
     cell,
     summary,
   }: ColumnProps<Row> = $props();
 
   const marker = $props.id();
-  const defaults = useDefaults("Column", ["align"]);
+  const defaults = useDefaults("Column", ["align", "sortable"]);
   const columns = getColumns<Row>();
 
   // Every member is read where the table asks for it, so a prop that changes changes the table.
@@ -53,6 +56,15 @@
     },
     get clippedFocusable() {
       return clippedFocusable ?? true;
+    },
+    get sortable() {
+      return sortable ?? defaults()?.sortable ?? false;
+    },
+    get sortField() {
+      return sortField;
+    },
+    get compare() {
+      return compare;
     },
     get classes() {
       return classes;

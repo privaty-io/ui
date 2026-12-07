@@ -15,3 +15,32 @@ export type TableRowOf<Rows> = Rows extends readonly (infer Row)[]
   : Rows extends TableRowsSource<infer Row>
     ? Row
     : never;
+
+export type TableSortDirection = "asc" | "desc";
+
+/** One column the rows are ordered by. */
+export interface TableSortTerm {
+  /** The column's `sortField`, else its `field`. */
+  field: string;
+  direction: TableSortDirection;
+}
+
+/** Who sorts and pages: the table, or whoever gives it its rows. */
+export type TableProcessing = "internal" | "external";
+
+/** Why the table wrote `page`. A `"correction"` is the one write no press caused. */
+export type TablePageChangeReason = "page" | "page-size" | "sort" | "correction";
+
+export interface TableSortChangeDetail {
+  /** The sort field of the header that was pressed. */
+  field: string;
+  /** `null` where the press took the order away. */
+  direction: TableSortDirection | null;
+}
+
+export interface TablePageChangeDetail {
+  reason: TablePageChangeReason;
+}
+
+/** The second argument of `onpagesizechange`. It holds nothing yet. */
+export type TablePageSizeChangeDetail = Record<string, never>;

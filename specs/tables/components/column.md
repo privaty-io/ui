@@ -492,7 +492,7 @@ the editor session's form ([row editing](../editing.md)).
       group label stays visible while its columns scroll; a pinned
       column leaves its group.
 - [x] `rowHeader` renders row header cells.
-- [ ] `sortable`, `sortField` and `compare` behave as the data model
+- [x] `sortable`, `sortField` and `compare` behave as the data model
       specifies.
 - [ ] `editor` makes the column editable; `wire` wires the control with
       label, `required` and form; `createValue` and `editValue` seed it.

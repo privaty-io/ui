@@ -492,7 +492,7 @@ editor is open.
 
 | Part   | Attributes                                                                                                                                                                                                                                                                                              |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header | `aria-sort`; `data-sortable`; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary; `data-pin-lead` on the first column pinned to the start, the one a narrow container keeps                                                                               |
+| Header | `aria-sort`; `data-sortable`; `data-sort` while it holds the sort part; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary; `data-pin-lead` on the first column pinned to the start, the one a narrow container keeps                                     |
 | Row    | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                                                                                                                                                                                                                                 |
 | Cell   | `data-align`; `data-pin`; `data-pin-edge`; `data-pin-lead`; `data-clip` in a column with a `width`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
 | Toggle | `aria-expanded`                                                                                                                                                                                                                                                                                         |
@@ -792,9 +792,32 @@ it; the spread is ordinary props.
     its count, and calls a clipped cell that has the focus a group. A
     scrolling region that is a tab stop is "Budget by month, group" to it.
     In Firefox the region is a tab stop of the browser's own whatever it
-    holds, and NVDA reads the whole table as the focus lands there:
-    [SA3](../../core/components/scroll-area.md#open-questions) of the
-    scroll area.
+    holds, and NVDA reads the whole table as the focus lands there. That
+    is left so: the
+    [scroll area](../../core/components/scroll-area.md#decisions) says why.
+
+- **Found while building phase 2** (2026-12-07):
+  - **The sort control fills its header.** The header gives up its own
+    room (`data-sort` on it), and the control takes it: the whole cell is
+    what is pressed, the focus ring runs inside the cell's edge, and
+    under a coarse pointer the control is as tall as the hit target, so
+    the header row is. A hit area laid over the cell would need the cell
+    to be positioned, and a pinned header that a narrow container
+    releases is not.
+  - **The `sort` part is a `<span>` in the header of a column that is
+    sorted and is no control**: an order set from outside shows its
+    direction there, with the same icon.
+  - **An unsorted sortable header shows the ascending icon, dimmed**,
+    under the pointer and with the focus: what a press would give.
+  - **`aria-rowcount` and `aria-rowindex` count every row a browser
+    counts**: the rows of the head first, and the summary row last. They
+    are there where the table shows a pagination, so with a total.
+  - **The pagination stands at the end of its bar**, after the row
+    summary, and wraps under it where the bar is narrow.
+  - **Under a finger** (2026-12-07, Safari on iOS 26.5 in the simulator):
+    the header of a sortable column is 44 points tall, and a tap on it
+    sorts the rows. The bar under the table wraps there: the row summary,
+    the page size, then the pages.
 
 ## Acceptance checklist
 
@@ -826,7 +849,8 @@ it; the spread is ordinary props.
 - [ ] `initialColumn` is applied once and yields to user scrolling;
       scroll position survives reloads, sorting, paging and editing.
       _Phase 1: applied once, again for the first rows, and never after the
-      user has moved the table. Sorting, paging and editing come later._
+      user has moved the table. Phase 2: sorting and paging remount nothing,
+      with no test of the scroll position. Editing comes later._
 - [ ] In a container narrower than the compact width, pins follow the
       table under [Small screens](#small-screens), with and without an
       open editor, at first paint and with scripting disabled.
@@ -837,20 +861,22 @@ it; the spread is ordinary props.
 - [ ] Every interactive element is reachable with `Tab` in reading order,
       and is scrolled clear of sticky parts when focused.
       _Phase 1: what takes the focus is scrolled clear of the header, the
-      summary and the pinned columns. The controls come with phases 2 to 4._
+      summary and the pinned columns. Phase 2: the sortable headers and the
+      pagination. The other controls come with phases 3 and 4._
 - [x] A clipped cell is a tab stop while clipped and shows its full text
       on focus; a cell that fits is not; `clippedFocusable={false}` on its
       column removes the stop.
-- [ ] The table renders no live region; its messages are heard through
+- [x] The table renders no live region; its messages are heard through
       core's announcer.
-      _Phase 1: the row count of a finished load. Sorting comes with phase 2._
-- [ ] The row summary appears in the pagination bar when the total is
+- [x] The row summary appears in the pagination bar when the total is
       known.
 - [ ] `aria-sort`, `aria-expanded`, `aria-controls`, `aria-describedby`
       on row actions, and `aria-rowcount` with `aria-rowindex` on paged
       tables are present as specified.
+      _Phase 2: `aria-sort`, `aria-rowcount` and `aria-rowindex`._
 - [ ] Closing a detail that holds focus moves focus to its toggle.
 - [ ] Every string comes from `labels.table`; every icon from config.
+      _Phase 2: for the parts that are built._
 - [ ] `class`, `classes`, rest props and `ref` land where specified.
       _Phase 1: for the parts that are built._
 - [ ] Server-renders every column, the rows, an open editor and open

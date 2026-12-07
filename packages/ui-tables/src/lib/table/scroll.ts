@@ -14,6 +14,7 @@ export function revealColumn(
   scroller: HTMLElement,
   table: HTMLTableElement,
   field: string,
+  behavior: ScrollBehavior = "instant",
 ): boolean {
   const headers = [...table.querySelectorAll<HTMLElement>(HEADERS)];
   const header = headers.find((candidate) => candidate.dataset.column === field);
@@ -28,10 +29,10 @@ export function revealColumn(
   // scroller's own coordinates differs between browsers.
   if (getComputedStyle(scroller).direction === "rtl") {
     const edge = Math.min(view.right - scroller.clientLeft, ...edges.map((rect) => rect.left));
-    scroller.scrollBy({ left: box.right - edge, behavior: "instant" });
+    scroller.scrollBy({ left: box.right - edge, behavior });
   } else {
     const edge = Math.max(view.left + scroller.clientLeft, ...edges.map((rect) => rect.right));
-    scroller.scrollBy({ left: box.left - edge, behavior: "instant" });
+    scroller.scrollBy({ left: box.left - edge, behavior });
   }
   return true;
 }

@@ -32,6 +32,8 @@ export interface TablePage extends Omit<TableProps<Person>, "children" | "empty"
   ownEmpty?: boolean;
   /** Something stands above the table in its box, and takes room there. */
   above?: boolean;
+  /** `sort`, `page` and `pageSize` are passed as plain values, and not bound. */
+  loose?: boolean;
 }
 
 export const people: Person[] = [
@@ -54,6 +56,18 @@ export function crowd(count: number): Person[] {
     age: 20 + index,
   }));
 }
+
+export type SortChanged = NonNullable<TablePage["onsortchange"]>;
+export type PageChanged = NonNullable<TablePage["onpagechange"]>;
+export type PageSizeChanged = NonNullable<TablePage["onpagesizechange"]>;
+
+/** Three columns to sort by, one of them under another name, and one that is no control. */
+export const sortable: ColumnSpec[] = [
+  { field: "name", label: "Name", rowHeader: true, sortable: true },
+  { field: "city", label: "City", sortable: true },
+  { field: "age", label: "Age", align: "end", sortable: true, sortField: "years" },
+  { field: "note", label: "Note" },
+];
 
 export const plain: ColumnSpec[] = [
   { field: "name", label: "Name", rowHeader: true },

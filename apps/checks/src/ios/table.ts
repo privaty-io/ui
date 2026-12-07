@@ -1,7 +1,7 @@
 // The table on a phone, at the playground's `/table`: a finger scrolls its rows and its columns
 // inside it, and what is to stay stays. No test browser has a finger that a scroller follows.
 import { pause } from "../in-turn.ts";
-import { numberAt } from "../json.ts";
+import { isRecord, numberAt } from "../json.ts";
 import type { Frame, Point, Safari } from "./safari.ts";
 import { closeTip, laidOut, out, say, section, tally } from "./steps.ts";
 
@@ -34,19 +34,29 @@ export const read = (test: string): string => `${tableIn(test)}
   };`;
 
 // The text of a cell, as the page places it: what the phone gives a frame of its own.
-export const textAt = (test: string, text: string): string => `${tableIn(test)}
+export const textAt = (test: string, text: string, aim?: string): string => `${tableIn(test)}
   const cell = [...table.querySelectorAll("tbody th, tbody td")].find((one) => one.textContent.trim() === ${JSON.stringify(text)});
   const range = document.createRange();
   range.selectNodeContents(cell);
   const at = range.getBoundingClientRect();
-  return { x: at.left, y: at.top, middleX: view.left + view.width / 2, middleY: view.top + view.height / 2 };`;
+  const aim = ${aim === undefined ? "view" : `table.querySelector(${JSON.stringify(aim)}).getBoundingClientRect()`};
+  return { x: at.left, y: at.top, middleX: aim.left + aim.width / 2, middleY: aim.top + aim.height / 2 };`;
+
+// The sort control of the City column, and what the first row holds.
+export const sortOf = (test: string): string => `${tableIn(test)}
+  const header = table.querySelector('thead th[data-column="city"]');
+  return {
+    up: header.getAttribute("aria-sort") === "ascending" ? 1 : 0,
+    tall: Math.round(header.querySelector("button").getBoundingClientRect().height),
+    name: table.querySelector("tbody th").textContent.trim(),
+  };`;
 
 /**
  * The middle of a table on the screen. The page counts from its own corner and the phone from
  * the screen's: a text both of them know says how far the two are apart.
  */
-async function middleOf(safari: Safari, test: string, text: string): Promise<Point> {
-  const page = await safari.page(textAt(test, text));
+async function middleOf(safari: Safari, test: string, text: string, aim?: string): Promise<Point> {
+  const page = await safari.page(textAt(test, text, aim));
   const [x, y] = [numberAt(page, "x"), numberAt(page, "y")];
   // Another table of the page may hold the same text: the one meant is the nearest to where
   // the page has it.
@@ -123,6 +133,30 @@ async function rows(safari: Safari): Promise<void> {
   );
 }
 
+async function sorting(safari: Safari): Promise<void> {
+  await safari.page(centered("sorted"));
+  await pause(1200);
+  await closeTip(safari);
+  const before = await safari.page(sortOf("sorted"));
+  const name = isRecord(before) && typeof before.name === "string" ? before.name : "";
+  const at = await middleOf(safari, "sorted", name, 'thead th[data-column="city"] button');
+  await safari.tap(at.x, at.y);
+  await pause(1500);
+  const after = await safari.page(sortOf("sorted"));
+  await safari.screenshot(`${out}table-3-sorted.png`);
+  say("the table, its City header pressed", JSON.stringify({ at, before, after }));
+  tally.check(
+    "the header of a sortable column is as tall as a hit target under a finger",
+    numberAt(before, "tall") >= 44,
+    before,
+  );
+  tally.check(
+    "a finger on it sorts the rows by that column",
+    numberAt(before, "up") === 0 && numberAt(after, "up") === 1,
+    { before, after },
+  );
+}
+
 export async function onTheTable(safari: Safari, playground: string): Promise<void> {
   const from = tally.said.length;
   await safari.go(`${playground}/table`);
@@ -130,5 +164,6 @@ export async function onTheTable(safari: Safari, playground: string): Promise<vo
   await laidOut(safari);
   await columns(safari);
   await rows(safari);
+  await sorting(safari);
   section("the table", from);
 }

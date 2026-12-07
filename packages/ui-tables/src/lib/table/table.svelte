@@ -1,26 +1,41 @@
 <script lang="ts" generics="Row">
   import { announce, getUiConfig, LoadingOverlay, ScrollArea } from "@privaty/ui";
   import { useDefaults, useRecipe } from "@privaty/ui/recipes";
-  import { DEV } from "esm-env";
   import { untrack } from "svelte";
   import { tableLabels } from "../config.js";
   import { tableRecipe } from "../theme/recipes.js";
+  import type { ColumnEntry } from "../column/entry.js";
+  import { attach } from "../controller/link.js";
   import { setColumns } from "./context.js";
   import { watchSizes } from "./measure.js";
   import { keepFocusClear } from "./reveal.js";
-  import { isSource, keyed, type KeyProblem } from "./rows.js";
-  import { startAt, type Anchor } from "./scroll.js";
+  import { isSource, keyed, keyProblems, type KeyProblem } from "./rows.js";
+  import { TableOrder } from "./order.svelte.js";
+  import { revealColumn, startAt, type Anchor } from "./scroll.js";
   import TableBody from "./table-body.svelte";
   import TableFoot from "./table-foot.svelte";
   import TableHead from "./table-head.svelte";
+  import TablePages from "./table-pages.svelte";
   import type { TableProps } from "./types.js";
   import { TableView } from "./view.svelte.js";
+  import { warnOnce } from "./warn.js";
 
   let {
     rows,
     rowKey,
     loading: loadingProp,
     filtered: filteredProp,
+    processing,
+    sort: sortProp = $bindable(),
+    paginated,
+    page: pageProp = $bindable(),
+    pageSize: pageSizeProp = $bindable(),
+    pageSizeOptions,
+    total,
+    controller: controllerProp,
+    onsortchange,
+    onpagechange,
+    onpagesizechange,
     density: densityProp,
     initialColumn,
     children,
@@ -41,21 +56,10 @@
   let scroller = $state<HTMLDivElement | null>(null);
   let table = $state<HTMLTableElement | null>(null);
 
-  const warned = new Set<string>();
-  function warn(about: string, message: string): void {
-    if (!DEV || warned.has(about)) return;
-    warned.add(about);
-    console.warn(`[@privaty/ui-tables] Table: ${message}`);
-  }
-
-  function complain(problem: KeyProblem): void {
-    warn(
-      problem,
-      problem === "missing"
-        ? "a row has no key. Give the rows an `id`, or the table a `rowKey`."
-        : "two rows have the same key. A row's key says which row it is, across reloads too.",
-    );
-  }
+  const warn = warnOnce("Table");
+  const complain = (problem: KeyProblem): void => {
+    warn(problem, keyProblems[problem]);
+  };
 
   const labels = $derived(tableLabels(config));
   const density = $derived(densityProp ?? defaults()?.density);
@@ -64,7 +68,34 @@
   // A source that has yet to load has no rows, which is not the same as having none.
   const waiting = $derived(isSource(rows) && (rows.current === null || rows.current === undefined));
   const loading = $derived((loadingProp ?? false) || (isSource(rows) && rows.loading) || waiting);
-  const shown = $derived(keyed(held, rowKey, complain));
+  // A second table with a controller that has one runs without it.
+  let refused = $state(false);
+  const order = new TableOrder<Row>({
+    rows: () => held,
+    loaded: () => !waiting,
+    columns: () => view.columns,
+    props: () => ({ processing, paginated, total, onsortchange, onpagechange, onpagesizechange }),
+    controller: () => (refused ? undefined : controllerProp),
+    locale: () => config.locale,
+    sort: { get: () => sortProp, set: (value) => (sortProp = value) },
+    page: { get: () => pageProp, set: (value) => (pageProp = value) },
+    pageSize: { get: () => pageSizeProp, set: (value) => (pageSizeProp = value) },
+    unknown(field) {
+      warn(
+        `sort:${field}`,
+        `no column is sorted by "${field}". That part of \`sort\` is left out.`,
+      );
+    },
+  });
+  const shown = $derived(keyed(order.shown, rowKey, complain));
+
+  // A table that holds one page of its rows says where they stand among all there are.
+  const places = $derived(order.places(view.groups ? 2 : 1, view.summarized ? 1 : 0));
+
+  function sortBy(column: ColumnEntry<Row>): void {
+    const direction = order.press(column);
+    announce(direction === null ? labels.unsorted : labels.sorted(column.label, direction));
+  }
   const named = $derived(rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined);
 
   // What the scroller is told of the table: how wide the part of it is that is seen, for what
@@ -137,8 +168,51 @@
 
   $effect(() => {
     const now = !loading;
-    if (now && !loaded) announce(untrack(() => labels.rowCount(shown.length)));
+    if (now && !loaded) announce(untrack(() => labels.rowCount(order.total ?? shown.length)));
     loaded = now;
+  });
+
+  // A page that is gone under the user: the one write of the table that no press caused.
+  $effect(() => {
+    order.correct();
+  });
+
+  $effect(() => {
+    if (paginated === true && processing === "external" && total === undefined) {
+      warn(
+        "total",
+        "`paginated` under external processing needs a `total`. No pagination is shown.",
+      );
+    }
+  });
+
+  $effect((): (() => void) | undefined => {
+    const area = scroller;
+    const grid = table;
+    const given = controllerProp;
+    if (!area || !grid || !given) return undefined;
+    const attached = given[attach]({
+      reveal(field, behavior) {
+        // Where the table stands is the caller's from here on.
+        anchor?.stop();
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        revealColumn(area, grid, field, still ? "instant" : behavior);
+      },
+    });
+    if (!attached) {
+      refused = true;
+      warn("controller", "its controller drives another table already. It runs without one.");
+      return undefined;
+    }
+    // Asked for before there was a table: it starts there, as at its `initialColumn`.
+    if (attached.wanted !== undefined) {
+      anchor?.stop();
+      anchor = startAt(area, grid, attached.wanted);
+    }
+    return () => {
+      anchor?.stop();
+      attached.release();
+    };
   });
 
   $effect(() => {
@@ -191,13 +265,21 @@
             ref = node;
           }
         }
+        aria-rowcount={places?.count}
         class={recipe.part("table", classes?.table)}
         style:--ui-table-pinned-start={view.pinnedStart}
       >
-        <TableHead {view} {classes} />
+        <TableHead
+          {view}
+          {classes}
+          sort={order.sort}
+          onsort={sortBy}
+          placed={places !== undefined}
+        />
         <TableBody
           {view}
           rows={shown}
+          first={places?.first}
           {classes}
           blank={!loading && shown.length === 0}
           {filtered}
@@ -205,8 +287,9 @@
           size={density === "compact" ? "sm" : "md"}
           {empty}
         />
-        <TableFoot {view} rows={held} allRows={held} {classes} />
+        <TableFoot {view} rows={order.shown} allRows={order.all} place={places?.count} {classes} />
       </table>
     </ScrollArea>
   </LoadingOverlay>
+  {#if order.paged}<TablePages {order} {loading} {pageSizeOptions} {classes} />{/if}
 </div>

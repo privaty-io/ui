@@ -179,9 +179,15 @@ Phase 1 is built (2026-12-06): `Table` and `Column` for showing rows, and
 the entry `@privaty/ui-tables/testing` with `fakeRowsSource`. The
 playground has the page `/table`. The simulator check takes a finger over
 its rows and its columns, and two journeys take the screen readers
-through it. What the two specs and the
-[data model](data.md) say of sorting, paging, expansion, actions and
-editing is not built, and their checklists say which items are open.
+through it.
+
+Phase 2 is built (2026-12-07): sorting and paging by the table and
+elsewhere (`processing`), the pagination bar with the row summary, and
+`TableController` with the order, the page and `scrollToColumn`. The
+playground's `/table` has three tiles for them, the simulator check
+presses a sortable header, and a journey takes the readers over one. What
+the specs say of expansion, actions and editing is not built, and their
+checklists say which items are open.
 
 ## Changes from v0
 
