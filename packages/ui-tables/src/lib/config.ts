@@ -88,7 +88,7 @@ const labels: TableLabels = {
     `Sorted by ${label}, ${direction === "asc" ? "ascending" : "descending"}`,
   unsorted: "Sorting removed",
   rowCount: (count) => (count === 1 ? "1 row" : `${String(count)} rows`),
-  rowSummary: (from, to, total) => `${String(from)}–${String(to)} of ${String(total)}`,
+  rowSummary: (from, to, total) => `${String(from)}\u2013${String(to)} of ${String(total)}`,
 };
 
 /**

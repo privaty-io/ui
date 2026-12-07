@@ -203,6 +203,7 @@ to `--ui-scroll-area-shadow-size` changes both.
       ends, no mark when nothing overflows; marks never intercept presses.
 - [x] Overflowing with no focusable content: it is a tab stop and scrolls
       with the keyboard. With focusable content: it is not a tab stop.
+      _In Firefox it is one all the same, of the browser's own: SA3._
 - [x] A focusable scroll area without a name warns in development; with a
       name it is exposed as a named group.
 - [x] The focus ring is fully visible.
@@ -216,7 +217,8 @@ to `--ui-scroll-area-shadow-size` changes both.
 
 ## Open questions
 
-| #   | Question                                                                 | Leaning                                                                                          |
-| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| SA1 | Should scrollbars be able to hide until the area is hovered or scrolled? | No prop. It is skin: a recipe can do it, and the default keeps them visible for discoverability. |
-| SA2 | Should there be a callback when the end is reached, for loading more?    | Not in 1.0. Add it with the first component that needs it (a long `Listbox` or `Combobox`).      |
+| #   | Question                                                                                                                                                       | Leaning                                                                                                                                                                                                                                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SA1 | Should scrollbars be able to hide until the area is hovered or scrolled?                                                                                       | No prop. It is skin: a recipe can do it, and the default keeps them visible for discoverability.                                                                                                                                                                                         |
+| SA2 | Should there be a callback when the end is reached, for loading more?                                                                                          | Not in 1.0. Add it with the first component that needs it (a long `Listbox` or `Combobox`).                                                                                                                                                                                              |
+| SA3 | Firefox makes a scroller a tab stop of its own, whatever it holds. Should an area with focusable content say `tabindex="-1"`, so that it is none there either? | Not yet. A tab index of -1 lets a press focus the area in every browser, which takes the focus from a field for a press on plain text. Left as it is, Firefox has one stop more, and NVDA reads the content of what took the focus there: a whole table, heard on `/table` (2026-12-06). |

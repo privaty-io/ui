@@ -1,7 +1,8 @@
-// The on-screen keyboard of iOS, which no test browser has: Safari in the iOS Simulator at
-// the playground's `/keyboard`. Everything is found and pressed as the phone sees it, with a
-// real touch. Each state is read twice: what the page reports, and where the phone says
-// things stand on its screen, which no quirk of the page's own coordinates reaches.
+// What only a phone shows: Safari in the iOS Simulator at the playground's `/keyboard`, for the
+// on-screen keyboard no test browser has, and at `/table`, for a finger on a scroller.
+// Everything is found and pressed as the phone sees it, with a real touch. Each state is read
+// twice: what the page reports, and where the phone says things stand on its screen, which no
+// quirk of the page's own coordinates reaches.
 // usage: IOS_UDID=… node src/ios/keyboard.ts
 import { inTurn, pause } from "../in-turn.ts";
 import { numberAt, textAt } from "../json.ts";
@@ -9,6 +10,7 @@ import { inAModal, modals } from "./modals.ts";
 import { focusOn, MOVED, reveal, WATCH } from "./page.ts";
 import { film } from "./film.ts";
 import { Safari } from "./safari.ts";
+import { onTheTable } from "./table.ts";
 import {
   closeTip,
   laidOut,
@@ -23,7 +25,8 @@ import {
 } from "./steps.ts";
 
 const server = process.env.APPIUM_SERVER ?? "http://127.0.0.1:4723";
-const url = `${process.env.PLAYGROUND ?? "http://127.0.0.1:4173"}/keyboard`;
+const playground = process.env.PLAYGROUND ?? "http://127.0.0.1:4173";
+const url = `${playground}/keyboard`;
 
 // The drag the modals are tried with, on the page itself: it has to scroll the page, or a
 // page that stays still under it says nothing.
@@ -102,6 +105,7 @@ try {
   await safari.page(WATCH);
   await inThePage(safari);
   await inTurn(modals, (modal) => inAModal(safari, modal, url));
+  await onTheTable(safari, playground);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   tally.check("the run came to its end", false, message.slice(0, 600));

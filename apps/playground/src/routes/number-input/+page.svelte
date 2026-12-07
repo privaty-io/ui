@@ -27,7 +27,7 @@
 
 <Tile
   title="Typing and stepping"
-  description="The text is yours while you type; the value follows it. On Enter or blur it is clamped to 0–100 and written by the format again. Arrow keys and the buttons step by 1, PageUp and PageDown by 10, and a held button repeats."
+  description="The text is yours while you type; the value follows it. On Enter or blur it is clamped to 0 to 100 and written by the format again. Arrow keys and the buttons step by 1, PageUp and PageDown by 10, and a held button repeats."
 >
   <div class="grid gap-3 sm:max-w-sm">
     <NumberInput

@@ -1,4 +1,6 @@
 // Public module of `@privaty/ui-tables`. The specs in specs/tables say what goes here.
+export { default as Column } from "./column/column.svelte";
+export { default as Table } from "./table/table.svelte";
 export type { TableIcons, TableLabels } from "./config.js";
 export type {
   ColumnCellArgs,

@@ -8,6 +8,10 @@ import { send } from "./webdriver.ts";
 // page is the web context, where a script runs. The phone is the native context, where a
 // touch is a real one and the keyboard can be found.
 
+function ignore(): void {
+  // A session that cannot be closed is left to the next one.
+}
+
 const ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 
 /** Where something stands on the screen, in points. */
@@ -16,6 +20,11 @@ export interface Frame {
   y: number;
   width: number;
   height: number;
+}
+
+export interface Point {
+  x: number;
+  y: number;
 }
 
 function frameOf(value: unknown): Frame {
@@ -74,15 +83,31 @@ export class Safari {
       const created = await send(`${server}/session`, "POST", asked);
       const id = textAt(created, "sessionId");
       if (id === undefined) throw new Error(`No session: ${JSON.stringify(created).slice(0, 300)}`);
-      return new Safari(`${server}/session/${id}`);
+      const safari = new Safari(`${server}/session/${id}`);
+      await pause(3000);
+      await safari.#arrived(new URL(url).origin).catch(async (error: unknown) => {
+        await safari.close().catch(ignore);
+        throw error;
+      });
+      return safari;
     } catch (error) {
       // Appium now and then finds no page in a Safari it has only just started ("none of
-      // them had pages"). Safari is up by the second time.
+      // them had pages"), or leaves it on its start page, where no script is answered.
+      // Safari is up by the second time.
       if (tries <= 1) throw error;
       notice("Safari was opened twice", String(error).slice(0, 400));
       await pause(5000);
       return Safari.open(server, udid, url, tries - 1);
     }
+  }
+
+  // The page that was asked for is there once it says where it is.
+  async #arrived(origin: string, waited = 0): Promise<void> {
+    const at = await this.page("return location.href;");
+    if (typeof at === "string" && at.startsWith(origin)) return;
+    if (waited >= 20_000) throw new Error(`Safari stands at ${String(at)}`);
+    await pause(1000);
+    await this.#arrived(origin, waited + 1000);
   }
 
   #call(method: string, path: string, body?: unknown): Promise<unknown> {
@@ -155,14 +180,14 @@ export class Safari {
     ]);
   }
 
-  /** A finger put down at `from`, moved up or down the screen to `to`, and lifted. */
-  async drag(x: number, from: number, to: number): Promise<void> {
+  /** A finger put down at one point of the screen, moved to another, and lifted. */
+  async slide(from: Point, to: Point): Promise<void> {
     await this.#enter("NATIVE_APP");
-    const at = (y: number, duration: number): unknown => ({
+    const at = (point: Point, duration: number): unknown => ({
       type: "pointerMove",
       duration,
-      x: Math.round(x),
-      y: Math.round(y),
+      x: Math.round(point.x),
+      y: Math.round(point.y),
     });
     await this.#finger([
       at(from, 0),
@@ -172,6 +197,11 @@ export class Safari {
       { type: "pause", duration: 120 },
       { type: "pointerUp", button: 0 },
     ]);
+  }
+
+  /** A finger put down at `from`, moved up or down the screen to `to`, and lifted. */
+  drag(x: number, from: number, to: number): Promise<void> {
+    return this.slide({ x, y: from }, { x, y: to });
   }
 
   /** Loads a page afresh. The page's context is found again after it. */

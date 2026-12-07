@@ -12,7 +12,8 @@ const room =
 
 const lineColor = "border-(--ui-table-border-color,var(--ui-line))";
 
-const aligned = "text-start data-[align=end]:text-end";
+// A cell of a column with a width clips at its edge what does not clip itself.
+const aligned = "text-start data-clip:overflow-hidden data-[align=end]:text-end";
 
 // A pinned column stays at its edge while the others scroll under it: the component writes how
 // far from the edge, and the cell's fill has to be opaque. The column at the boundary draws a
@@ -62,6 +63,11 @@ export const tableRecipe = defineRecipe("table", {
     groupRow: "",
     headerRow: "",
     groupHeader: [...headerLook, "text-start", ...pinned],
+    // It stays in view for as long as one of its columns is: clear of what is pinned to the
+    // start by as much as a cell's text is clear of its edge. A block, for an inline box does
+    // not stick inside a table cell.
+    groupLabel:
+      "sticky start-[calc(var(--ui-table-pinned-start,0px)+var(--ui-table-cell-padding-x,var(--ui-control-padding)))] block w-fit max-w-full",
     header: [...headerLook, aligned, ...pinned],
     toggleHeader: [...headerLook, "w-px"],
     actionsHeader: [...headerLook, "w-px text-end"],

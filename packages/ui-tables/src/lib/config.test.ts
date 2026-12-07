@@ -10,7 +10,7 @@ describe("the labels of a table", () => {
     expect(labels.sorted("Name", "asc")).toBe("Sorted by Name, ascending");
     expect(labels.sorted("Name", "desc")).toBe("Sorted by Name, descending");
     expect([labels.rowCount(1), labels.rowCount(12)]).toEqual(["1 row", "12 rows"]);
-    expect(labels.rowSummary(26, 50, 312)).toBe("26–50 of 312");
+    expect(labels.rowSummary(26, 50, 312)).toBe("26\u201350 of 312");
   });
 
   it("take a few from the config and keep the rest", () => {

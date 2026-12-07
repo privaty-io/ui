@@ -41,7 +41,8 @@ Use something else when:
 | Table          | `table.table`          | `<table>`  | The target element.                                                                                                                                     |
 | Head           | `table.head`           | `<thead>`  | Stays at the top of the scrolling region.                                                                                                               |
 | Group row      | `table.group-row`      | `<tr>`     | When any column has a `group`.                                                                                                                          |
-| Group header   | `table.group-header`   | `<th>`     | `scope="colgroup"`, spanning its columns.                                                                                                               |
+| Group header   | `table.group-header`   | `<th>`     | `scope="colgroup"`, spanning its columns. Over a column that has no group, or has left it for an edge, an empty `<td>`.                                 |
+| Group label    | `table.group-label`    | `<span>`   | The text of a group header. Stays in view for as long as one of the group's columns is.                                                                 |
 | Header row     | `table.header-row`     | `<tr>`     |                                                                                                                                                         |
 | Header         | `table.header`         | `<th>`     | `scope="col"`. One per column.                                                                                                                          |
 | Sort button    | `table.sort`           | `<button>` | Inside the header of a sortable column. Holds the label.                                                                                                |
@@ -213,7 +214,10 @@ is on the [controller](../controller.md#scrolling-to-a-column).
 - **Width.** The table is at least as wide as its container. When the
   columns need more, the region scrolls sideways.
 - **Column widths.** A column with a `width` has exactly that width. A
-  column without one is as wide as its widest content.
+  column without one is as wide as its widest content. Where every
+  column has a `width` and together they are narrower than the
+  container, the table still fills the container and the browser shares
+  what is left among them: a column without a `width` is what takes it.
 - **Text does not wrap** in header and body cells. A cell whose column
   has a `width` clips its text with core's
   [`Truncate`](../../core/components/truncate.md), which offers the full
@@ -486,35 +490,35 @@ editor is open.
 
 **Attributes on parts**:
 
-| Part   | Attributes                                                                                                                                                                                                                                     |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header | `aria-sort`; `data-sortable`; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary                                                                                                                 |
-| Row    | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                                                                                                                                                                        |
-| Cell   | `data-align`; `data-pin`; `data-pin-edge`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
-| Toggle | `aria-expanded`                                                                                                                                                                                                                                |
+| Part   | Attributes                                                                                                                                                                                                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header | `aria-sort`; `data-sortable`; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary; `data-pin-lead` on the first column pinned to the start, the one a narrow container keeps                                                                               |
+| Row    | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                                                                                                                                                                                                                                 |
+| Cell   | `data-align`; `data-pin`; `data-pin-edge`; `data-pin-lead`; `data-clip` in a column with a `width`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
+| Toggle | `aria-expanded`                                                                                                                                                                                                                                                                                         |
 
 **Recipe** (`recipes.table`):
 
-| Key                                                               | Styles                                                                       |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `base`                                                            | The root: frame, radius, surface, the column layout of region and pagination |
-| `parts.scroll`                                                    | The scrolling region                                                         |
-| `parts.table`                                                     | The table element: separate borders, text size                               |
-| `parts.head`, `parts.body`, `parts.foot`                          | The three row groups: the sticky header and footer, the body                 |
-| `parts.groupRow`, `parts.headerRow`                               | The two header rows                                                          |
-| `parts.groupHeader`, `parts.header`                               | Header cells: surface, weight, padding, the sticky position                  |
-| `parts.selectHeader`, `parts.toggleHeader`, `parts.actionsHeader` | The headers of the checkbox (1.x), toggle and actions columns                |
-| `parts.sort`, `parts.sortIcon`                                    | The sort control and its states                                              |
-| `parts.row`                                                       | Row surface, hover, the editor, expanded and selected states                 |
-| `parts.cell`                                                      | Padding, the row line, alignment, the pinned surface and boundary line       |
-| `parts.toggleCell`, `parts.toggle`                                | The detail toggle                                                            |
-| `parts.selectCell`                                                | The checkbox column (1.x)                                                    |
-| `parts.actions`                                                   | The actions cell and the gap between actions                                 |
-| `parts.detailRow`, `parts.detail`                                 | The detail area                                                              |
-| `parts.messageRow`                                                | The form message row                                                         |
-| `parts.empty`                                                     | The empty cell                                                               |
-| `parts.summary`                                                   | Summary cells                                                                |
-| `parts.pagination`, `parts.rowSummary`                            | The pagination bar and the row summary in it                                 |
+| Key                                                               | Styles                                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `base`                                                            | The root: frame, radius, surface, the column layout of region and pagination                           |
+| `parts.scroll`                                                    | The scrolling region                                                                                   |
+| `parts.table`                                                     | The table element: separate borders, text size                                                         |
+| `parts.head`, `parts.body`, `parts.foot`                          | The three row groups: the sticky header and footer, the body                                           |
+| `parts.groupRow`, `parts.headerRow`                               | The two header rows                                                                                    |
+| `parts.groupHeader`, `parts.groupLabel`, `parts.header`           | Header cells: surface, weight, padding, the sticky position; the label of a group, which stays in view |
+| `parts.selectHeader`, `parts.toggleHeader`, `parts.actionsHeader` | The headers of the checkbox (1.x), toggle and actions columns                                          |
+| `parts.sort`, `parts.sortIcon`                                    | The sort control and its states                                                                        |
+| `parts.row`                                                       | Row surface, hover, the editor, expanded and selected states                                           |
+| `parts.cell`                                                      | Padding, the row line, alignment, the pinned surface and boundary line                                 |
+| `parts.toggleCell`, `parts.toggle`                                | The detail toggle                                                                                      |
+| `parts.selectCell`                                                | The checkbox column (1.x)                                                                              |
+| `parts.actions`                                                   | The actions cell and the gap between actions                                                           |
+| `parts.detailRow`, `parts.detail`                                 | The detail area                                                                                        |
+| `parts.messageRow`                                                | The form message row                                                                                   |
+| `parts.empty`                                                     | The empty cell                                                                                         |
+| `parts.summary`                                                   | Summary cells                                                                                          |
+| `parts.pagination`, `parts.rowSummary`                            | The pagination bar and the row summary in it                                                           |
 
 **Component tokens**: `--ui-table-radius`, `--ui-table-border-color`,
 `--ui-table-header-surface`, `--ui-table-row-surface`,
@@ -720,23 +724,98 @@ it; the spread is ordinary props.
   offsets come from measured widths, with declared widths only until
   measuring is possible; spanning content sticks to the visible width.
 
+- **Found while building phase 1** (2026-12-06):
+  - **A `Column` renders a marker and nothing else.** The table renders
+    its children first, in a hidden box, so every column has said what it
+    is before the header is drawn, on a server too. Where a column stands
+    is read from where its marker stands, which is what puts a column that
+    is added later in its place.
+  - **The summary rests at the bottom edge without script.** A table with
+    a summary is as tall as its scrolling region, the cells of its rows
+    have a height, and one row without one, empty and hidden from
+    assistive technology, takes what is left. v0 measured a spacer.
+  - **The visible width is measured.** What spans the table (the empty
+    state, later the detail) is as wide as the scrolling region is inside
+    its scrollbar, written as a custom property on that region. Until it
+    is measured, on a server too, the width is `100cqw`, which Chromium
+    counts with a classic scrollbar in it.
+  - **Focus is scrolled clear of the sticky parts twice over.** The
+    scrolling region has scroll padding as large as the header, the
+    summary and the pinned columns, which is all Chromium and Firefox
+    need. WebKit scrolls for a focus without it, so the table also moves
+    what took the focus, when it stands behind one of them.
+  - **A row's state is a tint over the fill of its cells.** Cells are
+    opaque because pinned ones have to be, so hover is painted as a
+    background image over the cell's own fill. A project's
+    `--ui-table-row-hover-surface` replaces the fill.
+  - **The line between rows is above a row**, so the first row has none
+    against the header, which has its own, and the last has none against
+    the frame.
+  - **The scrolling region has the table's name, and the overlay has it
+    while it loads.** A scrolling region is a tab stop where nothing in
+    it is one, and in Firefox always, and a tab stop needs a name. Focus
+    waits on the overlay while rows load. At other times the overlay is
+    no group, so the name is said by two things and not by three.
+  - **The label of a group is a part of its own**, `table.group-label`:
+    the header cell spans its columns and scrolls with them, and the
+    label in it is what stays in view, clear of the columns pinned to the
+    start.
+  - **`data-pin-lead` and `data-clip` are new.** The first says which
+    pinned column a narrow container keeps, so the rule stays one of
+    styles. The second marks a cell of a column with a `width`, which
+    clips what a `cell` snippet draws past its edge.
+  - **Every column with a `width`, in a container wider than all of
+    them.** The two layout rules cannot both hold there. The table fills
+    its container, and the columns are wider than they say.
+  - **A row without a key, or with one another row has, stays in the
+    table.** It is told apart by its place for as long as the rows are
+    as they are, and the warning says which of the two it was.
+  - **`initialColumn` lets go at the first thing the user does to the
+    scrolling region**: a wheel, a touch, a press or a key. Until then it
+    is applied again when the first rows of a rows source come and when
+    the fonts have loaded, since both move the columns.
+  - **Under a finger** (2026-12-06, Safari on iOS 26.5 in the simulator, on
+    the playground's `/table`). A finger dragged sideways on the table
+    scrolls its columns and one dragged up its rows, inside the table, and
+    the page stays where it is. The header and the summary stay at their
+    edges. Of two columns pinned at the start the first stays and the
+    second gives way, as a container that narrow asks, and the table
+    starts at its `initialColumn`. The check is `src/ios/table.ts` of
+    `apps/checks`.
+  - **Heard with the screen readers** (2026-12-06, on the playground's
+    `/table`). NVDA, with Chromium and with Firefox, says on its way into
+    a cell the scrolling region as a grouping with the table's name, the
+    table with its name and its count of rows and columns, then the row
+    header, the row, the column header and the column before the cell. A
+    link in a row header is said with its row, and a clipped cell is read
+    whole, once. VoiceOver with WebKit says the cell, the table's name and
+    its count, and calls a clipped cell that has the focus a group. A
+    scrolling region that is a tab stop is "Budget by month, group" to it.
+    In Firefox the region is a tab stop of the browser's own whatever it
+    holds, and NVDA reads the whole table as the focus lands there:
+    [SA3](../../core/components/scroll-area.md#open-questions) of the
+    scroll area.
+
 ## Acceptance checklist
 
-- [ ] Renders a native table with `scope` on every header cell; group
+- [x] Renders a native table with `scope` on every header cell; group
       headers span their columns; a `rowHeader` column renders row
       header cells.
-- [ ] `aria-label` or `aria-labelledby` names the table; a table with
+- [x] `aria-label` or `aria-labelledby` names the table; a table with
       neither warns in development.
-- [ ] The root fills a container with a height, also as a flex child, and
+- [x] The root fills a container with a height, also as a flex child, and
       scrolls inside; without a height it grows with its rows.
 - [ ] Header and summary stay in view while scrolling down; pinned
       columns, the toggle column and the actions column stay in view
       while scrolling sideways, with the boundary line.
-- [ ] Rows do not stretch when they do not fill the height; the summary
+      _Phase 1: the header, the summary and the pinned columns. The toggle
+      and actions columns come with phase 3._
+      _Under a finger on iOS as well, in the simulator._
+- [x] Rows do not stretch when they do not fill the height; the summary
       row rests at the bottom edge.
-- [ ] A cell in a column with a `width` clips and offers its full text
+- [x] A cell in a column with a `width` clips and offers its full text
       only when clipped.
-- [ ] `density` sets `data-ui-density` on the root; rows and controls
+- [x] `density` sets `data-ui-density` on the root; rows and controls
       inside follow; without it the surrounding density applies.
 - [ ] `detail` adds the toggle column; `expanded` binds two ways;
       `onexpandedchange` fires for presses only; several rows can be
@@ -746,16 +825,25 @@ it; the spread is ordinary props.
       `defaults`.
 - [ ] `initialColumn` is applied once and yields to user scrolling;
       scroll position survives reloads, sorting, paging and editing.
+      _Phase 1: applied once, again for the first rows, and never after the
+      user has moved the table. Sorting, paging and editing come later._
 - [ ] In a container narrower than the compact width, pins follow the
       table under [Small screens](#small-screens), with and without an
       open editor, at first paint and with scripting disabled.
+      _Phase 1: without an editor, at first paint and with scripting off, in
+      the three browsers against the playground._
+      _On iOS in the simulator the first pinned column stays and the second
+      gives way._
 - [ ] Every interactive element is reachable with `Tab` in reading order,
       and is scrolled clear of sticky parts when focused.
-- [ ] A clipped cell is a tab stop while clipped and shows its full text
+      _Phase 1: what takes the focus is scrolled clear of the header, the
+      summary and the pinned columns. The controls come with phases 2 to 4._
+- [x] A clipped cell is a tab stop while clipped and shows its full text
       on focus; a cell that fits is not; `clippedFocusable={false}` on its
       column removes the stop.
 - [ ] The table renders no live region; its messages are heard through
       core's announcer.
+      _Phase 1: the row count of a finished load. Sorting comes with phase 2._
 - [ ] The row summary appears in the pagination bar when the total is
       known.
 - [ ] `aria-sort`, `aria-expanded`, `aria-controls`, `aria-describedby`
@@ -764,9 +852,13 @@ it; the spread is ordinary props.
 - [ ] Closing a detail that holds focus moves focus to its toggle.
 - [ ] Every string comes from `labels.table`; every icon from config.
 - [ ] `class`, `classes`, rest props and `ref` land where specified.
+      _Phase 1: for the parts that are built._
 - [ ] Server-renders every column, the rows, an open editor and open
       details; hydrates without warnings; no layout depends on script for
       first paint.
+      _Phase 1: the columns, the rows, the group row and the summary; no
+      warning as the playground's page hydrates; the layout holds with
+      scripting off. Editors and details come later._
 - [ ] The checklists of the [data model](../data.md) and
       [row editing](../editing.md) pass against this component.
 - [ ] Spreading the table props of a

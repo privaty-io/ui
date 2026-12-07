@@ -175,6 +175,14 @@ Phase 0 is built (2026-12-06): the package's stylesheet, the recipe of the
 table, its labels and icons, and the types that put all four into core's
 config.
 
+Phase 1 is built (2026-12-06): `Table` and `Column` for showing rows, and
+the entry `@privaty/ui-tables/testing` with `fakeRowsSource`. The
+playground has the page `/table`. The simulator check takes a finger over
+its rows and its columns, and two journeys take the screen readers
+through it. What the two specs and the
+[data model](data.md) say of sorting, paging, expansion, actions and
+editing is not built, and their checklists say which items are open.
+
 ## Changes from v0
 
 ### Renames

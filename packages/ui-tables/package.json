@@ -25,6 +25,10 @@
       "svelte": "./src/lib/index.js",
       "default": "./src/lib/index.js"
     },
+    "./testing": {
+      "svelte": "./src/lib/testing.js",
+      "default": "./src/lib/testing.js"
+    },
     "./theme.css": "./src/lib/theme.css"
   },
   "publishConfig": {
@@ -35,6 +39,11 @@
         "types": "./dist/index.d.ts",
         "svelte": "./dist/index.js",
         "default": "./dist/index.js"
+      },
+      "./testing": {
+        "types": "./dist/testing.d.ts",
+        "svelte": "./dist/testing.js",
+        "default": "./dist/testing.js"
       },
       "./theme.css": "./dist/theme.css"
     },
