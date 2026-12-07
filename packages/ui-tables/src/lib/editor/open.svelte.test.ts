@@ -207,3 +207,26 @@ describe("a table without rows", () => {
     expect(empty()).toBe(1);
   });
 });
+
+// Safari focuses nothing for a press on a button, and takes the focus from the field that had
+// it. A press by a script on a field that was left is the same to every browser.
+function pressAdrift(button: HTMLElement): void {
+  (document.activeElement as HTMLElement).blur();
+  button.click();
+}
+
+describe("a press that leaves the focus on nothing, as Safari's does", () => {
+  it("has the focus handed back all the same, as Save and as Cancel close the editor", async () => {
+    await edit({ oncreate: create, onupdate: update });
+    await userEvent.click(action("edit", 1));
+    await userEvent.fill(input("name"), "Hammer");
+    await expect.poll(() => action("save").disabled).toBe(false);
+    pressAdrift(action("save"));
+    await expect.poll(isOpen).toBe(false);
+    await expect.poll(() => document.activeElement).toBe(action("edit", 1));
+    await userEvent.click(action("add"));
+    await expect.poll(() => document.activeElement).toBe(input("name"));
+    pressAdrift(action("cancel"));
+    await expect.poll(() => document.activeElement).toBe(action("add"));
+  });
+});

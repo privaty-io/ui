@@ -533,6 +533,12 @@ and is added to the rows of the packages below it.
 - A control that opens a modal by state focuses itself as it is pressed
   (`press` of `TableRemoval`). Safari focuses nothing for a press on a
   button, and the modal gives the focus back to what had it.
+- A button that closes what it stands in takes the focus as it is
+  pressed, where the browser gave it to nothing (`takeFocus` in
+  `table/focus.svelte.ts` of tables): Safari takes the focus from the
+  field that had it, and what hands the focus on as the editor goes finds
+  it on the page. A submit button is known by the `submitter` of the
+  form's `submit`.
 - A component's classes come from its recipe, through `useRecipe`, which
   adds the project's overrides and the instance's `class`. A component file
   holds no class strings of its own except layout that is mechanics.
@@ -1033,6 +1039,12 @@ and is added to the rows of the packages below it.
   tooltip opens over the action of the row above.
 - A press by Playwright scrolls what it is aimed at into view. A test of
   where a scroller stands presses with `element.click()`.
+- Playwright's WebKit focuses a button that is pressed, and Safari does
+  not. A test of what a press does to the focus there leaves the field
+  (`blur()`) and presses by script, which focuses nothing in any browser;
+  the simulator is what shows the real thing.
+- NVDA says "blank" of a text field that is empty. A journey holds the
+  word against a key only where the focus cannot be on such a field.
 - A test that scrolls a table and then changes its rows is run in WebKit
   before it is believed: `table/position.svelte.test.ts` of tables found
   what the other two browsers do not do.
@@ -1224,6 +1236,11 @@ and is added to the rows of the packages below it.
   as the server runs. A check of them starts the list over first
   (`startOver`), and reads a value before it types one: a control set to
   the value its row has is not dirty, and Save stays off.
+- What only WebKit does to a page is asked of Safari itself as well as of
+  the test browser: the simulator sorts a table that stands down its rows
+  (`src/ios/table-stand.ts`). A step that needs a scroller to overflow
+  makes its box low by script, and aims the finger by a text that is in
+  view where the scroller then stands.
 - The check has none of the phone's keys. Text goes into the control
   that has the focus with the event a key makes (`typed` in
   `src/ios/table-edits.ts`).

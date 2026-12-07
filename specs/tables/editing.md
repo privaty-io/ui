@@ -703,6 +703,14 @@ start.
     has the focus is left before its editor is taken out of the page:
     taken out with the focus in it, Chromium tells it so after what it
     reads has gone, and Svelte warns of that.
+  - **Save and Cancel take the focus as they are pressed, where the
+    browser gave it to nothing.** Safari focuses nothing for a press on a
+    button and takes the focus from the field that had it. The focus was
+    on the page by the time the editor closed, and stayed there: the
+    simulator found it, with a finger on Save and on Cancel. A submit
+    button of the page's own in `formContent` is covered as Save is, by
+    the form's `submit`. No test browser does what Safari does, so the
+    test leaves the field and presses by script.
   - **Nothing guards a save against a session that is gone.** The first
     version had such guards in the table. A submit whose form element has
     left the page is dropped by the forms package, so an editor that is
@@ -722,8 +730,9 @@ start.
     the page's functions, a group of months with hidden labels, and
     SvelteKit's own remote form, whose check runs in the three browsers
     and with a finger at the width of a phone. The simulator presses Edit,
-    Save, Add and Cancel with a finger, and two journeys take the screen
-    readers through an edit and an add.
+    Save, Add and Cancel with a finger, sorts a table where it stands down
+    its rows, and two journeys take the screen readers through an edit and
+    an add.
 
 ## Acceptance checklist
 

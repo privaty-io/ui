@@ -7,6 +7,7 @@
   import { useDefaults } from "@privaty/ui/recipes";
   import { untrack } from "svelte";
   import { tableIcons, tableLabels } from "../config.js";
+  import { takeFocus } from "../table/focus.svelte.js";
   import type { RowTools } from "../table/tools.js";
   import type { EditorSession } from "./editor.svelte.js";
   import { enter } from "./enter.js";
@@ -51,6 +52,9 @@
     bind:ref={element}
     resetOnSuccess={false}
     class="contents"
+    onsubmit={(event) => {
+      takeFocus(event.submitter);
+    }}
     onsuccess={() => {
       tools.editor.saved(session);
     }}
@@ -75,7 +79,8 @@
       label={labels.cancel}
       data-action="cancel"
       disabled={form.submitting}
-      onclick={() => {
+      onclick={(event) => {
+        takeFocus(event.currentTarget);
         tools.editor.cancel();
       }}
     />

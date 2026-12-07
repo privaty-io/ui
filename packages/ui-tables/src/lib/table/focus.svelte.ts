@@ -9,6 +9,16 @@ function adrift(): boolean {
   return active === null || active === document.body;
 }
 
+/**
+ * For a press on a button that closes what it stands in. Safari focuses nothing for a press
+ * on a button and takes the focus from the field that had it: the focus would be on the page
+ * as the editor goes, and nothing there would know to hand it on. Call it with what was
+ * pressed, before it acts.
+ */
+export function takeFocus(pressed: EventTarget | null): void {
+  if (pressed instanceof HTMLElement && adrift()) pressed.focus({ preventScroll: true });
+}
+
 const nothing: { tabindex?: number } = {};
 const stop: { tabindex?: number } = { tabindex: -1 };
 

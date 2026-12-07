@@ -83,10 +83,11 @@ export const tableJourneys: readonly Journey[] = [
     start: 'main [data-test="editable"] thead [data-action="add"]',
     keys: ["Enter", "Tab", "Tab", "Tab", "Tab", "Enter"],
     // Add opens a row for a new one. Its controls are heard by their columns' names, and
-    // Cancel gives the focus back to Add.
+    // Cancel gives the focus back to Add. NVDA says "blank" of a text field that is empty,
+    // as the name of a new row is: there the word is no sign of a focus on the page.
     heard: [
       { at: -1, says: /Add row/u, never: /clickable/iu },
-      { at: 0, on: /^input\b/u, says: /Name/u, never: /clickable|blank/iu },
+      { at: 0, on: /^input\b/u, says: /Name/u, never: /clickable/iu },
       { at: 1, on: /City/u, says: /City/u, never: /clickable/iu },
       { at: 4, on: /Cancel/u, says: /Cancel/u, never: /clickable/iu },
       { at: 5, on: /Add row/u, never: /blank/iu },
