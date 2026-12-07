@@ -1195,6 +1195,12 @@ and is added to the rows of the packages below it.
   and a combobox, a radio, a tab and a menu item as they are. Before such
   a finding is taken for a bug, the page is asked what it held when the
   focus came (`focusin` in a one-off script).
+- The same copy is behind NVDA when the focus is given to something that
+  was only just written (the Edit action of a row that was saved, the
+  action a dialog returns to): it reads what stands at the old place, a
+  piece of another button's name or a row cut in the middle of a word. A
+  journey asks there for what places the listener, and holds the name at
+  the next key that arrives by `Tab`.
 - NVDA takes the first `Escape` for itself where it has gone into its
   focus mode, in a list or a text field, and the page gets the second. A
   journey that closes something there presses the key twice.

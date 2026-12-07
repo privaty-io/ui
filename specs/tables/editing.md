@@ -733,6 +733,26 @@ start.
     Save, Add and Cancel with a finger, sorts a table where it stands down
     its rows, and two journeys take the screen readers through an edit and
     an add.
+  - **What the readers say of an editor** (VoiceOver with WebKit, NVDA
+    with Chromium and with Firefox, on the playground's `/table`). Edit
+    is "Edit", a button, with the name of its row, and Add is "Add row".
+    A control is heard by its column's name, with "required" where the
+    column is, its kind and its value: "Name, edit, required" to NVDA,
+    "Name required edit text" to VoiceOver. A save says "Save: Loading",
+    and NVDA says "read only" of the field that had the focus, which is
+    what the field is for that moment. After a save and after Cancel the
+    focus is on the action that opened the editor, and none of them says
+    "blank" there.
+  - **Heard there, and left alone.** As the focus comes back to Edit
+    after a save, NVDA with Firefox says "Add, button": a piece of the
+    Add action over the rows. The page is right at that moment (asked in
+    `focusin`: the button is "Edit", described by the row's new name),
+    and `Tab` away and back says "Edit, button" with the row. NVDA reads
+    a button from its copy of the page, which has not caught up with a
+    row that was just written. The same shows as a question closes: NVDA
+    with Chromium now and then reads the row from the middle of a word
+    and stops in the middle of "Delete". Giving the focus later would
+    leave it on the page for a moment, which NVDA calls "blank".
 
 ## Acceptance checklist
 

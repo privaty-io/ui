@@ -55,11 +55,14 @@ export const tableJourneys: readonly Journey[] = [
     start: 'main [data-test="deletable"] tbody [data-action="delete"]',
     keys: ["Enter", "Tab", "Escape"],
     // The action is asked about before anything is deleted, and the question is heard. Left
-    // with Escape, it gives the focus back to the action: the body was "blank" to NVDA.
+    // with Escape, it gives the focus back to the action: the body was "blank" to NVDA. NVDA
+    // with Chromium now and then reads the row there from its copy of the page, which has
+    // not caught up with the dialog leaving, and stops in the middle of "Delete": the
+    // action's column places the listener as well.
     heard: [
       { at: -1, says: /Delete/u, never: /clickable/iu },
       { at: 0, says: /Delete this row/u },
-      { at: 2, on: /Delete/u, says: /Delete/u, never: /blank/iu },
+      { at: 2, on: /Delete/u, says: /Delete|Actions, column/u, never: /blank/iu },
     ],
   },
   {
