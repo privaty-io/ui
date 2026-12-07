@@ -55,6 +55,12 @@ export interface ColumnProps<Row> {
    * off only where the row shows the same text elsewhere. Default `true`.
    */
   clippedFocusable?: boolean;
+  /** The header becomes a control that orders the rows by this column. */
+  sortable?: boolean;
+  /** The name the order goes by in the table's `sort`, where that is not `field`. */
+  sortField?: string;
+  /** Two rows in ascending order. For a table that sorts its rows itself (internal processing). */
+  compare?: (a: Row, b: Row) => number;
   classes?: ColumnClasses;
   /** Replaces what a cell shows. */
   cell?: Snippet<[ColumnCellArgs<Row>]>;

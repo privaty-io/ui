@@ -11,6 +11,8 @@
   interface Props {
     view: TableView<Row>;
     rows: readonly KeyedRow<Row>[];
+    /** The place of the first row among all there are, where the table says such places. */
+    first: number | undefined;
     classes: TableClasses | undefined;
     /** There are no rows, and none are on their way. */
     blank: boolean;
@@ -21,14 +23,18 @@
     empty: Snippet<[TableEmptyArgs]> | undefined;
   }
 
-  const { view, rows, classes, blank, filtered, title, size, empty }: Props = $props();
+  const { view, rows, first, classes, blank, filtered, title, size, empty }: Props = $props();
 
   const recipe = useRecipe(tableRecipe);
 </script>
 
 <tbody data-ui="table.body" class={recipe.part("body", classes?.body)}>
-  {#each rows as entry (entry.name)}
-    <tr data-ui="table.row" class={recipe.part("row", classes?.row)}>
+  {#each rows as entry, index (entry.name)}
+    <tr
+      data-ui="table.row"
+      aria-rowindex={first === undefined ? undefined : first + index}
+      class={recipe.part("row", classes?.row)}
+    >
       {#each view.columns as column (column.field)}
         {@const value = column.value(entry.row)}
         {@const text = column.text(value, entry.row)}

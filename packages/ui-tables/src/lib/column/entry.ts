@@ -14,6 +14,9 @@ export interface ColumnEntry<Row> {
   readonly group: string | undefined;
   readonly rowHeader: boolean;
   readonly clippedFocusable: boolean;
+  readonly sortable: boolean;
+  readonly sortField: string | undefined;
+  readonly compare: ((a: Row, b: Row) => number) | undefined;
   readonly classes: ColumnClasses | undefined;
   readonly cell: Snippet<[ColumnCellArgs<Row>]> | undefined;
   readonly summary: Snippet<[ColumnSummaryArgs<Row>]> | undefined;

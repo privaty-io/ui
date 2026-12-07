@@ -188,6 +188,15 @@ export const journeys: readonly Journey[] = [
     heard: [{ at: -1, says: /example/iu, never: /clickable|example.*example/isu }],
   },
   {
+    name: "table-sorted",
+    path: "/table",
+    start: 'main [data-test="sorted"] thead button',
+    keys: ["Enter", "Tab"],
+    // The table starts sorted by name, ascending. The press turns that round, and the table
+    // says so through the announcer: the header alone would leave it to be looked for.
+    heard: [{ at: 0, says: /descending/iu, never: /clickable/iu }],
+  },
+  {
     name: "dialog",
     path: "/dialog",
     start: 'main button[aria-haspopup="dialog"]',

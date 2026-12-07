@@ -68,12 +68,16 @@ export const tableRecipe = defineRecipe("table", {
     // not stick inside a table cell.
     groupLabel:
       "sticky start-[calc(var(--ui-table-pinned-start,0px)+var(--ui-table-cell-padding-x,var(--ui-control-padding)))] block w-fit max-w-full",
-    header: [...headerLook, aligned, ...pinned],
+    header: [...headerLook, aligned, "data-sort:p-0", ...pinned],
     toggleHeader: [...headerLook, "w-px"],
     actionsHeader: [...headerLook, "w-px text-end"],
+    // The control fills its header, which gives up its own room for it: the whole cell is what
+    // is pressed, and under a finger it is as tall as a hit target. The same part is a plain
+    // box in the header of a column that is sorted and is no control.
     sort: [
-      "inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-ui-control font-ui-medium text-ui-muted",
-      "hover:text-ui-text [[aria-sort]>&]:text-ui-text",
+      "flex min-h-(--ui-table-row-min-height,var(--ui-control-height)) w-full min-w-0 items-center gap-1 px-(--ui-table-cell-padding-x,var(--ui-control-padding)) py-(--ui-table-cell-padding-y,var(--ui-field-gap))",
+      "font-ui-medium whitespace-nowrap text-ui-muted [[aria-sort]>&]:text-ui-text [[data-align=end]>&]:justify-end",
+      "[button&]:cursor-pointer [button&]:hover:text-ui-text [button&]:pointer-coarse:min-h-ui-hit",
       ringInside,
     ],
     // Dimmed until the header is under the pointer or holds the focus, unless the column is

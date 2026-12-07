@@ -63,7 +63,7 @@ declare module "@privaty/ui" {
   }
   interface UiDefaults {
     Table?: Pick<TableProps<unknown>, "density">;
-    Column?: Pick<ColumnProps<unknown>, "align">;
+    Column?: Pick<ColumnProps<unknown>, "align" | "sortable">;
   }
   interface UiRecipes {
     table?: RecipeOverride<typeof tableRecipe>;

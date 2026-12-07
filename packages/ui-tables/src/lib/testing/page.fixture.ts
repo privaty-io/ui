@@ -43,6 +43,29 @@ export async function measured(): Promise<void> {
     .not.toBe("");
 }
 
+/** The header of a column. */
+export function header(field: string): HTMLElement {
+  const found = parts("table.header").find((candidate) => candidate.dataset.column === field);
+  if (!found) throw new Error(`no header of ${field}`);
+  return found;
+}
+
+/** What the cells of a column show, row by row. */
+export function column(field: string): string[] {
+  return texts(parts("table.cell").filter((cell) => cell.dataset.column === field));
+}
+
+/** What the test page holds of the table's state: what it bound, or was told. */
+export function held(): { sort: unknown; page: number | undefined; pageSize: number | undefined } {
+  const { sort, page, size } =
+    document.querySelector<HTMLElement>('[data-test="box"]')?.dataset ?? {};
+  return {
+    sort: JSON.parse(sort ?? "null"),
+    page: page === undefined ? undefined : Number(page),
+    pageSize: size === undefined ? undefined : Number(size),
+  };
+}
+
 export function px(length: string): number {
   return Number(length.replace(/px$/u, ""));
 }

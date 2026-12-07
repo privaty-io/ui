@@ -11,17 +11,19 @@
     rows: readonly Row[];
     /** Every row the table holds. */
     allRows: readonly Row[];
+    /** The row's place among all there are, where the table says such places. */
+    place: number | undefined;
     classes: TableClasses | undefined;
   }
 
-  const { view, rows, allRows, classes }: Props = $props();
+  const { view, rows, allRows, place, classes }: Props = $props();
 
   const recipe = useRecipe(tableRecipe);
 </script>
 
 {#if view.summarized}
   <tfoot data-ui="table.foot" class={recipe.part("foot", classes?.foot)}>
-    <tr>
+    <tr aria-rowindex={place}>
       {#each view.columns as column (column.field)}
         <td
           data-ui="table.summary"

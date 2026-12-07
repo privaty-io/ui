@@ -374,52 +374,80 @@ props. Nothing is written during rendering.
     keeps the rows that were there when it is given none, and `set(rows)`
     changes them with no load.
 
+- **Found while building phase 2** (2026-12-07):
+  - **The table works out the page for a new page size itself**, by the
+    rule above, and writes it with `reason: "page-size"`. Core's
+    `Pagination` reports the same page a moment later, which the table
+    then holds already: one callback, with the right reason.
+  - **A term is matched to a column by its sort field whether or not the
+    column is `sortable`.** A column that is no control shows the
+    direction of an order set from outside, and internal processing
+    sorts by it. Several terms are applied in turn.
+  - **Text is compared by `Intl.Collator` in the config locale.** A
+    server and a browser without one may order accented text
+    differently, and the rows change places as the page hydrates: a
+    project that sorts text in a table it renders on a server sets the
+    locale.
+  - **The page that is shown is the page asked for, held to the pages
+    there are**, on a server too, where nothing is written. The
+    correction is the write that follows in the browser, and only where
+    the pagination shows.
+  - **The total of rows that are still loading is not known.** A source
+    without `current` corrects no page, and shows no row summary. The
+    pagination bar is there from the start with its controls
+    unavailable, so nothing moves when the rows arrive.
+  - **No row summary without a row on screen.** "0–0 of 0" says less
+    than the empty state above it.
+  - **A load that changes the pages is said twice over**: the table says
+    its rows, and core's `Pagination` its page, as it does whenever its
+    status changes.
+  - **`defaults.Column` takes `sortable`**, beside `align`.
+
 ## Acceptance checklist
 
 - [x] An array and a source each render their rows; a source without
       `current` renders the header and the loading state, on the server
       too.
-- [ ] Rows are never mutated by sorting or paging.
-- [ ] Header presses write the three steps of the cycle to `sort` and call
+- [x] Rows are never mutated by sorting or paging.
+- [x] Header presses write the three steps of the cycle to `sort` and call
       `onsortchange`; a value set from outside is shown on the matching
       headers; a term for no column is shown nowhere.
-- [ ] Internal processing sorts by `compare`, else by accessor values,
+- [x] Internal processing sorts by `compare`, else by accessor values,
       with empty values after every value ascending and before every value
       descending, and slices by `page` and `pageSize`.
-- [ ] External processing renders the rows in the order given for every
+- [x] External processing renders the rows in the order given for every
       `sort` and `page`, and never slices.
-- [ ] Changing `processing` changes nothing about headers, pagination or
+- [x] Changing `processing` changes nothing about headers, pagination or
       the callbacks fired.
-- [ ] A change of order returns `page` to 1; a change of page size
+- [x] A change of order returns `page` to 1; a change of page size
       recalculates `page` so the first row shown stays on it, as core's
       `Pagination` does; each reports its reason.
-- [ ] `sort`, `page` and `pageSize` each work bound, set from outside, and
+- [x] `sort`, `page` and `pageSize` each work bound, set from outside, and
       passed as a plain value with their callback.
-- [ ] `paginated` renders the pagination control outside the scrolling
+- [x] `paginated` renders the pagination control outside the scrolling
       region.
-- [ ] The row summary shows the range on screen and the total when the
+- [x] The row summary shows the range on screen and the total when the
       total is known, and nothing otherwise.
-- [ ] A current page beyond the last one is corrected to the last one,
+- [x] A current page beyond the last one is corrected to the last one,
       with `onpagechange` and `reason: "correction"`; no other callback
       fires without a press.
-- [ ] External processing without `total` renders no pagination and warns.
+- [x] External processing without `total` renders no pagination and warns.
 - [ ] The loading overlay covers first load and reload; rows stay mounted;
       the empty state never shows while loading or while creating.
       _Phase 1: first load and reload; the rows stay; no empty state while
       loading. Creating comes with phase 4._
 - [x] The empty title follows `filtered`; the `empty` snippet replaces it;
       it stays centered in view under horizontal scroll.
-- [ ] Sorting and a finished reload are announced through core's
+- [x] Sorting and a finished reload are announced through core's
       announcer; first render and page changes are not; the table renders
       no live region.
-      _Phase 1: a finished load is announced and the first render is not;
-      the table has no live region. Sorting comes with phase 2._
+      _The pagination control says its own page, as core specifies, also when
+      a load changes how many pages there are._
 - [x] The empty state is `sm` only when the table's own `density` is
       `"compact"`.
-- [ ] Development warnings: missing key, duplicate key, a sort term no
+- [x] Development warnings: missing key, duplicate key, a sort term no
       column can apply under internal processing, external paging without
       a total.
-      _Phase 1: the two warnings of keys._
 - [x] The package imports nothing from `@privaty/query`.
 
 ## Open questions

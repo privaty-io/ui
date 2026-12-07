@@ -68,6 +68,11 @@ class TableController {
 type TableEditing = null | { mode: "create" } | { mode: "edit"; key: Key };
 ```
 
+- **Built so far** (phase 2, 2026-12-07): `sort`, `page`, `pageSize`,
+  `attached` and `scrollToColumn`, with those three in the constructor's
+  `initial` (the type `TableControllerState`). `expanded` comes with
+  phase 3, the editor's members with phase 4, and `selected` with row
+  selection.
 - Every property is reactive. The six state properties can be read and
   assigned from anywhere.
 - Create it in a component's script, never at module level: it holds
@@ -186,19 +191,38 @@ the server.
   `resync` and `flushScroll` as public methods marked internal. The
   connection to the table is not part of the type in v1.
 
+- **Found while building phase 2** (2026-12-07):
+  - **A table takes its controller in an effect, not as it is created.**
+    Where one table takes the place of another, the new one is created
+    before the old one is destroyed, and would find the controller
+    taken. Its effects run after the old one has let go. `attached` is
+    therefore false on a server, where the table still renders from the
+    controller's state.
+  - **A table that is refused its controller renders from it once**, and
+    goes by its own props from the moment it is refused. That is a
+    mistake of the page, and the warning says so.
+  - **A column asked for before there is a table is where the table
+    starts**, held as `initialColumn` is: again when the first rows have
+    come, and no longer once the user has moved the table. A request to
+    a table that is there ends such a hold.
+
 ## Acceptance checklist
 
 - [ ] A table with a controller reads and writes all six state
       properties there; a table without one behaves identically using its
       own props.
+      _Phase 2: `sort`, `page` and `pageSize`._
 - [ ] A state prop passed together with a controller wins for that prop,
       without a warning, and the controller's other properties keep
       working: a table driven by a query state's spread still offers
       `controller.form`, `startEdit` and `scrollToColumn`.
+      _Phase 2: for those three, with `scrollToColumn` still working._
 - [ ] Assigning a controller property updates the table and fires no
       callback.
+      _Phase 2: for those three._
 - [ ] State survives unmounting the table and is used by the next table
       mounted with the controller.
+      _Phase 2: for those three._
 - [ ] `startCreate`, `startEdit` and `closeEditor` behave as assignments
       to `editing`; restarting the open editor keeps its draft; a request
       made while a save is in flight is applied after it settles.
@@ -208,9 +232,12 @@ the server.
 - [ ] `scrollToColumn` lands the column after the start-pinned columns,
       is instant under reduced motion, and is applied after mount when
       called before it.
-- [ ] A second table with an attached controller warns in development and
+      _Phase 2: it lands there, and is applied at mount when asked for before.
+      Reduced motion is read from the media query, which no test browser
+      can switch._
+- [x] A second table with an attached controller warns in development and
       runs without it.
-- [ ] No state leaks between two server requests.
+- [x] No state leaks between two server requests.
 
 ## Open questions
 

@@ -11,6 +11,7 @@
     type Budget,
     type Supplier,
   } from "./data.js";
+  import OrderTiles from "./order-tiles.svelte";
 
   const tones = { active: "positive", paused: "warning", new: "info" } as const;
 
@@ -202,3 +203,5 @@
     </div>
   </div>
 </Tile>
+
+<OrderTiles />

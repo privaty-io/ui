@@ -466,6 +466,20 @@ and is added to the rows of the packages below it.
 - What a form's document holds is read back by kind with `readDocument`
   in `backend/read-document.ts`. A backend whose form a browser could send
   alone reads with it, as the SvelteKit backend and the fake do.
+- A field of a class that is a `$derived` of what the constructor sets is
+  written `$derived.by(() => …)`. TypeScript refuses the read where the
+  field is declared, and takes it in a function.
+- State that a prop and a controller may both hold is read prop first, and
+  written to the one it was read from (`TableOrder` in
+  `table/order.svelte.ts` of tables). A prop counts as given when it is
+  not `undefined`.
+- A component takes hold of what only one may hold (a table, its
+  controller) in an effect, and lets go in its cleanup. Where one
+  component takes another's place, the new one is created before the old
+  one is destroyed, and its effects run after.
+- A table's component file is near the lint's 300 lines. What it works
+  out goes into the class beside it (`TableOrder`, `TableView`) or a part
+  of its own (`table-pages.svelte`), and the component passes it on.
 
 ## Styling
 
@@ -606,6 +620,11 @@ and is added to the rows of the packages below it.
 - A `max-width` on a table cell holds while another column can take what
   is left. In a table as wide as its box, with a width on every column,
   the browser shares the rest among them.
+- A control that fills a table cell takes the cell's room as its own
+  padding, and the cell gives it up (`sort` in the table's recipe, and
+  `data-sort:p-0` on the header). A hit area laid over the cell needs the
+  cell to be positioned, and a pinned cell that a narrow container
+  releases is not: the area would be as large as the header.
 
 ## Tests
 
@@ -918,6 +937,12 @@ and is added to the rows of the packages below it.
 - A fake form like `sveltekit` judges and sends what the page holds, and
   one like `function` what it was handed. A value without a control is in
   the submissions of the second alone.
+- Core's `Pagination` says its page through the announcer whenever its
+  status changes, and a change of how many pages there are is one. A test
+  of what a table says by itself expects that beside it, in no order.
+- The pagination names its controls "Page 2", "Next page". A button of a
+  playground page or a fixture has another name, or a test presses the
+  wrong one.
 
 ## Checks
 
@@ -985,8 +1010,11 @@ and is added to the rows of the packages below it.
   nothing is attached to the phone before Safari is open: the film of the
   screen (`src/ios/film.ts`) starts after that.
 - Appium now and then finds no page in a Safari it has only just started,
-  and the session fails ("none of them had pages"). The check opens it a
-  second time, and says so in a notice.
+  and the session fails ("none of them had pages"). Or the session is made
+  and Safari stands on its start page, where a script waits two minutes
+  for no answer. The check asks the page where it is once Safari is open
+  (`#arrived` in `src/ios/safari.ts`), opens Safari a second time
+  otherwise, and says so in a notice.
 - Safari greets a new simulator with a tip that lies over the whole page
   and takes every press. It comes a few seconds after the page, so a check
   looks for it before each press, and closes it.
@@ -1003,6 +1031,11 @@ and is added to the rows of the packages below it.
   (`aria-haspopup`) is no `Button` to it but an `Other`, and a link of the
   playground's navigation has the name of the button on its page: a name
   alone finds the link.
+- A text that stands in the page more than once has as many frames on the
+  phone, those out of sight included. The one meant is the nearest to
+  where the page has it. A finger goes by the screen's count and the page
+  by its own: a text both know says how far the two are apart (`middleOf`
+  in `src/ios/table.ts`).
 - The phone's keyboard may have a button named like one of the page's
   (`Done`). The page's own is the one of the size the page says it has.
 - A step leaves ten notices at most. What the run saw and what a tool

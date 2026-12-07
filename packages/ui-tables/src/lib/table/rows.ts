@@ -25,6 +25,12 @@ export interface KeyedRow<Row> {
 
 export type KeyProblem = "missing" | "duplicate";
 
+/** What a table says of each in development. */
+export const keyProblems: Record<KeyProblem, string> = {
+  missing: "a row has no key. Give the rows an `id`, or the table a `rowKey`.",
+  duplicate: "two rows have the same key. A row's key says which row it is, across reloads too.",
+};
+
 /**
  * Each row with its key. A row without one and a row with the key of another are still shown,
  * under a name of their place, and `complain` hears of the first of each kind.
