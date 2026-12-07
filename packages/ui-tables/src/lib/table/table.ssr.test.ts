@@ -153,3 +153,81 @@ describe("the order and the page of a table, rendered on a server", () => {
     expect(tags(body, 'data-ui="table.pagination"')).toHaveLength(0);
   });
 });
+
+const styles = (body: string, marker: string): (string | undefined)[] =>
+  tags(body, marker).map((tag) => attribute(tag, "style"));
+
+describe("rows that open and act, rendered on a server", () => {
+  it("have their toggles, and the detail of a row that starts open", () => {
+    const body = served({ detailed: true, expanded: [2] });
+    const toggles = tags(body, 'data-ui="table.toggle"');
+    expect(toggles.map((tag) => attribute(tag, "aria-expanded"))).toEqual([
+      "false",
+      "true",
+      "false",
+    ]);
+    const detail = tags(body, 'data-ui="table.detail-row"');
+    expect(detail.map((tag) => attribute(tag, "id"))).toEqual([
+      attribute(toggles.at(1) ?? "", "aria-controls"),
+    ]);
+    expect([body.includes("About Bo"), body.includes("About Ada")]).toEqual([true, false]);
+    expect(tags(body, 'data-ui="table.detail"').map((tag) => attribute(tag, "colspan"))).toEqual([
+      "4",
+    ]);
+  });
+
+  it("have the open rows of a controller, and each request has its own", () => {
+    const one = new TableController({ expanded: [1] });
+    const other = new TableController({ expanded: [3] });
+    const bodies = [one, other].map((controller) => served({ detailed: true, controller }));
+    expect(bodies.map((body) => body.includes("About Ada"))).toEqual([true, false]);
+    expect(bodies.map((body) => body.includes("About Cy"))).toEqual([false, true]);
+  });
+
+  it("have their actions, and no question that nobody asked", () => {
+    const body = served({ ondelete: () => "gone" });
+    expect(tags(body, 'data-action="delete"').map((tag) => attribute(tag, "aria-label"))).toEqual([
+      "Delete",
+      "Delete",
+      "Delete",
+    ]);
+    expect(tags(body, 'data-ui="table.actions-header"')).toHaveLength(1);
+    expect(tags(body, 'role="alertdialog"')).toHaveLength(0);
+  });
+});
+
+describe("the columns a table adds, rendered on a server", () => {
+  it("are marked as the table's own, and the pinned columns stand clear of them by what is declared", () => {
+    const body = served({
+      detailed: true,
+      ondelete: () => "gone",
+      columns: wide,
+      actionsWidth: "5rem",
+    });
+    const sides = tags(body, "data-side=");
+    expect(new Set(sides.map((tag) => attribute(tag, "data-side")))).toEqual(
+      new Set(["toggle", "actions"]),
+    );
+    expect(sides.filter((tag) => tag.includes("data-pin="))).toEqual([]);
+    expect(sides.filter((tag) => tag.includes("data-pin-edge"))).toEqual([]);
+    const placed = styles(body, 'data-ui="table.header"').map((style) => style?.split("; ").at(-1));
+    expect([placed.at(0), placed.at(1), placed.at(-1)]).toEqual([
+      "inset-inline-start: calc(var(--ui-table-toggle-room))",
+      "inset-inline-start: calc(var(--ui-table-toggle-room) + 6rem)",
+      "inset-inline-end: calc(5rem)",
+    ]);
+    expect(styles(body, 'data-ui="table.actions-header"')).toEqual([
+      "width: 5rem; min-width: 5rem; max-width: 5rem",
+    ]);
+  });
+
+  it("leave an end pin at the edge until the actions are measured, where they have no width", () => {
+    const body = served({ ondelete: () => "gone", columns: wide });
+    expect(styles(body, 'data-ui="table.header"').at(-1)?.split("; ").at(-1)).toBe(
+      "inset-inline-end: 0px",
+    );
+    expect(tags(body, 'data-side="actions"').every((tag) => tag.includes("data-pin-edge"))).toBe(
+      false,
+    );
+  });
+});

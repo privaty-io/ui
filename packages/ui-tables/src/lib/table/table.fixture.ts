@@ -21,7 +21,10 @@ export type ColumnSpec = Omit<ColumnProps<Person>, "cell" | "summary"> & {
   key?: string;
 };
 
-export interface TablePage extends Omit<TableProps<Person>, "children" | "empty" | "rows"> {
+export interface TablePage extends Omit<
+  TableProps<Person>,
+  "children" | "empty" | "rows" | "detail" | "actions"
+> {
   rows: TableRows<Person>;
   columns: readonly ColumnSpec[];
   /** Classes of the box around the table. */
@@ -32,8 +35,12 @@ export interface TablePage extends Omit<TableProps<Person>, "children" | "empty"
   ownEmpty?: boolean;
   /** Something stands above the table in its box, and takes room there. */
   above?: boolean;
-  /** `sort`, `page` and `pageSize` are passed as plain values, and not bound. */
+  /** `sort`, `page`, `pageSize` and `expanded` are passed as plain values, and not bound. */
   loose?: boolean;
+  /** A `detail` snippet that writes the row's name, with a field to hold something. */
+  detailed?: boolean;
+  /** An `actions` snippet with a button of the page's own: beside the table's actions, or alone. */
+  ownActions?: "beside" | "alone";
 }
 
 export const people: Person[] = [
@@ -60,6 +67,8 @@ export function crowd(count: number): Person[] {
 export type SortChanged = NonNullable<TablePage["onsortchange"]>;
 export type PageChanged = NonNullable<TablePage["onpagechange"]>;
 export type PageSizeChanged = NonNullable<TablePage["onpagesizechange"]>;
+export type ExpandedChanged = NonNullable<TablePage["onexpandedchange"]>;
+export type Deleted = NonNullable<TablePage["ondelete"]>;
 
 /** Three columns to sort by, one of them under another name, and one that is no control. */
 export const sortable: ColumnSpec[] = [

@@ -197,6 +197,31 @@ export const journeys: readonly Journey[] = [
     heard: [{ at: 0, says: /descending/iu, never: /clickable/iu }],
   },
   {
+    name: "table-details",
+    path: "/table",
+    start: 'main [data-test="detail"] tbody [data-ui="table.toggle"]',
+    keys: ["Enter", "Tab", "Shift+Tab"],
+    // The toggle of a row says what it opens and whether that is open. VoiceOver says nothing
+    // for the press itself, so the state is asked for when the focus comes back.
+    heard: [
+      { at: -1, says: /Details/u, never: /clickable/iu },
+      { at: 2, on: /Details/u, says: /expanded/iu, never: /clickable/iu },
+    ],
+  },
+  {
+    name: "table-delete",
+    path: "/table",
+    start: 'main [data-test="deletable"] tbody [data-action="delete"]',
+    keys: ["Enter", "Tab", "Escape"],
+    // The action is asked about before anything is deleted, and the question is heard. Left
+    // with Escape, it gives the focus back to the action: the body was "blank" to NVDA.
+    heard: [
+      { at: -1, says: /Delete/u, never: /clickable/iu },
+      { at: 0, says: /Delete this row/u },
+      { at: 2, on: /Delete/u, says: /Delete/u, never: /blank/iu },
+    ],
+  },
+  {
     name: "dialog",
     path: "/dialog",
     start: 'main button[aria-haspopup="dialog"]',

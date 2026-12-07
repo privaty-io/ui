@@ -3,6 +3,7 @@
   import type { ColumnCellArgs, ColumnSummaryArgs } from "../column/types.js";
   import type { Person, TablePage } from "./table.fixture.js";
   import Table from "./table.svelte";
+  import type { TableActionsArgs, TableDetailArgs } from "./types.js";
 
   let {
     rows,
@@ -12,6 +13,9 @@
     ownEmpty = false,
     above = false,
     loose = false,
+    detailed = false,
+    ownActions,
+    expanded = $bindable(),
     sort = $bindable(),
     page = $bindable(),
     pageSize = $bindable(),
@@ -32,6 +36,18 @@
   <p data-test="own-empty">Nobody{filtered ? " matches" : ""}</p>
 {/snippet}
 
+{#snippet about({ row, key }: TableDetailArgs<Person>)}
+  <div data-test="about" data-key={key}>
+    About {row.name}
+    <input data-test="about-note" aria-label="A note on {row.name}" />
+  </div>
+{/snippet}
+
+{#snippet acts({ row, key, defaults }: TableActionsArgs<Person>)}
+  <button type="button" data-test="own-action" data-key={key}>Open {row.name}</button>
+  {#if ownActions === "beside"}{@render defaults()}{/if}
+{/snippet}
+
 {#snippet listed()}
   {#each columns as { loud: isLoud, counted: isCounted, key, ...column } (key ?? column.field)}
     <Column
@@ -42,9 +58,12 @@
   {/each}
 {/snippet}
 
-<!-- What the page holds of the table's state is written on the box, for a test to read. -->
+<!-- What the page holds of the table's state is written on the box, for a test to read. A
+     layer the table opens is there at once. -->
 <div
   data-test="box"
+  style="--ui-duration-fast: 0s; --ui-duration-normal: 0s; --ui-duration-slow: 0s"
+  data-expanded={JSON.stringify(expanded ?? null)}
   data-ref={ref?.dataset.ui}
   data-sort={JSON.stringify(sort ?? null)}
   data-page={page}
@@ -60,8 +79,11 @@
       {sort}
       {page}
       {pageSize}
+      {expanded}
       {...rest}
       empty={ownEmpty ? own : undefined}
+      detail={detailed ? about : undefined}
+      actions={ownActions ? acts : undefined}
     >
       {@render listed()}
     </Table>
@@ -73,8 +95,11 @@
       bind:sort
       bind:page
       bind:pageSize
+      bind:expanded
       bind:ref
       empty={ownEmpty ? own : undefined}
+      detail={detailed ? about : undefined}
+      actions={ownActions ? acts : undefined}
     >
       {@render listed()}
     </Table>

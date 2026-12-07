@@ -110,6 +110,17 @@ describe("ScrollArea and the keyboard", () => {
     expect(fitting.hasAttribute("tabindex")).toBe(false);
   });
 
+  it("stays no tab stop while the page around it takes no input, as under a modal", async () => {
+    const { container } = await render(Fixture, { "aria-label": "Events", links: true });
+    const element = part(container, "scroll-area");
+    await expect.poll(() => edges(element)).toEqual(["bottom"]);
+    container.inert = true;
+    // A scroll has it measured again.
+    element.scrollTop = 30;
+    await expect.poll(() => edges(element)).toEqual(["top", "bottom"]);
+    expect(element.hasAttribute("tabindex")).toBe(false);
+  });
+
   it("is a named group when it has a name", async () => {
     const screen = await render(Fixture, { "aria-label": "Events" });
     await expect.element(screen.getByRole("group", { name: "Events" })).toBeInTheDocument();

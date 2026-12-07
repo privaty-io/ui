@@ -4,8 +4,9 @@ import { pause } from "../in-turn.ts";
 import { isRecord, numberAt } from "../json.ts";
 import type { Frame, Point, Safari } from "./safari.ts";
 import { closeTip, laidOut, out, say, section, tally } from "./steps.ts";
+import { deleting, opening } from "./table-rows.ts";
 
-const tableIn = (test: string): string => `
+export const tableIn = (test: string): string => `
   const box = document.querySelector('[data-test="${test}"]');
   const scroller = box.querySelector('[data-ui="table.scroll"]');
   const table = box.querySelector("table");
@@ -55,7 +56,12 @@ export const sortOf = (test: string): string => `${tableIn(test)}
  * The middle of a table on the screen. The page counts from its own corner and the phone from
  * the screen's: a text both of them know says how far the two are apart.
  */
-async function middleOf(safari: Safari, test: string, text: string, aim?: string): Promise<Point> {
+export async function middleOf(
+  safari: Safari,
+  test: string,
+  text: string,
+  aim?: string,
+): Promise<Point> {
   const page = await safari.page(textAt(test, text, aim));
   const [x, y] = [numberAt(page, "x"), numberAt(page, "y")];
   // Another table of the page may hold the same text: the one meant is the nearest to where
@@ -165,5 +171,7 @@ export async function onTheTable(safari: Safari, playground: string): Promise<vo
   await columns(safari);
   await rows(safari);
   await sorting(safari);
+  await opening(safari);
+  await deleting(safari);
   section("the table", from);
 }

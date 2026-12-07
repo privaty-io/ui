@@ -1,6 +1,6 @@
 // The sideways position of a table.
 
-const HEADERS = ':scope > thead > tr:last-child > [data-ui="table.header"]';
+const HEADERS = ":scope > thead > tr:last-child > *";
 
 function stuck(header: HTMLElement): boolean {
   return getComputedStyle(header).position === "sticky";
@@ -21,7 +21,10 @@ export function revealColumn(
   if (!header) return false;
   // A pinned column is in view wherever the table stands.
   if (stuck(header)) return true;
-  const pinned = headers.filter((other) => other.dataset.pin === "start" && stuck(other));
+  // The toggles stand at the start as a pinned column does.
+  const pinned = headers.filter(
+    (other) => (other.dataset.pin === "start" || other.dataset.side === "toggle") && stuck(other),
+  );
   const edges = pinned.map((other) => other.getBoundingClientRect());
   const box = header.getBoundingClientRect();
   const view = scroller.getBoundingClientRect();

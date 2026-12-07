@@ -1,0 +1,63 @@
+import { flushSync, tick } from "svelte";
+
+// Focus is never left on what is no longer there. A row that leaves with the focus in it,
+// and a question about a row that is gone when it is answered, hand it to the scroller.
+
+function adrift(): boolean {
+  const active = document.activeElement;
+  return active === null || active === document.body;
+}
+
+const nothing: { tabindex?: number } = {};
+const stop: { tabindex?: number } = { tabindex: -1 };
+
+export class TableFocus {
+  readonly #scroller: () => HTMLElement | null;
+  #holding = $state(false);
+
+  constructor(scroller: () => HTMLElement | null) {
+    this.#scroller = scroller;
+  }
+
+  /**
+   * What the scroller is given while it holds the focus: a tab index for that moment alone,
+   * since with one of its own a press on its text would take the focus from a field. It is
+   * state the table passes on, and no attribute set from outside: the scroller's component
+   * writes its attributes again whenever one of them changes, and would take it away.
+   */
+  get attributes(): { tabindex?: number } {
+    return this.#holding ? stop : nothing;
+  }
+
+  #hold(scroller: HTMLElement): void {
+    // Held by state whatever the scroller has: a tab index of its own may go as its content
+    // changes, and the focus with it.
+    if (!this.#holding) {
+      this.#holding = true;
+      flushSync();
+      const release = (): void => {
+        this.#holding = false;
+      };
+      scroller.addEventListener("blur", release, { once: true });
+    }
+    scroller.focus({ preventScroll: true });
+  }
+
+  /** For the moment before the rows change: what has the focus in the table may be about to go. */
+  follow(): void {
+    const scroller = this.#scroller();
+    const active = document.activeElement;
+    if (!scroller || !(active instanceof HTMLElement) || !scroller.contains(active)) return;
+    void tick().then(() => {
+      if (!active.isConnected && adrift()) this.#hold(scroller);
+    });
+  }
+
+  /** For when a layer that was opened from `opener` has closed: the opener may be gone by now. */
+  back(opener: HTMLElement | null): void {
+    void tick().then(() => {
+      const scroller = this.#scroller();
+      if (scroller && opener?.isConnected === false && adrift()) this.#hold(scroller);
+    });
+  }
+}

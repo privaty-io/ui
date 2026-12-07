@@ -12,6 +12,7 @@
     type Supplier,
   } from "./data.js";
   import OrderTiles from "./order-tiles.svelte";
+  import RowTiles from "./row-tiles.svelte";
 
   const tones = { active: "positive", paused: "warning", new: "info" } as const;
 
@@ -205,3 +206,4 @@
 </Tile>
 
 <OrderTiles />
+<RowTiles />

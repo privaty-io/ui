@@ -1,3 +1,4 @@
+import type { Key } from "@privaty/ui";
 import { untrack } from "svelte";
 import { sizeOf, usualPageSize } from "../data/paging.js";
 import type { TableSortTerm } from "../data/types.js";
@@ -7,6 +8,7 @@ export interface TableControllerState {
   sort?: readonly TableSortTerm[];
   page?: number;
   pageSize?: number;
+  expanded?: Key[];
 }
 
 /**
@@ -23,6 +25,8 @@ export class TableController {
   page = $state(1);
   /** Rows per page. */
   pageSize = $state(usualPageSize);
+  /** The keys of the rows whose detail is open. The table writes a new list. */
+  expanded: Key[] = $state.raw([]);
   #table = $state.raw<TableLink | null>(null);
   #wanted: string | undefined;
 
@@ -30,6 +34,7 @@ export class TableController {
     this.sort = initial.sort ?? [];
     this.page = initial.page ?? 1;
     this.pageSize = sizeOf(initial.pageSize);
+    this.expanded = initial.expanded ?? [];
   }
 
   /** True while a table is rendered with this controller. */

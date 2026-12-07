@@ -5,17 +5,21 @@
   import { tableLabels } from "../config.js";
   import { tableRecipe } from "../theme/recipes.js";
   import type { ColumnEntry } from "../column/entry.js";
-  import { attach } from "../controller/link.js";
   import { setColumns } from "./context.js";
+  import { TableExpansion } from "./expansion.svelte.js";
+  import { TableFocus } from "./focus.svelte.js";
   import { watchSizes } from "./measure.js";
+  import { TableOrder } from "./order.svelte.js";
+  import { TableRemoval } from "./removal.svelte.js";
   import { keepFocusClear } from "./reveal.js";
   import { isSource, keyed, keyProblems, type KeyProblem } from "./rows.js";
-  import { TableOrder } from "./order.svelte.js";
-  import { revealColumn, startAt, type Anchor } from "./scroll.js";
+  import { standing } from "./stand.svelte.js";
   import TableBody from "./table-body.svelte";
+  import TableDelete from "./table-delete.svelte";
   import TableFoot from "./table-foot.svelte";
   import TableHead from "./table-head.svelte";
   import TablePages from "./table-pages.svelte";
+  import type { RowTools } from "./tools.js";
   import type { TableProps } from "./types.js";
   import { TableView } from "./view.svelte.js";
   import { warnOnce } from "./warn.js";
@@ -32,13 +36,20 @@
     pageSize: pageSizeProp = $bindable(),
     pageSizeOptions,
     total,
+    expanded: expandedProp = $bindable(),
     controller: controllerProp,
     onsortchange,
     onpagechange,
     onpagesizechange,
+    onexpandedchange,
+    ondelete,
+    confirmDelete,
     density: densityProp,
     initialColumn,
+    actionsWidth,
     children,
+    detail,
+    actions,
     empty,
     class: className,
     classes,
@@ -46,14 +57,20 @@
     ...rest
   }: TableProps<Row> = $props();
 
+  const uid = $props.id();
   const config = getUiConfig();
   const defaults = useDefaults("Table", ["density"]);
   const recipe = useRecipe(tableRecipe);
-  const view = new TableView<Row>();
+  const view = new TableView<Row>({
+    toggles: () => detail !== undefined,
+    acting: () => ondelete !== undefined || actions !== undefined,
+    actionsWidth: () => actionsWidth,
+  });
   setColumns(view.roster);
 
   let holder = $state<HTMLDivElement | null>(null);
   let scroller = $state<HTMLDivElement | null>(null);
+  const focus = new TableFocus(() => scroller);
   let table = $state<HTMLTableElement | null>(null);
 
   const warn = warnOnce("Table");
@@ -70,12 +87,13 @@
   const loading = $derived((loadingProp ?? false) || (isSource(rows) && rows.loading) || waiting);
   // A second table with a controller that has one runs without it.
   let refused = $state(false);
+  const controller = $derived(refused ? undefined : controllerProp);
   const order = new TableOrder<Row>({
     rows: () => held,
     loaded: () => !waiting,
     columns: () => view.columns,
     props: () => ({ processing, paginated, total, onsortchange, onpagechange, onpagesizechange }),
-    controller: () => (refused ? undefined : controllerProp),
+    controller: () => controller,
     locale: () => config.locale,
     sort: { get: () => sortProp, set: (value) => (sortProp = value) },
     page: { get: () => pageProp, set: (value) => (pageProp = value) },
@@ -88,6 +106,27 @@
     },
   });
   const shown = $derived(keyed(order.shown, rowKey, complain));
+  const tools: RowTools<Row> = {
+    id: uid,
+    expansion: new TableExpansion({
+      expanded: { get: () => expandedProp, set: (value) => (expandedProp = value) },
+      controller: () => controller,
+      changed: () => onexpandedchange,
+    }),
+    removal: new TableRemoval<Row>({
+      props: () => ({ ondelete, confirmDelete }),
+      labels: () => labels,
+    }),
+    get detail() {
+      return detail;
+    },
+    get actions() {
+      return actions;
+    },
+    get deletable() {
+      return ondelete !== undefined;
+    },
+  };
 
   // A table that holds one page of its rows says where they stand among all there are.
   const places = $derived(order.places(view.groups ? 2 : 1, view.summarized ? 1 : 0));
@@ -111,57 +150,43 @@
     ].join("; ");
   });
 
-  $effect((): (() => void) | undefined => {
-    const box = holder;
-    if (!box) return undefined;
-    const arrange = (): void => {
-      const markers = [...box.querySelectorAll<HTMLElement>("[data-table-column]")];
-      view.roster.arrange(markers.map((marker) => marker.dataset.tableColumn ?? ""));
-    };
-    arrange();
-    const observer = new MutationObserver(arrange);
-    observer.observe(box, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-    };
-  });
+  $effect(() => (holder ? view.roster.watch(holder) : undefined));
 
   $effect((): (() => void) | undefined => {
     const area = scroller;
     const grid = table;
     if (!area || !grid) return undefined;
-    // The pinned headers are among what is watched: the watch starts over with the columns.
-    void view.columns;
+    // The pinned headers are among what is watched: the watch starts over with the columns,
+    // and with the two the table adds itself.
+    void [view.columns, view.toggles, view.acting];
     return watchSizes(area, grid, (sizes) => {
       view.measured(sizes);
     });
   });
 
-  $effect((): (() => void) | undefined => {
-    const area = scroller;
-    const grid = table;
-    if (!area || !grid) return undefined;
-    return keepFocusClear(area, grid, () => view.sizes);
+  $effect(() =>
+    scroller && table ? keepFocusClear(scroller, table, () => view.sizes) : undefined,
+  );
+
+  standing({
+    scroller: () => scroller,
+    table: () => table,
+    initialColumn: () => initialColumn,
+    loading: () => loading,
+    controller: () => controllerProp,
+    refused() {
+      refused = true;
+      warn("controller", "its controller drives another table already. It runs without one.");
+    },
   });
 
-  let anchor: Anchor | undefined;
-  let settled = false;
-
-  $effect((): (() => void) | undefined => {
-    const area = scroller;
-    const grid = table;
-    const field = untrack(() => initialColumn);
-    if (!area || !grid || field === undefined) return undefined;
-    const hold = startAt(area, grid, field);
-    anchor = hold;
-    return hold.stop;
-  });
-
-  // Rows that come after the table did change how wide its columns are.
-  $effect(() => {
-    if (loading || settled) return;
-    settled = true;
-    anchor?.again();
+  // A row that leaves with the focus in it hands the focus to the scroller. What decides the
+  // rows on screen is read, and not the rows: this runs before the columns are there to sort by.
+  $effect.pre(() => {
+    void [held, order.sort, order.page, order.pageSize];
+    untrack(() => {
+      focus.follow();
+    });
   });
 
   let loaded = untrack(() => !loading);
@@ -184,42 +209,7 @@
         "`paginated` under external processing needs a `total`. No pagination is shown.",
       );
     }
-  });
-
-  $effect((): (() => void) | undefined => {
-    const area = scroller;
-    const grid = table;
-    const given = controllerProp;
-    if (!area || !grid || !given) return undefined;
-    const attached = given[attach]({
-      reveal(field, behavior) {
-        // Where the table stands is the caller's from here on.
-        anchor?.stop();
-        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        revealColumn(area, grid, field, still ? "instant" : behavior);
-      },
-    });
-    if (!attached) {
-      refused = true;
-      warn("controller", "its controller drives another table already. It runs without one.");
-      return undefined;
-    }
-    // Asked for before there was a table: it starts there, as at its `initialColumn`.
-    if (attached.wanted !== undefined) {
-      anchor?.stop();
-      anchor = startAt(area, grid, attached.wanted);
-    }
-    return () => {
-      anchor?.stop();
-      attached.release();
-    };
-  });
-
-  $effect(() => {
     if (!named) warn("name", "it has no name. Give it an aria-label, or aria-labelledby.");
-  });
-
-  $effect(() => {
     const fields = view.roster.declared.map((column) => column.field);
     const twice = fields.find((field, index) => fields.indexOf(field) !== index);
     if (twice !== undefined) {
@@ -254,6 +244,7 @@
       bind:ref={scroller}
       class={recipe.part("scroll", classes?.scroll)}
       style={scrollStyle}
+      {...focus.attributes}
     >
       <table
         data-ui="table.table"
@@ -278,6 +269,7 @@
         />
         <TableBody
           {view}
+          {tools}
           rows={shown}
           first={places?.first}
           {classes}
@@ -292,4 +284,12 @@
     </ScrollArea>
   </LoadingOverlay>
   {#if order.paged}<TablePages {order} {loading} {pageSizeOptions} {classes} />{/if}
+  {#if ondelete}
+    <TableDelete
+      removal={tools.removal}
+      onclose={() => {
+        focus.back(tools.removal.opener);
+      }}
+    />
+  {/if}
 </div>

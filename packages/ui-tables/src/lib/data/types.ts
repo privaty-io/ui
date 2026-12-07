@@ -1,3 +1,5 @@
+import type { Key } from "@privaty/ui";
+
 /** Rows that arrive later and can be reloaded. Any object with these two reactive members is one. */
 export interface TableRowsSource<Row> {
   /** `undefined` or `null` until the first load has finished. */
@@ -44,3 +46,10 @@ export interface TablePageChangeDetail {
 
 /** The second argument of `onpagesizechange`. It holds nothing yet. */
 export type TablePageSizeChangeDetail = Record<string, never>;
+
+export interface TableExpandedChangeDetail {
+  /** The key of the row whose toggle was pressed. */
+  key: Key;
+  /** Whether its detail is open now. */
+  expanded: boolean;
+}

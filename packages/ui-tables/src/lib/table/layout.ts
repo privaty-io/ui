@@ -44,8 +44,21 @@ export interface Pin {
 /** The width a pinned column is taken to have: what was measured, else what it declares. */
 export type WidthOf = (column: Placed) => string | number;
 
-function pinsAt(side: Alignment, columns: readonly Placed[], widthOf: WidthOf): [string, Pin][] {
-  const before: (string | number)[] = [];
+/** What stands at an edge before the columns pinned there: a column the table adds itself. */
+export interface EdgeRoom {
+  readonly start: readonly (string | number)[];
+  readonly end: readonly (string | number)[];
+}
+
+const noRoom: EdgeRoom = { start: [], end: [] };
+
+function pinsAt(
+  side: Alignment,
+  columns: readonly Placed[],
+  widthOf: WidthOf,
+  room: readonly (string | number)[],
+): [string, Pin][] {
+  const before = [...room];
   return columns.map((column, index) => {
     const pin: Pin = {
       side,
@@ -59,16 +72,29 @@ function pinsAt(side: Alignment, columns: readonly Placed[], widthOf: WidthOf): 
 }
 
 /** The pins of an arranged list of columns, by field. */
-export function pinsOf(columns: readonly Placed[], widthOf: WidthOf): Map<string, Pin> {
+export function pinsOf(
+  columns: readonly Placed[],
+  widthOf: WidthOf,
+  room: EdgeRoom = noRoom,
+): Map<string, Pin> {
   const start = columns.filter((column) => column.pin === "start");
   // Counted from the end: the last column stands at the edge.
   const end = columns.filter((column) => column.pin === "end").toReversed();
-  return new Map([...pinsAt("start", start, widthOf), ...pinsAt("end", end, widthOf)]);
+  return new Map([
+    ...pinsAt("start", start, widthOf, room.start),
+    ...pinsAt("end", end, widthOf, room.end),
+  ]);
 }
 
 /** The room all columns pinned to one side take. */
-export function pinnedRoom(side: Alignment, columns: readonly Placed[], widthOf: WidthOf): string {
-  return lengthOf(columns.filter((column) => column.pin === side).map((column) => widthOf(column)));
+export function pinnedRoom(
+  side: Alignment,
+  columns: readonly Placed[],
+  widthOf: WidthOf,
+  room: EdgeRoom = noRoom,
+): string {
+  const pinned = columns.filter((column) => column.pin === side);
+  return lengthOf([...room[side], ...pinned.map((column) => widthOf(column))]);
 }
 
 /** A cell of the group row: a header over columns that share a group, or the place of one that has none. */

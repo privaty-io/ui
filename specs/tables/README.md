@@ -185,9 +185,15 @@ Phase 2 is built (2026-12-07): sorting and paging by the table and
 elsewhere (`processing`), the pagination bar with the row summary, and
 `TableController` with the order, the page and `scrollToColumn`. The
 playground's `/table` has three tiles for them, the simulator check
-presses a sortable header, and a journey takes the readers over one. What
-the specs say of expansion, actions and editing is not built, and their
-checklists say which items are open.
+presses a sortable header, and a journey takes the readers over one.
+
+Phase 3 is built (2026-12-07): rows that open a detail (`detail`,
+`expanded`), the actions column with the `actions` snippet, and delete
+with its question (`ondelete`, `confirmDelete`). The playground's `/table`
+has three tiles for them, the simulator check opens a detail and deletes a
+row with a finger, and two journeys take the readers over a toggle and a
+delete. What the specs say of creating and editing rows is not built, and
+their checklists say which items are open.
 
 ## Changes from v0
 

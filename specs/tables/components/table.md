@@ -495,6 +495,8 @@ editor is open.
 | Header | `aria-sort`; `data-sortable`; `data-sort` while it holds the sort part; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary; `data-pin-lead` on the first column pinned to the start, the one a narrow container keeps                                     |
 | Row    | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                                                                                                                                                                                                                                 |
 | Cell   | `data-align`; `data-pin`; `data-pin-edge`; `data-pin-lead`; `data-clip` in a column with a `width`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
+| Added  | `data-side` (`toggle` / `actions`) on every cell of the two columns the table adds, in the rows over and under the body too; `data-pin-edge` where no column is pinned beside them. Never `data-pin`: a narrow container releases what has it.                                                          |
+| Action | `data-action` (`delete`) on an action the table draws                                                                                                                                                                                                                                                   |
 | Toggle | `aria-expanded`                                                                                                                                                                                                                                                                                         |
 
 **Recipe** (`recipes.table`):
@@ -819,6 +821,68 @@ it; the spread is ordinary props.
     sorts the rows. The bar under the table wraps there: the row summary,
     the page size, then the pages.
 
+- **Found while building phase 3** (2026-12-07):
+  - **The two columns a table adds are marked `data-side`.** They stand
+    outside the pinned columns and are released by a rule of their own:
+    the toggles never, the actions in a narrow container. With `data-pin`
+    the classes that release a data column would have taken the toggles of
+    the group row and the summary row with them. Each draws the boundary
+    line only where no column is pinned beside it.
+  - **The room of a toggle is a custom property on the table element**
+    (`--ui-table-toggle-room`): the control height, and the hit target
+    under a coarse pointer. A pinned column stands clear of it by that
+    property, so on a server and at first paint too. It is the
+    component's own and no token.
+  - **The actions column fits its content.** Without `actionsWidth` a
+    column pinned to the end stands at the edge until the actions have
+    been measured, a frame after the table is in the page; with it, from
+    the first paint.
+  - **A row without a key of its own has no toggle**, since nothing could
+    hold it open; its cell is there. `key` of the `actions` snippet is
+    `undefined` for such a row.
+  - **A toggle is described by its row's header cell**, as an action is.
+    "Details" alone says nothing of which row.
+  - **The ids** of a detail row and of a row's header cell are made of the
+    table's id and the row's key.
+  - **A detail row has the `aria-rowindex` of its row.**
+  - **The detail has no padding of its own.** What is in it decides. Its
+    box is as wide as what is seen of the table, by the measured width and
+    by the container unit until that is there, and scrolls inside itself.
+  - **Under a coarse pointer** a toggle is 44 by 44 px and a row with
+    actions is 44 px tall.
+  - **Where the focus goes.** A detail that is closed with the focus in it
+    hands it to its toggle. A row that leaves with the focus in it, and a
+    question about a row that is gone when it is answered, hand it to the
+    scrolling region. The region takes it with a tab index it has for
+    that moment alone, which the table passes to it as a prop: an
+    attribute set from outside is gone as soon as the region's component
+    writes its attributes again.
+  - **A focus on what stays in view sideways leaves the table where it
+    stands**: a toggle, an action, anything in a pinned cell, a control in
+    a detail or in the empty state. Chromium and WebKit scroll for such a
+    focus as if the cell did not stick, and for a box under the scroll
+    padding, so the table went back to its start with every `Tab`. The
+    table takes that scroll back before it is drawn. Phase 1 had the same
+    fault for a pinned cell.
+  - **A column the table is scrolled to stands clear of the toggles**
+    (`initialColumn`, `scrollToColumn`).
+  - **Under a finger** (2026-12-07, Safari on iOS 26.5 in the simulator):
+    a toggle is 44 by 44 points, and a tap on it opens the detail, which
+    is as wide as what is seen of the table and stays while the columns
+    are dragged under it. A row with actions is 44 points tall. A tap on
+    Delete asks first; Cancel deletes nothing and the action has the focus
+    back, which holds the rule for Safari above; after a confirmed delete
+    the focus is on the scrolling region and not on the page.
+  - **What the screen readers say** (2026-12-07, on the playground's
+    `/table`). All three say a toggle as "Details", a button, collapsed,
+    with the name of its row, and "expanded" once it is pressed; `Tab`
+    then goes into the detail and `Shift+Tab` back to the toggle. Delete
+    is "Delete", a button, with the name of its row. The question is
+    read as a dialog with its title and its description, with the focus
+    on Cancel, and VoiceOver calls it a web alert dialog. After `Escape`
+    the focus is on the row's Delete again, and none of them says
+    "blank".
+
 ## Acceptance checklist
 
 - [x] Renders a native table with `scope` on every header cell; group
@@ -828,11 +892,11 @@ it; the spread is ordinary props.
       neither warns in development.
 - [x] The root fills a container with a height, also as a flex child, and
       scrolls inside; without a height it grows with its rows.
-- [ ] Header and summary stay in view while scrolling down; pinned
+- [x] Header and summary stay in view while scrolling down; pinned
       columns, the toggle column and the actions column stay in view
       while scrolling sideways, with the boundary line.
-      _Phase 1: the header, the summary and the pinned columns. The toggle
-      and actions columns come with phase 3._
+      _The toggles and the actions draw the line where no column is pinned
+      beside them._
       _Under a finger on iOS as well, in the simulator._
 - [x] Rows do not stretch when they do not fill the height; the summary
       row rests at the bottom edge.
@@ -840,12 +904,14 @@ it; the spread is ordinary props.
       only when clipped.
 - [x] `density` sets `data-ui-density` on the root; rows and controls
       inside follow; without it the surrounding density applies.
-- [ ] `detail` adds the toggle column; `expanded` binds two ways;
+- [x] `detail` adds the toggle column; `expanded` binds two ways;
       `onexpandedchange` fires for presses only; several rows can be
       open; the detail stays within the visible width.
 - [ ] The actions column appears when rows are creatable, editable or
       deletable, or for `actions`; the `actions` snippet can place
       `defaults`.
+      _Phase 3: for `ondelete` and for `actions`. Rows that can be created
+      and edited come with phase 4._
 - [ ] `initialColumn` is applied once and yields to user scrolling;
       scroll position survives reloads, sorting, paging and editing.
       _Phase 1: applied once, again for the first rows, and never after the
@@ -858,11 +924,15 @@ it; the spread is ordinary props.
       the three browsers against the playground._
       _On iOS in the simulator the first pinned column stays and the second
       gives way._
+      _Phase 3: the toggles stay and the actions scroll with the rest, in
+      the rows over and under the body too._
 - [ ] Every interactive element is reachable with `Tab` in reading order,
       and is scrolled clear of sticky parts when focused.
       _Phase 1: what takes the focus is scrolled clear of the header, the
       summary and the pinned columns. Phase 2: the sortable headers and the
-      pagination. The other controls come with phases 3 and 4._
+      pagination. Phase 3: the toggles and the actions, and a focus on what
+      stays in view sideways leaves the table where it stands. The editors
+      come with phase 4._
 - [x] A clipped cell is a tab stop while clipped and shows its full text
       on focus; a cell that fits is not; `clippedFocusable={false}` on its
       column removes the stop.
@@ -870,11 +940,11 @@ it; the spread is ordinary props.
       core's announcer.
 - [x] The row summary appears in the pagination bar when the total is
       known.
-- [ ] `aria-sort`, `aria-expanded`, `aria-controls`, `aria-describedby`
+- [x] `aria-sort`, `aria-expanded`, `aria-controls`, `aria-describedby`
       on row actions, and `aria-rowcount` with `aria-rowindex` on paged
       tables are present as specified.
-      _Phase 2: `aria-sort`, `aria-rowcount` and `aria-rowindex`._
-- [ ] Closing a detail that holds focus moves focus to its toggle.
+      _The Edit action of phase 4 is drawn by the part that draws Delete._
+- [x] Closing a detail that holds focus moves focus to its toggle.
 - [ ] Every string comes from `labels.table`; every icon from config.
       _Phase 2: for the parts that are built._
 - [ ] `class`, `classes`, rest props and `ref` land where specified.
@@ -884,7 +954,8 @@ it; the spread is ordinary props.
       first paint.
       _Phase 1: the columns, the rows, the group row and the summary; no
       warning as the playground's page hydrates; the layout holds with
-      scripting off. Editors and details come later._
+      scripting off. Phase 3: open details, the toggles and the actions.
+      Editors come with phase 4._
 - [ ] The checklists of the [data model](../data.md) and
       [row editing](../editing.md) pass against this component.
 - [ ] Spreading the table props of a

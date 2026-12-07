@@ -274,6 +274,16 @@ and is added to the rows of the packages below it.
 - A box that is a tab stop only while nothing in it is one (the panel of a
   tab) watches its content with `hasTabStop` from `internal/focusable.ts`.
   A server writes it as a stop.
+- `hasTabStop` counts what stands in a part of the page that takes no
+  input for the moment, and leaves out only what is inert inside the box.
+  Under a modal nothing is reachable: a box asked the other way takes
+  itself for a tab stop while the modal is open, and drops the tab index,
+  and the focus it was given, as the modal leaves.
+- An attribute written from outside onto the element of a component that
+  spreads its props (`ScrollArea`) is gone when one of those props
+  changes. What a parent wants there is a prop, from state: the tab index
+  a table's scroller has while it holds the focus is `TableFocus` in
+  `table/focus.svelte.ts` of tables.
 - An index that may be missing is read with `.at()`, whose type says so.
   `list[index]` claims the element is there.
 - What works out what fits a box (the tags of a `MultiSelect`) measures
@@ -483,6 +493,24 @@ and is added to the rows of the packages below it.
 
 ## Styling
 
+- An `$effect.pre` in a component's script runs at once, before the
+  component's children have registered. It reads what decides (the order,
+  the page) and not what is worked out from the children (the sorted
+  rows): a table warned of every sort term that way.
+- A column a table adds itself (the toggles, the actions) is marked
+  `data-side`, never `data-pin`: the classes that release pins in a narrow
+  container go by `data-pin`. What a row is drawn with beyond its cells is
+  one object of getters (`RowTools` in `table/tools.ts`).
+- Focus is never left on a row that is gone. A table hands it to its
+  scroller, which takes it with a tab index it has for that moment only.
+- A browser scrolls for a focus on something that sticks as if it did
+  not, and for a box under the scroll padding (Chromium, WebKit), before
+  or after it reports the focus. `keepFocusClear` in `table/reveal.ts`
+  takes that scroll back with the frame that reports it, by where the
+  table was last seen.
+- A control that opens a modal by state focuses itself as it is pressed
+  (`press` of `TableRemoval`). Safari focuses nothing for a press on a
+  button, and the modal gives the focus back to what had it.
 - A component's classes come from its recipe, through `useRecipe`, which
   adds the project's overrides and the instance's `class`. A component file
   holds no class strings of its own except layout that is mechanics.
@@ -849,6 +877,13 @@ and is added to the rows of the packages below it.
   listener on the document, which runs after the control's own.
 - A press beside a dialog closes every layer it is outside of: a popup that
   was opened from the dialog, and the dialog.
+- A button that has the focus back after a dialog shows its tooltip, and
+  that can lie over the button of the next row: a click there times out.
+  Two walks through a dialog are two tests.
+- What the table hears of with a `scroll` event (where it was last seen)
+  is there a frame after the scroll. A test that scrolls and then gives
+  the focus waits for the event (`scrolled` in `table/sides.svelte.test.ts`
+  of tables).
 - Tailwind's `rotate-…`, `translate-…` and `scale-…` write the `rotate`,
   `translate` and `scale` properties. A check reads those: `transform`
   says `none`.
@@ -1038,6 +1073,13 @@ and is added to the rows of the packages below it.
   in `src/ios/table.ts`).
 - The phone's keyboard may have a button named like one of the page's
   (`Done`). The page's own is the one of the size the page says it has.
+- The page scripts of a simulator check are exported (`detailOf` in
+  `src/ios/table-rows.ts`), and are run in Playwright's WebKit with
+  `hasTouch` at the phone's width against the playground before they are
+  pushed. That run found the focus on the body after a delete, which no
+  test at the width of a desk showed.
+- While a question is asked the page behind it is inert, and the phone
+  has none of its buttons: the one `Delete` it finds is the dialog's.
 - A step leaves ten notices at most. What the run saw and what a tool
   logged are said by steps of their own, each `if: always()`.
 - A step's summary cannot be read without a login, and neither can a log

@@ -43,17 +43,17 @@ describe("a length added up", () => {
   });
 });
 
-describe("the pins of a table", () => {
-  const columns = arranged([
-    column("name", { pin: "start", width: "10rem" }),
-    column("code", { pin: "start", width: "4rem" }),
-    column("city"),
-    column("total", { pin: "end", width: "6rem" }),
-    column("state", { pin: "end", width: "5rem" }),
-  ]);
+const pinnedBoth = arranged([
+  column("name", { pin: "start", width: "10rem" }),
+  column("code", { pin: "start", width: "4rem" }),
+  column("city"),
+  column("total", { pin: "end", width: "6rem" }),
+  column("state", { pin: "end", width: "5rem" }),
+]);
 
+describe("the pins of a table", () => {
   it("stand as far from their edge as the pinned columns before them are wide", () => {
-    const pins = pinsOf(columns, declared);
+    const pins = pinsOf(pinnedBoth, declared);
     expect([...pins.keys()]).toEqual(["name", "code", "state", "total"]);
     expect(pins.get("name")).toEqual({ side: "start", offset: "0px", edge: false, lead: true });
     expect(pins.get("code")).toEqual({
@@ -73,10 +73,32 @@ describe("the pins of a table", () => {
   });
 
   it("count in what was measured where there is a measure", () => {
-    const pins = pinsOf(columns, (entry) => (entry.field === "name" ? 161.5 : declared(entry)));
+    const pins = pinsOf(pinnedBoth, (entry) => (entry.field === "name" ? 161.5 : declared(entry)));
     expect(pins.get("code")?.offset).toBe("161.5px");
-    expect(pinnedRoom("start", columns, () => 50)).toBe("100px");
-    expect(pinnedRoom("end", columns, declared)).toBe("calc(6rem + 5rem)");
+    expect(pinnedRoom("start", pinnedBoth, () => 50)).toBe("100px");
+    expect(pinnedRoom("end", pinnedBoth, declared)).toBe("calc(6rem + 5rem)");
+  });
+});
+
+describe("the pins beside what a table adds", () => {
+  it("stand clear of what the table itself has at an edge", () => {
+    const room = { start: ["var(--ui-table-toggle-room)"], end: [72] };
+    const pins = pinsOf(pinnedBoth, declared, room);
+    expect(["name", "code", "state", "total"].map((field) => pins.get(field)?.offset)).toEqual([
+      "calc(var(--ui-table-toggle-room))",
+      "calc(var(--ui-table-toggle-room) + 10rem)",
+      "72px",
+      "calc(72px + 5rem)",
+    ]);
+    expect([pins.get("name")?.lead, pins.get("code")?.edge, pins.get("total")?.edge]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect([
+      pinnedRoom("start", pinnedBoth, declared, room),
+      pinnedRoom("end", [], declared, room),
+    ]).toEqual(["calc(var(--ui-table-toggle-room) + 10rem + 4rem)", "72px"]);
   });
 });
 
