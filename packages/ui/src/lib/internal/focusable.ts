@@ -15,10 +15,12 @@ export const focusableSelector = [
   "[tabindex]",
 ].join(",");
 
+function isStop(element: HTMLElement): boolean {
+  return element.tabIndex >= 0 && element.getClientRects().length > 0;
+}
+
 function isReachable(element: HTMLElement): boolean {
-  return (
-    element.tabIndex >= 0 && !element.closest("[inert]") && element.getClientRects().length > 0
-  );
+  return isStop(element) && !element.closest("[inert]");
 }
 
 /** The elements inside `root` that `Tab` stops at, in document order. */
@@ -28,11 +30,18 @@ export function tabStopsIn(root: ParentNode): HTMLElement[] {
   );
 }
 
-/** Whether `Tab` stops anywhere inside `root`. */
+/**
+ * Whether a box holds something `Tab` stops at: what decides whether the box has to be a tab
+ * stop itself. A part of the page that takes no input for the moment, under a modal, is asked
+ * as if it did. Nothing in it can be reached then, and a box there would be a tab stop for as
+ * long as the modal stands over it, and lose the focus it is given as the modal leaves.
+ */
 export function hasTabStop(root: ParentNode): boolean {
-  return [...root.querySelectorAll<HTMLElement>(focusableSelector)].some((element) =>
-    isReachable(element),
-  );
+  return [...root.querySelectorAll<HTMLElement>(focusableSelector)].some((element) => {
+    const held = element.closest("[inert]");
+    const inside = held !== null && held !== root && root.contains(held);
+    return isStop(element) && !inside;
+  });
 }
 
 /** Whether `element` takes focus as it is, without a `tabindex` being added. */

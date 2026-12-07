@@ -11,6 +11,8 @@ export interface Sizes {
   readonly end: number;
   /** The width of every pinned column, by field. */
   readonly widths: ReadonlyMap<string, number>;
+  /** The width of the columns the table adds itself, by what they are (`data-side`). */
+  readonly sides: ReadonlyMap<string, number>;
 }
 
 export const unmeasured: Sizes = {
@@ -20,21 +22,29 @@ export const unmeasured: Sizes = {
   start: 0,
   end: 0,
   widths: new Map(),
+  sides: new Map(),
 };
 
 function pinnedHeaders(table: HTMLTableElement): HTMLElement[] {
-  return [...table.querySelectorAll<HTMLElement>(":scope > thead > tr:last-child > [data-pin]")];
+  return [
+    ...table.querySelectorAll<HTMLElement>(
+      ":scope > thead > tr:last-child > :is([data-pin], [data-side])",
+    ),
+  ];
 }
 
 function read(scroller: HTMLElement, table: HTMLTableElement): Sizes {
   const widths = new Map<string, number>();
+  const sides = new Map<string, number>();
   const room = { start: 0, end: 0 };
   for (const header of pinnedHeaders(table)) {
     const { width } = header.getBoundingClientRect();
-    widths.set(header.dataset.column ?? "", width);
+    const { column, side } = header.dataset;
+    if (side === undefined) widths.set(column ?? "", width);
+    else sides.set(side, width);
     // A pin that a narrow container has released takes no room at its edge.
     if (getComputedStyle(header).position === "sticky") {
-      room[header.dataset.pin === "end" ? "end" : "start"] += width;
+      room[header.dataset.pin === "end" || side === "actions" ? "end" : "start"] += width;
     }
   }
   return {
@@ -43,6 +53,7 @@ function read(scroller: HTMLElement, table: HTMLTableElement): Sizes {
     foot: table.tFoot?.offsetHeight ?? 0,
     ...room,
     widths,
+    sides,
   };
 }
 
@@ -54,7 +65,9 @@ export function sameSizes(a: Sizes, b: Sizes): boolean {
     a.start === b.start &&
     a.end === b.end &&
     a.widths.size === b.widths.size &&
-    [...a.widths].every(([field, width]) => b.widths.get(field) === width)
+    a.sides.size === b.sides.size &&
+    [...a.widths].every(([field, width]) => b.widths.get(field) === width) &&
+    [...a.sides].every(([side, width]) => b.sides.get(side) === width)
   );
 }
 

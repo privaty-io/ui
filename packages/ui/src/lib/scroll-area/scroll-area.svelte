@@ -2,7 +2,7 @@
   import { DEV } from "esm-env";
   import { untrack } from "svelte";
   import { useDefaults } from "../config/use-defaults.js";
-  import { tabStopsIn } from "../internal/focusable.js";
+  import { hasTabStop } from "../internal/focusable.js";
   import { useRecipe } from "../recipes/use-recipe.js";
   import { scrollAreaRecipe } from "../theme/recipes.js";
   import { edgesOf, overflows, watchScrolling } from "./edges.js";
@@ -43,7 +43,7 @@
     ) {
       beyond = next;
     }
-    tabStop = overflows(area, orientation) && tabStopsIn(area).length === 0;
+    tabStop = overflows(area, orientation) && !hasTabStop(area);
   }
 
   $effect(() => {

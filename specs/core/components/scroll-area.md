@@ -183,6 +183,14 @@ to `--ui-scroll-area-shadow-size` changes both.
 - **A tab stop only when it has to be.** Always focusable would add a stop
   to every list of links; never focusable locks keyboard users out of
   plain scrolling text.
+- **Under a modal it is asked as if the page took input** (found
+  2026-12-07, building the tables). A part of the page that a modal holds
+  is inert, and nothing in it can be reached: a scroll area there took
+  itself for a tab stop for as long as the modal stood over it, warned of
+  having no name, and dropped the tab index as the modal left, with the
+  focus it had just been given. What decides is whether it holds a tab
+  stop of its own (`hasTabStop`), which leaves out only what is inert
+  inside it. The panel of a tab and the body of a modal ask the same way.
 - **Firefox's own tab stop is left alone** (decided 2026-12-07; was SA3).
   Firefox makes a scroller a tab stop whatever it holds, and NVDA reads
   the content of what took the focus there: a whole table, heard on the

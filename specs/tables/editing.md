@@ -468,14 +468,17 @@ the `delete` icon and the critical tone.
 
 - **Without** (`confirmDelete={false}`): the action calls `ondelete(row)`
   directly and is loading until a returned promise settles.
-- While a row's delete is in flight, its actions are disabled, and a
+- While a row's delete is in flight, its Delete action is busy, and a
   second activation is ignored.
 - Reporting a failed delete is the handler's job. The table catches
   nothing and shows nothing.
 - The table does not remove the row. It disappears when the rows are
   reloaded without it.
-- Focus after a confirmed delete follows the dialog's rule for an opener
-  that is gone.
+- The Delete action takes the focus as it is pressed, so the dialog has
+  something to give it back to: Safari focuses nothing for a press on a
+  button.
+- Focus after a confirmed delete is on the table's scrolling region when
+  the row is gone, and on the Delete action when it is still there.
 
 ### Custom row actions
 
@@ -616,6 +619,18 @@ start.
   row is a small form; a confirmation on every switch would cost more
   than it saves.
 
+- **Found while building phase 3** (2026-12-07):
+  - **Focus after a delete is the table's to place.** The spec left it to
+    the dialog's rule for an opener that is gone, which puts it on the
+    page. The row's Delete action is gone with the row, so the table hands
+    the focus to its scrolling region.
+  - **The action that is busy is Delete alone.** What the `actions`
+    snippet draws is the page's, and the table disables none of it.
+  - **A delete that fails is the page's to hear of.** A handler's promise
+    that rejects reaches the page as an unhandled rejection. The dialog
+    stays open, as core's does, and an action without a question is no
+    longer busy.
+
 ## Acceptance checklist
 
 - [ ] Add, Edit and Delete actions appear by `creatable`, `editable` and
@@ -675,13 +690,15 @@ start.
       shows its messages in the editor row before the editor closes.
 - [ ] Focus returns to the Edit or Add action after closing, and to the
       scrolling region when the row is gone.
+      _Phase 3: to the scrolling region when a deleted row is gone, and when
+      a row leaves with the focus in it._
 - [ ] The editor closes when its row leaves, and survives a reload that
       keeps the row.
-- [ ] Delete with confirmation opens the dialog with a title and a
+- [x] Delete with confirmation opens the dialog with a title and a
       description, raising no development warning from `ConfirmDialog`,
       calls `ondelete` on confirm and stays busy until it settles; without
       confirmation the action itself is busy.
-- [ ] A `confirmPhrase`, from an object or from a function of the row,
+- [x] A `confirmPhrase`, from an object or from a function of the row,
       keeps the confirm action unavailable until exactly that phrase is
       typed; without one, or with an empty one, no typing is asked for.
 - [ ] An editor that awaits shows a spinner in its cell only.

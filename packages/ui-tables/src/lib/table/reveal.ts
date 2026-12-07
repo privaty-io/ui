@@ -15,11 +15,69 @@ function sticks(element: Element): boolean {
   return getComputedStyle(element).position === "sticky";
 }
 
+/**
+ * Whether what took the focus stays in view sideways wherever the table stands: it is in a
+ * cell that sticks, or in a box that does inside a cell that spans the table.
+ */
+function stays(target: HTMLElement, cell: Element): boolean {
+  let node: Element | null = target;
+  while (node) {
+    if (sticks(node)) return true;
+    if (node === cell) return false;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+interface Standing {
+  /** The table stays where it was last seen: a scroll that comes of a focus is taken back. */
+  stay: () => void;
+  /** The table was moved on purpose, and is seen where it stands now. */
+  moved: () => void;
+  stop: () => void;
+}
+
+/**
+ * Where a table stands sideways. A browser scrolls for a focus before or after it says so,
+ * and the scroll is heard of a frame later: it is taken back there, before anything is drawn.
+ */
+function watchStanding(scroller: HTMLElement): Standing {
+  let seen = scroller.scrollLeft;
+  let wanted: number | undefined;
+  const settle = (): void => {
+    if (wanted !== undefined && scroller.scrollLeft !== wanted) scroller.scrollLeft = wanted;
+  };
+  const note = (): void => {
+    if (wanted === undefined) seen = scroller.scrollLeft;
+    else settle();
+  };
+  const moved = (): void => {
+    wanted = undefined;
+    seen = scroller.scrollLeft;
+  };
+  scroller.addEventListener("scroll", note, { passive: true });
+  return {
+    stay() {
+      wanted = seen;
+      settle();
+      // Two frames: one for the browser's scroll to be heard of, one for the way back.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(moved);
+      });
+    },
+    moved,
+    stop() {
+      scroller.removeEventListener("scroll", note);
+    },
+  };
+}
+
 export function keepFocusClear(
   scroller: HTMLElement,
   table: HTMLTableElement,
   sizes: () => Sizes,
 ): () => void {
+  const standing = watchStanding(scroller);
   const reveal = (event: FocusEvent): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
@@ -32,14 +90,17 @@ export function keepFocusClear(
     const top = view.top + scroller.clientTop;
     const left = view.left + scroller.clientLeft;
     const rtl = getComputedStyle(scroller).direction === "rtl";
+    // What stays in view needs no scroll sideways, and gets one: Chromium and WebKit scroll
+    // for where it would stand if it did not stick, and for a box under the scroll padding.
+    const held = stays(target, cell);
+    if (held) standing.stay();
     scroller.scrollBy({
-      // The header and the summary are in view wherever the rows are, and so is a pinned cell
-      // sideways.
+      // The header and the summary are in view wherever the rows are.
       top:
         section.tagName === "TBODY"
           ? shift(box.top, box.bottom, top + head, top + scroller.clientHeight - foot)
           : 0,
-      left: sticks(cell)
+      left: held
         ? 0
         : shift(
             box.left,
@@ -49,9 +110,11 @@ export function keepFocusClear(
           ),
       behavior: "instant",
     });
+    if (!held) standing.moved();
   };
   scroller.addEventListener("focusin", reveal);
   return () => {
     scroller.removeEventListener("focusin", reveal);
+    standing.stop();
   };
 }

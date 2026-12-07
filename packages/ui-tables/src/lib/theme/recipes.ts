@@ -28,6 +28,19 @@ const pinned = [
   "@max-ui-compact:data-[pin=start]:not-data-pin-lead:static @max-ui-compact:data-[pin=start]:not-data-pin-lead:border-e-0 @max-ui-compact:data-pin-lead:border-e-ui",
 ];
 
+// The two columns a table adds itself stand at its edges: the toggles at the start always,
+// the actions at the end except in a narrow container. Each draws the boundary where no
+// column is pinned beside it.
+const sides = [
+  "data-side:sticky data-side:z-1",
+  "data-[side=toggle]:start-0 data-[side=toggle]:data-pin-edge:border-e-ui",
+  "data-[side=actions]:end-0 data-[side=actions]:data-pin-edge:border-s-ui",
+  "@max-ui-compact:data-[side=actions]:static @max-ui-compact:data-[side=actions]:data-pin-edge:border-s-0",
+];
+
+// As wide as its toggle, which is a square of the row's least height.
+const toggleWidth = "w-(--ui-table-toggle-room) min-w-(--ui-table-toggle-room)";
+
 const headerLook = [
   room,
   lineColor,
@@ -55,22 +68,31 @@ export const tableRecipe = defineRecipe("table", {
       "@container flex flex-1 flex-col overflow-x-auto bg-(--ui-table-row-surface,var(--ui-surface)) [scrollbar-gutter:auto]",
     // Borders are apart: a collapsed border does not travel with a cell that sticks. With a
     // summary the table takes the height that is left, and a row of its own takes it up.
-    table:
+    // The room of a toggle is written here, where the pinned columns beside it can read it:
+    // under a finger it is a hit target.
+    table: [
       "min-w-full flex-none border-separate border-spacing-0 text-ui-control has-[>tfoot]:grow",
+      "[--ui-table-toggle-room:var(--ui-control-height)] pointer-coarse:[--ui-table-toggle-room:var(--ui-hit-target)]",
+    ],
     head: "sticky top-0 z-2",
     body: "",
     foot: "sticky bottom-0 z-2",
     groupRow: "",
     headerRow: "",
-    groupHeader: [...headerLook, "text-start", ...pinned],
+    groupHeader: [...headerLook, "text-start", ...pinned, ...sides],
     // It stays in view for as long as one of its columns is: clear of what is pinned to the
     // start by as much as a cell's text is clear of its edge. A block, for an inline box does
     // not stick inside a table cell.
     groupLabel:
       "sticky start-[calc(var(--ui-table-pinned-start,0px)+var(--ui-table-cell-padding-x,var(--ui-control-padding)))] block w-fit max-w-full",
     header: [...headerLook, aligned, "data-sort:p-0", ...pinned],
-    toggleHeader: [...headerLook, "w-px"],
-    actionsHeader: [...headerLook, "w-px text-end"],
+    toggleHeader: [
+      lineColor,
+      "border-b-ui bg-(--ui-table-header-surface,var(--ui-sunken)) p-0",
+      toggleWidth,
+      ...sides,
+    ],
+    actionsHeader: [...headerLook, "w-px text-end", ...sides],
     // The control fills its header, which gives up its own room for it: the whole cell is what
     // is pressed, and under a finger it is as tall as a hit target. The same part is a plain
     // box in the header of a column that is sorted and is no control.
@@ -102,18 +124,31 @@ export const tableRecipe = defineRecipe("table", {
     ],
     toggleCell: [
       lineColor,
-      "w-px border-t-ui bg-(--ui-table-row-surface,var(--ui-surface)) p-0 text-center align-middle",
+      "border-t-ui bg-(--ui-table-row-surface,var(--ui-surface)) p-0 align-middle [tr:first-child>&]:border-t-0",
+      toggleWidth,
+      ...sides,
     ],
+    // It fills its cell, as the sort control fills its header. The chevron points at the row
+    // and turns down to the detail while that is open.
     toggle: [
-      "inline-flex cursor-pointer items-center justify-center text-ui-muted hover:text-ui-text",
+      "flex min-h-(--ui-table-row-min-height,var(--ui-control-height)) w-full cursor-pointer items-center justify-center text-ui-muted hover:text-ui-text pointer-coarse:min-h-ui-hit",
+      "*:transition-transform *:duration-ui-fast motion-reduce:*:transition-none rtl:*:rotate-180 aria-expanded:*:rotate-90",
       ringInside,
     ],
+    // The actions stand in a row of their own inside the cell, which is as tall as a hit
+    // target under a finger: the hit areas of two rows would overlap otherwise.
     actions: [
       lineColor,
-      "w-px border-t-ui bg-(--ui-table-row-surface,var(--ui-surface)) px-(--ui-table-cell-padding-x,var(--ui-control-padding)) py-0 text-end align-middle whitespace-nowrap",
+      "w-px border-t-ui bg-(--ui-table-row-surface,var(--ui-surface)) px-(--ui-table-cell-padding-x,var(--ui-control-padding)) py-0 text-end align-middle whitespace-nowrap [tr:first-child>&]:border-t-0 pointer-coarse:h-ui-hit",
+      "*:inline-flex *:items-center *:justify-end *:gap-1",
+      ...sides,
     ],
     detailRow: "",
-    detail: [lineColor, "border-t-ui bg-(--ui-table-row-surface,var(--ui-surface)) p-0"],
+    // The detail wraps as a page does, whatever the cells above it do.
+    detail: [
+      lineColor,
+      "border-t-ui bg-(--ui-table-row-surface,var(--ui-surface)) p-0 text-start font-ui-normal whitespace-normal",
+    ],
     messageRow: "",
     empty: "bg-(--ui-table-row-surface,var(--ui-surface)) p-0",
     summary: [
@@ -122,6 +157,7 @@ export const tableRecipe = defineRecipe("table", {
       aligned,
       "border-t-ui bg-(--ui-table-header-surface,var(--ui-sunken)) font-ui-medium whitespace-nowrap",
       ...pinned,
+      ...sides,
     ],
     pagination: [
       lineColor,

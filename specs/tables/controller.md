@@ -68,11 +68,10 @@ class TableController {
 type TableEditing = null | { mode: "create" } | { mode: "edit"; key: Key };
 ```
 
-- **Built so far** (phase 2, 2026-12-07): `sort`, `page`, `pageSize`,
-  `attached` and `scrollToColumn`, with those three in the constructor's
-  `initial` (the type `TableControllerState`). `expanded` comes with
-  phase 3, the editor's members with phase 4, and `selected` with row
-  selection.
+- **Built so far** (phase 3, 2026-12-07): `sort`, `page`, `pageSize`,
+  `expanded`, `attached` and `scrollToColumn`, with the first four in the
+  constructor's `initial` (the type `TableControllerState`). The editor's
+  members come with phase 4, and `selected` with row selection.
 - Every property is reactive. The six state properties can be read and
   assigned from anywhere.
 - Create it in a component's script, never at module level: it holds

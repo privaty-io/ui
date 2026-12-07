@@ -90,3 +90,26 @@ export async function announcerReady(): Promise<void> {
   });
   clearAnnouncements();
 }
+
+/** What has the focus, by its part, by what a test marked it as, or by its tag. */
+export function focused(): string {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || active === document.body) return "body";
+  return active.dataset.ui ?? active.dataset.test ?? active.tagName.toLowerCase();
+}
+
+/** The table's Delete actions, row by row. */
+export function deletes(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-action="delete"]')];
+}
+
+/** The question a table asks before a delete, while it is in the page. */
+export function question(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-ui="confirm-dialog"]');
+}
+
+/** The list of open rows the page holds, where it has one. */
+export function opened(): unknown {
+  const { expanded } = document.querySelector<HTMLElement>('[data-test="box"]')?.dataset ?? {};
+  return JSON.parse(expanded ?? "null");
+}

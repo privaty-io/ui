@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { isFocusable, tabStopAround, tabStopsIn } from "./focusable.js";
+import { hasTabStop, isFocusable, tabStopAround, tabStopsIn } from "./focusable.js";
 
 let root: HTMLElement | undefined;
 
@@ -41,6 +41,35 @@ describe("tabStopsIn", () => {
       <div inert><button id="inert">Inert</button></div>
     `);
     expect(ids(tabStopsIn(area))).toEqual(["shown"]);
+  });
+});
+
+const box = (id: string): HTMLElement => {
+  const found = document.querySelector<HTMLElement>(`#${id}`);
+  if (!found) throw new Error(`no ${id}`);
+  return found;
+};
+
+describe("hasTabStop", () => {
+  it("says whether a box holds something Tab stops at, and leaves out what is inert inside it", () => {
+    build(`
+      <div id="held"><button>One</button></div>
+      <div id="none"><p>Text</p><div inert><button>Inert</button></div></div>
+    `);
+    expect([hasTabStop(box("held")), hasTabStop(box("none"))]).toEqual([true, false]);
+  });
+
+  it("asks a box under a modal as if the page took input", () => {
+    const page = build(`
+      <div id="held"><button>One</button></div>
+      <div id="none"><p>Text</p></div>
+    `);
+    page.inert = true;
+    expect([hasTabStop(box("held")), hasTabStop(box("none"))]).toEqual([true, false]);
+    expect(tabStopsIn(box("held"))).toEqual([]);
+    page.inert = false;
+    box("held").inert = true;
+    expect(hasTabStop(box("held"))).toBe(true);
   });
 });
 

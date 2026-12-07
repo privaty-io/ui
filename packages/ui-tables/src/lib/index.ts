@@ -10,6 +10,7 @@ export type {
   ColumnSummaryArgs,
 } from "./column/types.js";
 export type {
+  TableExpandedChangeDetail,
   TablePageChangeDetail,
   TablePageChangeReason,
   TablePageSizeChangeDetail,
@@ -21,4 +22,11 @@ export type {
   TableSortDirection,
   TableSortTerm,
 } from "./data/types.js";
-export type { TableClasses, TableEmptyArgs, TableProps } from "./table/types.js";
+export type {
+  TableActionsArgs,
+  TableClasses,
+  TableDeleteConfirmation,
+  TableDetailArgs,
+  TableEmptyArgs,
+  TableProps,
+} from "./table/types.js";

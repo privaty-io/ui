@@ -29,6 +29,20 @@ export class ColumnRoster<Row> {
     };
   }
 
+  /** Keeps the columns in the order their markers stand in inside `box`. Returns what ends it. */
+  watch(box: HTMLElement): () => void {
+    const arrange = (): void => {
+      const markers = [...box.querySelectorAll<HTMLElement>("[data-table-column]")];
+      this.arrange(markers.map((marker) => marker.dataset.tableColumn ?? ""));
+    };
+    arrange();
+    const observer = new MutationObserver(arrange);
+    observer.observe(box, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+    };
+  }
+
   /**
    * Children are met in the order they are created, so a column that is added later is met
    * last. Where it is written is where its marker stands in the page: `markers` is that order.

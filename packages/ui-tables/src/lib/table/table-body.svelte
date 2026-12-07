@@ -1,15 +1,18 @@
 <!-- Internal. The rows of a table, and what stands in their place where there are none. -->
 <script lang="ts" generics="Row">
-  import { EmptyState, Truncate, type Size } from "@privaty/ui";
+  import { EmptyState, type Size } from "@privaty/ui";
   import { useRecipe } from "@privaty/ui/recipes";
   import type { Snippet } from "svelte";
   import { tableRecipe } from "../theme/recipes.js";
   import type { KeyedRow } from "./rows.js";
+  import TableRow from "./table-row.svelte";
+  import type { RowTools } from "./tools.js";
   import type { TableClasses, TableEmptyArgs } from "./types.js";
   import type { TableView } from "./view.svelte.js";
 
   interface Props {
     view: TableView<Row>;
+    tools: RowTools<Row>;
     rows: readonly KeyedRow<Row>[];
     /** The place of the first row among all there are, where the table says such places. */
     first: number | undefined;
@@ -23,38 +26,21 @@
     empty: Snippet<[TableEmptyArgs]> | undefined;
   }
 
-  const { view, rows, first, classes, blank, filtered, title, size, empty }: Props = $props();
+  const { view, tools, rows, first, classes, blank, filtered, title, size, empty }: Props =
+    $props();
 
   const recipe = useRecipe(tableRecipe);
 </script>
 
 <tbody data-ui="table.body" class={recipe.part("body", classes?.body)}>
   {#each rows as entry, index (entry.name)}
-    <tr
-      data-ui="table.row"
-      aria-rowindex={first === undefined ? undefined : first + index}
-      class={recipe.part("row", classes?.row)}
-    >
-      {#each view.columns as column (column.field)}
-        {@const value = column.value(entry.row)}
-        {@const text = column.text(value, entry.row)}
-        <svelte:element
-          this={column.rowHeader ? "th" : "td"}
-          scope={column.rowHeader ? "row" : undefined}
-          data-ui="table.cell"
-          {...view.place(column)}
-          class={recipe.part("cell", [classes?.cell, column.classes?.cell])}
-        >
-          {#if column.cell}
-            {@render column.cell({ row: entry.row, value, text })}
-          {:else if column.width === undefined}
-            {text}
-          {:else}
-            <Truncate focusable={column.clippedFocusable}>{text}</Truncate>
-          {/if}
-        </svelte:element>
-      {/each}
-    </tr>
+    <TableRow
+      {view}
+      {tools}
+      {entry}
+      place={first === undefined ? undefined : first + index}
+      {classes}
+    />
   {/each}
   {#if blank}
     <tr>
