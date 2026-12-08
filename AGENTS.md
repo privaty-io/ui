@@ -1209,8 +1209,9 @@ and is added to the rows of the packages below it.
   `journeys.txt` leave that out, and `journeys.json` has it. Its
   preferences on a runner hold no key for those hints to be switched off
   by.
-- Now and then VoiceOver's log holds those hints for a key and nothing of
-  what it arrived at, at the second go as at the first. A reader that
+- Now and then VoiceOver's log holds those hints for a key, or the end of
+  what was said of the control before, and nothing of what it arrived
+  at, at the second go as at the first. A reader that
   arrives says the role at the least, so such a log shows nothing of the
   control. `walk` asks what VoiceOver has under its cursor then
   (`itemText`), the journey is held to that, and the line says "not

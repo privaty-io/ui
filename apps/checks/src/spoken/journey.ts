@@ -89,14 +89,23 @@ const hints =
 const withoutHints = (phrase: string): string => phrase.replaceAll(hints, "").trim();
 
 // Now and then VoiceOver's log holds those hints for a key and nothing of what it arrived
-// at, a second time as surely as the first. A reader that arrives says the role at the
-// least, so such a log is no sign of a control without a name: it shows nothing. What the
-// reader has under its cursor is asked for then, and the journey is held to that.
-function caughtNothing(since: readonly string[]): boolean {
-  return (
-    since.length > 0 &&
-    since.every((phrase) => phrase.includes("You are currently on") && withoutHints(phrase) === "")
-  );
+// at, a second time as surely as the first: the hint of the control before, or the end of
+// what was said of it, and then the hint of the new one. A reader that arrives says the role
+// at the least, so such a log is no sign of a control without a name: it shows nothing. What
+// the reader has under its cursor is asked for then, and the journey is held to that.
+const keys = /Shortcuts available: '[^']*'/gu;
+
+/** Whether a log holds the hint of what was arrived at, and nothing else of it. */
+export function caughtNothing(since: readonly string[]): boolean {
+  const all = since.join(" ");
+  const found = [...all.matchAll(hints)];
+  const last = found.at(-1);
+  if (last === undefined) return false;
+  // What stands before the hint before the last is left over from the control before.
+  const before = found.at(-2);
+  const from = before === undefined ? 0 : before.index + before[0].length;
+  const own = all.slice(from, last.index) + all.slice(last.index + last[0].length);
+  return own.replaceAll(keys, "").replaceAll(/[\s.|]/gu, "") === "";
 }
 
 async function step(reader: Reader, key: string): Promise<void> {
