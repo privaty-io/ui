@@ -5,12 +5,17 @@ import PanelLeft from "@lucide/svelte/icons/panel-left";
 import type { CenteredPageProps } from "./centered-page/types.js";
 import type { FrameProps } from "./frame/types.js";
 import type { HeaderProps } from "./header/types.js";
+import type { NavItemProps } from "./nav-item/types.js";
+import type { NavListProps } from "./nav-list/types.js";
 import type { PageProps } from "./page/types.js";
 import type {
   centeredPageRecipe,
   footerRecipe,
   frameRecipe,
   headerRecipe,
+  navGroupRecipe,
+  navItemRecipe,
+  navListRecipe,
   pageHeaderRecipe,
   pageRecipe,
 } from "./theme/recipes.js";
@@ -63,12 +68,17 @@ declare module "@privaty/ui" {
   interface UiDefaults {
     Frame?: Pick<FrameProps, "mainId" | "skipLink">;
     Header?: Pick<HeaderProps, "themeToggle">;
+    NavList?: Pick<NavListProps, "variant" | "size">;
+    NavItem?: Pick<NavItemProps, "match">;
     Page?: Pick<PageProps, "scroll">;
     CenteredPage?: Pick<CenteredPageProps, "size">;
   }
   interface UiRecipes {
     frame?: RecipeOverride<typeof frameRecipe>;
     header?: RecipeOverride<typeof headerRecipe>;
+    navList?: RecipeOverride<typeof navListRecipe>;
+    navItem?: RecipeOverride<typeof navItemRecipe>;
+    navGroup?: RecipeOverride<typeof navGroupRecipe>;
     footer?: RecipeOverride<typeof footerRecipe>;
     page?: RecipeOverride<typeof pageRecipe>;
     pageHeader?: RecipeOverride<typeof pageHeaderRecipe>;

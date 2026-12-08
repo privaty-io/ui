@@ -46,9 +46,12 @@ describe("the config of the layouts", () => {
         Header: { themeToggle: true },
         Page: { scroll: "page" },
         CenteredPage: { size: "lg" },
+        NavList: { variant: "underline", size: "sm" },
+        NavItem: { match: "exact" },
       },
       recipes: {
         header: { parts: { title: replace("font-ui-medium") } },
+        navItem: { parts: { link: "italic" } },
         centeredPage: { sizes: { xl: "[--centered-page-width:40rem]" } },
       },
     } satisfies PartialUiConfig;

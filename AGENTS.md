@@ -533,6 +533,34 @@ and is added to the rows of the packages below it.
   `Page` scrolls) is a data attribute that classes of `base` go by. Such
   a class beats a plain class of the project's: what a project arranges
   with `class` (a `Page` that is `bare`) gets no arrangement from one.
+- A list whose items depend on each other (which `NavItem` is current)
+  goes through its children twice, as `Tabs` does: once in a hidden list,
+  where an item says what it is and draws nothing (the `survey` run of
+  `nav/pass.ts` of layouts), and once where they are seen. A server's
+  markup is right then. What the list works out of the first run is a
+  getter (`best` of `NavRoster`).
+- A part that is styled by what its list is (the variant, the direction)
+  is told so on its own root: a `NavItem` writes `data-variant` and
+  `data-orientation` on its `<li>`, and its parts go by a child selector.
+  A selector from a part up to the list reaches through whatever stands
+  between them.
+- Whether a box holds anything is asked of the page, with `:has()` (an
+  empty `NavGroup`). On a server a component has written its start before
+  its children render.
+- A first character that stands in for a text is the text itself, styled
+  with `first-letter`: the text has no size and its first letter has one
+  (`data-initial` of a `NavItem`). Nothing cuts a character out of a
+  snippet, and the whole text stays the name.
+- A text a component needs as a string and is given as a snippet (the
+  label of a `NavItem`, for its tooltip) is read from the page, by an
+  attachment with a `MutationObserver`.
+- What a sibling's pressable component and its `sizes` axis need of core
+  are `pressableRecipe` and `sizeScope` from `@privaty/ui/recipes`. A
+  sibling's row that keeps an item in view scrolls with core's
+  `revealAlong`.
+- A row or a column that scrolls clips what stands out of its items. The
+  focus ring of an item there is drawn inside it
+  (`outline-offset` at minus the ring's width, as on a `NavItem`).
 
 ## Styling
 
@@ -1095,6 +1123,13 @@ and is added to the rows of the packages below it.
 - Vitest runs what does not type-check. A test that hands a config a key
   it does not have (`defaultProps` for `defaults`) fails as if the
   component were wrong: `pnpm check` comes before a failure is believed.
+- A test that counts warnings counts the ones it means, by their text. A
+  fixture renders more than the test is about, and another component's
+  warning is in the spy beside them.
+- A fixture that says what a parent of a later phase will say (the
+  collapsed sidebar and the drawer of a `SidebarPage`, to a `NavItem`)
+  sets the context itself while it initializes, with the package's own
+  function (`extendNavScope`).
 
 ## Checks
 
@@ -1305,6 +1340,9 @@ and is added to the rows of the packages below it.
 - A journey whose keys lead over links says so (`links`), and is not gone
   through with VoiceOver. The `Tab` of macOS passes over links, and the
   keys after it would be pressed outside the page.
+- VoiceOver is taken into a list of links at an entry that is a button,
+  which the `Tab` of macOS stops at (`navigation-button`). What it says
+  there is the list around the entry: its name and its count.
 - The pages of the layouts stand outside the playground's own frame
   (`framed` in the root layout): their `Frame` is the screen. A check
   that looks for the playground's navigation or its `<main>` goes by

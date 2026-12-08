@@ -211,9 +211,7 @@ content is on the second row.
 - [x] `themeToggle` adds the core toggle after `actions`.
 - [x] In a narrow container the description is dropped, then the content
       wraps to a second row; tab order still matches what is seen.
-- [ ] A `NavList` inside is horizontal without being told.
-      The header says so through the navigation context, which is tested.
-      `NavList` is phase L2.
+- [x] A `NavList` inside is horizontal without being told.
 - [x] The root is the banner landmark; `role` and `aria-label` passed as
       props replace it.
 - [x] Same height as a tile holding one control, at both densities.

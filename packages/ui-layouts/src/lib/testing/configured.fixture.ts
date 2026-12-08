@@ -6,4 +6,6 @@ export interface ConfiguredPage {
   config?: PartialUiConfig;
   /** A centered page in the frame, where a page stands otherwise. */
   centered?: boolean;
+  /** The current path, as the frame is told. */
+  path?: string;
 }

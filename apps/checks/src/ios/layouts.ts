@@ -61,11 +61,15 @@ export const CARD = `
  * The middle of a text on the screen. The page counts from its own corner and the phone from
  * the screen's: the frame the phone gives the text says how far the two are apart.
  */
-async function pointOf(safari: Safari, text: string): Promise<Point> {
-  const page = await safari.page(placeOf(text));
+export async function pointOf(
+  safari: Safari,
+  text: string,
+  place: (text: string) => string = placeOf,
+): Promise<Point> {
+  const page = await safari.page(place(text));
   const [x, y] = [numberAt(page, "x"), numberAt(page, "y")];
   if (Number.isNaN(x)) {
-    tally.note(`the page has no "${text}" in its main area: the finger goes to the middle`);
+    tally.note(`the page has no "${text}" where it was looked for: the finger goes to the middle`);
     return { x: 195, y: 420 };
   }
   const middle = { x: numberAt(page, "middleX"), y: numberAt(page, "middleY") };

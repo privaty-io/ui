@@ -148,11 +148,11 @@ Totals: 12 components in tier 1.0, 1 in 1.x, 1 later, plus the foundations.
 
 ### Navigation
 
-| Name       | What it is                                                      | In v0                          | Tier | Phase | Spec                                |
-| ---------- | --------------------------------------------------------------- | ------------------------------ | ---- | ----- | ----------------------------------- |
-| `NavList`  | A navigation landmark holding items, vertical or horizontal     | `NavList` and `HeaderNav`      | 1.0  | L2    | [Approved](components/nav-list.md)  |
-| `NavItem`  | One destination or action; knows whether it is the current page | Exists                         | 1.0  | L2    | [Approved](components/nav-item.md)  |
-| `NavGroup` | A labelled group of items                                       | New (v0: hand-placed dividers) | 1.0  | L2    | [Approved](components/nav-group.md) |
+| Name       | What it is                                                      | In v0                          | Tier | Phase | Spec                             |
+| ---------- | --------------------------------------------------------------- | ------------------------------ | ---- | ----- | -------------------------------- |
+| `NavList`  | A navigation landmark holding items, vertical or horizontal     | `NavList` and `HeaderNav`      | 1.0  | L2    | [Built](components/nav-list.md)  |
+| `NavItem`  | One destination or action; knows whether it is the current page | Exists                         | 1.0  | L2    | [Built](components/nav-item.md)  |
+| `NavGroup` | A labelled group of items                                       | New (v0: hand-placed dividers) | 1.0  | L2    | [Built](components/nav-group.md) |
 
 ### Page scaffolds
 
