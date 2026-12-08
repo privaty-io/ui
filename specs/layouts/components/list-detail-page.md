@@ -157,6 +157,8 @@ the list, then the detail.
   detail pane is named by `detailTitle` while a detail is open, and by
   the label while none is.
 - A pane's focus ring is drawn inside it: the root clips what stands out.
+  A pane that is given the focus shows the ring after a key and none
+  after a press, by core's `focusQuietly`.
 - `listTitle` is the page's `<h1>`; `detailTitle` is an `<h2>`.
 - The back control's name is `labels.listDetailPage.back`.
 - On a compact viewport, moving focus to the detail pane is what tells a
@@ -271,6 +273,11 @@ None.
   focus stayed where it was.
 - **The focus is handed on when a compact viewport hides the pane that
   has it** (built), as the sidebar's is.
+- **No ring around a pane that a tap opened** (built). The first run in
+  the simulator showed one: Safari gives the focus to nothing for a tap,
+  and what a script focuses next has a ring by the browser's own rule.
+  The pane takes the focus through core's `focusQuietly`, which shows a
+  ring only while the keyboard is in use.
 
 ## Acceptance checklist
 
@@ -285,6 +292,10 @@ None.
 - [x] The hidden pane is inert and out of the accessibility tree.
 - [x] Focus moves to the detail on opening and back to the originating
       entry on going back, on compact viewports only.
+      In the simulator a finger opens an order: the detail has the focus
+      and no ring. After the way back the focus is on the list pane, since
+      a tap had given the entry none. NVDA and VoiceOver say "Order 4722,
+      region" as the focus goes into a detail on a large screen.
 - [x] Scripting disabled on a phone-sized viewport: one pane, the right
       one for `open`. Checked against the playground in the three
       browsers, a deep link to an order included.

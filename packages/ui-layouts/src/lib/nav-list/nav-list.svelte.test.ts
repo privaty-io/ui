@@ -7,6 +7,7 @@ import {
   part,
   parts,
   px,
+  ringed,
   silence,
   tabStops,
 } from "../testing/page.fixture.js";
@@ -76,7 +77,7 @@ describe("a navigation list", () => {
     expect(await tabStops(4)).toEqual(["overview", "inventory", "orders", "sign-out"]);
     // The ring is drawn inside an entry: the list scrolls, and would cut one that stands out.
     const ring = getComputedStyle(marked("sign-out"));
-    expect([px(ring.outlineOffset) < 0, ring.outlineWidth === "0px"]).toEqual([true, false]);
+    expect([px(ring.outlineOffset) < 0, ringed(marked("sign-out"))]).toEqual([true, true]);
   });
 });
 

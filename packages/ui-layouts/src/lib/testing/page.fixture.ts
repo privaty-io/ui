@@ -90,3 +90,12 @@ export async function pointerAway(): Promise<void> {
   await userEvent.hover(corner);
   corner.remove();
 }
+
+/**
+ * Whether an element shows a focus ring. A width alone does not say so: where a recipe sets
+ * the width under `focus-visible:` only, an outline with no style is computed as 3px wide.
+ */
+export function ringed(element: Element): boolean {
+  const style = getComputedStyle(element);
+  return style.outlineStyle !== "none" && px(style.outlineWidth) > 0;
+}

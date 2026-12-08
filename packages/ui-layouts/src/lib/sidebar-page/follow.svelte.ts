@@ -1,4 +1,5 @@
 // Where the focus goes as a `SidebarPage` changes its arrangement with the viewport.
+import { watchModality } from "@privaty/ui";
 import { tick, untrack } from "svelte";
 import { fallenFrom } from "../internal/fallen.svelte.js";
 import { focusPane } from "../internal/focus.js";
@@ -31,6 +32,10 @@ function toggleIn(root: HTMLElement | null | undefined): HTMLElement | undefined
 export function followSidebar(places: Places): void {
   let was = untrack(places.compact);
   const fallen = fallenFrom(places.inline);
+  // The focus that is handed on shows a ring after a key, and none after a press.
+  $effect(() => {
+    watchModality();
+  });
   // Before the page changes: afterwards nothing says where the focus was.
   $effect.pre(() => {
     const compact = places.compact();

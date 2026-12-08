@@ -197,6 +197,8 @@ is the `IconButton`'s (`variant="ghost"` by default).
       checked against the playground.
 - [x] The icon matches the viewport on first paint and after hydration.
 - [x] `aria-expanded`, `aria-controls` and the name follow the state.
+      NVDA and VoiceOver say "Collapse navigation, expanded" and, after
+      `Enter`, "Expand navigation, collapsed".
 - [x] Not rendered on a large screen when the page is not `collapsible`.
 - [x] Two toggles in one page stay in step.
 - [x] Focus returns to the toggle that opened the drawer, in Safari too:

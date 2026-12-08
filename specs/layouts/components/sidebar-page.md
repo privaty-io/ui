@@ -334,6 +334,10 @@ border on both sides: what an icon-only entry needs).
       simulator.
 - [x] Focus goes to the current item on opening and back to the toggle on
       closing.
+      In the simulator too, where a finger opens the drawer, drags it
+      away and follows an entry of it. NVDA says the sidebar's list as a
+      navigation landmark by its name, with the count of its entries and
+      "current page" for the entry of the page.
 - [x] `compactBar={false}` with a `SidebarToggle` inside works; without
       one, a development warning.
 - [x] Scripting disabled on a phone-sized viewport: compact arrangement,

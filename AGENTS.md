@@ -577,6 +577,11 @@ and is added to the rows of the packages below it.
   style hides a frame before the viewport is known to have changed:
   `fallenFrom` in `internal/fallen.svelte.ts` says whether it fell that
   way.
+- A sibling package that moves the focus by itself (to a pane that comes
+  into view) gives it with core's `focusQuietly`, and its component
+  calls `watchModality()` in an effect. Safari focuses nothing for a tap
+  and shows a ring on what a script focuses next: the pane of a
+  `ListDetailPage` had one around it on the phone.
 - An `IconButton` takes one icon. A button with a picture for each
   viewport hands it a component that draws both and passes on what it
   is handed (`sidebar-toggle/toggle-icon.svelte`).
@@ -1009,7 +1014,15 @@ and is added to the rows of the packages below it.
   in every browser. It shows that roles and names are wired as meant, and
   is no browser's accessibility tree.
 - Whether a ring shows is read from `outlineWidth`. `outlineStyle` says
-  `solid` at a width of nothing.
+  `solid` at a width of nothing. Where a recipe sets the outline under
+  `focus-visible:` alone it is the other way round: with no style the
+  width is computed as 3px. A test there asks both (`ringed` in
+  `testing/page.fixture.ts` of layouts).
+- A way out that a test looks at is held: the test pauses the animations
+  of what leaves, looks, and finishes them
+  (`presence/presence.svelte.test.ts`). A key the driver presses takes a
+  browser under the whole suite longer than the way out does, so the key
+  is an event the test makes, and `flushSync()` follows it.
 - What `Intl` writes is kept as a table in a `.fixture.ts` and checked in
   Node and in the browsers, as `formatting/date.fixture.ts` is. A server and
   a browser that disagree change the page as it hydrates.

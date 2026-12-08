@@ -11,6 +11,7 @@ import {
   phone,
   pointerAway,
   px,
+  ringed,
   still,
 } from "../testing/page.fixture.js";
 import type { ListDetailPagePage, Opened } from "./list-detail-page.fixture.js";
@@ -147,6 +148,28 @@ describe("what stands out of a list and a detail on a compact viewport", () => {
       -width,
       -width,
     ]);
+  });
+});
+
+describe("the ring of a pane that is given the focus", () => {
+  it("shows after a key", async () => {
+    await show();
+    marked("entry-1").focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.activeElement).toBe(detail());
+    expect(ringed(detail())).toBe(true);
+  });
+
+  it("does not show after a press, where a browser would hand on the ring of the entry", async () => {
+    await show();
+    // The entry shows a ring, which a browser hands on to what a script focuses next. The
+    // press is made here: Safari gives the focus to nothing for a tap, and no test browser
+    // does that.
+    marked("entry-1").focus({ focusVisible: true });
+    window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    marked("entry-1").click();
+    await expect.poll(() => document.activeElement).toBe(detail());
+    expect(ringed(detail())).toBe(false);
   });
 });
 

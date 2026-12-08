@@ -8,6 +8,7 @@
     scrollEdges,
     Tile,
     TileHeader,
+    watchModality,
   } from "@privaty/ui";
   import { useRecipe } from "@privaty/ui/recipes";
   import { tick, untrack } from "svelte";
@@ -87,6 +88,11 @@
     void tick().then(() => {
       focusPane(shows ? detailPane : listPane);
     });
+  });
+
+  // A pane that is given the focus shows a ring after a key, and none after a press.
+  $effect(() => {
+    watchModality();
   });
 
   warnOfMains("ListDetailPage");

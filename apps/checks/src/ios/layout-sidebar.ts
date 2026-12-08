@@ -38,6 +38,7 @@ export const SIDE = `
     detail: shown(one("list-detail-page.detail")),
     back: shown(one("list-detail-page.back")),
     focus: held ? held.dataset.ui ?? held.tagName : "body",
+    ring: held && getComputedStyle(held).outlineStyle !== "none" ? 1 : 0,
     inList: held && one("list-detail-page.list") && one("list-detail-page.list").contains(held) ? 1 : 0,
     current: current.join(" | "),
     mains: document.querySelectorAll('main, [role="main"]').length,
@@ -160,6 +161,11 @@ async function visited(safari: Safari, playground: string): Promise<void> {
       textAt(order, "focus") === "list-detail-page.detail" &&
       still(order),
     { how, order },
+  );
+  tally.check(
+    "the order that a finger opened shows no focus ring around it",
+    numberAt(order, "ring") === 0,
+    order,
   );
   const back = await press(
     safari,
