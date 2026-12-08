@@ -1,46 +1,33 @@
 <script lang="ts">
+  import { navigating, page } from "$app/state";
   import { SearchInput, Tile } from "@privaty/ui";
   import { createQueryState } from "@privaty/ui-query";
+  import { queryParam } from "@privaty/ui-query/sveltekit";
   import { Column, Table } from "@privaty/ui-tables";
   import { asCount, asMoney } from "../table/data.js";
-  import { answerTo, supplierQuery, type Answer } from "./suppliers.js";
+  import { fetched, fetchedParam, type Answer } from "./suppliers.js";
 
-  const list = createQueryState({
-    definition: supplierQuery,
-    pageSize: 5,
-    searchFields: ["name"],
-    initialValue: { orderBy: [{ field: "revenue", direction: "desc" }] },
-  });
+  // What the page's load function fetched for the view in the address.
+  const { answer }: { answer: Answer } = $props();
 
-  // An API that takes its time. The page sends the state's value as it is, says `loading`
-  // until the rows for it are there, and keeps the answer to the last thing it asked alone.
-  let answer = $state.raw<Answer>(answerTo(list.value));
-  let loading = $state(false);
-  let asked = 0;
-  let first = true;
+  // The state filters nothing: it keeps its view in the address, and each change goes to the
+  // same page with the new view, where the load function runs again. A change is a step the
+  // back button undoes here.
+  const list = createQueryState({ ...fetched, url: queryParam(fetchedParam, { history: "push" }) });
 
-  $effect(() => {
-    const query = list.value;
-    if (first) {
-      first = false;
-      return;
-    }
-    asked += 1;
-    const mine = asked;
-    loading = true;
-    setTimeout(() => {
-      if (mine !== asked) return;
-      answer = answerTo(query);
-      loading = false;
-    }, 700);
-  });
+  // On its way to another view of this table. Another view of the page changes the address
+  // as well, and asks for no rows here.
+  const loading = $derived(
+    navigating.to !== null &&
+      navigating.to.url.searchParams.get(fetchedParam) !== page.url.searchParams.get(fetchedParam),
+  );
 </script>
 
 <Tile
-  title="Rows from an API"
-  description="The state filters nothing here. The page sends its value to an API that answers after a moment, and tells the table the total and that it is loading: the rows of the last answer stay under the overlay."
+  title="Rows a load function fetched"
+  description="The state filters nothing here. Its view is in the address, the page's load function reads it there and asks an API that takes its time, and the table is told the total and that it is loading: the rows of the last answer stay under the overlay. Each change is a step in the history, so the back button returns to the view before."
 >
-  <div class="mb-3">
+  <div class="mb-3" data-test="asked-controls">
     <SearchInput {...list.search()} labelPlacement="hidden" class="w-64 max-w-full" />
   </div>
   <div data-test="asked">

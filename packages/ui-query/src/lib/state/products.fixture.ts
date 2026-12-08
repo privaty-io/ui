@@ -1,3 +1,4 @@
+import { createSubscriber } from "svelte/reactivity";
 import {
   defineQuery,
   describeQuery,
@@ -15,6 +16,7 @@ import type {
   QueryPreset,
   QuerySelectPreset,
   QueryTogglePreset,
+  QueryUrlBinding,
 } from "./types.js";
 
 /** What can be asked of the products of a small shop. */
@@ -137,3 +139,43 @@ export const products: Product[] = [
 ];
 
 export const namesOf = (rows: readonly Product[]): string[] => rows.map((row) => row.name);
+
+export interface Bar {
+  binding: QueryUrlBinding;
+  /** What the state wrote, each with its options. */
+  written: [string, { replace?: boolean } | undefined][];
+  /** The address says `text` now: the user went somewhere, or a write of the state arrived. */
+  go: (text: string | null) => void;
+  text: () => string | null;
+}
+
+/**
+ * An address bar a test steers, reactive for a component. `keeps: false` holds back what is
+ * written, as a navigation that is on its way or fails: the test says with `go` what arrives.
+ */
+export function bar(start: string | null = null, keeps = true): Bar {
+  let held = start;
+  let changed: (() => void) | undefined;
+  const subscribe = createSubscriber((update) => {
+    changed = update;
+    return () => {
+      changed = undefined;
+    };
+  });
+  const go = (text: string | null): void => {
+    held = text === "" ? null : text;
+    changed?.();
+  };
+  const written: Bar["written"] = [];
+  const binding: QueryUrlBinding = {
+    read: () => {
+      subscribe();
+      return held;
+    },
+    write: (text, options) => {
+      written.push([text, options]);
+      if (keeps) go(text);
+    },
+  };
+  return { binding, written, go, text: () => held };
+}

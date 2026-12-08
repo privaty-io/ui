@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -55,5 +55,32 @@ describe("the main entry of the query UI", () => {
     );
     expect(main.names).toContain("@privaty/query");
     expect(refused).toEqual([]);
+  });
+});
+
+const fromKit = (name: string): boolean =>
+  name.startsWith("$app/") || name.includes("sveltejs/kit");
+
+describe("the SvelteKit entry of the query UI", () => {
+  const kit = reach("sveltekit.ts");
+  it("reaches nothing that is not published, and no table, form or schema library", () => {
+    expect(kit.files.length).toBeGreaterThan(2);
+    expect(kit.files.filter((file) => !isSource(file))).toEqual([]);
+    expect(
+      kit.names.filter(
+        (name) =>
+          name.startsWith("@privaty/ui-") || name.includes("valibot") || name.startsWith("vitest"),
+      ),
+    ).toEqual([]);
+    expect(kit.names.filter((name) => fromKit(name))).toEqual(["$app/navigation", "$app/state"]);
+  });
+
+  it("is the one file that imports SvelteKit's, and the main entry reaches none of its folder", () => {
+    const all = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((file) =>
+      isSource(file),
+    );
+    const users = all.filter((file) => importsOf(join(root, file)).some((name) => fromKit(name)));
+    expect(users).toEqual(["sveltekit.ts"]);
+    expect(reach("index.ts").files.filter((file) => file.startsWith("sveltekit"))).toEqual([]);
   });
 });

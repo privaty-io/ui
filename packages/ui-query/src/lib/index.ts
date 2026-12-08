@@ -17,5 +17,6 @@ export type {
   QueryStateOptions,
   QueryTableProps,
   QueryTogglePreset,
+  QueryUrlBinding,
 } from "./state/types.js";
 export type { FilterBarLabels } from "./config.js";

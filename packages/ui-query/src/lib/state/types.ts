@@ -83,6 +83,8 @@ export interface QueryStateOptions<F extends Fields = Fields> {
   searchFields?: readonly string[];
   /** Milliseconds without typing before a search field writes the search. Default `300`. */
   searchDebounce?: number;
+  /** Keeps the view in the address bar: a filtered view can be shared and survives a reload. */
+  url?: QueryUrlBinding;
   /** After every change of the value. */
   onchange?: (value: ValidatedQuery<F>, detail: { reason: QueryChangeReason }) => void;
 }
@@ -133,6 +135,8 @@ export interface QueryState<F extends Fields = Fields> {
   /** Returns to the value the view started with. */
   reset(): void;
 
+  /** What was wrong with the text in the address bar. Empty when it was valid, or absent. */
+  readonly urlIssues: readonly QueryIssue[];
   /** Whether the definition lets rows be ordered by this field. */
   canSort(field: string): boolean;
 
@@ -148,6 +152,22 @@ export interface QueryState<F extends Fields = Fields> {
     accessors?: Record<string, (row: Row) => unknown>,
     options?: ArrayQueryOptions,
   ): QueryResult<Row>;
+}
+
+/**
+ * How a state reaches the address bar. Two functions, so that the package needs no router: the
+ * name of the parameter, whether a change replaces the history entry or adds one, and how the
+ * navigation is made are the binding's. `queryParam` of `@privaty/ui-query/sveltekit` is one.
+ */
+export interface QueryUrlBinding {
+  /** The text in the address bar for this view, or nothing. Reactive. */
+  read(): string | null | undefined;
+  /**
+   * Called after a change of the value. An empty string means "remove it". `replace` asks for
+   * the current history entry to be replaced whatever the binding's own setting: it is set for
+   * a page correction, which is no step the user took.
+   */
+  write(text: string, options?: { replace?: boolean }): void;
 }
 
 /** What the page knows about the rows it fetched. */

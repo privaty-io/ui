@@ -40,6 +40,18 @@ export const size: QuerySelectPreset<SupplierFields> = {
   ],
 };
 
+// The view of the table whose rows a load function fetches. The load function and the page's
+// state read the same options: what the server fetches for is what the table then shows.
+export const fetched = {
+  definition: supplierQuery,
+  pageSize: 5,
+  searchFields: ["name"],
+  initialValue: { orderBy: [{ field: "revenue", direction: "desc" }] },
+} as const;
+
+/** The search parameter that table's view is kept in. */
+export const fetchedParam = "api";
+
 export interface Answer {
   rows: Supplier[];
   total: number;

@@ -1,3 +1,4 @@
+import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { pointerAway, wait } from "../testing/stage.fixture.js";
@@ -7,23 +8,31 @@ import { tooltipPage } from "./tooltip.fixture.js";
 type Changed = (open: boolean, detail: { reason: string }) => void;
 
 afterEach(async () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   await pointerAway();
+});
+
+describe("Tooltip, after its delay", () => {
+  it("opens once the pointer has rested on the trigger", async () => {
+    // The delay runs on a clock the test holds: a hover takes a browser under the whole suite
+    // longer than a delay a test could wait for.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const page = await tooltipPage({ hint: { openDelay: 60_000 } });
+    await userEvent.hover(page.get("first"));
+    expect(page.bubbles()).toHaveLength(0);
+    vi.advanceTimersByTime(60_000);
+    flushSync();
+    vi.useRealTimers();
+    await expect.poll(() => page.shown()).toBe("Saves the page");
+    expect(page.bubbles()[0]?.getAttribute("role")).toBe("tooltip");
+  });
 });
 
 describe("Tooltip, when it opens", () => {
   // Past the moment in which a tooltip that follows another opens without delay.
   beforeEach(async () => {
     await wait(320);
-  });
-
-  it("opens once the pointer has rested on the trigger", async () => {
-    const page = await tooltipPage({ hint: { openDelay: 150 } });
-    await userEvent.hover(page.get("first"));
-    await wait(40);
-    expect(page.bubbles()).toHaveLength(0);
-    await expect.poll(() => page.shown()).toBe("Saves the page");
-    expect(page.bubbles()[0]?.getAttribute("role")).toBe("tooltip");
   });
 
   it("does not open for a pointer that left before that", async () => {
