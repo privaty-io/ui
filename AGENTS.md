@@ -1070,6 +1070,13 @@ and is added to the rows of the packages below it.
   constraint (`ValidatedQuery<F>` to `ValidatedQuery<Fields>`): what
   takes any of them takes the `any` erasure, which has a name of its own
   (`AnyValidatedQuery`) and one lint exemption where it is declared.
+- A function with a typed signature and one for any type (`createQueryState`
+  of `@privaty/ui-query`, from a definition or from metadata) makes the
+  second refuse what the first is for (`schema?: never`). A mistake in the
+  typed call falls through to the loose one otherwise, and compiles.
+- `@ts-expect-error` covers the line after it. The formatter wraps a long
+  call, and the error then stands two lines down: the call that is to
+  fail is kept short enough for one line.
 - The conformance fixtures of the engine are JSON that another language
   runs. Their expectations are written by hand from the wire format, never
   taken from what the TypeScript side answers.
