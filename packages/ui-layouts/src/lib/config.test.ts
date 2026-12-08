@@ -48,11 +48,16 @@ describe("the config of the layouts", () => {
         CenteredPage: { size: "lg" },
         NavList: { variant: "underline", size: "sm" },
         NavItem: { match: "exact" },
+        SidebarPage: { side: "right", collapsible: false, compactBar: false },
+        SidebarToggle: { showOn: "compact", variant: "secondary", size: "sm" },
       },
       recipes: {
         header: { parts: { title: replace("font-ui-medium") } },
         navItem: { parts: { link: "italic" } },
         centeredPage: { sizes: { xl: "[--centered-page-width:40rem]" } },
+        sidebarPage: { parts: { main: "p-0" }, sides: { right: "flex-row" } },
+        sidebarToggle: { parts: { compact: "size-5" } },
+        listDetailPage: { parts: { empty: "italic" } },
       },
     } satisfies PartialUiConfig;
     const merged = mergeUiConfig(defaultUiConfig, config);

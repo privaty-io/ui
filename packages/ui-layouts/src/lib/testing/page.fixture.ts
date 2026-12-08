@@ -1,4 +1,4 @@
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 // What the browser tests of this package read off a page.
 
@@ -65,4 +65,37 @@ export function lengthOf(length: string, inside: Element = document.body): numbe
   const { width } = probe.getBoundingClientRect();
   probe.remove();
   return width;
+}
+
+/** A style that takes the motion out of what it is set on, for a layer that is not what is tested. */
+export const still = "--ui-duration-fast: 0s; --ui-duration-normal: 0s; --ui-duration-slow: 0s";
+
+/** The width of a phone. A test that asks for it sets the viewport back with `desk`. */
+export async function phone(): Promise<void> {
+  await page.viewport(390, 700);
+}
+
+/** The viewport the test browsers have by themselves. */
+export async function desk(): Promise<void> {
+  await page.viewport(1000, 700);
+}
+
+/** Takes the pointer off whatever the last test pressed: a tooltip there opens in the next. */
+export async function pointerAway(): Promise<void> {
+  const corner = document.createElement("div");
+  // An id, so that the locator made for it cannot match anything a test left in the page.
+  corner.id = "pointer-away";
+  corner.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px";
+  document.body.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
+}
+
+/**
+ * Whether an element shows a focus ring. A width alone does not say so: where a recipe sets
+ * the width under `focus-visible:` only, an outline with no style is computed as 3px wide.
+ */
+export function ringed(element: Element): boolean {
+  const style = getComputedStyle(element);
+  return style.outlineStyle !== "none" && px(style.outlineWidth) > 0;
 }

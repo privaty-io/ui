@@ -237,10 +237,10 @@ its own root and is styled from there.
       entry's group by its name, with its count.
 - [x] Vertical by default; horizontal by default inside a `Header`;
       `orientation` overrides both.
-- [ ] In a sidebar, the list scrolls and content after it stays at the
+- [x] In a sidebar, the list scrolls and content after it stays at the
       bottom.
-      A list in a column with a height scrolls inside it, which is
-      tested. The sidebar is `SidebarPage`'s, phase L3.
+      Tested in the sidebar of a `SidebarPage`, for a long list and for a
+      short one, and in its drawer.
 - [x] A horizontal list that does not fit scrolls sideways inside a core
       `ScrollArea` with its edge marks, and brings the current item into
       view.

@@ -1,3 +1,4 @@
+import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { popoverPage } from "../popover/popover.fixture.js";
@@ -23,13 +24,27 @@ describe("Presence", () => {
     const page = await popoverPage({ duration: "300ms" });
     await userEvent.click(page.get("trigger"));
     await arrived();
-    await userEvent.keyboard("{Escape}");
+    // The key is made here and read with nothing awaited after it. A key the driver presses
+    // takes a browser under the whole suite longer than the way out does.
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+    flushSync();
     expect(page.state()).toBe("false false");
     const leaving = panel();
     expect(leaving?.dataset.state).toBe("closed");
     expect(leaving?.inert).toBe(true);
-    await wait(100);
+    // The way out is held, and the content with it, for longer than the way out takes.
+    const ways = leaving?.getAnimations({ subtree: true }) ?? [];
+    expect(ways.length).toBeGreaterThan(0);
+    ways.forEach((way) => {
+      way.pause();
+    });
+    await wait(400);
     expect(panel()).toBe(leaving);
+    ways.forEach((way) => {
+      way.finish();
+    });
     await expect.poll(() => panel()).toBeNull();
   });
 

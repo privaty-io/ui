@@ -1,7 +1,7 @@
 # Layouts foundations
 
-Status: Approved · Tier 1.0 · Phase L0 · v0: `layoutsTheme` and the nav
-context, reworked
+Status: Built (2026-12-08) · Tier 1.0 · Phase L0 · v0: `layoutsTheme` and
+the nav context, reworked
 
 What every component in `@privaty/ui-layouts` shares. A component spec
 states only what it adds.
@@ -232,8 +232,9 @@ compact region is compact here too.
 One recipe per component, in the shape core defines
 ([recipes](../core/foundations/recipes.md)), under these keys: `frame`,
 `header`, `footer`, `navList`, `navItem`, `navGroup`, `page`, `pageHeader`,
-`sidebarPage`, `centeredPage`, `listDetailPage`. `SidebarToggle` has no
-recipe of its own; it is a core `IconButton`.
+`sidebarPage`, `sidebarToggle`, `centeredPage`, `listDetailPage`. A
+`SidebarToggle` is a core `IconButton`, and its recipe says only which
+viewports show it and which of its two icons.
 
 - Overridden and extended through `setUiConfig({ recipes })`, typed by
   extending core's `UiRecipes`.
@@ -324,12 +325,24 @@ is confirmed with core
   and a container query compares with a fixed length. A container query
   at the compact width is the form until it has measured, a server's
   markup included.
-- **Built so far: what phase L1 needs.** The stylesheet, the recipes,
-  labels and default props of `Frame`, `Header`, `Footer`, `Page`,
-  `PageHeader` and `CenteredPage`, both icons, every label, the
-  navigation context and the comparison of paths. The recipes and the
-  default props of the navigation and of the responsive scaffolds come
-  with phases L2 and L3, and this spec is `Built` with the last of them.
+- **Built in the phases that needed each piece.** Phase L1 brought the
+  stylesheet, the recipes, labels and default props of `Frame`,
+  `Header`, `Footer`, `Page`, `PageHeader` and `CenteredPage`, both
+  icons, every label, the navigation context and the comparison of
+  paths. Phases L2 and L3 brought the recipes and the default props of
+  the navigation and of the responsive scaffolds.
+- **`SidebarToggle` has a recipe** (built in L3). Which viewports show a
+  toggle and which icon it shows there are classes, and a class a
+  project may want to reach comes from a recipe.
+- **The first paint rule, as built.** A scaffold renders both
+  arrangements until its first effect has run, and what the other one
+  holds is taken out of the page then. A style shows the one that fits
+  from the start, so taking the other out moves nothing. The style and
+  the script go by one token: core declares `--ui-compact-breakpoint`
+  from `--breakpoint-ui-compact`.
+- **The focus is handed on as the arrangement changes** (built in L3).
+  A sidebar or a pane that holds the focus when a viewport takes it out
+  of sight hands it to what took its place.
 
 ## Acceptance checklist
 
@@ -343,33 +356,41 @@ is confirmed with core
       header as a landmark, by its name. The content info was heard by
       none, and a reader's list of landmarks is read by no check.
 - [x] Two main landmarks warn in development.
-- [ ] On a compact viewport with scripting disabled, `SidebarPage` and
+- [x] On a compact viewport with scripting disabled, `SidebarPage` and
       `ListDetailPage` render their compact arrangement.
-- [ ] Hydration on a compact viewport causes no visible layout change and
+      Checked against the playground in three browsers, a deep link to a
+      detail included; the classes that do it are held in a server's
+      markup.
+- [x] Hydration on a compact viewport causes no visible layout change and
       no hydration warning.
-      Held for the frame, the bars and the scaffolds of phase L1 by a look at
-      the playground in three browsers: no warning, and nothing moves from
-      the first paint on. `SidebarPage` and `ListDetailPage` are phase L3.
-- [ ] The CSS switch and `getUiViewport` flip at the same width, including
+      Held by a look at the playground in three browsers, for every page
+      of the layouts: no warning, and nothing moves from the first paint
+      on.
+- [x] The CSS switch and `getUiViewport` flip at the same width, including
       after the project overrides `--breakpoint-ui-compact`.
+      A `SidebarPage` is compact for the style and for the script at 639
+      pixels and for neither at 640. An override moves both: core's
+      stylesheet declares the script's token from the style's, which
+      core's tests hold.
 - [x] Path matching: prefix at segment boundaries, exact, longest match
       wins, query and fragment ignored, trailing slash ignored, other
       origins never match, root on `"prefix"` warns.
 - [x] `current` overrides the comparison both ways.
 - [x] `getNavContext` is reactive and has the documented defaults outside
       a provider.
-- [ ] Every token in the table restyles its component when overridden on
+- [x] Every token in the table restyles its component when overridden on
       the root and on any ancestor, and the stylesheet declares none of
       them.
-      Held for the tokens of `Page`, `PageHeader` and `CenteredPage`, and
-      for a stylesheet that declares none. The others are phase L3.
-- [ ] After hydration the arrangement that is not in use is no longer in
+      Each token is tested overridden on an ancestor of its component,
+      and the stylesheet is tested to declare none.
+- [x] After hydration the arrangement that is not in use is no longer in
       the document, and removing it changes nothing on screen.
-- [ ] A scaffold surface that overflows and holds nothing focusable can be
+- [x] A scaffold surface that overflows and holds nothing focusable can be
       scrolled by keyboard; scrolling it to its end does not scroll the
       page.
-      Held for `Page` and `CenteredPage`: a tab stop, scrolled by a key, with
-      `overscroll-behavior: contain`. The surfaces of phase L3 are to come.
+      Held for `Page`, `CenteredPage`, the main area of a `SidebarPage`
+      and the panes of a `ListDetailPage`: a tab stop, scrolled by a
+      key, with `overscroll-behavior: contain`.
 - [x] Recipes and labels are typed and overridable through `setUiConfig`.
 - [x] The package imports nothing from forms or tables (lint).
 

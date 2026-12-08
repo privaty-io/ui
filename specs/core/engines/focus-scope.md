@@ -149,6 +149,15 @@ Corrections made while building phase 4 (D30):
   passes over it as it passes over the close button, and takes it only
   when nothing else is there.
 
+Added for `@privaty/ui-layouts`, phase L3:
+
+- **`focusQuietly` and `watchModality` are exported from the main
+  entry.** A scaffold moves the focus by itself, to a pane that comes
+  into view, and a ring after a tap is wrong there as it is on a modal.
+  Safari gives the focus to nothing for a tap, and shows a ring on what a
+  script focuses next. A component that calls `focusQuietly` calls
+  `watchModality()` in an effect.
+
 ## Acceptance checklist
 
 - [x] Initial focus follows the four-step order and every listed exception.

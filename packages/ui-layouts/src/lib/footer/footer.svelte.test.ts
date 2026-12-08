@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-svelte";
-import { box, marked, part, px } from "../testing/page.fixture.js";
+import { box, marked, part, px, ringed } from "../testing/page.fixture.js";
 import Page from "./footer.fixture.svelte";
 import type { FooterPage } from "./footer.fixture.js";
 
@@ -54,7 +54,6 @@ describe("a footer", () => {
   it("leaves a link in it its look and its focus ring", async () => {
     await show();
     await userEvent.keyboard("{Tab}");
-    const link = getComputedStyle(marked("terms"));
-    expect([document.activeElement, px(link.outlineWidth) > 0]).toEqual([marked("terms"), true]);
+    expect([document.activeElement, ringed(marked("terms"))]).toEqual([marked("terms"), true]);
   });
 });

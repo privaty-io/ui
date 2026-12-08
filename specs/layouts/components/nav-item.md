@@ -219,9 +219,10 @@ Height comes from the current control size.
       icon.
       Tested with the navigation context set by a fixture, as
       `SidebarPage` will set it in phase L3.
-- [ ] Activating an item inside the sidebar drawer closes the drawer.
+- [x] Activating an item inside the sidebar drawer closes the drawer.
       The item calls what the context hands it, and a disabled one does
-      not, which is tested. The drawer is `SidebarPage`'s, phase L3.
+      not. Through a `SidebarPage` the drawer closes with
+      `reason: "select"`, which is tested there.
 - [ ] Disabled: not activatable, skipped by `Tab`, announced as disabled.
       The first two are tested, and the markup is that of core's disabled
       `Link`. No reader was taken to one: `Tab` passes over it.

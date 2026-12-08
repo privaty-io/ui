@@ -50,3 +50,7 @@ export type {
   TooltipProps,
   TooltipRelation,
 } from "../tooltip/types.js";
+// For a sibling package that moves the focus by itself (a pane that comes into view): the ring
+// shows only while the keyboard is in use. A component that calls `focusQuietly` calls
+// `watchModality()` in an effect, which is what notes the keys and the presses.
+export { focusQuietly, watchModality } from "../focus-scope/focus.js";

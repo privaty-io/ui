@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-svelte";
-import { box, lengthOf, marked, part, px, silence } from "../testing/page.fixture.js";
+import { box, lengthOf, marked, part, px, ringed, silence } from "../testing/page.fixture.js";
 import Page from "./page.fixture.svelte";
 import type { PagePage } from "./page.fixture.js";
 
@@ -68,7 +68,7 @@ describe("a page that overflows and holds nothing to stop at", () => {
     await userEvent.keyboard("{PageDown}");
     await expect.poll(() => page.scrollTop).toBeGreaterThan(100);
     expect(getComputedStyle(page).overscrollBehaviorY).toBe("contain");
-    expect(getComputedStyle(page).outlineWidth).not.toBe("0px");
+    expect(ringed(page)).toBe(true);
   });
 
   it("takes the size of its title from a token, and its default from the theme", async () => {
