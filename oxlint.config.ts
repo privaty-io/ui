@@ -73,8 +73,9 @@ export default defineConfig({
       }),
     },
     {
-      // The query UI checks, in tests only, that what it hands a table still fits a table.
-      files: ["packages/ui-query/**/*.test.ts"],
+      // The query UI checks, in tests and their fixtures only, that what it hands a table still
+      // fits a table.
+      files: ["packages/ui-query/**/*.test.ts", "packages/ui-query/**/*.fixture.*"],
       rules: restricted(banned("ui-forms"), banned("ui-layouts")),
     },
   ],

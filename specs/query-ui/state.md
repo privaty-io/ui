@@ -514,7 +514,15 @@ interface QueryTableProps {
   agree.
 - This package does not import the table. `QueryTableProps` is stated
   here, and a type test checks it against `Table`'s props
-  ([README](README.md#scope)).
+  ([README](README.md#scope)). The sort term is exported by itself, as
+  `QuerySortTerm`.
+- `sort` is the same list for as long as the order is the same, and the
+  callbacks are the same functions for as long as the state lives: a
+  table that is handed a new list on every render takes it for a new
+  order.
+- The table reports the page it returned to after a new order. The state
+  is there already, so that report changes nothing and `onchange` is not
+  called for it.
 - A table can have a `TableController` as well. A prop passed explicitly
   wins over the controller for that prop, so order and page come from this
   state and the controller holds the rest: expansion, the open editor,
@@ -567,6 +575,12 @@ interface QuerySearchProps {
 
 - `label` and `placeholder` come from the config captured when the state
   was created ([Creating](#creating)).
+- It is one object, the same from one call to the next, whose `value`,
+  `label` and `placeholder` are read as they are asked for: a spread asks
+  for the props again for each one it reads.
+- `value` is what the user typed, with the spaces they typed, for as long
+  as that is what the filter searches for. The search itself is the text
+  without the spaces around it.
 
 - While the user types (`onvaluechange`), the search is written after
   `searchDebounce` milliseconds without a keystroke. `Enter` and the clear
@@ -805,6 +819,16 @@ The state has neither. Both are facts about a fetch it did not make:
 - **`paginated` and `searchFields` can be read off the state** (found when
   building). The filter bar shows its search by the second, and a
   binding asks the first.
+- **A state is made in a component** (found when building, 2026-12-08).
+  `createQueryState` reads the config of the place it is called in, for
+  the labels its search field is handed, and lets go of a search that
+  waits when the component is destroyed. Outside a component Svelte
+  refuses both. The package's own Node tests construct the class behind
+  it.
+- **The correction of a list without a table is asked for as its props
+  are read, and made in a microtask** (found when building). The render
+  that brought the total is over by then, and a server, which runs none
+  of it to the end, writes nothing.
 - **`resolveQueryValue` is exported** because a server-rendered list
   fetches before any component exists, and must ask for exactly what the
   component will show.
@@ -840,20 +864,22 @@ The state has neither. Both are facts about a fetch it did not make:
       loading state and empty title with no other wiring; presses on the
       table change the state; a page correction from the table is taken
       with `reason: "correction"` and written to the address with
-      `replace`.
-- [ ] `pagination()` given a total that puts the page beyond the last one
+      `replace`. (Held by tests in three browsers but for the address,
+      which comes with phase 3; the loading state is looked at in the
+      playground, on `/query`.)
+- [x] `pagination()` given a total that puts the page beyond the last one
       leads to a correction after that render, not during it and not on
       the server.
-- [ ] A sort press for a field that cannot be sorted is ignored and
+- [x] A sort press for a field that cannot be sorted is ignored and
       warns; `canSort` agrees with the definition.
-- [ ] `pagination()` and `search()` drive core's `Pagination` and
+- [x] `pagination()` and `search()` drive core's `Pagination` and
       `SearchInput`; the search debounces typing and writes at once on
       `Enter` and clear; `Enter` in it does not submit a surrounding form.
-- [ ] `apply` returns the same rows and total as the engine's array
+- [x] `apply` returns the same rows and total as the engine's array
       converter for a value with a limit, every matching row for a value
       without one, and the rows untouched with a warning when the
       converter throws.
-- [ ] `apply` matches the search fields without regard to case by
+- [x] `apply` matches the search fields without regard to case by
       default, and passes `caseInsensitive` and `locale` through when
       given.
 - [ ] With a `url` binding: a valid text is adopted, an invalid one gives
@@ -869,10 +895,10 @@ The state has neither. Both are facts about a fetch it did not make:
 - [ ] `queryParam` reads and writes the named parameter, keeps the
       others, and its navigation re-runs the load function without moving
       focus or scroll.
-- [ ] `QueryTableProps` is assignable to `Table`'s props, checked by a
+- [x] `QueryTableProps` is assignable to `Table`'s props, checked by a
       type test; the package imports nothing from `@privaty/ui-tables` at
       run time.
-- [ ] Everything works with plain `QueryMetadata` in place of a
+- [x] Everything works with plain `QueryMetadata` in place of a
       definition.
 
 ## Open questions

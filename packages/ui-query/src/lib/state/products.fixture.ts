@@ -104,3 +104,36 @@ export function said(spy: MockInstance<typeof console.warn>, pattern: RegExp): v
     expect.stringMatching(pattern),
   ]);
 }
+
+export interface Product {
+  id: number;
+  name: string;
+  price: number | null;
+  category: "cheese" | "wine" | "bread";
+  addedOn: string;
+  organic: boolean;
+  archived: boolean;
+}
+
+function product(id: number, name: string, price: number | null, category: Product["category"]) {
+  const addedOn = `2026-${String((id % 12) + 1).padStart(2, "0")}-01`;
+  return { id, name, price, category, addedOn, organic: id % 2 === 0, archived: id % 5 === 0 };
+}
+
+/** Twelve products: enough for three pages of five. */
+export const products: Product[] = [
+  product(1, "Brie", 7, "cheese"),
+  product(2, "Camembert", 6, "cheese"),
+  product(3, "Riesling", 12, "wine"),
+  product(4, "Baguette", 2, "bread"),
+  product(5, "Comté", 14, "cheese"),
+  product(6, "Rye", 4, "bread"),
+  product(7, "Merlot", 9, "wine"),
+  product(8, "brioche", 3, "bread"),
+  product(9, "Gouda", null, "cheese"),
+  product(10, "Chablis", 18, "wine"),
+  product(11, "Feta", 5, "cheese"),
+  product(12, "Ciabatta", 3, "bread"),
+];
+
+export const namesOf = (rows: readonly Product[]): string[] => rows.map((row) => row.name);

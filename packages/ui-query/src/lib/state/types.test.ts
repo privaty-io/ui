@@ -1,9 +1,11 @@
 import type { AnyValidatedQuery, ValidatedQuery, WhereInput } from "@privaty/query";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { createQueryState, resolveQueryValue } from "./create.js";
+import { createQueryState, resolveQueryValue } from "./create.svelte.js";
 import { organic, productMetadata, productQuery, type ProductFields } from "./products.fixture.js";
+import { QueryStateCore } from "./query-state.svelte.js";
 import type { AnyQueryState, QueryState, QueryStateOptions } from "./types.js";
 
+// A state is made in a component alone: here its signatures are asked, and none is called.
 // Options kept in a module of their own, as a load function and a page share them.
 const productList = {
   definition: productQuery,
@@ -30,7 +32,7 @@ describe("the types of a query state", () => {
     expectTypeOf(() => resolveQueryValue(productList, null).value).returns.toEqualTypeOf<
       ValidatedQuery<ProductFields>
     >();
-    expect(typed().value.limit).toBe(10);
+    expect(resolveQueryValue(productList).value.limit).toBe(10);
   });
 
   it("refuses options that do not fit the definition, and does not fall back to any", () => {
@@ -51,11 +53,12 @@ describe("the types of a query state", () => {
     expectTypeOf(
       () => resolveQueryValue({ definition: productMetadata }).value,
     ).returns.toEqualTypeOf<AnyValidatedQuery>();
-    expect(plain().value).toEqual({ limit: 25 });
+    expect(resolveQueryValue({ definition: productMetadata }).value).toEqual({ limit: 25 });
   });
 
   it("is taken by what works with a state of any definition", () => {
     expectTypeOf<QueryState<ProductFields>>().toExtend<AnyQueryState>();
-    expect(filtered(createQueryState(productList))).toBe(false);
+    expectTypeOf(filtered).parameter(0).toEqualTypeOf<AnyQueryState>();
+    expect(filtered(new QueryStateCore(productList))).toBe(false);
   });
 });

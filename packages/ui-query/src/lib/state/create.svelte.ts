@@ -5,6 +5,8 @@ import type {
   QueryIssue,
   ValidatedQuery,
 } from "@privaty/query";
+import { getUiConfig } from "@privaty/ui";
+import { queryLabels } from "../config.js";
 import { QueryStateCore } from "./query-state.svelte.js";
 import { resolve, setupOf } from "./starting.js";
 import type {
@@ -28,7 +30,14 @@ type Plain = AnyQueryStateOptions & { definition: PlainQueryMetadata };
 export function createQueryState<F extends Fields>(options: Typed<F>): QueryState<F>;
 export function createQueryState(options: Plain): AnyQueryState;
 export function createQueryState(options: AnyQueryStateOptions): AnyQueryState {
-  return new QueryStateCore(options);
+  // The labels a state hands out are those of the config in effect here: its hand-outs are
+  // called in markup, where a config cannot be read.
+  const config = getUiConfig();
+  const state = new QueryStateCore(options, () => queryLabels(config).filterBar);
+  $effect(() => () => {
+    state.dispose();
+  });
+  return state;
 }
 
 /**

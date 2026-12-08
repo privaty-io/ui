@@ -325,6 +325,9 @@ importers:
       '@lucide/svelte':
         specifier: 'catalog:'
         version: 1.80.0(svelte@5.59.1)
+      '@privaty/query':
+        specifier: workspace:*
+        version: link:../../packages/query
       '@privaty/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -334,6 +337,9 @@ importers:
       '@privaty/ui-layouts':
         specifier: workspace:*
         version: link:../../packages/ui-layouts
+      '@privaty/ui-query':
+        specifier: workspace:*
+        version: link:../../packages/ui-query
       '@privaty/ui-tables':
         specifier: workspace:*
         version: link:../../packages/ui-tables

@@ -997,11 +997,11 @@ it; the spread is ordinary props.
 - [x] The checklists of the [data model](../data.md) and
       [row editing](../editing.md) pass against this component.
       _But for an editor that awaits, which is not part of 1.0._
-- [ ] Spreading the table props of a
+- [x] Spreading the table props of a
       [query state](../../query-ui/state.md#driving-a-table) drives order,
       page, total and loading with no other wiring, and this package
       imports nothing from that one or from `@privaty/query`.
-      _Comes with `@privaty/ui-query`._
+      _Held by the browser tests of `@privaty/ui-query`, which drive a real table; the lint refuses the imports. Loading is looked at in the playground, on `/query`._
 - [ ] Tier 1.x: selection behaves as specified, including the mixed
       header checkbox and rows on other pages.
 

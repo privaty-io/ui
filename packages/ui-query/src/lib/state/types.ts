@@ -10,6 +10,7 @@ import type {
   ValidatedQuery,
   WhereInput,
 } from "@privaty/query";
+import type { ArrayQueryOptions } from "@privaty/query/array";
 import type { IconSource } from "@privaty/ui";
 
 /** A toggle that stands for a declared part of the filter. */
@@ -80,6 +81,8 @@ export interface QueryStateOptions<F extends Fields = Fields> {
   presets?: readonly QueryPreset<F>[];
   /** Adds the quick search, over these fields. Each has to grant `contains`. */
   searchFields?: readonly string[];
+  /** Milliseconds without typing before a search field writes the search. Default `300`. */
+  searchDebounce?: number;
   /** After every change of the value. */
   onchange?: (value: ValidatedQuery<F>, detail: { reason: QueryChangeReason }) => void;
 }
@@ -132,6 +135,76 @@ export interface QueryState<F extends Fields = Fields> {
 
   /** Whether the definition lets rows be ordered by this field. */
   canSort(field: string): boolean;
+
+  /** The props that make a table show and change the order and the page. Spread them. */
+  table(result?: QueryResultFacts): QueryTableProps;
+  /** The props of core's `Pagination`, for a list that is no table. */
+  pagination(result?: QueryResultFacts): QueryPaginationProps;
+  /** The props of core's `SearchInput`, for a search field anywhere on the page. */
+  search(): QuerySearchProps;
+  /** The rows that match, in the state's order, on its page: for rows held in the browser. */
+  apply<Row>(
+    rows: readonly Row[],
+    accessors?: Record<string, (row: Row) => unknown>,
+    options?: ArrayQueryOptions,
+  ): QueryResult<Row>;
+}
+
+/** What the page knows about the rows it fetched. */
+export interface QueryResultFacts {
+  total?: number;
+  loading?: boolean;
+}
+
+export interface QueryResult<Row> {
+  rows: Row[];
+  /** How many matched, before paging. */
+  total: number;
+}
+
+export interface QuerySortTerm {
+  field: string;
+  direction: "asc" | "desc";
+}
+
+/** What a table is handed. It fits the props of `Table` in `@privaty/ui-tables`. */
+export interface QueryTableProps {
+  /** The rows a table gets are ordered and sliced already: by the API, or by `apply`. */
+  processing: "external";
+  sort: readonly QuerySortTerm[];
+  onsortchange: (sort: readonly QuerySortTerm[]) => void;
+  paginated: boolean;
+  page: number;
+  onpagechange: (page: number, detail?: { reason?: string }) => void;
+  pageSize: number;
+  onpagesizechange: (pageSize: number) => void;
+  pageSizeOptions?: readonly number[];
+  total?: number;
+  loading?: boolean;
+  filtered: boolean;
+}
+
+export interface QueryPaginationProps {
+  page: number;
+  onpagechange: (page: number) => void;
+  pageSize: number;
+  onpagesizechange: (pageSize: number) => void;
+  pageSizeOptions?: readonly number[];
+  total?: number;
+  /** While the rows load. */
+  disabled?: boolean;
+}
+
+export interface QuerySearchProps {
+  value: string;
+  /** Typing: the search is written once it has stopped for a moment. */
+  onvaluechange: (value: string) => void;
+  /** `Enter` and the clear button: the search is written at once. */
+  onvaluecommit: (value: string) => void;
+  label: string;
+  placeholder: string;
+  /** Keeps `Enter` from submitting a form the field happens to stand in. */
+  onkeydown: (event: KeyboardEvent) => void;
 }
 
 // For what works with a state of any definition: a filter bar, a helper of a page. A state of

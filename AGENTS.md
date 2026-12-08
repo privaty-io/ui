@@ -435,6 +435,15 @@ and is added to the rows of the packages below it.
   prop that says `FormController<Values>`.
 - `formAttributes` writes state, the form's connection. It is called in a
   component's script; called in markup, Svelte refuses the write.
+- What a state hands out to be spread (`table()` of a query state) is
+  asked for again for each prop the spread reads. What has to be the same
+  from one read to the next (a callback, the list of sort terms) is made
+  once and kept: a table takes a new list for a new order.
+- A workspace package with no Svelte in it (`@privaty/query`) is compiled
+  for the server only where the app says so: `ssr.noExternal` in the
+  playground's Vite config. Vite leaves it to Node otherwise, and Node
+  cannot load TypeScript source whose imports end in `.js`. Vitest
+  compiles it either way, so only the app shows it.
 - What the wiring hands a control is made once for a path and a kind, with
   getters for members. A spread reads every prop on every render.
 - A snapshot of state is no copy on a server. Values that have to be
@@ -1074,6 +1083,15 @@ and is added to the rows of the packages below it.
   of `@privaty/ui-query`, from a definition or from metadata) makes the
   second refuse what the first is for (`schema?: never`). A mistake in the
   typed call falls through to the loose one otherwise, and compiles.
+- A state that is made by a function which reads context and registers
+  an effect (`createQueryState`) is made in a component alone. A Node
+  test constructs the class behind it (`made` in
+  `state/products.fixture.ts` of `@privaty/ui-query`), and the function
+  is tested in a fixture, in the browsers and on a server.
+- `toExtend<Partial<Props>>()` breaks down on the props of a component,
+  which hold every attribute of its element. What a package hands a
+  component is compared with `Pick<Props, keyof Handed>`: that also
+  refuses a key the component does not have.
 - `@ts-expect-error` covers the line after it. The formatter wraps a long
   call, and the error then stands two lines down: the call that is to
   fail is kept short enough for one line.

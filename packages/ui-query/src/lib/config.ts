@@ -68,7 +68,8 @@ declare module "@privaty/ui" {
   }
 }
 
-const filterBar: FilterBarLabels = {
+/** The labels where no config says anything. */
+export const filterBarLabels: FilterBarLabels = {
   label: "Filters",
   search: "Search",
   conditions: "Active filters",
@@ -122,10 +123,10 @@ export function queryLabels(config: UiConfig): QueryLabels {
   const given = config.labels.filterBar;
   return {
     filterBar: {
-      ...filterBar,
+      ...filterBarLabels,
       ...given,
-      operators: { ...filterBar.operators, ...given?.operators },
-      operatorsForDates: { ...filterBar.operatorsForDates, ...given?.operatorsForDates },
+      operators: { ...filterBarLabels.operators, ...given?.operators },
+      operatorsForDates: { ...filterBarLabels.operatorsForDates, ...given?.operatorsForDates },
     },
   };
 }

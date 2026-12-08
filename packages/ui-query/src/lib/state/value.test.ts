@@ -1,6 +1,6 @@
 import { serializeQuery, validateQuery } from "@privaty/query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveQueryValue } from "./create.js";
+import { resolveQueryValue } from "./create.svelte.js";
 import {
   archived,
   kind,

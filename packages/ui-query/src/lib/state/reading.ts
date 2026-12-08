@@ -82,3 +82,30 @@ export function read(where: AnyWhereInput | undefined, plan: Plan): Reading {
       .join("\n"),
   };
 }
+
+/** The list with a preset's fragment where the one it has now stands: else at the end. */
+export function withFragment(
+  slots: readonly Slot[],
+  own: ReadonlySet<string>,
+  next: AnyWhereInput | undefined,
+): AnyWhereInput[] {
+  const mine = (slot: Slot): boolean => slot.kind === "preset" && own.has(slot.text);
+  const first = slots.findIndex((slot) => mine(slot));
+  const nodes = slots.flatMap((slot, index) => {
+    if (!mine(slot)) return [slot.node];
+    return index === first && next !== undefined ? [next] : [];
+  });
+  if (first === -1 && next !== undefined) nodes.push(next);
+  return nodes;
+}
+
+/** The list with a search in the place of the one there is: else at the end. None takes it out. */
+export function withSearch(
+  slots: readonly Slot[],
+  search: AnyWhereInput | undefined,
+): AnyWhereInput[] {
+  const found = slots.findIndex((slot) => slot.kind === "search");
+  const at = found === -1 ? slots.length : found;
+  const node = search === undefined ? [] : [search];
+  return slots.map((slot) => slot.node).toSpliced(at, found === -1 ? 0 : 1, ...node);
+}
