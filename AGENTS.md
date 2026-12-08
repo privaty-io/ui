@@ -491,6 +491,28 @@ and is added to the rows of the packages below it.
   out goes into the class beside it (`TableOrder`, `TableView`) or a part
   of its own (`table-pages.svelte`), and the component passes it on.
 
+- The open editor of a table is one session of `TableEditor` in
+  `editor/editor.svelte.ts` of tables. What `editing` asks for is opened
+  as the table is created (`first`), on a server too, and kept in line
+  with the rows in an `$effect.pre` (`sync`). The form of a session is
+  made from the columns there are as it opens.
+- An editor that a press opened takes the focus (`enter` in
+  `editor/enter.ts`). One the page opened takes none: the page did not
+  ask for the focus to move.
+- A control that has the focus is left (`blur()`) before the snippet it
+  was written in is taken out of the page, as `after` of `TableFocus`
+  does. Chromium tells a control that it lost the focus as it is removed,
+  and what it reads then is gone: Svelte warns of `derived_inert`.
+- A class that is handed something which reads it back (the editor of a
+  table, in the tools its rows are drawn with) is created into a variable
+  with its type: `const editor: TableEditor<Row> = new TableEditor<Row>(…)`.
+- What a table warns of (`editorProblems`) is said in an effect, so in a
+  browser only. A server renders what it is given.
+- A component for what a sibling package draws as a field does, and is
+  no field (the marker of a required column), is core's: `RequiredMarker`
+  in `field/`. A copy of the field's markup in the sibling is not held to
+  the field by any test.
+
 ## Styling
 
 - An `$effect.pre` in a component's script runs at once, before the
@@ -511,6 +533,12 @@ and is added to the rows of the packages below it.
 - A control that opens a modal by state focuses itself as it is pressed
   (`press` of `TableRemoval`). Safari focuses nothing for a press on a
   button, and the modal gives the focus back to what had it.
+- A button that closes what it stands in takes the focus as it is
+  pressed, where the browser gave it to nothing (`takeFocus` in
+  `table/focus.svelte.ts` of tables): Safari takes the focus from the
+  field that had it, and what hands the focus on as the editor goes finds
+  it on the page. A submit button is known by the `submitter` of the
+  form's `submit`.
 - A component's classes come from its recipe, through `useRecipe`, which
   adds the project's overrides and the instance's `class`. A component file
   holds no class strings of its own except layout that is mechanics.
@@ -653,6 +681,25 @@ and is added to the rows of the packages below it.
   `data-sort:p-0` on the header). A hit area laid over the cell needs the
   cell to be positioned, and a pinned cell that a narrow container
   releases is not: the area would be as large as the header.
+
+- WebKit works out a query container while elements that have just come
+  are not laid out yet, when something else in the page changed in the
+  same moment (an announcement is enough). A scroller inside the
+  container holds nothing for that moment, and stands at its top ever
+  after. What replaces what a scroller holds keeps something in it as
+  tall as the content was: the scroller of a table has a pseudo-element
+  for it, of the height in `--ui-table-held-height`. A height on the
+  table itself does not hold, and a container further out has the same
+  effect.
+- What holds a height that way is never taller than what it stands for
+  (`Math.floor` of the measured height). Half a pixel more is something
+  to scroll, and brings a scrollbar.
+- A table is a query container, and has no width of its own. In a box
+  that is as wide as its content (`w-fit`) it collapses.
+- A cell with a control is aligned at the top, so that a message under
+  one control moves none of the others. A control without a box (a
+  checkbox) is given the height of a box to be centered in
+  (`data-editor` in the table's recipe).
 
 ## Tests
 
@@ -979,6 +1026,33 @@ and is added to the rows of the packages below it.
   playground page or a fixture has another name, or a test presses the
   wrong one.
 
+- A fixture whose component writes a prop of it (`editing` of a table)
+  holds that in `$state` of its own, starting from the prop, and takes a
+  new value when the test sets one (`editor/editor.fixture.svelte` of
+  tables). A prop the component wrote is set back whenever the test
+  changes another.
+- An editor of a table that the test's page opened has no focus. A test
+  focuses a control before it presses `Enter` there.
+- A test that presses an action with a tooltip moves the pointer away
+  after `cleanup()` (`pointerAway()`). The pointer is left where the
+  action was, the next test's table has one in that place, and its
+  tooltip opens over the action of the row above.
+- A press by Playwright scrolls what it is aimed at into view. A test of
+  where a scroller stands presses with `element.click()`.
+- Playwright's WebKit focuses a button that is pressed, and Safari does
+  not. A test of what a press does to the focus there leaves the field
+  (`blur()`) and presses by script, which focuses nothing in any browser;
+  the simulator is what shows the real thing.
+- NVDA says "blank" of a text field that is empty. A journey holds the
+  word against a key only where the focus cannot be on such a field.
+- A test that scrolls a table and then changes its rows is run in WebKit
+  before it is believed: `table/position.svelte.test.ts` of tables found
+  what the other two browsers do not do.
+- A fixture takes a config of the test's own as a prop and sets it while
+  it initializes (`config` of `editor/editor.fixture.svelte`). That is
+  how a label or an icon of a sibling package is shown to come from
+  config.
+
 ## Checks
 
 - What the test browsers do not have (a phone's on-screen keyboard, a
@@ -1121,6 +1195,12 @@ and is added to the rows of the packages below it.
   and a combobox, a radio, a tab and a menu item as they are. Before such
   a finding is taken for a bug, the page is asked what it held when the
   focus came (`focusin` in a one-off script).
+- The same copy is behind NVDA when the focus is given to something that
+  was only just written (the Edit action of a row that was saved, the
+  action a dialog returns to): it reads what stands at the old place, a
+  piece of another button's name or a row cut in the middle of a word. A
+  journey asks there for what places the listener, and holds the name at
+  the next key that arrives by `Tab`.
 - NVDA takes the first `Escape` for itself where it has gone into its
   focus mode, in a list or a text field, and the page gets the second. A
   journey that closes something there presses the key twice.
@@ -1129,6 +1209,13 @@ and is added to the rows of the packages below it.
   `journeys.txt` leave that out, and `journeys.json` has it. Its
   preferences on a runner hold no key for those hints to be switched off
   by.
+- Now and then VoiceOver's log holds those hints for a key, or the end of
+  what was said of the control before, and nothing of what it arrived
+  at, at the second go as at the first. A reader that
+  arrives says the role at the least, so such a log shows nothing of the
+  control. `walk` asks what VoiceOver has under its cursor then
+  (`itemText`), the journey is held to that, and the line says "not
+  caught".
 - What a reader says of a date or a time follows the clock of its machine.
   A `says` there asks for a digit, not for a month.
 - A server a check started is stopped by the id that listens on its port
@@ -1152,6 +1239,26 @@ and is added to the rows of the packages below it.
   first.
 - `Tally.end()` says every failure again before the sum. A run of three
   browsers is read from its last lines.
+
+- A line of the playground that writes state out (`…-state`) wraps
+  anywhere (`break-all`). One long word makes the page wider than a
+  phone, and a finger then lands beside what it was aimed at. A check at
+  the width of a phone asserts that the page is no wider than the screen
+  and not panned.
+- The playground's remote functions keep what they were sent for as long
+  as the server runs. A check of them starts the list over first
+  (`startOver`), and reads a value before it types one: a control set to
+  the value its row has is not dirty, and Save stays off.
+- What only WebKit does to a page is asked of Safari itself as well as of
+  the test browser: the simulator sorts a table that stands down its rows
+  (`src/ios/table-stand.ts`). A step that needs a scroller to overflow
+  makes its box low by script, and aims the finger by a text that is in
+  view where the scroller then stands.
+- The check has none of the phone's keys. Text goes into the control
+  that has the focus with the event a key makes (`typed` in
+  `src/ios/table-edits.ts`).
+- The journeys of one page are a file of their own once they are many
+  (`src/spoken/table-journeys.ts`), for the lint's 300 lines.
 
 ## Commits
 

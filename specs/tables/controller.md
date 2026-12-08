@@ -1,6 +1,6 @@
 # Table controller
 
-Status: Approved · Tier 1.0 · Phase 2 · v0: `TableController`, which held
+Status: Built (2026-12-07) · Tier 1.0 · Phase 2 · v0: `TableController`, which held
 the editor state and a pending scroll request
 
 ## Purpose
@@ -68,10 +68,10 @@ class TableController {
 type TableEditing = null | { mode: "create" } | { mode: "edit"; key: Key };
 ```
 
-- **Built so far** (phase 3, 2026-12-07): `sort`, `page`, `pageSize`,
-  `expanded`, `attached` and `scrollToColumn`, with the first four in the
-  constructor's `initial` (the type `TableControllerState`). The editor's
-  members come with phase 4, and `selected` with row selection.
+- **Built** (phase 4, 2026-12-07): everything but `selected`, which
+  comes with row selection in tier 1.x. The constructor's `initial` is
+  the type `TableControllerState`; it holds no `editing`, which starts
+  at `null`.
 - Every property is reactive. The six state properties can be read and
   assigned from anywhere.
 - Create it in a component's script, never at module level: it holds
@@ -211,23 +211,27 @@ the server.
       properties there; a table without one behaves identically using its
       own props.
       _Phase 2: `sort`, `page` and `pageSize`._
-- [ ] A state prop passed together with a controller wins for that prop,
+      _Phase 3: `expanded`. Phase 4: `editing`. `selected` comes with row selection in tier 1.x._
+- [x] A state prop passed together with a controller wins for that prop,
       without a warning, and the controller's other properties keep
       working: a table driven by a query state's spread still offers
       `controller.form`, `startEdit` and `scrollToColumn`.
       _Phase 2: for those three, with `scrollToColumn` still working._
-- [ ] Assigning a controller property updates the table and fires no
+      _Phase 3: `expanded`. Phase 4: `editing`._
+- [x] Assigning a controller property updates the table and fires no
       callback.
       _Phase 2: for those three._
-- [ ] State survives unmounting the table and is used by the next table
+      _Phase 3: `expanded`. Phase 4: `editing`, by assignment and by the three methods._
+- [x] State survives unmounting the table and is used by the next table
       mounted with the controller.
       _Phase 2: for those three._
-- [ ] `startCreate`, `startEdit` and `closeEditor` behave as assignments
+      _Phase 4: an editor that was open is opened again by the next table, without its draft: the draft was the form's, and the form went with the table._
+- [x] `startCreate`, `startEdit` and `closeEditor` behave as assignments
       to `editing`; restarting the open editor keeps its draft; a request
       made while a save is in flight is applied after it settles.
-- [ ] A request before attachment is honoured at attachment; one the
+- [x] A request before attachment is honoured at attachment; one the
       table cannot honour ends with `editing` at `null`.
-- [ ] `form` is the open session's form controller and `null` otherwise.
+- [x] `form` is the open session's form controller and `null` otherwise.
 - [ ] `scrollToColumn` lands the column after the start-pinned columns,
       is instant under reduced motion, and is applied after mount when
       called before it.

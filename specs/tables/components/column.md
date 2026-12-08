@@ -1,6 +1,6 @@
 # Column
 
-Status: Approved · Tier 1.0 · Phase 1 (display), Phase 2 (sorting),
+Status: Built (2026-12-07) · Tier 1.0 · Phase 1 (display), Phase 2 (sorting),
 Phase 4 (editing) · v0: `Column`, reworked
 
 ## Purpose
@@ -471,6 +471,18 @@ the editor session's form ([row editing](../editing.md)).
   - **The default of `align` comes from `defaults.Column`**, the only
     default prop a column has so far.
 
+- **Found while building phase 4** (2026-12-07):
+  - **`wire` has the types of the forms wiring**, and `wire.props` is
+    `ColumnWiredProps`: the column's `label` and its `required`
+    ([row editing](../editing.md#decisions)). A control takes the spread
+    with no cast.
+  - **The marker of a required column stands in a part of its own**,
+    `table.header-label`, with the label. It is the table's part, styled
+    through the table's `classes.headerLabel`.
+  - **A column that comes while an editor is open has no control** until
+    the editor is opened again. The form of an editor is made from the
+    columns there are as it opens.
+
 ## Acceptance checklist
 
 - [x] A column with only `field` and `label` shows `row[field]` under its
@@ -494,13 +506,17 @@ the editor session's form ([row editing](../editing.md)).
 - [x] `rowHeader` renders row header cells.
 - [x] `sortable`, `sortField` and `compare` behave as the data model
       specifies.
-- [ ] `editor` makes the column editable; `wire` wires the control with
+- [x] `editor` makes the column editable; `wire` wires the control with
       label, `required` and form; `createValue` and `editValue` seed it.
-- [ ] Grouped columns save one array with consecutive entries and
+      _Phase 4. What `wire` gives is made once for a column and says the column's label and `required` as they are now._
+- [x] Grouped columns save one array with consecutive entries and
       their keys, with a `createForm` controller and with a remote form;
       the keys travel in hidden inputs the table renders.
-- [ ] A column with `editEndField` seeds two fields from a range value and
+      _Phase 4: with the page's functions and with the forms package's fake of a remote form in the tests, and with SvelteKit's own remote form in the playground._
+- [x] A column with `editEndField` seeds two fields from a range value and
       `wire.range()` wires one range control to both; misuse warns.
+      _Phase 4. `wire.range()` on a column without a second path warns, and so
+      does another method on a column that has one._
 - [x] `summary` receives `rows` and `allRows`; the summary row exists
       only when a column has one.
 - [x] `classes` and the `data-column` attribute reach the column's parts;

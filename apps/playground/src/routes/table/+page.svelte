@@ -11,7 +11,9 @@
     type Budget,
     type Supplier,
   } from "./data.js";
+  import EditTiles from "./edit-tiles.svelte";
   import OrderTiles from "./order-tiles.svelte";
+  import RemoteTile from "./remote-tile.svelte";
   import RowTiles from "./row-tiles.svelte";
 
   const tones = { active: "positive", paused: "warning", new: "info" } as const;
@@ -207,3 +209,5 @@
 
 <OrderTiles />
 <RowTiles />
+<EditTiles />
+<RemoteTile />

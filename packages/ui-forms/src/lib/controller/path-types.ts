@@ -6,8 +6,12 @@ type Less = [never, 0, 1, 2, 3, 4, 5];
 type Leaf = string | number | boolean | bigint | symbol | null | undefined | Date | Blob;
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
-/** A form whose values are not typed takes any path. */
-type Untyped<T> = IsAny<T> extends true ? true : unknown extends T ? true : false;
+/**
+ * A form whose values are not typed takes any path, and so does one whose values are a record
+ * under any name: its type says no more of its paths than no type does.
+ */
+type Untyped<T> =
+  IsAny<T> extends true ? true : unknown extends T ? true : string extends keyof T ? true : false;
 
 type Deeper<T, Depth extends number> = [Depth] extends [never]
   ? never

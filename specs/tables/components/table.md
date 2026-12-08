@@ -1,6 +1,6 @@
 # Table
 
-Status: Approved · Tier 1.0 · Phase 1–4 · v0: `Table`, reworked
+Status: Built (2026-12-07) · Tier 1.0 · Phase 1–4 · v0: `Table`, reworked
 
 ## Purpose
 
@@ -47,6 +47,7 @@ Use something else when:
 | Header         | `table.header`         | `<th>`     | `scope="col"`. One per column.                                                                                                                          |
 | Sort button    | `table.sort`           | `<button>` | Inside the header of a sortable column. Holds the label.                                                                                                |
 | Sort icon      | `table.sort-icon`      | icon       |                                                                                                                                                         |
+| Header label   | `table.header-label`   | `<span>`   | In the header of a required column that is edited: the label and the marker in one box, so the marker stands beside a label that clips.                 |
 | Marker         | `field.marker`         | `<span>`   | In the header of a required column, with visually hidden "required" text beside it ([editing](../editing.md#labels-and-required-columns)).              |
 | Select header  | `table.select-header`  | `<th>`     | Tier 1.x. Holds the select-all checkbox.                                                                                                                |
 | Toggle header  | `table.toggle-header`  | `<th>`     | When `detail` is given. A visually hidden name.                                                                                                         |
@@ -306,7 +307,11 @@ empty cell ([`Column`](./column.md#snippets)).
 - Later jumps are
   [`controller.scrollToColumn`](../controller.md#scrolling-to-a-column).
 - The scroll position is kept across reloads, sorting, paging and
-  editing, because none of them remounts the table.
+  editing, because none of them remounts the table. An editor that opens
+  takes the focus, and the table scrolls as far as its first control
+  needs. Something in the scroller is as tall as the table was when it
+  was last measured, and holds that height while rows are replaced
+  ([Decisions](#decisions)).
 
 ### Row selection
 
@@ -490,14 +495,14 @@ editor is open.
 
 **Attributes on parts**:
 
-| Part   | Attributes                                                                                                                                                                                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header | `aria-sort`; `data-sortable`; `data-sort` while it holds the sort part; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary; `data-pin-lead` on the first column pinned to the start, the one a narrow container keeps                                     |
-| Row    | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                                                                                                                                                                                                                                 |
-| Cell   | `data-align`; `data-pin`; `data-pin-edge`; `data-pin-lead`; `data-clip` in a column with a `width`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
-| Added  | `data-side` (`toggle` / `actions`) on every cell of the two columns the table adds, in the rows over and under the body too; `data-pin-edge` where no column is pinned beside them. Never `data-pin`: a narrow container releases what has it.                                                          |
-| Action | `data-action` (`delete`) on an action the table draws                                                                                                                                                                                                                                                   |
-| Toggle | `aria-expanded`                                                                                                                                                                                                                                                                                         |
+| Part   | Attributes                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header | `aria-sort`; `data-sortable`; `data-sort` while it holds the sort part; `data-align`; `data-pin` (`start` / `end`); `data-pin-edge` on the column at the pinned boundary; `data-pin-lead` on the first column pinned to the start, the one a narrow container keeps                                                                                                                                                |
+| Row    | `data-editing` on an editor row; `data-expanded`; `data-selected` (1.x)                                                                                                                                                                                                                                                                                                                                            |
+| Cell   | `data-align`; `data-pin`; `data-pin-edge`; `data-pin-lead`; `data-clip` in a column with a `width`; `data-column` with the column's field. Headers and summary cells carry `data-column` too. `data-editor` on a cell that holds a control, and `data-flush` on it where the editor's labels are hidden. Not `data-field`: that attribute marks the root of a form field in core, and editor cells contain fields. |
+| Added  | `data-side` (`toggle` / `actions`) on every cell of the two columns the table adds, in the rows over and under the body too; `data-pin-edge` where no column is pinned beside them. Never `data-pin`: a narrow container releases what has it. `data-adds` on the header of the actions while it holds the Add action.                                                                                             |
+| Action | `data-action` on an action the table draws: `add`, `edit`, `delete`, and in an editor `save`, `reset` and `cancel`                                                                                                                                                                                                                                                                                                 |
+| Toggle | `aria-expanded`                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 **Recipe** (`recipes.table`):
 
@@ -510,6 +515,7 @@ editor is open.
 | `parts.groupRow`, `parts.headerRow`                               | The two header rows                                                                                    |
 | `parts.groupHeader`, `parts.groupLabel`, `parts.header`           | Header cells: surface, weight, padding, the sticky position; the label of a group, which stays in view |
 | `parts.selectHeader`, `parts.toggleHeader`, `parts.actionsHeader` | The headers of the checkbox (1.x), toggle and actions columns                                          |
+| `parts.headerLabel`                                               | The label and the marker of a required column's header                                                 |
 | `parts.sort`, `parts.sortIcon`                                    | The sort control and its states                                                                        |
 | `parts.row`                                                       | Row surface, hover, the editor, expanded and selected states                                           |
 | `parts.cell`                                                      | Padding, the row line, alignment, the pinned surface and boundary line                                 |
@@ -525,6 +531,7 @@ editor is open.
 **Component tokens**: `--ui-table-radius`, `--ui-table-border-color`,
 `--ui-table-header-surface`, `--ui-table-row-surface`,
 `--ui-table-row-hover-surface`, `--ui-table-editor-surface`,
+`--ui-table-editor-min-width`,
 `--ui-table-selected-surface`, `--ui-table-cell-padding-x`,
 `--ui-table-cell-padding-y`, `--ui-table-row-min-height`. The last three
 take their values from the shared space tokens, which is how density
@@ -883,6 +890,30 @@ it; the spread is ordinary props.
     the focus is on the row's Delete again, and none of them says
     "blank".
 
+- **Found while building phase 4** (2026-12-07):
+  - **The scroller holds its height while rows are replaced.** WebKit
+    works out a query container while rows that have just come are not
+    laid out yet, whenever something else in the page changed in the same
+    moment: an announcement is enough, or a line the page writes beside
+    the table. The scroller held nothing for that moment, and stood at its
+    top ever after: a sort, a page turn or a reload took a table in
+    Safari back to its first row. A pseudo-element of the scroller is as
+    tall as the table was when it was last measured
+    (`--ui-table-held-height`), is not seen and takes no room; the
+    scroller is positioned for it. A height on the table itself does not
+    hold. Any query container around a table has the same effect, a
+    project's own included, so taking the container off the scroller
+    would not have been enough.
+  - **What editing adds to the parts**: `table.header-label`, the
+    attributes `data-editor`, `data-flush` and `data-adds`, the token
+    `--ui-table-editor-min-width`, and the names of the actions in
+    `data-action`. Why each is there is in
+    [row editing](../editing.md#decisions).
+  - **The component is three files**: `table.svelte` takes the props,
+    `table-grid.svelte` draws the scroller and the table in it, and
+    `table-pages.svelte` the bar under it. The lint's 300 lines asked for
+    it.
+
 ## Acceptance checklist
 
 - [x] Renders a native table with `scope` on every header cell; group
@@ -907,17 +938,19 @@ it; the spread is ordinary props.
 - [x] `detail` adds the toggle column; `expanded` binds two ways;
       `onexpandedchange` fires for presses only; several rows can be
       open; the detail stays within the visible width.
-- [ ] The actions column appears when rows are creatable, editable or
+- [x] The actions column appears when rows are creatable, editable or
       deletable, or for `actions`; the `actions` snippet can place
       `defaults`.
       _Phase 3: for `ondelete` and for `actions`. Rows that can be created
       and edited come with phase 4._
-- [ ] `initialColumn` is applied once and yields to user scrolling;
+      _Phase 4: Add in the header where rows can be created and Edit in each row where they can be edited, in a server's markup too._
+- [x] `initialColumn` is applied once and yields to user scrolling;
       scroll position survives reloads, sorting, paging and editing.
       _Phase 1: applied once, again for the first rows, and never after the
       user has moved the table. Phase 2: sorting and paging remount nothing,
       with no test of the scroll position. Editing comes later._
-- [ ] In a container narrower than the compact width, pins follow the
+      _Phase 4: a sort, a page turn, other rows in the place of the ones there were, and an editor that opens on a control in view and closes all leave the table where it stands, in the three browsers. WebKit lost the place down the rows before this phase._
+- [x] In a container narrower than the compact width, pins follow the
       table under [Small screens](#small-screens), with and without an
       open editor, at first paint and with scripting disabled.
       _Phase 1: without an editor, at first paint and with scripting off, in
@@ -926,13 +959,15 @@ it; the spread is ordinary props.
       gives way._
       _Phase 3: the toggles stay and the actions scroll with the rest, in
       the rows over and under the body too._
-- [ ] Every interactive element is reachable with `Tab` in reading order,
+      _Phase 4: with an open editor no column stays at the start and the editor's own actions stay at the end, in the three browsers, and in a server's markup with scripting off against the playground._
+- [x] Every interactive element is reachable with `Tab` in reading order,
       and is scrolled clear of sticky parts when focused.
       _Phase 1: what takes the focus is scrolled clear of the header, the
       summary and the pinned columns. Phase 2: the sortable headers and the
       pagination. Phase 3: the toggles and the actions, and a focus on what
       stays in view sideways leaves the table where it stands. The editors
       come with phase 4._
+      _Phase 4: the controls of an editor in the order of its columns, then its actions; a control that takes the focus is scrolled clear of the actions that stay._
 - [x] A clipped cell is a tab stop while clipped and shows its full text
       on focus; a cell that fits is not; `clippedFocusable={false}` on its
       column removes the stop.
@@ -945,23 +980,28 @@ it; the spread is ordinary props.
       tables are present as specified.
       _The Edit action of phase 4 is drawn by the part that draws Delete._
 - [x] Closing a detail that holds focus moves focus to its toggle.
-- [ ] Every string comes from `labels.table`; every icon from config.
+- [x] Every string comes from `labels.table`; every icon from config.
       _Phase 2: for the parts that are built._
-- [ ] `class`, `classes`, rest props and `ref` land where specified.
+      _Phase 4: the actions that editing adds, by a config of the test's own._
+- [x] `class`, `classes`, rest props and `ref` land where specified.
       _Phase 1: for the parts that are built._
-- [ ] Server-renders every column, the rows, an open editor and open
+      _Phase 4: the row and the cells of an editor, its actions, the label of a required header and the message row._
+- [x] Server-renders every column, the rows, an open editor and open
       details; hydrates without warnings; no layout depends on script for
       first paint.
       _Phase 1: the columns, the rows, the group row and the summary; no
       warning as the playground's page hydrates; the layout holds with
       scripting off. Phase 3: open details, the toggles and the actions.
       Editors come with phase 4._
-- [ ] The checklists of the [data model](../data.md) and
+      _Phase 4: an open editor and the row for a new one, with their controls; the playground's page hydrates with one open and says nothing._
+- [x] The checklists of the [data model](../data.md) and
       [row editing](../editing.md) pass against this component.
+      _But for an editor that awaits, which is not part of 1.0._
 - [ ] Spreading the table props of a
       [query state](../../query-ui/state.md#driving-a-table) drives order,
       page, total and loading with no other wiring, and this package
       imports nothing from that one or from `@privaty/query`.
+      _Comes with `@privaty/ui-query`._
 - [ ] Tier 1.x: selection behaves as specified, including the mixed
       header checkbox and rows on other pages.
 

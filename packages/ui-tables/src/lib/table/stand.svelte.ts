@@ -1,4 +1,5 @@
 import { untrack } from "svelte";
+import type { FormController } from "@privaty/ui-forms";
 import type { TableController } from "../controller/controller.svelte.js";
 import { attach } from "../controller/link.js";
 import { revealColumn, startAt, type Anchor } from "./scroll.js";
@@ -9,6 +10,8 @@ export interface StandOptions {
   initialColumn: () => string | undefined;
   loading: () => boolean;
   controller: () => TableController | undefined;
+  /** The form of the editor that is open, which the controller hands on. */
+  form: () => FormController | null;
   /** The controller drives another table already. */
   refused: () => void;
 }
@@ -45,6 +48,7 @@ export function standing(given: StandOptions): void {
     const controller = given.controller();
     if (!area || !grid || !controller) return undefined;
     const attached = controller[attach]({
+      form: given.form,
       reveal(field, behavior) {
         // Where the table stands is the caller's from here on.
         anchor?.stop();

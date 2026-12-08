@@ -1,11 +1,22 @@
 import { flushSync, tick } from "svelte";
 
 // Focus is never left on what is no longer there. A row that leaves with the focus in it,
-// and a question about a row that is gone when it is answered, hand it to the scroller.
+// and a question about a row that is gone when it is answered, hand it to the scroller. An
+// editor that closes hands it to the action that opened it.
 
 function adrift(): boolean {
   const active = document.activeElement;
   return active === null || active === document.body;
+}
+
+/**
+ * For a press on a button that closes what it stands in. Safari focuses nothing for a press
+ * on a button and takes the focus from the field that had it: the focus would be on the page
+ * as the editor goes, and nothing there would know to hand it on. Call it with what was
+ * pressed, before it acts.
+ */
+export function takeFocus(pressed: EventTarget | null): void {
+  if (pressed instanceof HTMLElement && adrift()) pressed.focus({ preventScroll: true });
 }
 
 const nothing: { tabindex?: number } = {};
@@ -50,6 +61,28 @@ export class TableFocus {
     if (!scroller || !(active instanceof HTMLElement) || !scroller.contains(active)) return;
     void tick().then(() => {
       if (!active.isConnected && adrift()) this.#hold(scroller);
+    });
+  }
+
+  /**
+   * For the moment before an editor leaves the page. Where the focus is in it, the focus goes
+   * to the action that opened it, by its id, and to the scroller where that is gone as well.
+   */
+  after(opener: string): void {
+    const scroller = this.#scroller();
+    const active = document.activeElement;
+    // The nearest scroller: an editor of a table inside a detail is that table's.
+    const inside = active?.closest("tr[data-editing], [data-ui='table.scroll']");
+    if (!scroller || !(inside instanceof HTMLTableRowElement) || !scroller.contains(inside)) return;
+    // A control is left while it is still whole. Taken out of the page with the focus in
+    // it, it would be told so after what it reads has gone: the arguments of the snippet it
+    // was written in.
+    if (active instanceof HTMLElement) active.blur();
+    void tick().then(() => {
+      if (!adrift()) return;
+      const action = scroller.querySelector<HTMLElement>(`[id="${CSS.escape(opener)}"]`);
+      if (action) action.focus();
+      else this.#hold(scroller);
     });
   }
 

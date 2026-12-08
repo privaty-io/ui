@@ -1,5 +1,6 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
+import RequiredMarker from "./field/required-marker.svelte";
 import { controls, type Loose } from "./testing/form-controls.fixture.js";
 import { attribute, attributes, tag } from "./testing/html.fixture.js";
 import TextInput from "./text-input/text-input.svelte";
@@ -45,7 +46,13 @@ function frame(body: string): Record<string, string> {
   };
 }
 
-const model = frame(render(TextInput as unknown as Loose, { props: said }).body);
+const required = render(TextInput as unknown as Loose, { props: said }).body;
+const model = frame(required);
+
+/** The marker in some markup, as it was written: its classes are what is compared. */
+function markerOf(html: string): string {
+  return /<span data-ui="field\.marker"[^>]*>[^<]*<\/span>/u.exec(html)?.[0] ?? "no marker";
+}
 
 describe("every form control on the server", () => {
   it("has a model to be held to", () => {
@@ -80,4 +87,13 @@ describe("every form control on the server", () => {
       ).toBe(true);
     },
   );
+});
+
+describe("what says that something is required and is no field", () => {
+  it("has the marker a field has, and the word for it after it", () => {
+    const { body } = render(RequiredMarker as unknown as Loose);
+    expect(markerOf(body)).toBe(markerOf(required));
+    expect(markerOf(body)).toContain('aria-hidden="true"');
+    expect(attributes(body)).toMatch(/<span data-ui="field\.required-text"> required<\/span>/u);
+  });
 });

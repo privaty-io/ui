@@ -21,7 +21,14 @@
     sortable,
     sortField,
     compare,
+    required,
+    createValue,
+    editValue,
+    editField,
+    editEndField,
+    editorGroup,
     classes,
+    editor,
     cell,
     summary,
   }: ColumnProps<Row> = $props();
@@ -66,6 +73,25 @@
     get compare() {
       return compare;
     },
+    get required() {
+      return required ?? false;
+    },
+    get createValue() {
+      return createValue;
+    },
+    get editField() {
+      return editField;
+    },
+    get editEndField() {
+      // A grouped column is one entry of a list, and has no second path.
+      return editorGroup === undefined ? editEndField : undefined;
+    },
+    get editorGroup() {
+      return editorGroup;
+    },
+    get editor() {
+      return editor;
+    },
     get classes() {
       return classes;
     },
@@ -76,6 +102,7 @@
       return summary;
     },
     value: (row) => (accessor ? accessor(row) : propertyOf(row, field)),
+    editValue: (row) => (editValue ? editValue(row) : entry.value(row)),
     text: (value, row) => (format ? format(value, row) : textOf(value)),
   };
 

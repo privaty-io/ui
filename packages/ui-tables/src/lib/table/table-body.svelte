@@ -3,6 +3,7 @@
   import { EmptyState, type Size } from "@privaty/ui";
   import { useRecipe } from "@privaty/ui/recipes";
   import type { Snippet } from "svelte";
+  import CreateRow from "../editor/create-row.svelte";
   import { tableRecipe } from "../theme/recipes.js";
   import type { KeyedRow } from "./rows.js";
   import TableRow from "./table-row.svelte";
@@ -30,10 +31,14 @@
     $props();
 
   const recipe = useRecipe(tableRecipe);
+  const creating = $derived(tools.editor.creating);
 </script>
 
 <tbody data-ui="table.body" class={recipe.part("body", classes?.body)}>
-  {#each rows as entry, index (entry.name)}
+  {#if creating}
+    {#key creating.id}<CreateRow {view} {tools} session={creating} {classes} />{/key}
+  {/if}
+  {#each tools.editor.listed(rows) as entry, index (entry.name)}
     <TableRow
       {view}
       {tools}
@@ -42,7 +47,7 @@
       {classes}
     />
   {/each}
-  {#if blank}
+  {#if blank && !creating}
     <tr>
       <td data-ui="table.empty" colspan={view.span} class={recipe.part("empty", classes?.empty)}>
         <!-- As wide as what is seen of the table, and it stays there: what spans the table does

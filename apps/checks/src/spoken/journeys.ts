@@ -1,6 +1,7 @@
 // The journeys a screen reader is taken on. A new one is a row here: the page, the control
 // to start at, and the keys.
 import type { Journey } from "./journey.ts";
+import { tableJourneys } from "./table-journeys.ts";
 
 const part = (name: string): string => `main [data-ui="${name}"]`;
 
@@ -161,66 +162,7 @@ export const journeys: readonly Journey[] = [
     // too. NVDA says "clickable" of text that listens for a click.
     heard: [{ at: -1, says: /Copenhagen/u, never: /Copenhagen.*Copenhagen|clickable/iu }],
   },
-  {
-    name: "table",
-    path: "/table",
-    start: 'main [data-test="short"] tbody a',
-    keys: ["Tab", "Tab"],
-    // A link in a row header: heard with the row it is in. The table's name is the scroller's
-    // too, where it is a group, and no third thing says it. Safari's `Tab` stops at no link.
-    heard: [
-      { at: -1, on: /^a\b/u, says: /Nordlys/u, never: /clickable/iu },
-      {
-        at: 0,
-        on: /^a\b/u,
-        says: /Hav/u,
-        never: /clickable|first suppliers.*first suppliers/isu,
-      },
-    ],
-  },
-  {
-    name: "table-clipped",
-    path: "/table",
-    start: 'main [data-test="tall"] tbody [data-ui="truncate"][tabindex="0"]',
-    keys: ["Tab", "Tab"],
-    // A cell whose text is clipped is a tab stop, and is read whole, once. NVDA spells an
-    // address out ("at example dot com"): the word is asked for, and not the address.
-    heard: [{ at: -1, says: /example/iu, never: /clickable|example.*example/isu }],
-  },
-  {
-    name: "table-sorted",
-    path: "/table",
-    start: 'main [data-test="sorted"] thead button',
-    keys: ["Enter", "Tab"],
-    // The table starts sorted by name, ascending. The press turns that round, and the table
-    // says so through the announcer: the header alone would leave it to be looked for.
-    heard: [{ at: 0, says: /descending/iu, never: /clickable/iu }],
-  },
-  {
-    name: "table-details",
-    path: "/table",
-    start: 'main [data-test="detail"] tbody [data-ui="table.toggle"]',
-    keys: ["Enter", "Tab", "Shift+Tab"],
-    // The toggle of a row says what it opens and whether that is open. VoiceOver says nothing
-    // for the press itself, so the state is asked for when the focus comes back.
-    heard: [
-      { at: -1, says: /Details/u, never: /clickable/iu },
-      { at: 2, on: /Details/u, says: /expanded/iu, never: /clickable/iu },
-    ],
-  },
-  {
-    name: "table-delete",
-    path: "/table",
-    start: 'main [data-test="deletable"] tbody [data-action="delete"]',
-    keys: ["Enter", "Tab", "Escape"],
-    // The action is asked about before anything is deleted, and the question is heard. Left
-    // with Escape, it gives the focus back to the action: the body was "blank" to NVDA.
-    heard: [
-      { at: -1, says: /Delete/u, never: /clickable/iu },
-      { at: 0, says: /Delete this row/u },
-      { at: 2, on: /Delete/u, says: /Delete/u, never: /blank/iu },
-    ],
-  },
+  ...tableJourneys,
   {
     name: "dialog",
     path: "/dialog",

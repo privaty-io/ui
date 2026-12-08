@@ -57,6 +57,14 @@ export function keyed<Row>(
   });
 }
 
+/**
+ * What the ids of a row's parts start with: the table's id and the row's name. A key may hold
+ * a space, and an id may not.
+ */
+export function rowId(table: string, name: string): string {
+  return `${table}-${encodeURIComponent(name)}`;
+}
+
 /** What a cell shows of a value that no `format` was given for. A number gains no separators. */
 export function textOf(value: unknown): string {
   if (value === null || value === undefined) return "";

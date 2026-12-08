@@ -4,7 +4,9 @@ import { pause } from "../in-turn.ts";
 import { isRecord, numberAt } from "../json.ts";
 import type { Frame, Point, Safari } from "./safari.ts";
 import { closeTip, laidOut, out, say, section, tally } from "./steps.ts";
+import { editing } from "./table-edits.ts";
 import { deleting, opening } from "./table-rows.ts";
+import { standing } from "./table-stand.ts";
 
 export const tableIn = (test: string): string => `
   const box = document.querySelector('[data-test="${test}"]');
@@ -171,7 +173,9 @@ export async function onTheTable(safari: Safari, playground: string): Promise<vo
   await columns(safari);
   await rows(safari);
   await sorting(safari);
+  await standing(safari);
   await opening(safari);
   await deleting(safari);
+  await editing(safari);
   section("the table", from);
 }

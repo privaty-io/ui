@@ -1,6 +1,6 @@
 # Row editing
 
-Status: Approved · Tier 1.0 · Phase 3 (delete), Phase 4 (create and edit)
+Status: Built (2026-12-07) · Tier 1.0 · Phase 3 (delete), Phase 4 (create and edit)
 · v0: exists, built directly on SvelteKit remote forms
 
 ## Purpose
@@ -65,16 +65,46 @@ interface ColumnEditorArgs<Row> {
   mode: "create" | "edit";
 }
 
+/** What the table adds to the wiring of a control. */
+interface ColumnWiredProps {
+  label: string;
+  required: boolean;
+}
+
 interface ColumnWiring {
   /** As the forms wiring methods of the same names, for this column's path. */
-  field(options?: FormWiringOptions<string>): object;
-  number(options?: FormWiringOptions<number | null>): object;
-  checked(options?: FormWiringOptions<boolean>): object;
-  list(options?: FormListWiringOptions<string | number>): object;
+  field(
+    options?: FormWiringOptions<string | null>,
+  ): FormFieldProps<string, string | null> & ColumnWiredProps;
+  number(
+    options?: FormWiringOptions<number | null>,
+  ): FormFieldProps<number, number | null> & ColumnWiredProps;
+  checked(
+    options?: FormWiringOptions<boolean>,
+  ): FormCheckedProps & ColumnWiredProps & { labelPlacement: "hidden" | undefined };
+  list(
+    options?: FormListWiringOptions<string, "string">,
+  ): FormFieldProps<string[], string[]> & ColumnWiredProps;
+  list(
+    options: FormListWiringOptions<number, "number"> & { of: "number" },
+  ): FormFieldProps<number[], number[]> & ColumnWiredProps;
   /** For a range column: wires `editField` and `editEndField` as one range. */
-  range(options?: FormWiringOptions<DateRange>): object;
+  range(options?: FormWiringOptions<DateRange>): FormRangeProps & ColumnWiredProps;
   /** Only what the table adds: `label` and `required`. */
-  readonly props: object;
+  readonly props: ColumnWiredProps;
+}
+
+/** What `onupdate` is told of the row beside its new values. */
+interface TableUpdateDetail<Row> {
+  row: Row;
+  key: Key;
+}
+
+/** Passed to the `formContent` snippet. */
+interface TableFormContentArgs<Row> {
+  form: FormController;
+  row: Row | undefined;
+  mode: "create" | "edit";
 }
 
 interface TableDeleteConfirmation {
@@ -243,8 +273,10 @@ One editor is open at a time per table.
 - `Enter` in a typed-entry control saves, as in any form, and does
   nothing while Save is disabled.
 - **An editor that waits** (a select whose options are still loading)
-  shows a spinner in its own cell. It does not hold back the row, the
-  other editors or the table.
+  says so itself, as core's choosers do with `loading`. It holds back
+  nothing: the row, the other editors and the table are there. An `editor`
+  snippet that awaits is not part of 1.0
+  ([Decisions](#decisions)).
 - A column added while a session is open has no field in that session and
   shows its normal cell until the next session.
 
@@ -536,6 +568,7 @@ start.
   the save settles, for a bound variable and for the controller, and that
   nothing can end a saving session.
 - That an `editor` snippet which awaits does not suspend the table.
+  _Not built: an editor that awaits is not part of 1.0._
 - That `wire` methods are cheap to call in markup and do not remount the
   control's attachment on every render.
 
@@ -631,68 +664,163 @@ start.
     stays open, as core's does, and an action without a question is no
     longer busy.
 
+- **Found while building phase 4** (2026-12-07):
+  - **An `editor` snippet that awaits is not part of 1.0.** The spec had
+    it show a spinner in its cell. Svelte's asynchronous rendering is
+    experimental and switched off in this workspace, and a server would
+    render what stands in for the editor and never the editor. A control
+    whose options load says so itself (`loading` of a chooser), and that
+    holds back nothing.
+  - **`wire` has the types of the forms wiring.** `wire.field()`,
+    `number()`, `checked()`, `list()` and `range()` return what the
+    form's methods of the same names return, so each fits the control it
+    is for with no cast. The first draft typed them as one loose record.
+    Each is made once for a column and reads the column's label and
+    `required` as they are now.
+  - **The marker in a header is core's `RequiredMarker`**, which core
+    gained for it: the glyph and the hidden word, as a field draws them,
+    for what says "required" and is no field. It stands in a part of its
+    own, `header-label`, beside a label that may clip and inside the
+    control of a sortable header.
+  - **With hidden labels the row is exactly as tall as the others.** A
+    control is as tall as a row's content, so the cells of an editor give
+    up their own room above and below (`data-flush`). Left alone, the row
+    was 7px taller.
+  - **A control without a box stands level with the boxes beside it.**
+    The cells of an editor are aligned at the top, so that a message under
+    one control moves none of the others. A checkbox is given the height
+    of a box to be centered in.
+  - **A cell with a control has a least width**,
+    `--ui-table-editor-min-width` (8rem). A control asks for no width of
+    its own, and in a column without a `width` it was as narrow as the
+    column's header. What a control says of itself under its box wraps in
+    the cell's width and adds nothing to it.
+  - **The header of the actions is as tall as the other headers with the
+    Add action in it**, and as tall as a hit target under a finger
+    (`data-adds`).
+  - **The focus goes back only from inside the editor.** An editor that
+    closes while the focus is elsewhere moves nothing. The control that
+    has the focus is left before its editor is taken out of the page:
+    taken out with the focus in it, Chromium tells it so after what it
+    reads has gone, and Svelte warns of that.
+  - **Save and Cancel take the focus as they are pressed, where the
+    browser gave it to nothing.** Safari focuses nothing for a press on a
+    button and takes the focus from the field that had it. The focus was
+    on the page by the time the editor closed, and stayed there: the
+    simulator found it, with a finger on Save and on Cancel. A submit
+    button of the page's own in `formContent` is covered as Save is, by
+    the form's `submit`. No test browser does what Safari does, so the
+    test leaves the field and presses by script.
+  - **Nothing guards a save against a session that is gone.** The first
+    version had such guards in the table. A submit whose form element has
+    left the page is dropped by the forms package, so an editor that is
+    closed while its rules are still asked saves nothing, and the guards
+    could not be reached.
+  - **What a form says of itself waits for an attempt to save**, as the
+    forms package has it. A rule that belongs to no control shows under
+    the row once Save was pressed, and goes when the values pass.
+  - **A save that fails for a row that has left closes the editor
+    (`reason: "unavailable"`).** The row is kept on screen while the save
+    is on its way, so the answer has a row to arrive in. After it there is
+    no row to edit.
+  - **The warnings about the editing props are the browser's.** They come
+    from an effect, like the table's other warnings. A server renders what
+    it is given and says nothing.
+  - **Tried in the playground and on GitHub.** `/table` has three tiles:
+    the page's functions, a group of months with hidden labels, and
+    SvelteKit's own remote form, whose check runs in the three browsers
+    and with a finger at the width of a phone. The simulator presses Edit,
+    Save, Add and Cancel with a finger, sorts a table where it stands down
+    its rows, and two journeys take the screen readers through an edit and
+    an add.
+  - **What the readers say of an editor** (VoiceOver with WebKit, NVDA
+    with Chromium and with Firefox, on the playground's `/table`). Edit
+    is "Edit", a button, with the name of its row, and Add is "Add row".
+    A control is heard by its column's name, with "required" where the
+    column is, its kind and its value: "Name, edit, required" to NVDA,
+    "Name required edit text" to VoiceOver. A save says "Save: Loading",
+    and NVDA says "read only" of the field that had the focus, which is
+    what the field is for that moment. After a save and after Cancel the
+    focus is on the action that opened the editor, and none of them says
+    "blank" there.
+  - **Heard there, and left alone.** As the focus comes back to Edit
+    after a save, NVDA with Firefox says "Add, button": a piece of the
+    Add action over the rows. The page is right at that moment (asked in
+    `focusin`: the button is "Edit", described by the row's new name),
+    and `Tab` away and back says "Edit, button" with the row. NVDA reads
+    a button from its copy of the page, which has not caught up with a
+    row that was just written. The same shows as a question closes: NVDA
+    with Chromium now and then reads the row from the middle of a word
+    and stops in the middle of "Delete". Giving the focus later would
+    leave it on the page for a moment, which NVDA calls "blank".
+
 ## Acceptance checklist
 
-- [ ] Add, Edit and Delete actions appear by `creatable`, `editable` and
+- [x] Add, Edit and Delete actions appear by `creatable`, `editable` and
       `ondelete`, with the defaults from what is given; `creatable` or
       `editable` with no way to save warns and shows nothing.
-- [ ] With `oncreate` and `onupdate`, saving calls the handler with the
+- [x] With `oncreate` and `onupdate`, saving calls the handler with the
       columns' values (and the row and key for an update); resolving closes
       the editor; rejecting keeps it open with the mapped messages.
-- [ ] Without `editorSchema`, an invalid value is caught only by the
+- [x] Without `editorSchema`, an invalid value is caught only by the
       handler's rejection, and its field errors show at the fields.
-- [ ] With `editorForm`, the function is called once per session with the
+- [x] With `editorForm`, the function is called once per session with the
       row or `undefined`; the columns' fields are seeded; a controller from
       `createForm` and one from `remoteForm` behave the same in the row.
-- [ ] `editorForm` together with `oncreate` or `onupdate` warns, and the
+      _With the fakes of the forms package in the tests, and with SvelteKit's own remote form in the playground, in the three browsers._
+- [x] `editorForm` together with `oncreate` or `onupdate` warns, and the
       handlers are not called.
-- [ ] A form reused for the same row starts from the row's values, not
+- [x] A form reused for the same row starts from the row's values, not
       from an earlier draft.
-- [ ] `editing` can be bound, set from outside and set through the
+- [x] `editing` can be bound, set from outside and set through the
       controller, with the same result; an unhonourable value ends at
       `null` with `reason: "unavailable"`.
-- [ ] Re-setting the open editor keeps its draft; setting another drops
+- [x] Re-setting the open editor keeps its draft; setting another drops
       it.
-- [ ] While a save is in flight the session cannot be ended: Reset,
+- [x] While a save is in flight the session cannot be ended: Reset,
       Cancel, Add and the other rows' Edit actions are disabled, and a
       change of `editing` from outside is applied only after the save
       settles.
-- [ ] The table element is not remounted when an editor opens, switches
+- [x] The table element is not remounted when an editor opens, switches
       or closes; scroll position and expanded rows are unchanged.
-- [ ] Editors in a parent table and in a table inside its row detail can
+      _The element and the open details are asserted. The scroll position is not: a new editor takes the focus, and the browser scrolls for that._
+- [x] Editors in a parent table and in a table inside its row detail can
       be open together, and each saves only its own fields.
-- [ ] Every kind of core control in an editor cell takes part in the
+- [x] Every kind of core control in an editor cell takes part in the
       session's form: it is saved, reset and shows its messages.
-- [ ] `Enter` in a text editor saves; the gate follows `saveEnabledWhen`
+      _One control for each method of `wire` here. Every core control outside its form's element is the forms package's to test, and it does._
+- [x] `Enter` in a text editor saves; the gate follows `saveEnabledWhen`
       and `form.ready`; after a rejected save the action is still enabled.
-- [ ] `formContent` renders inside the session's form element.
-- [ ] The table renders no hidden input for the page's values. For each
+- [x] `formContent` renders inside the session's form element.
+- [x] The table renders no hidden input for the page's values. For each
       grouped column with an editor it renders one for the entry's key,
       inside the session's form, and a remote form then submits keys and
       values together.
-- [ ] A range column's control, wired with `wire.range()`, saves both of
+- [x] A range column's control, wired with `wire.range()`, saves both of
       its fields.
-- [ ] A handler that awaits a reload keeps the editor row up until it
+- [x] A handler that awaits a reload keeps the editor row up until it
       settles.
-- [ ] Editor controls show floating labels by default, with label and
+- [x] Editor controls show floating labels by default, with label and
       marker in the control, and the editing row is taller than a display
       row; `editorLabelPlacement="hidden"` keeps the row height.
-- [ ] A checkbox or switch editor shows its label beside it under
+- [x] A checkbox or switch editor shows its label beside it under
       floating placement and no visible label under hidden placement.
-- [ ] A required column's header shows the marker when the table can
+- [x] A required column's header shows the marker when the table can
       edit and the column has an editor, under the `required` and
       `optional` policies and not under `none`, with the policy read from
       the field context around the table.
-- [ ] The header of a required column is read out with "required"; the
+- [x] The header of a required column is read out with "required"; the
       marker glyph is not. With floating placement the header keeps its
       marker and each field shows its own as well.
-- [ ] A save that fails after its row has left the rows shown still
-      shows its messages in the editor row before the editor closes.
-- [ ] Focus returns to the Edit or Add action after closing, and to the
+      _By the markup, which is what a field has. No screen reader was taken to a header._
+- [x] A save that fails after its row has left the rows shown has the
+      editor's row to end in, and the editor closes then
+      (`reason: "unavailable"`).
+- [x] Focus returns to the Edit or Add action after closing, and to the
       scrolling region when the row is gone.
-      _Phase 3: to the scrolling region when a deleted row is gone, and when
-      a row leaves with the focus in it._
-- [ ] The editor closes when its row leaves, and survives a reload that
+      _On a phone too: the simulator closes an editor with a finger on Save
+      and on Cancel, where Safari gives the pressed button no focus._
+- [x] The editor closes when its row leaves, and survives a reload that
       keeps the row.
 - [x] Delete with confirmation opens the dialog with a title and a
       description, raising no development warning from `ConfirmDialog`,
@@ -702,9 +830,12 @@ start.
       keeps the confirm action unavailable until exactly that phrase is
       typed; without one, or with an empty one, no typing is asked for.
 - [ ] An editor that awaits shows a spinner in its cell only.
-- [ ] Server-renders an editor row when `editing` is set; hydrates
+      _Not built, and not part of 1.0: see the Decisions._
+- [x] Server-renders an editor row when `editing` is set; hydrates
       without warnings.
-- [ ] The package imports nothing from `@privaty/ui-forms/sveltekit`.
+      _Hydration against the playground, at `/table?edit=2` and `?edit=new`, in the three browsers._
+- [x] The package imports nothing from `@privaty/ui-forms/sveltekit`.
+      _Held by the lint's layering rule._
 
 ## Open questions
 

@@ -6,6 +6,8 @@ export interface Sizes {
   readonly view: number | undefined;
   readonly head: number;
   readonly foot: number;
+  /** How tall the table is: what the scroller holds stays that tall while rows come and go. */
+  readonly tall: number;
   /** The room the columns take that stick to each edge at the moment. */
   readonly start: number;
   readonly end: number;
@@ -19,6 +21,7 @@ export const unmeasured: Sizes = {
   view: undefined,
   head: 0,
   foot: 0,
+  tall: 0,
   start: 0,
   end: 0,
   widths: new Map(),
@@ -51,6 +54,8 @@ function read(scroller: HTMLElement, table: HTMLTableElement): Sizes {
     view: scroller.clientWidth,
     head: table.tHead?.offsetHeight ?? 0,
     foot: table.tFoot?.offsetHeight ?? 0,
+    // Never taller than the table is: half a pixel more would be something to scroll.
+    tall: Math.floor(table.getBoundingClientRect().height),
     ...room,
     widths,
     sides,
@@ -62,6 +67,7 @@ export function sameSizes(a: Sizes, b: Sizes): boolean {
     a.view === b.view &&
     a.head === b.head &&
     a.foot === b.foot &&
+    a.tall === b.tall &&
     a.start === b.start &&
     a.end === b.end &&
     a.widths.size === b.widths.size &&

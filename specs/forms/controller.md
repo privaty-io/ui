@@ -289,6 +289,14 @@ Found while building, on 2026-12-06:
   objects and lists, and leaves a date or a file as it is. The test of
   `dirty` in Node found it; a browser never showed it.
 
+- **A form whose values are a record takes any path** (found while
+  building the editors of `@privaty/ui-tables`, 2026-12-07). A table
+  makes the form of a row from columns that are declared in markup, so
+  its values are `Record<string, unknown>`. The path types read no paths
+  out of that and refused every one; they now treat a record under any
+  name as they treat values that are not typed. A form with named
+  members is checked as before.
+
 ## Acceptance checklist
 
 - [x] Field paths are typed from `Values`; a wrong path or a path of the

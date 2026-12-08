@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { TableController } from "./controller.svelte.js";
 import { attach, type TableLink } from "./link.js";
 
-const table = (): TableLink => ({ reveal: vi.fn<TableLink["reveal"]>() });
+const table = (): TableLink => ({ reveal: vi.fn<TableLink["reveal"]>(), form: () => null });
 
 describe("a table's controller", () => {
   it("starts unsorted on the first page of 25, or as it is told", () => {
