@@ -1,7 +1,7 @@
 # ListDetailPage
 
-Status: Approved · Tier 1.0 · Phase L3 · v0: `ListDetail`, rebuilt without
-the resizable split
+Status: Built (2026-12-08) · Tier 1.0 · Phase L3 · v0: `ListDetail`,
+rebuilt without the resizable split
 
 ## Purpose
 
@@ -24,13 +24,15 @@ Use something else when:
 
 ## Anatomy
 
-| Part   | `data-ui`                 | Element                                               | Notes                                                                    |
-| ------ | ------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| Root   | `list-detail-page`        | `<div>`                                               | The target element. The main landmark. A row.                            |
-| List   | `list-detail-page.list`   | core `Tile`                                           | Holds `listTitle` and the `list` snippet. Scrolls.                       |
-| Detail | `list-detail-page.detail` | core `Tile`                                           | Holds the back control, `detailTitle` and the `detail` snippet. Scrolls. |
-| Back   | `list-detail-page.back`   | core `Link` with `backHref`, else a button; icon only | Compact viewport only, at the top of the detail pane.                    |
-| Empty  | `list-detail-page.empty`  | `<div>`                                               | In the detail pane while no detail is open. Large screens only.          |
+| Part   | `data-ui`                 | Element                                               | Notes                                                                   |
+| ------ | ------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| Root   | `list-detail-page`        | `<div>`                                               | The target element. The main landmark. A row.                           |
+| List   | `list-detail-page.list`   | core `Tile`                                           | Holds `listTitle` and the `list` snippet. Scrolls.                      |
+| Detail | `list-detail-page.detail` | core `Tile`                                           | Holds the header and the `detail` snippet. Scrolls.                     |
+| Header | `list-detail-page.header` | `<div>`                                               | The row of the back control and `detailTitle`, while a detail is open.  |
+| Back   | `list-detail-page.back`   | core `Link` with `backHref`, else a button; icon only | Compact viewport only, at the start of the header.                      |
+| Title  | not marked                | core `TileHeader`                                     | `detailTitle`, which names the detail pane. Styled by `parts.title`.    |
+| Empty  | `list-detail-page.empty`  | `<div>`                                               | In the detail pane while no detail is open. Seen on large screens only. |
 
 ## API
 
@@ -44,15 +46,15 @@ type ListDetailPageCloseReason = "back";
 
 Rest props go to the root.
 
-| Prop          | Type                                     | Default | Notes                                                                                               |
-| ------------- | ---------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `open`        | `boolean`                                | `false` | Bindable. A detail is being shown. On a compact viewport it decides which pane is visible.          |
-| `listTitle`   | `string \| Snippet`                      | —       | Heading of the list pane, and the page's `<h1>`.                                                    |
-| `detailTitle` | `string \| Snippet`                      | —       | Heading of the detail pane.                                                                         |
-| `backHref`    | `string`                                 | —       | Makes the back control a link to this address. Without it, the back control sets `open` to `false`. |
-| `class`       | `ClassValue`                             | —       | Root.                                                                                               |
-| `classes`     | parts: `list`, `detail`, `back`, `empty` | —       |                                                                                                     |
-| `ref`         | `HTMLDivElement \| null`                 | `null`  | Bindable.                                                                                           |
+| Prop          | Type                                                        | Default | Notes                                                                                               |
+| ------------- | ----------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `open`        | `boolean`                                                   | `false` | Bindable. A detail is being shown. On a compact viewport it decides which pane is visible.          |
+| `listTitle`   | `string \| Snippet`                                         | —       | Heading of the list pane, and the page's `<h1>`.                                                    |
+| `detailTitle` | `string \| Snippet`                                         | —       | Heading of the detail pane.                                                                         |
+| `backHref`    | `string`                                                    | —       | Makes the back control a link to this address. Without it, the back control sets `open` to `false`. |
+| `class`       | `ClassValue`                                                | —       | Root.                                                                                               |
+| `classes`     | parts: `list`, `detail`, `header`, `title`, `back`, `empty` | —       |                                                                                                     |
+| `ref`         | `HTMLDivElement \| null`                                    | —       | Bindable.                                                                                           |
 
 ### Snippets
 
@@ -105,12 +107,21 @@ ways:
   `detailTitle` when there is one, on a row of its own otherwise.
 - The pane that is not shown stays mounted, so the list keeps its scroll
   position for the way back. It is inert and hidden from assistive
-  technology.
+  technology: both panes stand in the one cell of a grid, and the one
+  out of sight is `visibility: hidden`, which keeps its box and its
+  scroll position where `display: none` would not.
 - The change is a short slide from motion tokens (the detail comes in
-  from the end, and leaves that way); none with reduced motion.
+  from the end, and leaves that way); none with reduced motion. A pane
+  comes into sight at once and goes out of sight at the end of the
+  slide. The root clips what stands beside it.
 - **Focus.** When a detail opens, focus moves to the detail pane. Going
   back returns focus to the list entry that had it, or to the list pane
-  if that entry is gone.
+  if that entry is gone or never had the focus: Safari gives the focus
+  to nothing for a press on a link or a button.
+- With routes, the framework may take the focus for itself as it goes to
+  a page. SvelteKit puts it on the body unless the links say
+  `data-sveltekit-reset="false"`, which the root passes on to every link
+  inside when it is written on the `ListDetailPage`.
 - `empty` is not shown: with nothing open, the list is the whole view.
 
 ### First paint
@@ -123,7 +134,9 @@ pane straight away.
 ### Viewport changes
 
 Growing past the compact breakpoint shows both panes; shrinking shows the
-pane `open` selects. `open` itself is never changed by a resize.
+pane `open` selects. `open` itself is never changed by a resize. A pane
+that holds the focus as a compact viewport hides it hands the focus to
+the pane that stays.
 
 ## Keyboard
 
@@ -140,7 +153,10 @@ the list, then the detail.
 - The root has the main landmark role and the frame's `mainId`
   ([foundations](../foundations.md#landmarks)).
 - Each pane is a named region: by its title, or by
-  `labels.listDetailPage.list` and `labels.listDetailPage.detail`.
+  `labels.listDetailPage.list` and `labels.listDetailPage.detail`. The
+  detail pane is named by `detailTitle` while a detail is open, and by
+  the label while none is.
+- A pane's focus ring is drawn inside it: the root clips what stands out.
 - `listTitle` is the page's `<h1>`; `detailTitle` is an `<h2>`.
 - The back control's name is `labels.listDetailPage.back`.
 - On a compact viewport, moving focus to the detail pane is what tells a
@@ -158,14 +174,15 @@ None.
 (while a detail is open).
 
 **Recipe** (`recipes.listDetailPage`): `base` (the row); `parts.list`,
-`parts.detail`, `parts.back`, `parts.empty`. Surfaces are core's `tile`
-recipe.
+`parts.detail`, `parts.header`, `parts.title`, `parts.back`,
+`parts.empty`. Surfaces are core's `tile` recipe.
 
-**Component tokens**: `--ui-list-detail-page-list-width`.
+**Component tokens**: `--ui-list-detail-page-list-width` (18rem).
 
 ## Configuration
 
-- `defaults.ListDetailPage` — default props.
+- No `defaults.ListDetailPage`: none of its props is a preference a
+  project would set once for all its pages.
 - Labels: `labels.listDetailPage.list` ("List"), `detail` ("Details"),
   `back` ("Back to list"), `empty` ("Nothing selected").
 - Icons: `chevronLeft`.
@@ -198,6 +215,7 @@ recipe.
 ```svelte
 <!-- Route-driven: the list is navigation, the detail is the child route -->
 <ListDetailPage
+  data-sveltekit-reset="false"
   open={page.params.id !== undefined}
   backHref="/app/orders"
   listTitle="Orders"
@@ -240,27 +258,44 @@ recipe.
   were invisible names for panes that then needed a visible heading
   anyway.
 - **A default `empty`.** A blank pane on first load looks broken.
+- **A header row, and the title is core's `TileHeader`** (built). The
+  back control and the title share a row, `list-detail-page.header`,
+  and the title names the pane through the tile, as any tile's header
+  does. The row is not there on a large screen for a detail without a
+  title.
+- **The back control and `empty` are hidden by a style, not taken out**
+  (built). A server's markup has to be right for either viewport.
+- **Out of sight is `visibility`, and it is part of the transition on
+  the way out alone** (built). With the visibility in the way in as
+  well, the pane was still hidden as the focus was given to it, and the
+  focus stayed where it was.
+- **The focus is handed on when a compact viewport hides the pane that
+  has it** (built), as the sidebar's is.
 
 ## Acceptance checklist
 
-- [ ] Large screen: both panes at the token width and the remainder, each
+- [x] Large screen: both panes at the token width and the remainder, each
       scrolling independently; `empty` shown while nothing is open.
-- [ ] Compact viewport: list while closed, detail while open, with a back
+- [x] Compact viewport: list while closed, detail while open, with a back
       control.
-- [ ] Back as a button sets `open` to `false` and fires `onopenchange`
+- [x] Back as a button sets `open` to `false` and fires `onopenchange`
       with `reason: "back"`; back as a link navigates to `backHref`.
-- [ ] `open` binds both ways; a function binding can refuse going back.
-- [ ] The list keeps its scroll position across a visit to a detail.
-- [ ] The hidden pane is inert and out of the accessibility tree.
-- [ ] Focus moves to the detail on opening and back to the originating
+- [x] `open` binds both ways; a function binding can refuse going back.
+- [x] The list keeps its scroll position across a visit to a detail.
+- [x] The hidden pane is inert and out of the accessibility tree.
+- [x] Focus moves to the detail on opening and back to the originating
       entry on going back, on compact viewports only.
-- [ ] Scripting disabled on a phone-sized viewport: one pane, the right
-      one for `open`.
-- [ ] Hydration causes no layout change and no warning.
-- [ ] Resizing across the breakpoint never changes `open`.
-- [ ] The root carries the main role and `mainId`; panes are named
+- [x] Scripting disabled on a phone-sized viewport: one pane, the right
+      one for `open`. Checked against the playground in the three
+      browsers, a deep link to an order included.
+- [x] Hydration causes no layout change and no warning. Checked against
+      the playground in the three browsers.
+- [x] Resizing across the breakpoint never changes `open`.
+- [x] The root carries the main role and `mainId`; panes are named
       regions; `listTitle` is an `<h1>`.
-- [ ] No movement with reduced motion.
+- [x] No movement with reduced motion. The slide takes the time of a
+      motion token, and none where the tokens are zero; the setting
+      itself is the theme's.
 
 ## Open questions
 

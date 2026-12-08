@@ -12,6 +12,9 @@
     ["/layouts/dashboard", "Dashboard"],
     ["/layouts/order", "Order"],
     ["/layouts/navigation", "Navigation"],
+    ["/layouts/sidebar", "Sidebar"],
+    ["/layouts/aside", "Aside"],
+    ["/layouts/list-detail", "List and detail"],
     ["/layouts/bars", "Bars"],
     ["/layouts/sign-in", "Sign in"],
   ] as const;

@@ -1,18 +1,9 @@
 import { defineRecipe } from "@privaty/ui/recipes";
+import { fills, ring, scrolls } from "./shared.js";
 
 // The classes of the layouts. Every one is written out in full: Tailwind finds classes by
 // reading this file as text. A surface here is a core `Tile` or `Canvas`, which brings its own
 // recipe; what stands below is the arrangement on top of it.
-
-// What every scaffold says of the space it is given: all of it. In a frame that is what the
-// bars leave, in a box with a height the box, and in the main area of another scaffold that.
-const fills = "h-full min-h-0 min-w-0 flex-1";
-
-// A surface that scrolls what it holds. At its end it does not go on to scroll the page.
-const scrolls = "overflow-y-auto overscroll-contain";
-
-const ring =
-  "outline-offset-(--ui-focus-offset) outline-ui-focus focus-visible:outline-(length:--ui-focus-width)";
 
 export const frameRecipe = defineRecipe("frame", {
   base: [
@@ -126,3 +117,8 @@ export const centeredPageRecipe = defineRecipe("centeredPage", {
 });
 
 export { navGroupRecipe, navItemRecipe, navListRecipe } from "./nav-recipes.js";
+export {
+  listDetailPageRecipe,
+  sidebarPageRecipe,
+  sidebarToggleRecipe,
+} from "./scaffold-recipes.js";

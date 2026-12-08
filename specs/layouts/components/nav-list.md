@@ -229,12 +229,18 @@ its own root and is styled from there.
 ## Acceptance checklist
 
 - [x] Renders a navigation landmark with a list of items.
+      NVDA, with Chromium and with Firefox, says the landmark by its name,
+      "list with 7 items" and the entry as the focus comes into the list of
+      a header, with "current page" for the entry of the page and none of
+      it for the next. VoiceOver was taken to an entry that is a button,
+      the one kind the `Tab` of macOS stops at: it says the list of the
+      entry's group by its name, with its count.
 - [x] Vertical by default; horizontal by default inside a `Header`;
       `orientation` overrides both.
-- [ ] In a sidebar, the list scrolls and content after it stays at the
+- [x] In a sidebar, the list scrolls and content after it stays at the
       bottom.
-      A list in a column with a height scrolls inside it, which is
-      tested. The sidebar is `SidebarPage`'s, phase L3.
+      Tested in the sidebar of a `SidebarPage`, for a long list and for a
+      short one, and in its drawer.
 - [x] A horizontal list that does not fit scrolls sideways inside a core
       `ScrollArea` with its edge marks, and brings the current item into
       view.
@@ -248,7 +254,9 @@ its own root and is styled from there.
 - [x] Two unnamed navigation landmarks warn in development.
       Two with one name as well.
 - [x] Items meet the hit target minimum on a coarse pointer.
-      The class is tested. Safari in the simulator measures the item.
+      The class is tested. Safari in the simulator measures an entry of
+      a header's list at 44 points, scrolls the row with a finger while
+      the page stays where it is, and follows an entry by a tap.
 
 ## Open questions
 

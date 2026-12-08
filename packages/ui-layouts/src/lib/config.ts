@@ -8,16 +8,21 @@ import type { HeaderProps } from "./header/types.js";
 import type { NavItemProps } from "./nav-item/types.js";
 import type { NavListProps } from "./nav-list/types.js";
 import type { PageProps } from "./page/types.js";
+import type { SidebarPageProps } from "./sidebar-page/types.js";
+import type { SidebarToggleProps } from "./sidebar-toggle/types.js";
 import type {
   centeredPageRecipe,
   footerRecipe,
   frameRecipe,
   headerRecipe,
+  listDetailPageRecipe,
   navGroupRecipe,
   navItemRecipe,
   navListRecipe,
   pageHeaderRecipe,
   pageRecipe,
+  sidebarPageRecipe,
+  sidebarToggleRecipe,
 } from "./theme/recipes.js";
 
 /** Every string the layouts write by themselves, group by group. */
@@ -71,6 +76,8 @@ declare module "@privaty/ui" {
     NavList?: Pick<NavListProps, "variant" | "size">;
     NavItem?: Pick<NavItemProps, "match">;
     Page?: Pick<PageProps, "scroll">;
+    SidebarPage?: Pick<SidebarPageProps, "collapsible" | "side" | "compactBar">;
+    SidebarToggle?: Pick<SidebarToggleProps, "showOn" | "variant" | "tone" | "size" | "tooltip">;
     CenteredPage?: Pick<CenteredPageProps, "size">;
   }
   interface UiRecipes {
@@ -83,6 +90,9 @@ declare module "@privaty/ui" {
     page?: RecipeOverride<typeof pageRecipe>;
     pageHeader?: RecipeOverride<typeof pageHeaderRecipe>;
     centeredPage?: RecipeOverride<typeof centeredPageRecipe>;
+    sidebarPage?: RecipeOverride<typeof sidebarPageRecipe>;
+    sidebarToggle?: RecipeOverride<typeof sidebarToggleRecipe>;
+    listDetailPage?: RecipeOverride<typeof listDetailPageRecipe>;
   }
 }
 

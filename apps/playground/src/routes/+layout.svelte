@@ -22,10 +22,15 @@
   // The pages of the layouts bring a frame of their own: they are the whole screen.
   const framed = $derived(page.url.pathname.startsWith("/layouts"));
 
-  // The page's name, for the tab and for whatever finds a window by its title.
-  const name = $derived(
-    pages.flatMap(({ items }) => items).find(([href]) => href === page.url.pathname)?.[1],
-  );
+  // The page's name, for the tab and for whatever finds a window by its title. A page that
+  // is not listed (an order of a list) has the name of the nearest listed page above it.
+  const name = $derived.by(() => {
+    const path = page.url.pathname;
+    const above = pages
+      .flatMap(({ items }) => items)
+      .filter(([href]) => path === href || path.startsWith(`${href}/`));
+    return above.toSorted(([first], [second]) => second.length - first.length).at(0)?.[1];
+  });
 </script>
 
 <svelte:head>

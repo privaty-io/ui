@@ -134,9 +134,9 @@ Totals: 12 components in tier 1.0, 1 in 1.x, 1 later, plus the foundations.
 
 ### Foundations
 
-| Name                | What it is                                                                                                                | In v0                           | Tier | Phase | Spec                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---- | ----- | -------------------------- |
-| Package foundations | Tokens, recipes, labels and icons this package adds; landmark rules; the small-screen first paint; the navigation context | `layoutsTheme`, the nav context | 1.0  | L0    | [Approved](foundations.md) |
+| Name                | What it is                                                                                                                | In v0                           | Tier | Phase | Spec                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---- | ----- | ----------------------- |
+| Package foundations | Tokens, recipes, labels and icons this package adds; landmark rules; the small-screen first paint; the navigation context | `layoutsTheme`, the nav context | 1.0  | L0    | [Built](foundations.md) |
 
 ### Frame and bars
 
@@ -156,16 +156,16 @@ Totals: 12 components in tier 1.0, 1 in 1.x, 1 later, plus the foundations.
 
 ### Page scaffolds
 
-| Name             | What it is                                                                          | In v0                              | Tier  | Phase | Spec                                       |
-| ---------------- | ----------------------------------------------------------------------------------- | ---------------------------------- | ----- | ----- | ------------------------------------------ |
-| `Page`           | One main surface; content scrolls inside it, or the page scrolls                    | Exists                             | 1.0   | L1    | [Built](components/page.md)                |
-| `PageHeader`     | A page's title row: title, description, breadcrumbs, back link, actions             | New                                | 1.0   | L1    | [Built](components/page-header.md)         |
-| `CenteredPage`   | One card centered in the space: sign-in, small settings, error screens              | Exists                             | 1.0   | L1    | [Built](components/centered-page.md)       |
-| `SidebarPage`    | A sidebar beside the main content; a rail when collapsed, a drawer on small screens | Exists, on a resizable split       | 1.0   | L3    | [Approved](components/sidebar-page.md)     |
-| `SidebarToggle`  | The button that collapses, expands or opens the sidebar                             | New (v0: hand-built per project)   | 1.0   | L3    | [Approved](components/sidebar-toggle.md)   |
-| `ListDetailPage` | A list beside the detail of the chosen entry; one at a time on small screens        | `ListDetail`, on a resizable split | 1.0   | L3    | [Approved](components/list-detail-page.md) |
-| `ErrorPage`      | A `CenteredPage` preset for not-found and error screens                             | New                                | 1.x   | L4    | —                                          |
-| `Hero`           | A large introductory section for a landing page                                     | Parked in v0                       | Later | L4    | —                                          |
+| Name             | What it is                                                                          | In v0                              | Tier  | Phase | Spec                                    |
+| ---------------- | ----------------------------------------------------------------------------------- | ---------------------------------- | ----- | ----- | --------------------------------------- |
+| `Page`           | One main surface; content scrolls inside it, or the page scrolls                    | Exists                             | 1.0   | L1    | [Built](components/page.md)             |
+| `PageHeader`     | A page's title row: title, description, breadcrumbs, back link, actions             | New                                | 1.0   | L1    | [Built](components/page-header.md)      |
+| `CenteredPage`   | One card centered in the space: sign-in, small settings, error screens              | Exists                             | 1.0   | L1    | [Built](components/centered-page.md)    |
+| `SidebarPage`    | A sidebar beside the main content; a rail when collapsed, a drawer on small screens | Exists, on a resizable split       | 1.0   | L3    | [Built](components/sidebar-page.md)     |
+| `SidebarToggle`  | The button that collapses, expands or opens the sidebar                             | New (v0: hand-built per project)   | 1.0   | L3    | [Built](components/sidebar-toggle.md)   |
+| `ListDetailPage` | A list beside the detail of the chosen entry; one at a time on small screens        | `ListDetail`, on a resizable split | 1.0   | L3    | [Built](components/list-detail-page.md) |
+| `ErrorPage`      | A `CenteredPage` preset for not-found and error screens                             | New                                | 1.x   | L4    | —                                       |
+| `Hero`           | A large introductory section for a landing page                                     | Parked in v0                       | Later | L4    | —                                       |
 
 ### Planned enhancements to 1.0 components
 

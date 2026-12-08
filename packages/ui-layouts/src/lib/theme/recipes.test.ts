@@ -12,7 +12,7 @@ import * as recipes from "./recipes.js";
 const require = createRequire(import.meta.url);
 const tailwind = path.join(path.dirname(require.resolve("tailwindcss/package.json")), "index.css");
 const coreTheme = require.resolve("@privaty/ui/theme.css");
-const source = ["recipes.ts", "nav-recipes.ts"]
+const source = ["recipes.ts", "nav-recipes.ts", "scaffold-recipes.ts", "shared.ts"]
   .map((file) => readFileSync(new URL(file, import.meta.url), "utf8"))
   .join("\n");
 const stylesheet = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
@@ -67,6 +67,9 @@ describe("the recipes of the layouts package", () => {
       "navGroup",
       "navItem",
       "navList",
+      "listDetailPage",
+      "sidebarPage",
+      "sidebarToggle",
     ]);
   });
 

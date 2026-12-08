@@ -212,15 +212,17 @@ Height comes from the current control size.
 - [x] With `href` renders an anchor; without, a `type="button"` button.
 - [x] Current by prefix, by exact match and through `current`; the right
       `aria-current` value in each case.
+      NVDA says "current page" of the entry of the page.
 - [x] Changing the current path updates the item without remounting.
 - [x] Collapsed: icon only, label still the accessible name, tooltip on
       hover and focus, trailing hidden, first character when there is no
       icon.
       Tested with the navigation context set by a fixture, as
       `SidebarPage` will set it in phase L3.
-- [ ] Activating an item inside the sidebar drawer closes the drawer.
+- [x] Activating an item inside the sidebar drawer closes the drawer.
       The item calls what the context hands it, and a disabled one does
-      not, which is tested. The drawer is `SidebarPage`'s, phase L3.
+      not. Through a `SidebarPage` the drawer closes with
+      `reason: "select"`, which is tested there.
 - [ ] Disabled: not activatable, skipped by `Tab`, announced as disabled.
       The first two are tested, and the markup is that of core's disabled
       `Link`. No reader was taken to one: `Tab` passes over it.
@@ -232,7 +234,9 @@ Height comes from the current control size.
 - [x] Rest props, native handlers and attachments reach the link; `ref`
       is the link; `class` is on the list item.
 - [x] Hit area at least 44 px on a coarse pointer.
-      The class is tested. Safari in the simulator measures the item.
+      The class is tested. Safari in the simulator measures an entry at 44
+      points, and a tap on one goes to its page, where it is the current
+      one.
 - [x] Hover and pressed styles apply identically to the anchor and the
       button form.
       Both forms have the same classes.

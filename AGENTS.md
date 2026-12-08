@@ -561,6 +561,36 @@ and is added to the rows of the packages below it.
 - A row or a column that scrolls clips what stands out of its items. The
   focus ring of an item there is drawn inside it
   (`outline-offset` at minus the ring's width, as on a `NavItem`).
+- A scaffold whose arrangement follows the viewport renders both until
+  its first effect has run, and a style shows the one that fits. From
+  then on `getUiViewport` decides, and what the other arrangement holds
+  is out of the page (`live` in `sidebar-page/sidebar-page.svelte` of
+  layouts).
+- A snippet that is rendered in two places with a different context in
+  each is rendered inside a small component that sets the context
+  (`sidebar-page/sidebar-scope.svelte`). Context is set as a component
+  initializes, and a snippet is no component.
+- What a viewport takes out of sight may hold the focus. Whoever takes it
+  out hands the focus on, in an `$effect.pre` that reads
+  `document.activeElement` before the page changes (`followSidebar` in
+  `sidebar-page/follow.svelte.ts`). Chromium takes the focus from what a
+  style hides a frame before the viewport is known to have changed:
+  `fallenFrom` in `internal/fallen.svelte.ts` says whether it fell that
+  way.
+- An `IconButton` takes one icon. A button with a picture for each
+  viewport hands it a component that draws both and passes on what it
+  is handed (`sidebar-toggle/toggle-icon.svelte`).
+- A warning that counts landmarks leaves out what stands in an `inert`
+  part of the page. A layer that is leaving still holds what the page
+  shows again beside it.
+- SvelteKit takes the focus from what had it as it goes to a page, and
+  puts it on the body. Where a component moves the focus for a route
+  (a `ListDetailPage` by routes), its links say
+  `data-sveltekit-reset="false"`, written once on the component.
+  `data-sveltekit-keepfocus` is gone since SvelteKit 3.
+- An effect in a `.svelte.ts` file that has a cleanup only sometimes
+  returns one that may have nothing to do (`return () => stop?.()`).
+  The lint asks every path of a function in a `.ts` file to return.
 
 ## Styling
 
@@ -757,6 +787,15 @@ and is added to the rows of the packages below it.
   is never more than that height. What is to grow past a space that has
   a height says `h-auto min-h-full shrink-0`, as a `Page` with
   `scroll="page"` does.
+- A pane that keeps its place while it is out of sight (the list of a
+  `ListDetailPage` behind its detail) is `invisible`, in the one cell of
+  a grid with what covers it. `hidden` would lose its scroll position.
+  Its visibility is in the transition on the way out alone: on the way
+  in it is seen at once, or what gives it the focus as the view changes
+  finds it hidden still.
+- Every export of `theme/recipes.ts` of layouts is a recipe: its test
+  goes through them by name. A class that several recipes share is a
+  constant in `theme/shared.ts`.
 
 ## Tests
 
@@ -1130,6 +1169,20 @@ and is added to the rows of the packages below it.
   collapsed sidebar and the drawer of a `SidebarPage`, to a `NavItem`)
   sets the context itself while it initializes, with the package's own
   function (`extendNavScope`).
+- A viewport a test has just set (`page.viewport`, `phone()` in
+  `testing/page.fixture.ts` of layouts) is known to `getUiViewport` a
+  frame later. A test waits for what the script does with it, by a
+  condition, before it reads anything else (`show` in
+  `sidebar-page/compact.svelte.test.ts`).
+- State of a fixture that follows a prop starts from the prop
+  (`$state(untrack(() => given))`). A server runs no effect, and would
+  render the fixture without it.
+- A class that a server's markup has to hold on one element is asked of
+  that element (`classesOf` in `testing/html.fixture.ts` of layouts).
+  The whole markup holds it on another element soon enough.
+- Whether the style and the script agree on a width is tested at the
+  pixel on either side of it, with something a style shows and something
+  the script renders (`reach.svelte.test.ts` of the sidebar).
 
 ## Checks
 
@@ -1340,6 +1393,9 @@ and is added to the rows of the packages below it.
 - A journey whose keys lead over links says so (`links`), and is not gone
   through with VoiceOver. The `Tab` of macOS passes over links, and the
   keys after it would be pressed outside the page.
+- VoiceOver is taken into a list of links at an entry that is a button,
+  which the `Tab` of macOS stops at (`navigation-button`). What it says
+  there is the list around the entry: its name and its count.
 - The pages of the layouts stand outside the playground's own frame
   (`framed` in the root layout): their `Frame` is the screen. A check
   that looks for the playground's navigation or its `<main>` goes by
@@ -1350,6 +1406,13 @@ and is added to the rows of the packages below it.
 - NVDA reads everything a container holds when the focus is given to it
   (the main area after a skip link). A journey asks there for the name,
   and holds nothing against what follows it.
+- The playground names a page that is not listed (an order of a list)
+  after the nearest listed page above it. A reader's tooling finds the
+  window by that title.
+- What a browser does to the focus as a viewport changes is watched
+  event by event in a one-off script (`focusout`, `resize`, the media
+  query's `change`, each frame), with Playwright's `setViewportSize`.
+  The three do it in three orders.
 
 ## Commits
 

@@ -148,7 +148,9 @@ collapsed sidebar.
       group name still announced.
       Tested with the navigation context set by a fixture: the label is
       in the page and names the list. No reader was taken into a
-      collapsed sidebar, which is `SidebarPage`'s, phase L3.
+      collapsed sidebar, which is `SidebarPage`'s, phase L3. In a list
+      that is not collapsed VoiceOver says the group's list by its label
+      ("list Admin 3 items") at an entry inside it.
 - [x] In a horizontal list: items render inline and a development warning
       is shown.
 - [x] An empty group renders nothing.

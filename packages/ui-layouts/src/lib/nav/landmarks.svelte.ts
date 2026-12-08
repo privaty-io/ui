@@ -28,8 +28,10 @@ export function warnOfNavs(element: () => Element | null, name: () => unknown): 
     // After whatever else the page renders with this one.
     void tick().then(() => {
       if (gone || !own) return;
+      // One in a part of the page that takes no input is not there for the moment: a
+      // drawer that is leaving still holds the list the sidebar beside it shows again.
       const others = [...document.querySelectorAll('nav, [role="navigation"]')].filter(
-        (other) => other !== own,
+        (other) => other !== own && other.closest("[inert]") === null,
       );
       const mine = nameOf(own);
       if (!others.some((other) => nameOf(other) === mine)) return;
