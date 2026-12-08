@@ -35,7 +35,12 @@ export const popoverRecipe = defineRecipe("popover", {
   },
   parts: {
     title: "text-ui-sm font-ui-medium text-ui-text",
-    body: "min-h-0 overflow-auto",
+    // What scrolls clips, and a control that fills the body has its focus ring outside its box.
+    // The body reaches into the panel's padding by the room a ring takes, and pads it back.
+    body: [
+      "min-h-0 overflow-auto",
+      "-m-[calc(var(--ui-focus-width)+var(--ui-focus-offset))] p-[calc(var(--ui-focus-width)+var(--ui-focus-offset))]",
+    ],
   },
 });
 

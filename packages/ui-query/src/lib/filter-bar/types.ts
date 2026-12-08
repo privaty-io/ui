@@ -27,8 +27,11 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "cl
   fields?: readonly string[];
   /** The name each field is shown by. A field without one shows its own. */
   fieldLabels?: Partial<Record<string, string>>;
-  /** The text of a value, in a chip and as the label of an allowed value. */
-  formatValue?: (field: string, value: string | number | boolean) => string;
+  /**
+   * The text of a value, in a chip and as the label of an allowed value. Nothing for a value
+   * the bar is to word itself.
+   */
+  formatValue?: (field: string, value: string | number | boolean) => string | undefined;
   /** Shows the quick search. Default: the state has search fields. */
   search?: boolean;
   /** Of the three controls in the editor. Default `"floating"`. */

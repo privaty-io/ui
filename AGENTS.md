@@ -629,6 +629,26 @@ and is added to the rows of the packages below it.
 - An effect in a `.svelte.ts` file that has a cleanup only sometimes
   returns one that may have nothing to do (`return () => stop?.()`).
   The lint asks every path of a function in a `.ts` file to return.
+- What a sibling does with `Enter` in a control it did not write (the
+  value of a filter bar's editor) is a listener on a box around the
+  control, added in an attachment. It runs after the control's own
+  handler: a key the control used has its default prevented by then
+  (the draft of a `TagsInput` that became a tag). `commitsWithEnter` of
+  core says whether the key is an `Enter` that commits.
+- The segments of a date submit their form by script, and no listener
+  further out comes before that. A picker that stands in what is no
+  form's (the editor of a filter bar) is given `form=""`.
+- Which presentation a layer opened in is asked of the page
+  (`data-presentation` of its surface). The viewport's state follows the
+  media query's event, and is a moment behind what the layer read as it
+  opened: in Chromium a sheet took itself for a popover that way.
+- The lint offers `querySelector` for `getElementById`. An element is
+  found by an id with `[id="…"]` and `CSS.escape`, whatever the id holds.
+- A `switch` over a union names every member and has no `default`, and
+  what the last members share is returned after it. The lint refuses a
+  `default` there, and a path of the function that returns nothing.
+- A plain copy that keeps its type is `structuredClone`. `JSON.parse`
+  gives `any`, and the lint refuses the assertion that would follow.
 
 ## Styling
 
@@ -834,6 +854,13 @@ and is added to the rows of the packages below it.
 - Every export of `theme/recipes.ts` of layouts is a recipe: its test
   goes through them by name. A class that several recipes share is a
   constant in `theme/shared.ts`.
+- What scrolls clips, a focus ring too. The body of a popover reaches
+  into the panel's padding by the room a ring takes (`--ui-focus-width`
+  and `--ui-focus-offset`) and pads it back, so a control that fills the
+  body keeps its ring and stands where it stood.
+- What has a width of its own beside an anchor (the editor of a filter
+  bar) is as wide as its sheet on a compact viewport:
+  `max-ui-compact:w-full`.
 
 ## Tests
 
@@ -1264,6 +1291,17 @@ and is added to the rows of the packages below it.
 - Whether the style and the script agree on a width is tested at the
   pixel on either side of it, with something a style shows and something
   the script renders (`reach.svelte.test.ts` of the sidebar).
+- A `where` a test declares apart from its call is typed
+  (`WhereInput<ProductFields>`). Alone, its literals widen, and the call
+  refuses it.
+- The search of a query state is an `or` group in the filter. A plain
+  `contains` condition on a search field is a chip. A condition that is
+  what a preset stands for is read back as the preset, and no chip
+  comes: a test or a check enters a value no preset has.
+- A test that reads `announced()` asks for the announcements it means,
+  by how they start. A chooser says how many rows match half a second
+  after the typing stopped, and under the whole suite a test is that
+  slow now and then (`combobox-leave.svelte.test.ts`).
 
 ## Checks
 
@@ -1505,6 +1543,17 @@ and is added to the rows of the packages below it.
   event by event in a one-off script (`focusout`, `resize`, the media
   query's `change`, each frame), with Playwright's `setViewportSize`.
   The three do it in three orders.
+- `go` of the simulator's Safari waits until the page says it stands
+  where it was sent, and sends it a second time otherwise. Once the call
+  came back with the page before still there: `laidOut` holds for that
+  page as well, and the next step's scripts ran in it.
+- The step of a simulator check for a page with a floating label finds
+  the field by the label it shows: the value of a filter bar's editor is
+  named after its field. The silent run of a journey prints the name.
+- On a public repository the runners cost nothing, and the billing page
+  counts them at list price all the same, with a discount of the same
+  amount. The macOS jobs are the long ones: about half an hour for the
+  simulator and three quarters for VoiceOver.
 
 ## Commits
 

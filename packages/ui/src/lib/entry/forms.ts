@@ -16,6 +16,9 @@ export {
   type FieldMarker,
 } from "../field/context.svelte.js";
 export { default as Field } from "../field/field.svelte";
+// For a sibling that acts on `Enter` in a control of core's (a filter's editor applies): the
+// Enter that confirms a composition is not it.
+export { commitsWithEnter } from "../field/text-entry.svelte.js";
 export { default as RequiredMarker } from "../field/required-marker.svelte";
 export type {
   FieldClasses,

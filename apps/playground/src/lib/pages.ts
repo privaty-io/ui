@@ -100,7 +100,10 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
   },
   {
     group: "Query",
-    items: [["/query", "Query state"]],
+    items: [
+      ["/query", "Query state"],
+      ["/filter-bar", "FilterBar"],
+    ],
   },
   {
     // Pages of their own, outside the playground's frame: a layout is the whole screen.

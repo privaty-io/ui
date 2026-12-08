@@ -1,4 +1,6 @@
 // Public module of `@privaty/ui-query`.
+export { default as FilterBar } from "./filter-bar/filter-bar.svelte";
+export type { FilterBarClasses, FilterBarProps } from "./filter-bar/types.js";
 export { createQueryState, resolveQueryValue } from "./state/create.svelte.js";
 export type {
   AnyQueryPreset,

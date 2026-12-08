@@ -1,6 +1,6 @@
 # FilterBar
 
-Status: Approved · Tier 1.0 · Phase 4 · v0: `FilterBar` in
+Status: Built (2026-12-08) · Tier 1.0 · Phase 4 · v0: `FilterBar` in
 `@privaty/ui-tables`, reworked and moved
 
 ## Purpose
@@ -43,17 +43,17 @@ Use something else when:
 | --------------- | ---------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Root            | `filter-bar`                 | `<div>`    | The target element. `role="group"`. Wraps onto further lines when narrow.                                                                                                                                  |
 | Search          | `filter-bar.search`          | `<div>`    | When the state has search fields and `search` is on. Holds a core `SearchInput`.                                                                                                                           |
-| Preset          | `filter-bar.preset`          | per preset | A core `ToggleButton` or `Select`.                                                                                                                                                                         |
+| Preset          | `filter-bar.preset`          | `<div>`    | One for each preset, around a core `ToggleButton` or `Select`. The control keeps its own `data-ui`.                                                                                                        |
 | Chips           | `filter-bar.chips`           | `<ul>`     | The active conditions. Not rendered when there are none.                                                                                                                                                   |
 | Chip            | `filter-bar.chip`            | `<li>`     | Holds a core [`Tag`](../../core/components/tag.md) in its pressable, removable form. Pressing the tag opens the editor for that condition; the label button and the remove button are the tag's own parts. |
-| Add             | `filter-bar.add`             | `<button>` | A core `Button` with the `filter` icon. Opens the editor for a new condition.                                                                                                                              |
-| Count           | `filter-bar.count`           | —          | A core [`Badge`](../../core/components/badge.md) on the Add button with the number of chips, when there are any.                                                                                           |
+| Add             | `filter-bar.add`             | `<button>` | A core `Button` with the `filter` icon, and the trigger of the popover for a new condition.                                                                                                                |
+| Count           | `filter-bar.count`           | —          | A core [`Badge`](../../core/components/badge.md) on the Add button with the number of chips, when there are any. `aria-hidden`: the list of chips says how many there are.                                 |
 | Clear           | `filter-bar.clear`           | `<button>` | A core `Button`, `variant="text"`. Only while there is something to clear.                                                                                                                                 |
 | Extra           | `filter-bar.extra`           | `<div>`    | When `children` is given.                                                                                                                                                                                  |
-| Editor          | `filter-bar.editor`          | —          | A core `Popover`, anchored to the chip or the Add button.                                                                                                                                                  |
-| Editor field    | `filter-bar.editor-field`    | —          | A core `Select` of the fields.                                                                                                                                                                             |
-| Editor operator | `filter-bar.editor-operator` | —          | A core `Select` of the field's operators.                                                                                                                                                                  |
-| Editor value    | `filter-bar.editor-value`    | —          | The control for the operand. See [The value control](#the-value-control).                                                                                                                                  |
+| Editor          | `filter-bar.editor`          | `<div>`    | The three controls and the footer, in a core `Popover` of the chip or of the Add button. Rendered only while that popover is open.                                                                         |
+| Editor field    | `filter-bar.editor-field`    | `<div>`    | Around a core `Select` of the fields.                                                                                                                                                                      |
+| Editor operator | `filter-bar.editor-operator` | `<div>`    | Around a core `Select` of the field's operators.                                                                                                                                                           |
+| Editor value    | `filter-bar.editor-value`    | `<div>`    | Around the control for the operand. Not rendered for an operator that takes none. See [The value control](#the-value-control).                                                                             |
 | Editor footer   | `filter-bar.editor-footer`   | `<div>`    | Cancel and Apply.                                                                                                                                                                                          |
 
 ## API
@@ -68,20 +68,20 @@ None of its own. `QueryState`, `QueryPreset` and `QueryStateEntry` are in
 Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`.
 
-| Prop                   | Type                                                            | Default                                     | Notes                                                                                                                                                                 |
-| ---------------------- | --------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `queryState`           | `QueryState`                                                    | required                                    | The query state this bar shows and changes. Its definition gives the fields, operators, kinds and allowed values; its options give the presets and the search fields. |
-| `fields`               | `readonly string[]`                                             | every filterable field, in definition order | Which fields the editor offers, and in which order.                                                                                                                   |
-| `fieldLabels`          | `Partial<Record<string, string>>`                               | —                                           | Display name per field. A field without one shows its name.                                                                                                           |
-| `formatValue`          | `(field: string, value: string \| number \| boolean) => string` | —                                           | Display text of a value: in chips and as option labels of allowed values.                                                                                             |
-| `search`               | `boolean`                                                       | the state has search fields                 | Shows the quick search. Set it to `false` when the search field is elsewhere on the page.                                                                             |
-| `editorLabelPlacement` | `LabelPlacement`                                                | `"floating"`                                | Of the three controls in the condition editor. See [Labels](#labels).                                                                                                 |
-| `size`                 | `Size`                                                          | from density                                | Of every control in the bar.                                                                                                                                          |
-| `disabled`             | `boolean`                                                       | `false`                                     | Disables every control in the bar.                                                                                                                                    |
-| `children`             | `Snippet`                                                       | —                                           | Extra controls, after the built-in ones.                                                                                                                              |
-| `class`                | `ClassValue`                                                    | —                                           | Root.                                                                                                                                                                 |
-| `classes`              | parts: every part in Anatomy                                    | —                                           | In camelCase: `editorField`, `editorFooter`.                                                                                                                          |
-| `ref`                  | `HTMLDivElement \| null`                                        | `null`                                      | Bindable.                                                                                                                                                             |
+| Prop                   | Type                                                                         | Default                                     | Notes                                                                                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `queryState`           | `QueryState`                                                                 | required                                    | The query state this bar shows and changes. Its definition gives the fields, operators, kinds and allowed values; its options give the presets and the search fields. |
+| `fields`               | `readonly string[]`                                                          | every filterable field, in definition order | Which fields the editor offers, and in which order.                                                                                                                   |
+| `fieldLabels`          | `Partial<Record<string, string>>`                                            | —                                           | Display name per field. A field without one shows its name.                                                                                                           |
+| `formatValue`          | `(field: string, value: string \| number \| boolean) => string \| undefined` | —                                           | Display text of a value: in chips and as option labels of allowed values. Nothing for a value the bar is to word itself.                                              |
+| `search`               | `boolean`                                                                    | the state has search fields                 | Shows the quick search. Set it to `false` when the search field is elsewhere on the page.                                                                             |
+| `editorLabelPlacement` | `LabelPlacement`                                                             | `"floating"`                                | Of the three controls in the condition editor. See [Labels](#labels).                                                                                                 |
+| `size`                 | `Size`                                                                       | from density                                | Of every control in the bar.                                                                                                                                          |
+| `disabled`             | `boolean`                                                                    | `false`                                     | Disables every control in the bar.                                                                                                                                    |
+| `children`             | `Snippet`                                                                    | —                                           | Extra controls, after the built-in ones.                                                                                                                              |
+| `class`                | `ClassValue`                                                                 | —                                           | Root.                                                                                                                                                                 |
+| `classes`              | parts: every part in Anatomy                                                 | —                                           | In camelCase: `editorField`, `editorFooter`.                                                                                                                          |
+| `ref`                  | `HTMLDivElement \| null`                                                     | `null`                                      | Bindable.                                                                                                                                                             |
 
 ### Snippets
 
@@ -173,9 +173,10 @@ it.
 
 ### The condition editor
 
-One editor, shown in a core `Popover`: anchored to the Add button for a
-new condition, to the chip for an existing one. Its title is
-`labels.filterBar.addTitle` or `labels.filterBar.editTitle`.
+One editor at a time, shown in a core `Popover`: the Add button's for a
+new condition, the chip's own for an existing one. Opening one closes the
+other. Its title is `labels.filterBar.addTitle` or
+`labels.filterBar.editTitle`.
 
 It has three controls and two actions:
 
@@ -207,11 +208,15 @@ It has three controls and two actions:
   keeps focus. Without, the popover closes; focus returns to the Add
   button or the chip.
 - **`Enter`** applies from a typed-entry value control (`TextInput`,
-  `NumberInput`, the segments of a `DatePicker`). The other value controls
-  keep `Enter` for themselves; see [Keyboard](#keyboard). **`Escape`**, an
-  outside press and Cancel close without applying.
+  `NumberInput`, the segments of a `DatePicker`, a `TagsInput` whose input
+  is empty). The other value controls keep `Enter` for themselves; see
+  [Keyboard](#keyboard). **`Escape`**, an outside press and Cancel close
+  without applying.
 - Initial focus is on the value control for a new condition whose first
-  field needs a value, else on the field select.
+  field needs a value, else on the field select. As a sheet the editor
+  starts on the field select whatever it holds: a sheet starts in no text
+  field, so that the keyboard of a phone comes up for a press and not with
+  the sheet ([focus scope](../../core/engines/focus-scope.md)).
 - The editor is rendered only while open. Editing one chip and then
   another reuses nothing from the first draft.
 - A definition with no filterable field hides the Add button.
@@ -235,7 +240,15 @@ core controls:
 | `list`         | otherwise          | [`TagsInput`](../../core/components/tags-input.md): one tag per value. |
 
 Options made from allowed values are labelled with `formatValue`, else
-the value itself.
+the value as a chip would show it.
+
+- **The tags of a number field** are read as numbers, as the config
+  locale writes them, when the condition is applied. A tag that is no
+  number is left as text, and the engine refuses it with its own issue.
+  Where the locale writes a decimal comma, a comma does not end a tag
+  there: `;` does.
+- **The `DatePicker`** belongs to no form (`form=""`), also when the bar
+  stands in one; see [Keyboard](#keyboard).
 
 ### Labels
 
@@ -282,9 +295,9 @@ so a disabled bar has nothing to press.
 - The bar wraps; the search takes a full row.
 - The condition editor is a core `Popover` with `presentation="auto"`, so
   on a compact viewport it opens as a bottom sheet with its title as the
-  heading. The selects and the date picker inside it open as sheets above
-  it, as the [presentation engine](../../core/engines/presentation.md)
-  specifies.
+  heading, and its controls are as wide as the sheet. The selects and the
+  date picker inside it open as sheets above it, as the
+  [presentation engine](../../core/engines/presentation.md) specifies.
 - Chips and their remove buttons meet the touch hit area through `Tag`.
 
 ### Server rendering
@@ -310,12 +323,20 @@ on the server. The editor is closed. Nothing is written during rendering.
 
 `Enter` in the bar never submits a form the bar happens to be inside. Core's
 typed-entry controls submit their owning form on `Enter` (a `TagsInput`
-does so with an empty input); the bar prevents that default in the
-`onkeydown` of the search and of the editor's value control, which is the
+does so with an empty input); the bar prevents that default, which is the
 opt-out the
 [field engine](../../core/engines/field.md#form-participation) defines,
-and applies the condition instead. Choosers never submit with `Enter`, so
-there is nothing to prevent there.
+and applies the condition instead. For the search that is the `onkeydown`
+of [`queryState.search()`](../state.md#driving-a-search-field). For the
+value control it is a listener on the box around it, which runs after the
+control's own handler. It asks core whether the key is an `Enter` that
+commits and not one that ends a composition (`commitsWithEnter`), and
+applies only where a value is typed: a key the control used for itself,
+the draft of a `TagsInput` that became a tag, has had its default
+prevented by then and applies nothing. The segments of a `DatePicker` submit their form by
+script, before any listener further out has run, so the picker is given
+`form=""` and has no form to submit. Choosers never submit with `Enter`,
+so there is nothing to prevent there.
 
 ## Accessibility
 
@@ -357,15 +378,15 @@ engine, not by the forms package.
 
 **Recipe** (`recipes.filterBar`):
 
-| Key                                                                              | Styles                                                           |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `base`                                                                           | The wrapping row and its gaps                                    |
-| `parts.search`                                                                   | The search's width                                               |
-| `parts.preset`                                                                   | Spacing of presets                                               |
-| `parts.chips`, `parts.chip`                                                      | The list and its items                                           |
-| `parts.add`, `parts.count`, `parts.clear`, `parts.extra`                         | The trailing controls                                            |
-| `parts.editor`, `parts.editorField`, `parts.editorOperator`, `parts.editorValue` | The popover's width, the stack of its controls and their spacing |
-| `parts.editorFooter`                                                             | The actions row                                                  |
+| Key                                                                              | Styles                                                                                                                                |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`                                                                           | The wrapping row and its gaps                                                                                                         |
+| `parts.search`                                                                   | The search's width                                                                                                                    |
+| `parts.preset`                                                                   | Spacing of presets                                                                                                                    |
+| `parts.chips`, `parts.chip`                                                      | The list and its items                                                                                                                |
+| `parts.add`, `parts.count`, `parts.clear`, `parts.extra`                         | The trailing controls                                                                                                                 |
+| `parts.editor`, `parts.editorField`, `parts.editorOperator`, `parts.editorValue` | The stack of the editor's controls and its width: `--ui-filter-bar-editor-width` beside its anchor, the sheet's on a compact viewport |
+| `parts.editorFooter`                                                             | The actions row                                                                                                                       |
 
 **Component tokens**: `--ui-filter-bar-gap`,
 `--ui-filter-bar-search-width`, `--ui-filter-bar-editor-width`.
@@ -545,52 +566,102 @@ Tags, buttons, selects and inputs are styled by their own recipes.
   popovers that rendered their content produced duplicate labelled
   controls); number operands are kept as numbers end to end.
 
+- **Built 2026-12-08, and corrected where building showed the spec
+  wrong or silent:**
+  - **A popover for each chip and one for Add, with one open at a time.**
+    A core `Popover` is anchored to its trigger and gives it the trigger
+    attributes; one popover for the whole bar would have been anchored and
+    named by hand. The bar holds which is open, and the editor inside is
+    rendered only then, with a draft of its own.
+  - **`formatValue` may answer nothing**, and the bar then words the value
+    itself. A page that formats one field had to repeat the bar's wording
+    for every other.
+  - **A box around each preset** is the `preset` part, whichever control
+    the preset is. The control keeps its own `data-ui`.
+  - **The count is hidden from assistive technology.** In the button's
+    name it made the button "Filter 2"; the list of chips says how many
+    there are.
+  - **`Enter` is heard on the box around the value control,** not in an
+    `onkeydown` handed to it: the value control is one of nine, and each
+    would have had to hand the handler on. Core exports `commitsWithEnter`
+    for it. A listener further out runs after the control's own, which is
+    what lets a `TagsInput` make its tag first.
+  - **`form=""` on the date picker.** Its segments call the form's submit
+    themselves, and nothing the bar listens with comes before that.
+  - **Tags of a number field are numbers.** A `TagsInput` holds text. The
+    bar reads each tag as the locale writes a number, and separates tags
+    with `;` where the locale's decimal sign is the comma.
+  - **As a sheet the editor starts in no text field.** Which presentation
+    it opened in is asked of the page (`data-presentation` of the surface):
+    the viewport's reactive state follows a media query's event and is a
+    moment behind the popover's own decision in Chromium.
+  - **In a sheet the editor is as wide as the sheet.** Its token is its
+    width beside an anchor.
+  - **A new condition starts with its field's first operator.** The spec
+    said so and the first build started with `eq`, which a text field
+    need not grant first.
+  - **In core, the body of a popover leaves a focus ring its room.** The
+    body scrolls, so it clips, and a control that fills it lost the ring
+    at its sides. See the [popover](../../core/components/popover.md#decisions).
+  - **Checked beyond the tests:** the playground's `/filter-bar` in the
+    three browsers, with the server's markup alone, at a desk and at the
+    width of a phone under a finger. A step for Safari in the iOS
+    Simulator and two journeys for the screen readers are written
+    (`src/ios/filter-bar.ts` and `src/spoken/filter-journeys.ts` of
+    `apps/checks`); their page scripts ran in Playwright's WebKit and
+    Chromium with a finger, and the journeys without a reader. Neither has
+    run on a phone or under a reader yet.
+
 ## Acceptance checklist
 
-- [ ] Fields, operators and value controls come from the state's
+- [x] Fields, operators and value controls come from the state's
       definition alone; a definition given as plain `QueryMetadata` works.
-- [ ] `fields` restricts and orders the offered fields; `fieldLabels` and
+- [x] `fields` restricts and orders the offered fields; `fieldLabels` and
       `formatValue` are used in the editor and in chips.
-- [ ] Each row of [the value control](#the-value-control) table renders
+- [x] Each row of [the value control](#the-value-control) table renders
       that control and produces an operand of the right type.
-- [ ] Applying rejects a blank operand with `missingValue` before
+- [x] Applying rejects a blank operand with `missingValue` before
       validating, then validates through the state; an invalid draft
       writes nothing and shows a message at the value control.
-- [ ] Adding, editing and removing a condition each change the state's
+- [x] Adding, editing and removing a condition each change the state's
       filter once and leave its order and page size alone.
-- [ ] Two conditions on one field are two chips and both survive.
-- [ ] A value set from outside shows its chips, search text and preset
+- [x] Two conditions on one field are two chips and both survive.
+- [x] A value set from outside shows its chips, search text and preset
       states; a group the bar cannot edit shows as a removable custom
       chip.
-- [ ] The search follows the state's rules; `search={false}` leaves it
+- [x] The search follows the state's rules; `search={false}` leaves it
       out, and a `SearchInput` with `queryState.search()` elsewhere shows the
       same text.
-- [ ] Toggle and select presets set the state's presets and show its
+- [x] Toggle and select presets set the state's presets and show its
       preset states.
-- [ ] Clear is shown while the state is filtered and returns it to the
+- [x] Clear is shown while the state is filtered and returns it to the
       starting filter in one change; a condition from `initialValue`
       stays, and the button is gone afterwards.
-- [ ] `Enter` applies from a text, number or date-segment value control,
+- [x] `Enter` applies from a text, number or date-segment value control,
       and from a `TagsInput` only when its input is empty; in a chooser it
       does not apply.
-- [ ] Focus after removal and after closing the editor is as specified.
-- [ ] The key table holds, including `Delete` on a chip and `Enter` not
+- [x] Focus after removal and after closing the editor is as specified.
+- [x] The key table holds, including `Delete` on a chip and `Enter` not
       submitting a surrounding form, from the search and from the
       editor's value control.
-- [ ] A chip is a core `Tag`: its label button opens the editor and
+- [x] A chip is a core `Tag`: its label button opens the editor and
       carries the popover's trigger attributes; its remove button is
       named by `Tag`.
-- [ ] On a compact viewport the editor and the popups inside it are
+- [x] On a compact viewport the editor and the popups inside it are
       sheets.
-- [ ] Label placements are as in [Labels](#labels); the editor shows no
+      _Tested with the editor and a select inside it, at the width of a
+      phone in the three browsers. Not seen on a phone yet._
+- [x] Label placements are as in [Labels](#labels); the editor shows no
       required markers; `editorLabelPlacement` changes the editor only.
-- [ ] `disabled` disables every control and closes an open editor; a
+- [x] `disabled` disables every control and closes an open editor; a
       disabled chip has no label button and a disabled remove button.
-- [ ] Every string comes from `labels.filterBar`; every operator has a
+- [x] Every string comes from `labels.filterBar`; every operator has a
       label, checked by a type test.
-- [ ] Nothing is written at mount or during server rendering; hydrates
+- [x] Nothing is written at mount or during server rendering; hydrates
       without warnings.
-- [ ] The package does not import valibot or `@privaty/ui-tables`.
+      _The first is tested; hydration is checked against the playground in
+      the three browsers._
+- [x] The package does not import valibot or `@privaty/ui-tables`.
 
 ## Open questions
 
