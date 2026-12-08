@@ -9,6 +9,7 @@ import { numberAt, textAt } from "../json.ts";
 import { inAModal, modals } from "./modals.ts";
 import { focusOn, MOVED, reveal, WATCH } from "./page.ts";
 import { film } from "./film.ts";
+import { onTheFilterBar } from "./filter-bar.ts";
 import { Safari } from "./safari.ts";
 import { onTheNavigation } from "./layout-nav.ts";
 import { onTheSidebar } from "./layout-sidebar.ts";
@@ -112,6 +113,7 @@ try {
   await onTheLayouts(safari, playground);
   await onTheNavigation(safari, playground);
   await onTheSidebar(safari, playground);
+  await onTheFilterBar(safari, playground);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   tally.check("the run came to its end", false, message.slice(0, 600));

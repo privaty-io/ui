@@ -26,6 +26,11 @@ const ways: [string, (page: Staged) => Promise<void>][] = [
   ["Enter with no row to choose", () => press("{Escape}{Enter}")],
 ];
 
+// What was said of the field itself. How many rows match is said as well where the typing took
+// longer than the moment the field waits before it says so, as under the whole suite now and
+// then.
+const ofTheField = (): string[] => announced().filter((text) => text.startsWith("Country"));
+
 describe.for(ways)("Combobox, the text when the field is left by %s", ([, leave]) => {
   it("takes the one option the text names, whatever its case", async () => {
     const onvaluechange = vi.fn<Changed>();
@@ -48,7 +53,7 @@ describe.for(ways)("Combobox, the text when the field is left by %s", ([, leave]
     await expect.poll(() => page.input.value).toBe("Denmark");
     expect(page.value()).toBe('"dk"');
     expect(onquerychange).toHaveBeenLastCalledWith("Denmark", { reason: "restore" });
-    await expect.poll(() => announced()).toEqual(["Country: restored to Denmark"]);
+    await expect.poll(ofTheField).toEqual(["Country: restored to Denmark"]);
   });
 
   it("empties a field that may be, and puts the label back in one that may not", async () => {

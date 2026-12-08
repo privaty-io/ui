@@ -1,5 +1,6 @@
 // The journeys a screen reader is taken on. A new one is a row here: the page, the control
 // to start at, and the keys.
+import { filterJourneys } from "./filter-journeys.ts";
 import type { Journey } from "./journey.ts";
 import { layoutJourneys } from "./layout-journeys.ts";
 import { tableJourneys } from "./table-journeys.ts";
@@ -165,6 +166,7 @@ export const journeys: readonly Journey[] = [
   },
   ...tableJourneys,
   ...layoutJourneys,
+  ...filterJourneys,
   {
     name: "dialog",
     path: "/dialog",

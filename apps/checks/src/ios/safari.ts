@@ -102,12 +102,12 @@ export class Safari {
   }
 
   // The page that was asked for is there once it says where it is.
-  async #arrived(origin: string, waited = 0): Promise<void> {
+  async #arrived(start: string, limit = 20_000, waited = 0): Promise<void> {
     const at = await this.page("return location.href;");
-    if (typeof at === "string" && at.startsWith(origin)) return;
-    if (waited >= 20_000) throw new Error(`Safari stands at ${String(at)}`);
+    if (typeof at === "string" && at.startsWith(start)) return;
+    if (waited >= limit) throw new Error(`Safari stands at ${String(at)}`);
     await pause(1000);
-    await this.#arrived(origin, waited + 1000);
+    await this.#arrived(start, limit, waited + 1000);
   }
 
   #call(method: string, path: string, body?: unknown): Promise<unknown> {
@@ -205,10 +205,22 @@ export class Safari {
   }
 
   /** Loads a page afresh. The page's context is found again after it. */
-  async go(url: string): Promise<void> {
+  /**
+   * Goes to a page, and waits until Safari stands there. Once the call came back with the
+   * page before still there, three seconds later too: the scripts of the next step then ran
+   * in the wrong page. Safari is sent a second time when that happens.
+   */
+  async go(url: string, tries = 2): Promise<void> {
     await this.#enter("WEBVIEW");
     await this.#call("POST", "/url", { url });
     this.#context = "";
+    try {
+      await this.#arrived(url, 10_000);
+    } catch (error) {
+      if (tries <= 1) throw error;
+      notice("Safari was sent to a page twice", `${url}: ${String(error).slice(0, 300)}`);
+      await this.go(url, tries - 1);
+    }
   }
 
   /** The whole screen, the keyboard and Safari's bars included. */

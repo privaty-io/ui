@@ -24,10 +24,12 @@ export const filterBarRecipe = defineRecipe("filterBar", {
     count: "",
     clear: "shrink-0",
     extra: ["flex min-w-0 flex-wrap items-center", gap],
-    editor: "flex w-(--ui-filter-bar-editor-width,20rem) max-w-full flex-col gap-ui-field",
+    // As wide as its token beside its anchor, and as the sheet it is in on a compact viewport.
+    editor:
+      "flex w-(--ui-filter-bar-editor-width,20rem) max-w-full flex-col gap-ui-field max-ui-compact:w-full",
     editorField: "",
     editorOperator: "",
     editorValue: "",
-    editorFooter: "flex justify-end gap-2",
+    editorFooter: "flex justify-end gap-2 pt-1",
   },
 });

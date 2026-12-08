@@ -272,6 +272,12 @@ bottom sheet in a project looks the same.
 - **`anchor` exists** for popovers that are not opened by a button next to
   them. v0 had no way to do this.
 - **No `modal` prop.** A modal anchored panel is a `Dialog`.
+- **The body leaves a focus ring its room** (2026-12-08). The body
+  scrolls, so it clips, and a control that fills it had its ring cut off
+  at the sides: the editor of a filter bar showed it. The body reaches
+  into the panel's padding by the ring's width and offset and pads that
+  back, so its content stands where the panel's padding puts it. Tested by
+  measuring, in the three browsers.
 - **No arrow.** The default look has none, and it complicates flipping.
   It can be added later without changing this API.
 - **No methods.** v0 had none either; `open` is enough.

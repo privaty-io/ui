@@ -1,6 +1,6 @@
 # Query state
 
-Status: Approved · Tier 1.0 · Phase 1–3 · v0: new. v0 kept a query value
+Status: Built (2026-12-08) · Tier 1.0 · Phase 1–3 · v0: new. v0 kept a query value
 in the page, bound it to `Table` and `FilterBar`, and kept chips, search
 text and preset state privately inside the filter bar
 

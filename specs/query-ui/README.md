@@ -131,9 +131,9 @@ Each layer uses only the layers above it, and the packages named.
 
 ### Components
 
-| Name        | What it is                                                          | In v0                           | Tier | Phase | Spec                                 |
-| ----------- | ------------------------------------------------------------------- | ------------------------------- | ---- | ----- | ------------------------------------ |
-| `FilterBar` | Conditions as chips, a quick search and presets, over a query state | Exists, in `@privaty/ui-tables` | 1.0  | 4     | [Approved](components/filter-bar.md) |
+| Name        | What it is                                                          | In v0                           | Tier | Phase | Spec                              |
+| ----------- | ------------------------------------------------------------------- | ------------------------------- | ---- | ----- | --------------------------------- |
+| `FilterBar` | Conditions as chips, a quick search and presets, over a query state | Exists, in `@privaty/ui-tables` | 1.0  | 4     | [Built](components/filter-bar.md) |
 
 No other component is needed in 1.0. A search field on its own is core's
 `SearchInput` with `state.search()` spread onto it, and a pagination

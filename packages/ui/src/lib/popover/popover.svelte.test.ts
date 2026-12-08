@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { part, pointerAway } from "../testing/stage.fixture.js";
+import { part, pointerAway, px } from "../testing/stage.fixture.js";
 import "../testing/tailwind.css";
 import { popoverPage } from "./popover.fixture.js";
 
@@ -67,6 +67,28 @@ describe("Popover and the gap to its trigger", () => {
     await userEvent.click(page.get("trigger"));
     await expect.poll(gap).toBeCloseTo(10, 0);
     page.container.style.removeProperty("--ui-popover-offset");
+  });
+});
+
+describe("Popover and a control at the edge of its body", () => {
+  it("leaves the control room for its focus ring, and the content where the padding puts it", async () => {
+    const page = await popoverPage();
+    await userEvent.click(page.get("trigger"));
+    const [panel] = page.panels();
+    const probe = document.createElement("div");
+    probe.style.width = "calc(var(--ui-focus-width) + var(--ui-focus-offset))";
+    page.container.append(probe);
+    const ring = probe.getBoundingClientRect().width;
+    probe.remove();
+    const first = page.get("first").getBoundingClientRect();
+    // The body scrolls, so it clips: what it shows beside the control is the ring's room.
+    const shown = part(panel, "popover.body").getBoundingClientRect();
+    expect(ring).toBeGreaterThan(0);
+    expect(first.left - shown.left).toBeGreaterThanOrEqual(ring);
+    expect(first.top - shown.top).toBeGreaterThanOrEqual(ring);
+    const style = getComputedStyle(panel);
+    const inset = px(style.paddingLeft) + px(style.borderLeftWidth);
+    expect(first.left - panel.getBoundingClientRect().left).toBeCloseTo(inset, 0);
   });
 });
 
