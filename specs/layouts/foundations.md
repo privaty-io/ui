@@ -114,7 +114,8 @@ where they are, without this package depending on a router.
 - **The most specific item wins.** When several items of one `NavList`
   match, only the one with the longest `href` is current. An "Overview"
   item at `/app` and an "Inventory" item at `/app/inventory` do not both
-  light up.
+  light up. Two items with one `href` are both current, and an item whose
+  `current` prop is set stays out of the comparison.
 - An `href` that is the site root matches only by `"exact"`; with
   `"prefix"` it would match every page. Development warning when a root
   `href` is left on `"prefix"`.
@@ -336,8 +337,10 @@ is confirmed with core
       banner, one main area, a content info landmark and a working skip
       link, verified with a screen reader's landmark list.
       The roles, the one main area and the skip link are tested in three
-      browsers and in a server's markup. A reader's list of landmarks is read
-      by no check.
+      browsers and in a server's markup. VoiceOver and NVDA say the banner
+      and the main area, with its name, as the focus enters them, and NVDA
+      says the skip link and where it leads. The content info was heard by
+      none, and a reader's list of landmarks is read by no check.
 - [x] Two main landmarks warn in development.
 - [ ] On a compact viewport with scripting disabled, `SidebarPage` and
       `ListDetailPage` render their compact arrangement.
@@ -348,12 +351,10 @@ is confirmed with core
       the first paint on. `SidebarPage` and `ListDetailPage` are phase L3.
 - [ ] The CSS switch and `getUiViewport` flip at the same width, including
       after the project overrides `--breakpoint-ui-compact`.
-- [ ] Path matching: prefix at segment boundaries, exact, longest match
+- [x] Path matching: prefix at segment boundaries, exact, longest match
       wins, query and fragment ignored, trailing slash ignored, other
       origins never match, root on `"prefix"` warns.
-      The comparison is tested (`nav/match.test.ts`). The warning is
-      `NavItem`'s, phase L2.
-- [ ] `current` overrides the comparison both ways.
+- [x] `current` overrides the comparison both ways.
 - [x] `getNavContext` is reactive and has the documented defaults outside
       a provider.
 - [ ] Every token in the table restyles its component when overridden on

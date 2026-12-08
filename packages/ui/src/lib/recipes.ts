@@ -21,6 +21,10 @@ export {
   type RecipeOverride,
 } from "./recipes/recipe.js";
 export { useRecipe, type RecipeClassNames } from "./recipes/use-recipe.js";
+// What such a component shares with core's own: the pointer, the focus ring and the hit area of
+// everything that is pressed, and the classes that point the current-size tokens at one size,
+// for the `sizes` of a recipe whose component takes a `size`.
+export { pressableRecipe, sizeScope } from "./theme/recipes/foundations.js";
 // The default props of such a component, from `defaults.<Name>` of the config. The name is typed
 // by adding it to `UiDefaults`, in the same way.
 export { useDefaults } from "./config/use-defaults.js";

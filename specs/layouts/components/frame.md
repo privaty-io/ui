@@ -161,6 +161,19 @@ None.
 - **The warning for a missing main area is asked again for every path**,
   a moment after the frame has rendered: the scaffold is the route's, and
   comes after the frame.
+- **The small viewport height, as LY8 leaned.** Safari in the iOS
+  Simulator, with its bars on the screen: the frame is as tall as what
+  Safari shows (714 of 714 points), the footer is in view, and the phone
+  calls it visible. Around a page that scrolls as a whole the bars slide
+  away as the page is scrolled, and nothing jumps: the frame is taller
+  than the screen there anyway.
+- **Heard with the readers.** VoiceOver and NVDA say the banner and the
+  main area with its name as the focus enters them. After the skip link
+  NVDA reads on through what the main area holds, as it does of any
+  container that is given the focus; the name and the landmark come
+  first. In Firefox `Shift+Tab` from the first control of a page that
+  scrolls stops at the page itself, the browser's own tab stop on a
+  scroller, and NVDA reads the page from its heading there.
 
 ## Acceptance checklist
 

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { sizeScope } from "@privaty/ui/recipes";
 import { compile } from "tailwindcss";
 import { describe, expect, it } from "vitest";
 import * as recipes from "./recipes.js";
@@ -11,7 +12,9 @@ import * as recipes from "./recipes.js";
 const require = createRequire(import.meta.url);
 const tailwind = path.join(path.dirname(require.resolve("tailwindcss/package.json")), "index.css");
 const coreTheme = require.resolve("@privaty/ui/theme.css");
-const source = readFileSync(new URL("recipes.ts", import.meta.url), "utf8");
+const source = ["recipes.ts", "nav-recipes.ts"]
+  .map((file) => readFileSync(new URL(file, import.meta.url), "utf8"))
+  .join("\n");
 const stylesheet = readFileSync(new URL("../theme.css", import.meta.url), "utf8");
 
 function classesIn(value: unknown): string[] {
@@ -26,6 +29,8 @@ function classesIn(value: unknown): string[] {
 }
 
 const classes = [...new Set(classesIn(Object.values(recipes)))];
+// What a size is written with is core's, and stands in core's files.
+const borrowed = new Set(classesIn(sizeScope));
 
 async function build(candidates: string[]): Promise<string> {
   const compiler = await compile(`@import "tailwindcss";\n@import "${coreTheme}";`, {
@@ -59,6 +64,9 @@ describe("the recipes of the layouts package", () => {
       "page",
       "pageHeader",
       "centeredPage",
+      "navGroup",
+      "navItem",
+      "navList",
     ]);
   });
 
@@ -68,7 +76,7 @@ describe("the recipes of the layouts package", () => {
 
   it("writes every class out in full, and each of them becomes a rule", async () => {
     expect(classes.length).toBeGreaterThan(60);
-    expect(classes.filter((name) => !source.includes(name))).toEqual([]);
+    expect(classes.filter((name) => !borrowed.has(name) && !source.includes(name))).toEqual([]);
     const css = await build(classes);
     expect(classes.filter((name) => ruleOf(css, name) === "")).toEqual([]);
   });

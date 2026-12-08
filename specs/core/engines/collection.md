@@ -356,7 +356,9 @@ Corrections made while building `SegmentedControl` and `Tabs` (D30):
   the two: `placeIndicator` writes where the chosen item stands on the
   mark, `overflowsAlong` says whether the items fit their box, and
   `revealAlong` scrolls the box, and nothing else, to an item. All three
-  work along either axis.
+  work along either axis. `revealAlong` is exported from the main entry
+  (2026-12-08), for a sibling's row that keeps an item in view: the
+  navigation list of the layouts.
 - **`Tab` does not register in the browser and order by position.** Its
   `Tabs` renders the children in passes, and the pass that collects the
   tabs is what a server and a browser both go by. Only the order of tabs

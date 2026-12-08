@@ -16,6 +16,9 @@ export type { ScrollAreaOrientation, ScrollAreaProps } from "../scroll-area/type
 // box around its content would stand between the two. The attachment marks its edges and,
 // asked to, makes it a tab stop while the keyboard could not scroll it otherwise.
 export { scrollEdges, type ScrollStop } from "../scroll-area/edges.js";
+// For a row or a column that keeps one of its items in view: it scrolls the box and nothing
+// else, where `scrollIntoView` takes the page along.
+export { revealAlong } from "../collection/indicator.js";
 export { default as TileHeader } from "../tile-header/tile-header.svelte";
 export type { TileHeaderClasses, TileHeaderProps } from "../tile-header/types.js";
 export { default as Tile } from "../tile/tile.svelte";

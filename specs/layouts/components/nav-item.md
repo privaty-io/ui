@@ -1,6 +1,6 @@
 # NavItem
 
-Status: Approved · Tier 1.0 · Phase L2 · v0: `NavItem`, reworked
+Status: Built (2026-12-08) · Tier 1.0 · Phase L2 · v0: `NavItem`, reworked
 
 ## Purpose
 
@@ -18,13 +18,13 @@ Use something else when:
 
 ## Anatomy
 
-| Part     | `data-ui`           | Element                                                                             | Notes                             |
-| -------- | ------------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
-| Root     | `nav-item`          | `<li>`                                                                              | Takes `class`.                    |
-| Link     | `nav-item.link`     | `<a>`, or `<button>` without `href`                                                 | The target element.               |
-| Icon     | `nav-item.icon`     | wrapper                                                                             | Decorative.                       |
-| Label    | `nav-item.label`    | `<span>`; a core [`Truncate`](../../core/components/truncate.md) in a vertical list | The `children`.                   |
-| Trailing | `nav-item.trailing` | `<span>`                                                                            | Only with the `trailing` snippet. |
+| Part     | `data-ui`           | Element                                                                             | Notes                                              |
+| -------- | ------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Root     | `nav-item`          | `<li>`                                                                              | Takes `class`.                                     |
+| Link     | `nav-item.link`     | `<a>`, or `<button>` without `href`                                                 | The target element.                                |
+| Icon     | `nav-item.icon`     | wrapper                                                                             | Decorative.                                        |
+| Label    | `nav-item.label`    | `<span>`; a core [`Truncate`](../../core/components/truncate.md) in a vertical list | The `children`. A `<span>` in a collapsed sidebar. |
+| Trailing | `nav-item.trailing` | `<span>`                                                                            | Only with the `trailing` snippet.                  |
 
 ## API
 
@@ -80,18 +80,20 @@ None.
   list it is as wide as its content.
 - **Label.** Does not wrap. In a vertical list the label is a core
   `Truncate`: a label too long for the sidebar is cut, and the full text
-  is offered the way that component offers it. The item's link is the
-  focusable element the `Truncate` borrows, so the label adds no tab
-  stop.
+  is shown for the pointer and for keyboard focus on the item. The item's
+  link is the element the `Truncate` borrows, so the label adds no tab
+  stop. A finger gets no full text: a tap on the label follows the link.
 - **Collapsed sidebar.** The item shows only its icon, centered. The label
   stays in the markup for assistive technology and is shown as a tooltip
-  beside the item on hover and keyboard focus. Trailing content is hidden.
-  An item with no icon shows the first character of its label instead.
+  at the right of the item on hover and keyboard focus; a disabled item
+  shows none. Trailing content is hidden. An item with no icon shows the
+  first character of its label instead, in upper case, and warns in
+  development.
 - **In the sidebar drawer** (compact viewport), activating an item closes
   the drawer.
 - **Disabled.** Dimmed and not activatable. A disabled link keeps its
   place in the reading order and is skipped by `Tab`.
-- **Touch.** Hit area at least 44 px tall on coarse pointers.
+- **Touch.** On a coarse pointer the item itself is at least 44 px tall.
 
 ## Keyboard
 
@@ -110,14 +112,14 @@ None.
 - `aria-current="page"` when the item's `href` is exactly the current
   path. `aria-current="true"` when it is current by a longer path (a page
   inside this section) or through the `current` prop on a button item.
-- The collapsed tooltip repeats the name; it is marked so it is not read
-  twice.
+- The collapsed tooltip repeats the name. It is for the eye alone: hidden
+  from assistive technology, and the link is not described by it.
 - A disabled link is rendered as core's `Link` renders one: without
   `href`, with `aria-disabled="true"`.
 - The current item is distinguished by more than color: the wash or line
   of the variant, and a heavier weight.
 - Development warnings: no `href` and no `onclick`; a root `href` with
-  `match="prefix"`.
+  `match="prefix"`; no icon in a collapsed sidebar.
 
 ## Forms
 
@@ -125,16 +127,20 @@ None. The button form is `type="button"` and never submits.
 
 ## Styling hooks
 
-**Attributes**: `data-ui` on every part. On the root: `data-current`
-(present when current), `data-collapsed` (present in a collapsed sidebar).
-On the link: `aria-current`, `aria-disabled`.
+**Attributes**: `data-ui` on every part. On the root: `data-orientation`
+and `data-variant` (the list's), `data-current` (present when current),
+`data-collapsed` (present in a collapsed sidebar), `data-initial` (present
+where the first character stands in for an icon). On the link:
+`aria-current`, `aria-disabled`.
 
 **Recipe** (`recipes.navItem`): `base`; `parts.link`, `parts.icon`,
 `parts.label`, `parts.trailing`. The link applies core's shared
-`pressable` recipe first. Variant, orientation and size are read from the
-surrounding list's attributes, so there are no axes here.
+`pressable` recipe first. Variant and orientation are read from the
+attributes of the item's own root, and the size from the list's size
+scope, so there are no axes here.
 
-**Component tokens**: `--ui-nav-item-radius`, `--ui-nav-item-padding`.
+**Component tokens**: `--ui-nav-item-radius`, `--ui-nav-item-padding`,
+`--ui-nav-item-line` (how thick the line of the `underline` variant is).
 Height comes from the current control size.
 
 ## Configuration
@@ -181,26 +187,55 @@ Height comes from the current control size.
   [element contract](../../conventions.md#6-the-element-contract).
 - **No nested items in 1.0.** A second level is a planned enhancement of
   [`NavGroup`](nav-group.md).
+- **The item says on its own root what it is styled by** (2026-12-08).
+  The spec had the item's styles read the list's attributes. A selector
+  that reaches up from a part to an ancestor reaches into whatever else
+  stands between them, which the styling rules keep to a part's own root.
+- **The first character is the label's own, shown by a style** (LY12, as
+  leaned). The label is one element in every state: where it stands in for
+  an icon its text has no size and its first letter has one. Nothing reads
+  the label's text to cut a character off, so a label that is a snippet
+  works, and assistive technology has the whole label still.
+- **The collapsed tooltip is core's `tooltip` attachment**, with its text
+  read from the label in the page, since the label is a snippet. It is at
+  the right: core's placements name no logical side. A disabled item shows
+  none, as nothing presses it.
+- **`aria-current="true"` for a section** (LY13, as leaned).
+- **No full text of a clipped label for a finger.** The spec offered it on
+  touch as `Truncate` does. Inside a link a tap is the link's: one that
+  showed a bubble and went nowhere would be the worse of the two.
+- **The root of the site is current at itself alone**, whichever way it is
+  compared. The warning says that `match="exact"` is what was meant.
 
 ## Acceptance checklist
 
-- [ ] With `href` renders an anchor; without, a `type="button"` button.
-- [ ] Current by prefix, by exact match and through `current`; the right
+- [x] With `href` renders an anchor; without, a `type="button"` button.
+- [x] Current by prefix, by exact match and through `current`; the right
       `aria-current` value in each case.
-- [ ] Changing the current path updates the item without remounting.
-- [ ] Collapsed: icon only, label still the accessible name, tooltip on
+- [x] Changing the current path updates the item without remounting.
+- [x] Collapsed: icon only, label still the accessible name, tooltip on
       hover and focus, trailing hidden, first character when there is no
       icon.
+      Tested with the navigation context set by a fixture, as
+      `SidebarPage` will set it in phase L3.
 - [ ] Activating an item inside the sidebar drawer closes the drawer.
+      The item calls what the context hands it, and a disabled one does
+      not, which is tested. The drawer is `SidebarPage`'s, phase L3.
 - [ ] Disabled: not activatable, skipped by `Tab`, announced as disabled.
-- [ ] A long label in a vertical list is cut by a core `Truncate` and
-      available in full on hover, keyboard focus of the item and touch,
-      with no extra tab stop.
-- [ ] Rest props, native handlers and attachments reach the link; `ref`
+      The first two are tested, and the markup is that of core's disabled
+      `Link`. No reader was taken to one: `Tab` passes over it.
+- [x] A long label in a vertical list is cut by a core `Truncate` and
+      available in full on hover and on keyboard focus of the item, with
+      no extra tab stop.
+      The hover is tested; the focus was looked at in the playground in
+      the three browsers.
+- [x] Rest props, native handlers and attachments reach the link; `ref`
       is the link; `class` is on the list item.
-- [ ] Hit area at least 44 px on a coarse pointer.
-- [ ] Hover and pressed styles apply identically to the anchor and the
+- [x] Hit area at least 44 px on a coarse pointer.
+      The class is tested. Safari in the simulator measures the item.
+- [x] Hover and pressed styles apply identically to the anchor and the
       button form.
+      Both forms have the same classes.
 
 ## Open questions
 

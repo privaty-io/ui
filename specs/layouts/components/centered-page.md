@@ -186,7 +186,10 @@ core's `TileHeader`, which the two parts land on.
 - [x] The footer renders under the card and meets contrast on the canvas.
       Core's `contrast.test.ts` holds muted text on the canvas, in both themes.
 - [x] On a compact viewport the card is full width minus gutters.
-- [ ] A focused field stays visible above the on-screen keyboard.
+- [x] A focused field stays visible above the on-screen keyboard.
+      Safari in the iOS Simulator: a finger on the first field of a card
+      brings the keyboard, and the phone calls the field visible above it.
+      A field low in a card taller than the screen was not tried.
 
 ## Open questions
 

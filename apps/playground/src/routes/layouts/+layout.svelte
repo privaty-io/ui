@@ -1,17 +1,17 @@
 <script lang="ts">
   import { Link } from "@privaty/ui";
-  import { Footer, Frame, Header } from "@privaty/ui-layouts";
+  import { Footer, Frame, Header, NavItem, NavList } from "@privaty/ui-layouts";
   import type { Snippet } from "svelte";
   import { page } from "$app/state";
 
   const { children }: { children: Snippet } = $props();
 
-  // A stand-in until the navigation of the layouts is built: plain links in the header.
   const routes = [
     ["/layouts", "Inventory"],
     ["/layouts/document", "Release notes"],
     ["/layouts/dashboard", "Dashboard"],
     ["/layouts/order", "Order"],
+    ["/layouts/navigation", "Navigation"],
     ["/layouts/bars", "Bars"],
     ["/layouts/sign-in", "Sign in"],
   ] as const;
@@ -19,19 +19,12 @@
 
 <Frame currentPath={page.url.pathname}>
   <Header title="Fromage HQ" description="Back office" homeHref="/layouts" themeToggle>
-    <nav aria-label="Layouts" class="flex gap-1 overflow-x-auto">
+    <!-- In a header the list lies in a row, and the frame has told it the current path. -->
+    <NavList aria-label="Layouts" size="sm">
       {#each routes as [href, name] (href)}
-        <Link
-          {href}
-          variant="ghost"
-          size="sm"
-          class="shrink-0"
-          aria-current={page.url.pathname === href ? "page" : undefined}
-        >
-          {name}
-        </Link>
+        <NavItem {href} match={href === "/layouts" ? "exact" : "prefix"}>{name}</NavItem>
       {/each}
-    </nav>
+    </NavList>
     {#snippet actions()}
       <Link href="/" variant="ghost" size="sm">Playground</Link>
     {/snippet}

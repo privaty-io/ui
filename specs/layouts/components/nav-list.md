@@ -1,6 +1,6 @@
 # NavList
 
-Status: Approved · Tier 1.0 · Phase L2 · v0: `NavList` and `HeaderNav`,
+Status: Built (2026-12-08) · Tier 1.0 · Phase L2 · v0: `NavList` and `HeaderNav`,
 merged
 
 ## Purpose
@@ -28,6 +28,11 @@ with `variant="underline"`, not `Tabs`.
 | Root     | `nav-list`          | `<nav>`                                                   | The target element. The landmark.      |
 | Scroller | `nav-list.scroller` | core [`ScrollArea`](../../core/components/scroll-area.md) | Holds the list. The part that scrolls. |
 | List     | `nav-list.list`     | `<ul>`                                                    | Holds the items and groups.            |
+
+Before the scroller the root holds a `<ul hidden>` with nothing in it. It
+is where the list goes through its children a first time, to learn which
+items there are; see [Decisions](#decisions). It is not a part and is not
+styled.
 
 ## API
 
@@ -78,25 +83,32 @@ None.
 ## Behavior
 
 - **Scrolling.** The list sits in a core `ScrollArea`, which scrolls along
-  the list's orientation. Its scrollbars, keyboard behavior and edge marks
-  are that component's and are not described again here
-  ([foundations](../foundations.md#scrolling-and-clipping)).
+  the list's orientation. Its keyboard behavior and edge marks are that
+  component's and are not described again here
+  ([foundations](../foundations.md#scrolling-and-clipping)). The list
+  changes two things of it: a column keeps no room for a scrollbar it does
+  not show, so the items of a collapsed sidebar stand in its middle, and a
+  row shows no scrollbar at all, since its edge marks say that there is
+  more.
 - **Vertical.** Items stack and take the list's full width. In a
   [`SidebarPage`](sidebar-page.md) sidebar the list takes the height that
   is left and scrolls inside; content before and after it in the sidebar
   stays put.
 - **Horizontal.** Items sit in a row at their natural width and never
   wrap. When they do not fit, the list scrolls sideways, and the
-  `ScrollArea` has `shadows` on, so the edge that has more is marked. The
-  current item is scrolled into view when the list renders and when the
-  current path changes.
+  `ScrollArea` has `shadows` on, so the edge that has more is marked.
+- **The current item is in view.** It is scrolled into view when the list
+  renders and when the current path changes, in a column as in a row, and
+  stands clear of the edge mark. Only the list is scrolled for it, never
+  the page.
 - **Current item.** Decided per item from the current path
   ([navigation context](../foundations.md#navigation-context)); when
   several items match, the list marks only the most specific.
 - **Collapsed sidebar.** Inside a collapsed `SidebarPage` sidebar the list
   is a column of icons; see [`NavItem`](nav-item.md).
-- **Touch.** Items meet the hit target minimum on coarse pointers; a
-  horizontal list scrolls with a swipe.
+- **Touch.** On a coarse pointer an item is as tall as the hit target
+  itself, as a row of a core list is; a horizontal list scrolls with a
+  swipe.
 - **Small screens.** No arrangement of its own. A sidebar's list moves
   into the drawer with the sidebar; a header's list scrolls sideways.
 
@@ -140,8 +152,8 @@ None.
 `orientations.vertical`; `variants.ghost` / `variants.underline`;
 `sizes.sm` / `md` / `lg`; `parts.scroller`, `parts.list`. The scroller's
 own look is core's `scrollArea` recipe. Item styles are in
-`recipes.navItem`, which reads the list's variant and orientation from the
-attributes above.
+`recipes.navItem`; each item writes the list's variant and orientation on
+its own root and is styled from there.
 
 **Component tokens**: `--ui-nav-list-gap` (space between items).
 
@@ -191,23 +203,52 @@ attributes above.
   landmark; it now goes after the list in the sidebar.
 - **No `label` prop**; the landmark is named with `aria-label`
   ([foundations](../foundations.md#landmarks)).
+- **The list goes through its children twice** (2026-12-08). Which item is
+  current depends on all of them, and a server writes an item before the
+  ones after it exist. So the children are rendered once in a hidden list,
+  where an item only says what it is and draws nothing, and once more
+  where they are seen. The server's markup has the right item current,
+  with no script. A project's own component among the children is created
+  twice as well, so it may depend on nothing that happens once.
+- **Items that match equally are both current**, and an item with
+  `current` set is left out of the comparison, whichever way it is set:
+  the next best match is current beside it.
+- **The current item is brought into view in a column too.** The spec
+  said so for a row only. A sidebar with forty entries opened deep in a
+  section showed none of them marked.
+- **The item is taller under a finger; its hit area does not reach out.**
+  Items stand two pixels apart, and hit areas that reach out of them would
+  lie over each other.
+- **The focus ring is drawn inside an item.** The list scrolls, so it
+  clips what stands out of it.
+- **The underline of a column is at its end side**, on a line the list
+  draws there, as the line of a row is under it.
+- **`data-size` is there only when `size` is set**, as the attributes
+  said. Without it the items take the size of the density around them.
 
 ## Acceptance checklist
 
-- [ ] Renders a navigation landmark with a list of items.
-- [ ] Vertical by default; horizontal by default inside a `Header`;
+- [x] Renders a navigation landmark with a list of items.
+- [x] Vertical by default; horizontal by default inside a `Header`;
       `orientation` overrides both.
 - [ ] In a sidebar, the list scrolls and content after it stays at the
       bottom.
-- [ ] A horizontal list that does not fit scrolls sideways inside a core
+      A list in a column with a height scrolls inside it, which is
+      tested. The sidebar is `SidebarPage`'s, phase L3.
+- [x] A horizontal list that does not fit scrolls sideways inside a core
       `ScrollArea` with its edge marks, and brings the current item into
       view.
-- [ ] Only the most specific matching item is current.
-- [ ] `currentPath` on the list overrides the frame's.
-- [ ] Both variants render in both orientations, light and dark.
-- [ ] Every item is a tab stop; focus scrolls an item into view.
-- [ ] Two unnamed navigation landmarks warn in development.
-- [ ] Items meet the hit target minimum on a coarse pointer.
+- [x] Only the most specific matching item is current.
+      In a browser and in a server's markup.
+- [x] `currentPath` on the list overrides the frame's.
+- [x] Both variants render in both orientations, light and dark.
+- [x] Every item is a tab stop; focus scrolls an item into view.
+      The scrolling is the browser's, looked at in the playground in the
+      three browsers.
+- [x] Two unnamed navigation landmarks warn in development.
+      Two with one name as well.
+- [x] Items meet the hit target minimum on a coarse pointer.
+      The class is tested. Safari in the simulator measures the item.
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # NavGroup
 
-Status: Approved · Tier 1.0 · Phase L2 · v0: new (dividers and headings
+Status: Built (2026-12-08) · Tier 1.0 · Phase L2 · v0: new (dividers and headings
 were placed by hand)
 
 ## Purpose
@@ -62,11 +62,14 @@ None.
   comes before.
 - **Collapsed sidebar.** The label is hidden from sight (it still names
   the group) and a thin line takes its place, so the groups remain
-  visible on the icon rail.
+  visible on the icon rail. A group that is first in its list has no line:
+  there is nothing above it to set it off from.
 - **Horizontal list.** Not supported in 1.0: the label is not shown and
   the items render inline as if ungrouped, with a development warning.
-  The dropdown form is a planned enhancement.
-- **Empty.** A group with no items renders nothing.
+  The group has no element there, so its rest props, `class` and `ref` go
+  nowhere. The dropdown form is a planned enhancement.
+- **Empty.** A group with no items is not displayed. It is in the
+  document, hidden by a style.
 - **Current.** The group itself is never current. The longest-match rule
   of the list applies across groups.
 - **Nesting.** Groups do not nest in 1.0.
@@ -100,8 +103,7 @@ collapsed sidebar.
 
 ## Configuration
 
-- `defaults.NavGroup` — default props.
-- Labels and icons: none.
+- Default props, labels and icons: none.
 
 ## Usage sketches
 
@@ -132,17 +134,26 @@ collapsed sidebar.
   [README](../README.md#planned-enhancements-to-10-components).
 - **Not collapsible in 1.0.** Open and closed groups add state to persist
   and a second meaning of "collapsed" next to the sidebar's own.
+- **An empty group is hidden by a style** (2026-12-08). Whether a group
+  holds an item is known once its children have rendered, which on a
+  server is after the group has written its label. `:has()` asks the page.
+- **No default props.** The spec listed `defaults.NavGroup`, and the group
+  has no prop a project would set once for all of them.
 
 ## Acceptance checklist
 
-- [ ] Renders the label above its items; the inner list is named by it.
-- [ ] Items inside take part in the list's current-item rule.
-- [ ] Collapsed sidebar: label visually hidden, separator line shown,
+- [x] Renders the label above its items; the inner list is named by it.
+- [x] Items inside take part in the list's current-item rule.
+- [x] Collapsed sidebar: label visually hidden, separator line shown,
       group name still announced.
-- [ ] In a horizontal list: items render inline and a development warning
+      Tested with the navigation context set by a fixture: the label is
+      in the page and names the list. No reader was taken into a
+      collapsed sidebar, which is `SidebarPage`'s, phase L3.
+- [x] In a horizontal list: items render inline and a development warning
       is shown.
-- [ ] An empty group renders nothing.
-- [ ] `label` as a snippet works inline and as an attribute.
+- [x] An empty group renders nothing.
+      Nothing that is seen: see [Decisions](#decisions).
+- [x] `label` as a snippet works inline and as an attribute.
 
 ## Open questions
 

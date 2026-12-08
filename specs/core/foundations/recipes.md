@@ -257,6 +257,11 @@ Corrections made while building (D30):
   a sibling package reads its default props from config the way core's
   do, under a name the package adds to `UiDefaults`. The forms package was
   the first to need it.
+- **And two recipes of core's own** (2026-12-08): `pressableRecipe`, the
+  interaction every pressable thing shares, and `sizeScope`, the `sizes`
+  axis that points the current-size tokens at one size. A sibling's
+  component that is pressed, or that takes `size` for what it holds, uses
+  them as core's do. The navigation of the layouts was the first.
 
 ## Acceptance checklist
 
