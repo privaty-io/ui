@@ -101,7 +101,9 @@ export interface ScrollStop {
 function markStop(area: HTMLElement, on: boolean, labelledBy?: string): void {
   if (on === "scrollStop" in area.dataset) return;
   if (on) {
-    area.dataset.scrollStop = "";
+    // What it is named by is kept, so that only a role and a name it gave are taken away
+    // again: an area that is a landmark already (the main area of a page) keeps its own.
+    area.dataset.scrollStop = labelledBy ?? "";
     area.tabIndex = 0;
     if (labelledBy === undefined) return;
     area.setAttribute("role", "group");
@@ -109,8 +111,10 @@ function markStop(area: HTMLElement, on: boolean, labelledBy?: string): void {
     return;
   }
   if (document.activeElement === area) return;
+  const named = area.dataset.scrollStop !== "";
   delete area.dataset.scrollStop;
-  for (const name of ["tabindex", "role", "aria-labelledby"]) area.removeAttribute(name);
+  area.removeAttribute("tabindex");
+  if (named) for (const name of ["role", "aria-labelledby"]) area.removeAttribute(name);
 }
 
 /**

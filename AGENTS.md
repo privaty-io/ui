@@ -512,6 +512,27 @@ and is added to the rows of the packages below it.
   no field (the marker of a required column), is core's: `RequiredMarker`
   in `field/`. A copy of the field's markup in the sibling is not held to
   the field by any test.
+- A prop passed as `undefined` takes away what is written before
+  `{...rest}`. What has to stay where nothing else is said (the role of a
+  landmark, the id of the main area) is written after the spread and read
+  from it: `role={rest.role ?? "banner"}`, as the bars and the scaffolds of
+  layouts do.
+- A landmark of layouts is a role on a tile, never an element around it.
+  A surface there that scrolls and is no `ScrollArea` (a `Page`) takes
+  core's `scrollEdges` with a stop: it is a tab stop while it overflows
+  and holds none, and keeps a role the attachment did not give it.
+- A row of layouts whose form follows its room (`Header`, `PageHeader`)
+  wraps, and asks whether it is one line: `watchRow` and `onOneLine` in
+  `internal/row.ts`. Until it has measured, a container query at the
+  compact width is its form.
+- Parts that the keyboard is to go through in another order than they
+  are written in are written in that order, by a keyed `{#each}` over
+  their names (`order` in `header/header.svelte` of layouts). The element
+  is moved and none is made again, so what was typed in it is kept.
+- The axes of a recipe are core's. A state that is none of them (how a
+  `Page` scrolls) is a data attribute that classes of `base` go by. Such
+  a class beats a plain class of the project's: what a project arranges
+  with `class` (a `Page` that is `bare`) gets no arrangement from one.
 
 ## Styling
 
@@ -700,6 +721,14 @@ and is added to the rows of the packages below it.
   one control moves none of the others. A control without a box (a
   checkbox) is given the height of a box to be centered in
   (`data-editor` in the table's recipe).
+- A scaffold scrolls inside a frame that has a height. The `Frame` is as
+  tall as the screen (`h-svh`), and at least that (`h-auto min-h-svh`)
+  only around a page that scrolls as a whole, which the stylesheet finds
+  with `:has()`.
+- A flex item with a height of its own is held to it: its least height
+  is never more than that height. What is to grow past a space that has
+  a height says `h-auto min-h-full shrink-0`, as a `Page` with
+  `scroll="page"` does.
 
 ## Tests
 
@@ -1052,6 +1081,20 @@ and is added to the rows of the packages below it.
   it initializes (`config` of `editor/editor.fixture.svelte`). That is
   how a label or an icon of a sibling package is shown to come from
   config.
+- A test written after its rule is run both ways before it is believed:
+  with the rule, and with the rule taken out. One that fails either way
+  shows nothing.
+- A browser goes on from where the focus last was when `Tab` is pressed,
+  after that element has lost the focus too. A test that walks the tab
+  stops of something it rendered again starts from an element it puts in
+  front and focuses (`tabStops` in `testing/page.fixture.ts` of layouts).
+- `render` of `svelte/server` takes a fixture cast to a component of its
+  page (`Fixture as unknown as Component<Page>`). An interface is no
+  `Record<string, unknown>`, so a helper that is generic over the props
+  does not take one.
+- Vitest runs what does not type-check. A test that hands a config a key
+  it does not have (`defaultProps` for `defaults`) fails as if the
+  component were wrong: `pnpm check` comes before a failure is believed.
 
 ## Checks
 
@@ -1259,6 +1302,16 @@ and is added to the rows of the packages below it.
   `src/ios/table-edits.ts`).
 - The journeys of one page are a file of their own once they are many
   (`src/spoken/table-journeys.ts`), for the lint's 300 lines.
+- A journey whose keys lead over links says so (`links`), and is not gone
+  through with VoiceOver. The `Tab` of macOS passes over links, and the
+  keys after it would be pressed outside the page.
+- The pages of the layouts stand outside the playground's own frame
+  (`framed` in the root layout): their `Frame` is the screen. A check
+  that looks for the playground's navigation or its `<main>` goes by
+  `[role="main"]` there.
+- What "as tall as the screen" is on a phone is asked of Safari
+  (`src/ios/layouts.ts`): the frame's height beside the visual
+  viewport's, and whether the phone calls the footer visible.
 
 ## Commits
 

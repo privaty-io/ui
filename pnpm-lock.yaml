@@ -328,6 +328,9 @@ importers:
       '@privaty/ui-forms':
         specifier: workspace:*
         version: link:../../packages/ui-forms
+      '@privaty/ui-layouts':
+        specifier: workspace:*
+        version: link:../../packages/ui-layouts
       '@privaty/ui-tables':
         specifier: workspace:*
         version: link:../../packages/ui-tables
@@ -443,6 +446,13 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/ui-layouts:
+    dependencies:
+      '@lucide/svelte':
+        specifier: 'catalog:'
+        version: 1.80.0(svelte@5.59.1)
+      esm-env:
+        specifier: 'catalog:'
+        version: 1.2.2
     devDependencies:
       '@privaty/ui':
         specifier: workspace:*
@@ -450,6 +460,9 @@ importers:
       '@sveltejs/package':
         specifier: 'catalog:'
         version: 3.0.3(svelte@5.59.1)(typescript@6.0.3)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -459,9 +472,15 @@ importers:
       svelte-check:
         specifier: 'catalog:'
         version: 4.7.8(picomatch@4.0.7)(svelte@5.59.1)(typescript@6.0.3)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.1(@types/node@24.19.2)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/ui-query:
     devDependencies:

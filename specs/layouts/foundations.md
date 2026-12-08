@@ -307,35 +307,69 @@ is confirmed with core
   navigation is a collapsed sidebar, and `SidebarPage` provides it.
 - **Landmark names are `aria-label`**, as on core's `Popover`, instead of
   a `label` prop with a different meaning from every other `label`.
+- **Only an address of this site has a path.** `href` and `currentPath`
+  are compared where both begin with one `/`. An address with an origin,
+  this site's own too, and a relative one never match by themselves: a
+  server does not know its origin, and a relative address needs the page
+  it is written on. `current` says it for those. Settled when building.
+- **A landmark's role is written after the rest props, and read from
+  them.** A role passed as `undefined` keeps the default, where a spread
+  would take it away.
+- **A scaffold surface is a tab stop through core's `scrollEdges`**, which
+  core exports for it and which leaves a landmark its role. The package
+  has no copy of the rule.
+- **A row that takes another form for want of room measures itself**
+  (`Header`, `PageHeader`): what it holds decides how much room it needs,
+  and a container query compares with a fixed length. A container query
+  at the compact width is the form until it has measured, a server's
+  markup included.
+- **Built so far: what phase L1 needs.** The stylesheet, the recipes,
+  labels and default props of `Frame`, `Header`, `Footer`, `Page`,
+  `PageHeader` and `CenteredPage`, both icons, every label, the
+  navigation context and the comparison of paths. The recipes and the
+  default props of the navigation and of the responsive scaffolds come
+  with phases L2 and L3, and this spec is `Built` with the last of them.
 
 ## Acceptance checklist
 
 - [ ] A page composed of `Frame`, `Header`, a scaffold and `Footer` has a
       banner, one main area, a content info landmark and a working skip
       link, verified with a screen reader's landmark list.
-- [ ] Two main landmarks warn in development.
+      The roles, the one main area and the skip link are tested in three
+      browsers and in a server's markup. A reader's list of landmarks is read
+      by no check.
+- [x] Two main landmarks warn in development.
 - [ ] On a compact viewport with scripting disabled, `SidebarPage` and
       `ListDetailPage` render their compact arrangement.
 - [ ] Hydration on a compact viewport causes no visible layout change and
       no hydration warning.
+      Held for the frame, the bars and the scaffolds of phase L1 by a look at
+      the playground in three browsers: no warning, and nothing moves from
+      the first paint on. `SidebarPage` and `ListDetailPage` are phase L3.
 - [ ] The CSS switch and `getUiViewport` flip at the same width, including
       after the project overrides `--breakpoint-ui-compact`.
 - [ ] Path matching: prefix at segment boundaries, exact, longest match
       wins, query and fragment ignored, trailing slash ignored, other
       origins never match, root on `"prefix"` warns.
+      The comparison is tested (`nav/match.test.ts`). The warning is
+      `NavItem`'s, phase L2.
 - [ ] `current` overrides the comparison both ways.
-- [ ] `getNavContext` is reactive and has the documented defaults outside
+- [x] `getNavContext` is reactive and has the documented defaults outside
       a provider.
 - [ ] Every token in the table restyles its component when overridden on
       the root and on any ancestor, and the stylesheet declares none of
       them.
+      Held for the tokens of `Page`, `PageHeader` and `CenteredPage`, and
+      for a stylesheet that declares none. The others are phase L3.
 - [ ] After hydration the arrangement that is not in use is no longer in
       the document, and removing it changes nothing on screen.
 - [ ] A scaffold surface that overflows and holds nothing focusable can be
       scrolled by keyboard; scrolling it to its end does not scroll the
       page.
-- [ ] Recipes and labels are typed and overridable through `setUiConfig`.
-- [ ] The package imports nothing from forms or tables (lint).
+      Held for `Page` and `CenteredPage`: a tab stop, scrolled by a key, with
+      `overscroll-behavior: contain`. The surfaces of phase L3 are to come.
+- [x] Recipes and labels are typed and overridable through `setUiConfig`.
+- [x] The package imports nothing from forms or tables (lint).
 
 ## Open questions
 

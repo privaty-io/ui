@@ -1,6 +1,6 @@
 # PageHeader
 
-Status: Approved · Tier 1.0 · Phase L1 · v0: new
+Status: Built (2026-12-08) · Tier 1.0 · Phase L1 · v0: new
 
 ## Purpose
 
@@ -21,16 +21,17 @@ Use something else when:
 
 ## Anatomy
 
-| Part        | `data-ui`                 | Element                | Notes                                                         |
-| ----------- | ------------------------- | ---------------------- | ------------------------------------------------------------- |
-| Root        | `page-header`             | `<div>`                | The target element.                                           |
-| Breadcrumbs | `page-header.breadcrumbs` | `<div>`                | Only with the `breadcrumbs` snippet. Above the title row.     |
-| Leading     | `page-header.leading`     | `<div>`                | Only with the `leading` snippet. Before the title.            |
-| Back        | `page-header.back`        | core `Link`, icon only | Only with `backHref`. Before the title.                       |
-| Title       | `page-header.title`       | `<h1>`                 |                                                               |
-| Description | `page-header.description` | `<p>`                  | Only with `description`.                                      |
-| Actions     | `page-header.actions`     | `<div>`                | Only with the `actions` snippet. At the end of the title row. |
-| Content     | `page-header.content`     | `<div>`                | Only with `children`. A row under the title.                  |
+| Part        | `data-ui`                 | Element                | Notes                                                             |
+| ----------- | ------------------------- | ---------------------- | ----------------------------------------------------------------- |
+| Root        | `page-header`             | `<div>`                | The target element.                                               |
+| Breadcrumbs | `page-header.breadcrumbs` | `<div>`                | Only with the `breadcrumbs` snippet. Above the title row.         |
+| Leading     | `page-header.leading`     | `<div>`                | Only with the `leading` snippet. Before the title.                |
+| Back        | `page-header.back`        | core `Link`, icon only | Only with `backHref`. Before the title.                           |
+| Heading     | `page-header.heading`     | `<div>`                | Holds the title and the description: what the actions wrap under. |
+| Title       | `page-header.title`       | `<h1>`                 |                                                                   |
+| Description | `page-header.description` | `<p>`                  | Only with `description`.                                          |
+| Actions     | `page-header.actions`     | `<div>`                | Only with the `actions` snippet. At the end of the title row.     |
+| Content     | `page-header.content`     | `<div>`                | Only with `children`. A row under the title.                      |
 
 ## API
 
@@ -44,15 +45,15 @@ Rest props go to the root. The props type extends
 `HTMLAttributes<HTMLDivElement>`, minus `title` (redefined: ours is the
 visible heading).
 
-| Prop          | Type                                                                                  | Default                  | Notes                                                                 |
-| ------------- | ------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| `title`       | `string \| Snippet`                                                                   | required                 | The page's heading.                                                   |
-| `description` | `string \| Snippet`                                                                   | —                        | Muted text under the title.                                           |
-| `backHref`    | `string`                                                                              | —                        | Shows a back link to this address before the title.                   |
-| `backLabel`   | `string`                                                                              | `labels.pageHeader.back` | The back link's accessible name. Say where it goes: "Back to orders". |
-| `class`       | `ClassValue`                                                                          | —                        | Root.                                                                 |
-| `classes`     | parts: `breadcrumbs`, `leading`, `back`, `title`, `description`, `actions`, `content` | —                        |                                                                       |
-| `ref`         | `HTMLDivElement \| null`                                                              | `null`                   | Bindable.                                                             |
+| Prop          | Type                                                                                             | Default                  | Notes                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------ | ------------------------ | --------------------------------------------------------------------- |
+| `title`       | `string \| Snippet`                                                                              | required                 | The page's heading.                                                   |
+| `description` | `string \| Snippet`                                                                              | —                        | Muted text under the title.                                           |
+| `backHref`    | `string`                                                                                         | —                        | Shows a back link to this address before the title.                   |
+| `backLabel`   | `string`                                                                                         | `labels.pageHeader.back` | The back link's accessible name. Say where it goes: "Back to orders". |
+| `class`       | `ClassValue`                                                                                     | —                        | Root.                                                                 |
+| `classes`     | parts: `breadcrumbs`, `leading`, `back`, `heading`, `title`, `description`, `actions`, `content` | —                        |                                                                       |
+| `ref`         | `HTMLDivElement \| null`                                                                         | `null`                   | Bindable.                                                             |
 
 ### Snippets
 
@@ -117,18 +118,18 @@ None.
 ## Styling hooks
 
 **Attributes on the root**: `data-ui="page-header"`, `data-stacked` while
-the actions are on their own line.
+the actions are on their own line, `data-back` with a back link.
 
 **Recipe** (`recipes.pageHeader`): `base`; `parts.breadcrumbs`,
-`parts.leading`, `parts.back`, `parts.title`, `parts.description`,
-`parts.actions`, `parts.content`.
+`parts.leading`, `parts.back`, `parts.heading`, `parts.title`,
+`parts.description`, `parts.actions`, `parts.content`.
 
 **Component tokens**: `--ui-page-header-title-size` (defaults to the `xl`
 type step).
 
 ## Configuration
 
-- `defaults.PageHeader` — default props.
+- No default props: there is nothing to default.
 - Labels: `labels.pageHeader.back` ("Back").
 - Icons: `chevronLeft`.
 
@@ -184,20 +185,36 @@ type step).
   inside a page use `TileHeader` at lower levels.
 - **Adapts by its own width**, so it behaves the same full width and
   beside a sidebar.
+- **A `heading` part around the title and the description.** The actions
+  wrap under both together, and a row can only wrap whole items. Added
+  when building.
+- **`data-stacked` is measured**, from where the actions stand, since how
+  wide the title and the actions are follows their content. The
+  breadcrumbs beside a back link are hidden by a container query at the
+  compact width, with `display`, so they are gone for assistive
+  technology as well.
+- **Twice a tile's padding under it.** What follows is a page, and the
+  gap of a tile's header reads as a pane's.
+- **The title's id is the header's with `-title`**, which is what a `Page`
+  names itself by.
+- **No default props.** The spec listed `defaults.PageHeader` with nothing
+  in it. Corrected when building.
 
 ## Acceptance checklist
 
-- [ ] Renders an `<h1>` with the title; the description as a paragraph.
-- [ ] `backHref` renders an icon link with the given accessible name.
-- [ ] `breadcrumbs`, `leading`, `actions` and `children` render in their
+- [x] Renders an `<h1>` with the title; the description as a paragraph.
+- [x] `backHref` renders an icon link with the given accessible name.
+- [x] `breadcrumbs`, `leading`, `actions` and `children` render in their
       places, inline and as attributes.
-- [ ] In a narrow container the actions move under the title; with a back
+- [x] In a narrow container the actions move under the title; with a back
       link present, the breadcrumbs are hidden and removed from the
       accessibility tree.
-- [ ] The title wraps and is never cut.
-- [ ] Two `PageHeader`s on a page warn in development.
-- [ ] Tab order matches the visual order.
-- [ ] Renders identically on server and client.
+- [x] The title wraps and is never cut.
+- [x] Two `PageHeader`s on a page warn in development.
+- [x] Tab order matches the visual order.
+- [x] Renders identically on server and client.
+      The server writes no `data-stacked`. Looked at in the playground in
+      three browsers: no hydration warning.
 
 ## Open questions
 

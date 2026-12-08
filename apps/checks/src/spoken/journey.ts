@@ -28,6 +28,16 @@ export interface Journey {
   keys: readonly string[];
   /** What has to be heard on the way, whichever screen reader it is. */
   heard?: readonly Heard[];
+  /**
+   * Its keys lead over links. The `Tab` of macOS passes over them, so there the keys would
+   * lead out of the page: the journey is not gone through with VoiceOver.
+   */
+  links?: boolean;
+}
+
+/** The journeys this machine's screen reader can be taken on. */
+export function passable(journeys: readonly Journey[], platform: string): readonly Journey[] {
+  return journeys.filter((journey) => journey.links !== true || platform !== "darwin");
 }
 
 export interface Heard {

@@ -19,6 +19,7 @@
     "@lucide/svelte": "catalog:",
     "@privaty/ui": "workspace:*",
     "@privaty/ui-forms": "workspace:*",
+    "@privaty/ui-layouts": "workspace:*",
     "@privaty/ui-tables": "workspace:*",
     "@standard-schema/spec": "^1.1.0",
     "@sveltejs/adapter-node": "^6.0.2",

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import "../testing/tailwind.css";
-import { scrollEdges } from "./edges.js";
+import { scrollEdges, type ScrollStop } from "./edges.js";
 
 // What keeps the edges current, where a component is not needed to show it.
 
@@ -22,7 +22,7 @@ function frames(): Promise<void> {
 }
 
 // An area 100px tall, with one child that holds something further in.
-function build(): { area: HTMLElement; inner: HTMLElement } {
+function build(given?: ScrollStop): { area: HTMLElement; inner: HTMLElement } {
   const area = document.createElement("div");
   area.style.cssText = "height: 100px; overflow: auto";
   const child = document.createElement("div");
@@ -31,7 +31,7 @@ function build(): { area: HTMLElement; inner: HTMLElement } {
   child.append(inner);
   area.append(child);
   document.body.append(area);
-  const stop = scrollEdges()(area);
+  const stop = scrollEdges("vertical", given)(area);
   undo.push(() => {
     if (typeof stop === "function") stop();
     area.remove();
@@ -87,5 +87,42 @@ describe("the edges of a scrolling element", () => {
     late.remove();
     await expect.poll(() => "overflowBottom" in area.dataset).toBe(false);
     expect(errors).toEqual([]);
+  });
+});
+
+// A surface of a sibling package that scrolls and is a landmark already: the main area of a
+// page. It is a tab stop while the keyboard could not scroll it otherwise, and nothing else
+// about it changes.
+describe("an area that is a tab stop while it has to be", () => {
+  it("keeps the role and the name it has, where the stop is given no name", async () => {
+    const { area, inner } = build({});
+    area.setAttribute("role", "main");
+    area.setAttribute("aria-labelledby", "heading");
+    inner.style.height = "300px";
+    await expect.poll(() => area.getAttribute("tabindex")).toBe("0");
+    expect([area.getAttribute("role"), "scrollStop" in area.dataset]).toEqual(["main", true]);
+    inner.style.height = "40px";
+    await expect.poll(() => area.hasAttribute("tabindex")).toBe(false);
+    expect([
+      area.getAttribute("role"),
+      area.getAttribute("aria-labelledby"),
+      "scrollStop" in area.dataset,
+    ]).toEqual(["main", "heading", false]);
+  });
+
+  it("is a group named by what the stop names, and neither once it is no stop", async () => {
+    const { area, inner } = build({ labelledBy: "title" });
+    inner.style.height = "300px";
+    await expect.poll(() => area.getAttribute("tabindex")).toBe("0");
+    expect([area.getAttribute("role"), area.getAttribute("aria-labelledby")]).toEqual([
+      "group",
+      "title",
+    ]);
+    inner.style.height = "40px";
+    await expect.poll(() => area.hasAttribute("tabindex")).toBe(false);
+    expect([area.hasAttribute("role"), area.hasAttribute("aria-labelledby")]).toEqual([
+      false,
+      false,
+    ]);
   });
 });
