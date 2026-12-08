@@ -1,0 +1,2971 @@
+{
+  "about": "Validation fixtures of wire format version 1. Each suite has a definition, as the data the wire format describes, and cases. A case holds a query, or a text to read one from, and says whether it is valid; one that is not has exactly one defect, and names its code and its path.",
+  "version": 1,
+  "suites": [
+    {
+      "name": "the document",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "name": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "eq",
+                "shape": "value"
+              }
+            ],
+            "sortable": true
+          },
+          "price": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "category": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": false,
+            "allowedValues": ["cheese", "wine", "bread"]
+          }
+        },
+        "limits": {
+          "maxDepth": 4,
+          "maxConditions": 50,
+          "maxListLength": 100,
+          "maxStringLength": 1000,
+          "maxLimit": 100,
+          "defaultLimit": 50,
+          "maxOffset": 100000,
+          "maxTextLength": 8192
+        }
+      },
+      "cases": [
+        {
+          "name": "the empty query",
+          "query": {},
+          "valid": true
+        },
+        {
+          "name": "the example of the document",
+          "query": {
+            "where": {
+              "category": {
+                "in": ["cheese", "wine"]
+              },
+              "or": [
+                {
+                  "name": {
+                    "contains": "comt\u00e9"
+                  }
+                },
+                {
+                  "and": [
+                    {
+                      "price": {
+                        "gte": 50,
+                        "lte": 100
+                      }
+                    },
+                    {
+                      "not": {
+                        "price": {
+                          "isNull": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "orderBy": [
+              {
+                "field": "price",
+                "direction": "desc"
+              },
+              {
+                "field": "name"
+              }
+            ],
+            "limit": 50,
+            "offset": 100
+          },
+          "valid": true
+        },
+        {
+          "name": "one condition",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a list with a value twice",
+          "query": {
+            "where": {
+              "category": {
+                "in": ["wine", "wine"]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "the empty string as a value",
+          "query": {
+            "where": {
+              "name": {
+                "eq": ""
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "the empty string as a fragment",
+          "query": {
+            "where": {
+              "name": {
+                "contains": ""
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "an order alone, ascending by default",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name"
+              }
+            ]
+          },
+          "valid": true
+        },
+        {
+          "name": "a limit and an offset of nothing",
+          "query": {
+            "limit": 1,
+            "offset": 0
+          },
+          "valid": true
+        },
+        {
+          "name": "a field the definition does not have",
+          "query": {
+            "where": {
+              "stock": {
+                "eq": 1
+              }
+            }
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["where", "stock"]
+        },
+        {
+          "name": "an operator the field does not grant",
+          "query": {
+            "where": {
+              "price": {
+                "contains": "5"
+              }
+            }
+          },
+          "valid": false,
+          "code": "operator-not-granted",
+          "path": ["where", "price", "contains"]
+        },
+        {
+          "name": "an operator of another field",
+          "query": {
+            "where": {
+              "name": {
+                "gte": "a"
+              }
+            }
+          },
+          "valid": false,
+          "code": "operator-not-granted",
+          "path": ["where", "name", "gte"]
+        },
+        {
+          "name": "something that is no operator",
+          "query": {
+            "where": {
+              "name": {
+                "matches": "a"
+              }
+            }
+          },
+          "valid": false,
+          "code": "operator-not-granted",
+          "path": ["where", "name", "matches"]
+        },
+        {
+          "name": "a text where a number is asked",
+          "query": {
+            "where": {
+              "price": {
+                "gte": "10"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "price", "gte"]
+        },
+        {
+          "name": "a value outside the allowed ones",
+          "query": {
+            "where": {
+              "category": {
+                "in": ["meat"]
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "category", "in", 0]
+        },
+        {
+          "name": "the second entry of a list at fault",
+          "query": {
+            "where": {
+              "category": {
+                "in": ["wine", 5]
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "category", "in", 1]
+        },
+        {
+          "name": "a flag that is not true",
+          "query": {
+            "where": {
+              "price": {
+                "isNull": false
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "price", "isNull"]
+        },
+        {
+          "name": "a fragment that is no text",
+          "query": {
+            "where": {
+              "name": {
+                "contains": 5
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "name", "contains"]
+        },
+        {
+          "name": "null as an operand",
+          "query": {
+            "where": {
+              "name": {
+                "eq": null
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "name", "eq"]
+        },
+        {
+          "name": "a list as a single value",
+          "query": {
+            "where": {
+              "name": {
+                "eq": ["brie"]
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "name", "eq"]
+        },
+        {
+          "name": "a filter without members",
+          "query": {
+            "where": {}
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["where"]
+        },
+        {
+          "name": "an empty and",
+          "query": {
+            "where": {
+              "and": []
+            }
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["where", "and"]
+        },
+        {
+          "name": "an empty or",
+          "query": {
+            "where": {
+              "or": []
+            }
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["where", "or"]
+        },
+        {
+          "name": "an empty not",
+          "query": {
+            "where": {
+              "not": {}
+            }
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["where", "not"]
+        },
+        {
+          "name": "a condition without operators",
+          "query": {
+            "where": {
+              "name": {}
+            }
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["where", "name"]
+        },
+        {
+          "name": "an empty list operand",
+          "query": {
+            "where": {
+              "category": {
+                "in": []
+              }
+            }
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["where", "category", "in"]
+        },
+        {
+          "name": "null as a condition",
+          "query": {
+            "where": {
+              "name": null
+            }
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["where", "name"]
+        },
+        {
+          "name": "a list as a condition",
+          "query": {
+            "where": {
+              "name": ["brie"]
+            }
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["where", "name"]
+        },
+        {
+          "name": "a list as the query",
+          "query": [],
+          "valid": false,
+          "code": "not-an-object",
+          "path": []
+        },
+        {
+          "name": "a text as the query",
+          "query": "name",
+          "valid": false,
+          "code": "not-an-object",
+          "path": []
+        },
+        {
+          "name": "null as the query",
+          "query": null,
+          "valid": false,
+          "code": "not-an-object",
+          "path": []
+        },
+        {
+          "name": "a list as the filter",
+          "query": {
+            "where": []
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["where"]
+        },
+        {
+          "name": "null as the filter",
+          "query": {
+            "where": null
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["where"]
+        },
+        {
+          "name": "a number in a group",
+          "query": {
+            "where": {
+              "and": [5]
+            }
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["where", "and", 0]
+        },
+        {
+          "name": "a list under not",
+          "query": {
+            "where": {
+              "not": []
+            }
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["where", "not"]
+        },
+        {
+          "name": "an object as a group",
+          "query": {
+            "where": {
+              "and": {}
+            }
+          },
+          "valid": false,
+          "code": "not-a-list",
+          "path": ["where", "and"]
+        },
+        {
+          "name": "a text as a group",
+          "query": {
+            "where": {
+              "or": "name"
+            }
+          },
+          "valid": false,
+          "code": "not-a-list",
+          "path": ["where", "or"]
+        },
+        {
+          "name": "a single value where a list is asked",
+          "query": {
+            "where": {
+              "category": {
+                "in": "cheese"
+              }
+            }
+          },
+          "valid": false,
+          "code": "not-a-list",
+          "path": ["where", "category", "in"]
+        },
+        {
+          "name": "an order that is no list",
+          "query": {
+            "orderBy": {
+              "field": "name"
+            }
+          },
+          "valid": false,
+          "code": "not-a-list",
+          "path": ["orderBy"]
+        },
+        {
+          "name": "an empty order",
+          "query": {
+            "orderBy": []
+          },
+          "valid": false,
+          "code": "empty",
+          "path": ["orderBy"]
+        },
+        {
+          "name": "an order term that is no object",
+          "query": {
+            "orderBy": ["name"]
+          },
+          "valid": false,
+          "code": "not-an-object",
+          "path": ["orderBy", 0]
+        },
+        {
+          "name": "an order by a field that cannot be sorted",
+          "query": {
+            "orderBy": [
+              {
+                "field": "category"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "not-sortable",
+          "path": ["orderBy", 0, "field"]
+        },
+        {
+          "name": "an order by a field that is not there",
+          "query": {
+            "orderBy": [
+              {
+                "field": "stock"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["orderBy", 0, "field"]
+        },
+        {
+          "name": "an order by something that is no name",
+          "query": {
+            "orderBy": [
+              {
+                "field": 5
+              }
+            ]
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["orderBy", 0, "field"]
+        },
+        {
+          "name": "a field ordered by twice",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name"
+              },
+              {
+                "field": "name",
+                "direction": "desc"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "duplicate-order-field",
+          "path": ["orderBy", 1, "field"]
+        },
+        {
+          "name": "a member an order term does not have",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name",
+                "dir": "desc"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "unknown-member",
+          "path": ["orderBy", 0, "dir"]
+        },
+        {
+          "name": "an order term without a field",
+          "query": {
+            "orderBy": [
+              {
+                "direction": "desc"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "missing-member",
+          "path": ["orderBy", 0, "field"]
+        },
+        {
+          "name": "a direction that is none",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name",
+                "direction": "up"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "invalid-direction",
+          "path": ["orderBy", 0, "direction"]
+        },
+        {
+          "name": "null as a direction",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name",
+                "direction": null
+              }
+            ]
+          },
+          "valid": false,
+          "code": "invalid-direction",
+          "path": ["orderBy", 0, "direction"]
+        },
+        {
+          "name": "a limit of nothing",
+          "query": {
+            "limit": 0
+          },
+          "valid": false,
+          "code": "invalid-limit",
+          "path": ["limit"]
+        },
+        {
+          "name": "a limit that is no whole number",
+          "query": {
+            "limit": 1.5
+          },
+          "valid": false,
+          "code": "invalid-limit",
+          "path": ["limit"]
+        },
+        {
+          "name": "a text as a limit",
+          "query": {
+            "limit": "10"
+          },
+          "valid": false,
+          "code": "invalid-limit",
+          "path": ["limit"]
+        },
+        {
+          "name": "null as a limit",
+          "query": {
+            "limit": null
+          },
+          "valid": false,
+          "code": "invalid-limit",
+          "path": ["limit"]
+        },
+        {
+          "name": "a limit above the largest",
+          "query": {
+            "limit": 101
+          },
+          "valid": false,
+          "code": "invalid-limit",
+          "path": ["limit"]
+        },
+        {
+          "name": "an offset below nothing",
+          "query": {
+            "offset": -1
+          },
+          "valid": false,
+          "code": "invalid-offset",
+          "path": ["offset"]
+        },
+        {
+          "name": "an offset that is no whole number",
+          "query": {
+            "offset": 0.5
+          },
+          "valid": false,
+          "code": "invalid-offset",
+          "path": ["offset"]
+        },
+        {
+          "name": "an offset above the largest",
+          "query": {
+            "offset": 100001
+          },
+          "valid": false,
+          "code": "invalid-offset",
+          "path": ["offset"]
+        },
+        {
+          "name": "a member a query does not have",
+          "query": {
+            "page": 2
+          },
+          "valid": false,
+          "code": "unknown-member",
+          "path": ["page"]
+        },
+        {
+          "name": "the reserved member version",
+          "query": {
+            "version": 1
+          },
+          "valid": false,
+          "code": "unknown-member",
+          "path": ["version"]
+        }
+      ]
+    },
+    {
+      "name": "names an object may inherit",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "name": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "eq",
+                "shape": "value"
+              }
+            ],
+            "sortable": true
+          },
+          "price": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "category": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": false,
+            "allowedValues": ["cheese", "wine", "bread"]
+          }
+        },
+        "limits": {
+          "maxDepth": 4,
+          "maxConditions": 50,
+          "maxListLength": 100,
+          "maxStringLength": 1000,
+          "maxLimit": 100,
+          "defaultLimit": 50,
+          "maxOffset": 100000,
+          "maxTextLength": 8192
+        }
+      },
+      "cases": [
+        {
+          "name": "constructor as a field",
+          "query": {
+            "where": {
+              "constructor": {
+                "eq": 1
+              }
+            }
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["where", "constructor"]
+        },
+        {
+          "name": "toString as a field",
+          "query": {
+            "where": {
+              "toString": {
+                "eq": 1
+              }
+            }
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["where", "toString"]
+        },
+        {
+          "name": "__proto__ as a field",
+          "query": {
+            "where": {
+              "__proto__": {
+                "eq": 1
+              }
+            }
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["where", "__proto__"]
+        },
+        {
+          "name": "hasOwnProperty as a field",
+          "query": {
+            "where": {
+              "hasOwnProperty": {
+                "eq": 1
+              }
+            }
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["where", "hasOwnProperty"]
+        },
+        {
+          "name": "constructor as an operator",
+          "query": {
+            "where": {
+              "name": {
+                "constructor": "a"
+              }
+            }
+          },
+          "valid": false,
+          "code": "operator-not-granted",
+          "path": ["where", "name", "constructor"]
+        },
+        {
+          "name": "toString as an operator",
+          "query": {
+            "where": {
+              "name": {
+                "toString": "a"
+              }
+            }
+          },
+          "valid": false,
+          "code": "operator-not-granted",
+          "path": ["where", "name", "toString"]
+        },
+        {
+          "name": "__proto__ as an operator",
+          "query": {
+            "where": {
+              "name": {
+                "__proto__": "a"
+              }
+            }
+          },
+          "valid": false,
+          "code": "operator-not-granted",
+          "path": ["where", "name", "__proto__"]
+        },
+        {
+          "name": "constructor as the field of an order",
+          "query": {
+            "orderBy": [
+              {
+                "field": "constructor"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["orderBy", 0, "field"]
+        },
+        {
+          "name": "__proto__ as the field of an order",
+          "query": {
+            "orderBy": [
+              {
+                "field": "__proto__"
+              }
+            ]
+          },
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["orderBy", 0, "field"]
+        },
+        {
+          "name": "__proto__ as a member of an order term",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name",
+                "__proto__": 1
+              }
+            ]
+          },
+          "valid": false,
+          "code": "unknown-member",
+          "path": ["orderBy", 0, "__proto__"]
+        },
+        {
+          "name": "toString as a member of the query",
+          "query": {
+            "toString": 1
+          },
+          "valid": false,
+          "code": "unknown-member",
+          "path": ["toString"]
+        },
+        {
+          "name": "__proto__ as a member of the query",
+          "query": {
+            "__proto__": 1
+          },
+          "valid": false,
+          "code": "unknown-member",
+          "path": ["__proto__"]
+        }
+      ]
+    },
+    {
+      "name": "every operator",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "title": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "startsWith",
+                "shape": "text"
+              },
+              {
+                "name": "endsWith",
+                "shape": "text"
+              },
+              {
+                "name": "like",
+                "shape": "text"
+              },
+              {
+                "name": "ilike",
+                "shape": "text"
+              }
+            ],
+            "sortable": true
+          },
+          "amount": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "active": {
+            "kind": "boolean",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "day": {
+            "kind": "date",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "grade": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "like",
+                "shape": "text"
+              }
+            ],
+            "sortable": true,
+            "allowedValues": ["a", "b"]
+          },
+          "step": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true,
+            "allowedValues": [1, 2.5]
+          }
+        },
+        "limits": {
+          "maxDepth": 4,
+          "maxConditions": 50,
+          "maxListLength": 100,
+          "maxStringLength": 1000,
+          "maxLimit": 100,
+          "defaultLimit": 50,
+          "maxOffset": 100000,
+          "maxTextLength": 8192
+        }
+      },
+      "cases": [
+        {
+          "name": "eq on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "eq": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "ne on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "ne": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "gt on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "gt": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "gte on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "gte": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "lt on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "lt": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "lte on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "lte": "brie"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "in on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "in": ["brie"]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "notIn on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "notIn": ["brie"]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNull on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "isNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNotNull on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "isNotNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "contains on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "contains": "br%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "startsWith on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "startsWith": "br%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "endsWith on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "endsWith": "br%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "like on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "like": "br%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "ilike on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "ilike": "br%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "eq on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": 12.5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "ne on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "ne": 12.5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "gt on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "gt": 12.5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "gte on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "gte": 12.5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "lt on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "lt": 12.5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "lte on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "lte": 12.5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "in on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "in": [12.5]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "notIn on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "notIn": [12.5]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNull on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "isNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNotNull on a number field",
+          "query": {
+            "where": {
+              "amount": {
+                "isNotNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "eq on a boolean field",
+          "query": {
+            "where": {
+              "active": {
+                "eq": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "ne on a boolean field",
+          "query": {
+            "where": {
+              "active": {
+                "ne": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "in on a boolean field",
+          "query": {
+            "where": {
+              "active": {
+                "in": [true]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "notIn on a boolean field",
+          "query": {
+            "where": {
+              "active": {
+                "notIn": [true]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNull on a boolean field",
+          "query": {
+            "where": {
+              "active": {
+                "isNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNotNull on a boolean field",
+          "query": {
+            "where": {
+              "active": {
+                "isNotNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "eq on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "ne on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "ne": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "gt on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "gt": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "gte on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "gte": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "lt on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "lt": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "lte on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "lte": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "in on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "in": ["2026-03-07"]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "notIn on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "notIn": ["2026-03-07"]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNull on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "isNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "isNotNull on a date field",
+          "query": {
+            "where": {
+              "day": {
+                "isNotNull": true
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "contains on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "contains": "br"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "startsWith on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "startsWith": "br"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "endsWith on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "endsWith": "br"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "like on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "like": "br"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "ilike on a string field",
+          "query": {
+            "where": {
+              "title": {
+                "ilike": "br"
+              }
+            }
+          },
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "values",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "title": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "startsWith",
+                "shape": "text"
+              },
+              {
+                "name": "endsWith",
+                "shape": "text"
+              },
+              {
+                "name": "like",
+                "shape": "text"
+              },
+              {
+                "name": "ilike",
+                "shape": "text"
+              }
+            ],
+            "sortable": true
+          },
+          "amount": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "active": {
+            "kind": "boolean",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "day": {
+            "kind": "date",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "grade": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "like",
+                "shape": "text"
+              }
+            ],
+            "sortable": true,
+            "allowedValues": ["a", "b"]
+          },
+          "step": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true,
+            "allowedValues": [1, 2.5]
+          }
+        },
+        "limits": {
+          "maxDepth": 4,
+          "maxConditions": 50,
+          "maxListLength": 100,
+          "maxStringLength": 1000,
+          "maxLimit": 100,
+          "defaultLimit": 50,
+          "maxOffset": 100000,
+          "maxTextLength": 8192
+        }
+      },
+      "cases": [
+        {
+          "name": "a date",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-03-07"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "the last day of February in a leap year",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2024-02-29"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "the leap day of a century that has one",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2000-02-29"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "the first year a date may have",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "0100-01-01"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "the last day a date may have",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "9999-12-31"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a day its month does not have",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-02-30"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a leap day in a year without one",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2023-02-29"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "the leap day of a century without one",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "1900-02-29"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a thirteenth month",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-13-01"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a month of nothing",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-00-10"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a day of nothing",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-01-00"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a year of two digits",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "26-03-07"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a month and a day of one digit",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-3-7"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a year before the first",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "0099-12-31"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a date with a time",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-03-07T00:00"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a date with a space after it",
+          "query": {
+            "where": {
+              "day": {
+                "eq": "2026-03-07 "
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a number as a date",
+          "query": {
+            "where": {
+              "day": {
+                "eq": 20260307
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "eq"]
+        },
+        {
+          "name": "a date in a list at fault",
+          "query": {
+            "where": {
+              "day": {
+                "in": ["2026-03-07", "2026-02-30"]
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "day", "in", 1]
+        },
+        {
+          "name": "a whole number",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": 5
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a negative fraction",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": -0.25
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "nothing as a number",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": 0
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a large number",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": 1e300
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a text as a number",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": "5"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "amount", "eq"]
+        },
+        {
+          "name": "a truth value as a number",
+          "query": {
+            "where": {
+              "amount": {
+                "eq": true
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "amount", "eq"]
+        },
+        {
+          "name": "false as a value",
+          "query": {
+            "where": {
+              "active": {
+                "eq": false
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a text as a truth value",
+          "query": {
+            "where": {
+              "active": {
+                "eq": "true"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "active", "eq"]
+        },
+        {
+          "name": "one as a truth value",
+          "query": {
+            "where": {
+              "active": {
+                "eq": 1
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "active", "eq"]
+        },
+        {
+          "name": "a number as a text",
+          "query": {
+            "where": {
+              "title": {
+                "eq": 5
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "title", "eq"]
+        },
+        {
+          "name": "an allowed value",
+          "query": {
+            "where": {
+              "grade": {
+                "eq": "a"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a value that is not allowed",
+          "query": {
+            "where": {
+              "grade": {
+                "eq": "c"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "grade", "eq"]
+        },
+        {
+          "name": "an allowed value in other letters",
+          "query": {
+            "where": {
+              "grade": {
+                "eq": "A"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "grade", "eq"]
+        },
+        {
+          "name": "a fragment on a field with allowed values, which do not apply to it",
+          "query": {
+            "where": {
+              "grade": {
+                "contains": "zzz"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a pattern on a field with allowed values",
+          "query": {
+            "where": {
+              "grade": {
+                "like": "%z%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "an allowed number",
+          "query": {
+            "where": {
+              "step": {
+                "in": [1, 2.5]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a number that is not allowed",
+          "query": {
+            "where": {
+              "step": {
+                "eq": 2
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "step", "eq"]
+        },
+        {
+          "name": "a pattern with its wildcards",
+          "query": {
+            "where": {
+              "title": {
+                "like": "b_i%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a pattern with an escaped wildcard",
+          "query": {
+            "where": {
+              "title": {
+                "like": "100\\%"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a pattern that ends in an escaped backslash",
+          "query": {
+            "where": {
+              "title": {
+                "ilike": "path\\\\"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a pattern that ends in a backslash",
+          "query": {
+            "where": {
+              "title": {
+                "like": "path\\"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "title", "like"]
+        },
+        {
+          "name": "a pattern that is only a backslash",
+          "query": {
+            "where": {
+              "title": {
+                "ilike": "\\"
+              }
+            }
+          },
+          "valid": false,
+          "code": "invalid-value",
+          "path": ["where", "title", "ilike"]
+        },
+        {
+          "name": "a fragment that ends in a backslash, which stands for itself",
+          "query": {
+            "where": {
+              "title": {
+                "contains": "path\\"
+              }
+            }
+          },
+          "valid": true
+        }
+      ]
+    },
+    {
+      "name": "limits",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "name": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true
+          },
+          "price": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true
+          }
+        },
+        "limits": {
+          "maxDepth": 2,
+          "maxConditions": 3,
+          "maxListLength": 2,
+          "maxStringLength": 5,
+          "maxLimit": 10,
+          "defaultLimit": 5,
+          "maxOffset": 20,
+          "maxTextLength": 60
+        }
+      },
+      "cases": [
+        {
+          "name": "a node at the greatest depth",
+          "query": {
+            "where": {
+              "not": {
+                "not": {
+                  "name": {
+                    "eq": "a"
+                  }
+                }
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a group at the greatest depth",
+          "query": {
+            "where": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "name": {
+                        "eq": "a"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a node one deeper",
+          "query": {
+            "where": {
+              "not": {
+                "not": {
+                  "not": {
+                    "name": {
+                      "eq": "a"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "valid": false,
+          "code": "too-deep",
+          "path": ["where", "not", "not", "not"]
+        },
+        {
+          "name": "a node in a group one deeper",
+          "query": {
+            "where": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "and": [
+                        {
+                          "name": {
+                            "eq": "a"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "valid": false,
+          "code": "too-deep",
+          "path": ["where", "and", 0, "or", 0, "and", 0]
+        },
+        {
+          "name": "as many operators as allowed",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "a",
+                "ne": "b"
+              },
+              "price": {
+                "gte": 1
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "as many operators as allowed, across groups",
+          "query": {
+            "where": {
+              "and": [
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                },
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                }
+              ],
+              "or": [
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                }
+              ]
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "one operator more",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "a",
+                "ne": "b"
+              },
+              "price": {
+                "gte": 1,
+                "lte": 2
+              }
+            }
+          },
+          "valid": false,
+          "code": "too-many-conditions",
+          "path": ["where"]
+        },
+        {
+          "name": "one operator more, across groups",
+          "query": {
+            "where": {
+              "and": [
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                },
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                }
+              ],
+              "or": [
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                },
+                {
+                  "name": {
+                    "eq": "a"
+                  }
+                }
+              ]
+            }
+          },
+          "valid": false,
+          "code": "too-many-conditions",
+          "path": ["where"]
+        },
+        {
+          "name": "a list as long as allowed",
+          "query": {
+            "where": {
+              "price": {
+                "in": [1, 2]
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a list one longer",
+          "query": {
+            "where": {
+              "price": {
+                "in": [1, 2, 3]
+              }
+            }
+          },
+          "valid": false,
+          "code": "list-too-long",
+          "path": ["where", "price", "in"]
+        },
+        {
+          "name": "a value as long as allowed",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "abcde"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a value one longer",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "abcdef"
+              }
+            }
+          },
+          "valid": false,
+          "code": "string-too-long",
+          "path": ["where", "name", "eq"]
+        },
+        {
+          "name": "a fragment as long as allowed",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "abcde"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "a fragment one longer",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "abcdef"
+              }
+            }
+          },
+          "valid": false,
+          "code": "string-too-long",
+          "path": ["where", "name", "contains"]
+        },
+        {
+          "name": "a value in a list one longer",
+          "query": {
+            "where": {
+              "name": {
+                "in": ["a", "abcdef"]
+              }
+            }
+          },
+          "valid": false,
+          "code": "string-too-long",
+          "path": ["where", "name", "in", 1]
+        },
+        {
+          "name": "a value of characters outside the basic plane, as long as allowed",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+              }
+            }
+          },
+          "valid": true
+        },
+        {
+          "name": "such a value one longer",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+              }
+            }
+          },
+          "valid": false,
+          "code": "string-too-long",
+          "path": ["where", "name", "eq"]
+        },
+        {
+          "name": "the largest limit",
+          "query": {
+            "limit": 10
+          },
+          "valid": true
+        },
+        {
+          "name": "a limit above the default one, which is no cap",
+          "query": {
+            "limit": 6
+          },
+          "valid": true
+        },
+        {
+          "name": "a limit one larger",
+          "query": {
+            "limit": 11
+          },
+          "valid": false,
+          "code": "invalid-limit",
+          "path": ["limit"]
+        },
+        {
+          "name": "the largest offset",
+          "query": {
+            "offset": 20
+          },
+          "valid": true
+        },
+        {
+          "name": "an offset one larger",
+          "query": {
+            "offset": 21
+          },
+          "valid": false,
+          "code": "invalid-offset",
+          "path": ["offset"]
+        }
+      ]
+    },
+    {
+      "name": "text form",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "name": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true
+          },
+          "price": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true
+          }
+        },
+        "limits": {
+          "maxDepth": 2,
+          "maxConditions": 3,
+          "maxListLength": 2,
+          "maxStringLength": 5,
+          "maxLimit": 10,
+          "defaultLimit": 5,
+          "maxOffset": 20,
+          "maxTextLength": 60
+        }
+      },
+      "cases": [
+        {
+          "name": "an empty text, which is the empty query",
+          "text": "",
+          "valid": true
+        },
+        {
+          "name": "a text in canonical form",
+          "text": "{\"where\":{\"name\":{\"eq\":\"a\"}}}",
+          "valid": true
+        },
+        {
+          "name": "a text with whitespace and members in another order",
+          "text": "{ \"limit\": 5,\n  \"where\": { \"name\": { \"eq\": \"a\" } } }",
+          "valid": true
+        },
+        {
+          "name": "a limit written with a fraction of nothing",
+          "text": "{\"limit\":5.0}",
+          "valid": true
+        },
+        {
+          "name": "a limit written with an exponent",
+          "text": "{\"limit\":1e1}",
+          "valid": true
+        },
+        {
+          "name": "a text as long as allowed",
+          "text": "{\"where\":{\"name\":{\"eq\":\"a\"}}                               }",
+          "valid": true
+        },
+        {
+          "name": "a text one longer",
+          "text": "{\"where\":{\"name\":{\"eq\":\"a\"}}                                }",
+          "valid": false,
+          "code": "text-too-long",
+          "path": []
+        },
+        {
+          "name": "a text of characters outside the basic plane, as long as allowed",
+          "text": "{\"where\":{\"name\":{\"eq\":\"\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\"}}                           }",
+          "valid": true
+        },
+        {
+          "name": "such a text one longer",
+          "text": "{\"where\":{\"name\":{\"eq\":\"\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\"}}                            }",
+          "valid": false,
+          "code": "text-too-long",
+          "path": []
+        },
+        {
+          "name": "a text that ends early",
+          "text": "{\"where\":",
+          "valid": false,
+          "code": "malformed-text",
+          "path": []
+        },
+        {
+          "name": "a text that is no JSON",
+          "text": "name=a",
+          "valid": false,
+          "code": "malformed-text",
+          "path": []
+        },
+        {
+          "name": "a text of whitespace",
+          "text": " ",
+          "valid": false,
+          "code": "malformed-text",
+          "path": []
+        },
+        {
+          "name": "a text that is JSON and no query",
+          "text": "\"name\"",
+          "valid": false,
+          "code": "not-an-object",
+          "path": []
+        },
+        {
+          "name": "a text whose query is not valid",
+          "text": "{\"where\":{\"stock\":{\"eq\":1}}}",
+          "valid": false,
+          "code": "unknown-field",
+          "path": ["where", "stock"]
+        }
+      ]
+    }
+  ]
+}

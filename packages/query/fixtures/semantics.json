@@ -1,0 +1,1223 @@
+{
+  "about": "Semantics fixtures of wire format version 1. Each suite has a definition, rows identified by id, and cases: a valid query and the ids of the rows it returns. A case whose query has an order names its rows in that order, and every such order is total; the ids of a case without one are a set. Nothing here depends on what the format leaves to the engine: how text compares beyond exact equality, the order of strings other than plain lower-case words, and where nulls sort.",
+  "version": 1,
+  "suites": [
+    {
+      "name": "matching",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "id": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              }
+            ],
+            "sortable": true
+          },
+          "name": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              },
+              {
+                "name": "contains",
+                "shape": "text"
+              },
+              {
+                "name": "startsWith",
+                "shape": "text"
+              },
+              {
+                "name": "endsWith",
+                "shape": "text"
+              },
+              {
+                "name": "like",
+                "shape": "text"
+              },
+              {
+                "name": "ilike",
+                "shape": "text"
+              }
+            ],
+            "sortable": true
+          },
+          "price": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "active": {
+            "kind": "boolean",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": false
+          },
+          "addedOn": {
+            "kind": "date",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "ne",
+                "shape": "value"
+              },
+              {
+                "name": "gt",
+                "shape": "value"
+              },
+              {
+                "name": "gte",
+                "shape": "value"
+              },
+              {
+                "name": "lt",
+                "shape": "value"
+              },
+              {
+                "name": "lte",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              },
+              {
+                "name": "isNull",
+                "shape": "flag"
+              },
+              {
+                "name": "isNotNull",
+                "shape": "flag"
+              }
+            ],
+            "sortable": true
+          },
+          "category": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              },
+              {
+                "name": "in",
+                "shape": "list"
+              },
+              {
+                "name": "notIn",
+                "shape": "list"
+              }
+            ],
+            "sortable": false,
+            "allowedValues": ["cheese", "wine", "bread"]
+          }
+        },
+        "limits": {
+          "maxDepth": 4,
+          "maxConditions": 50,
+          "maxListLength": 100,
+          "maxStringLength": 1000,
+          "maxLimit": 100,
+          "defaultLimit": 50,
+          "maxOffset": 100000,
+          "maxTextLength": 8192
+        }
+      },
+      "rows": [
+        {
+          "id": 1,
+          "name": "brie",
+          "price": 12,
+          "active": true,
+          "addedOn": "2026-01-10",
+          "category": "cheese"
+        },
+        {
+          "id": 2,
+          "name": "gouda",
+          "price": 8,
+          "active": true,
+          "addedOn": "2026-02-01",
+          "category": "cheese"
+        },
+        {
+          "id": 3,
+          "name": "merlot",
+          "price": 20,
+          "active": false,
+          "addedOn": "2026-02-01",
+          "category": "wine"
+        },
+        {
+          "id": 4,
+          "name": "rye",
+          "price": null,
+          "active": true,
+          "addedOn": "2026-03-15",
+          "category": "bread"
+        },
+        {
+          "id": 5,
+          "name": null,
+          "price": 5,
+          "active": false,
+          "addedOn": null,
+          "category": "bread"
+        },
+        {
+          "id": 6,
+          "name": "100%_rye\\loaf",
+          "price": 8,
+          "active": null,
+          "addedOn": "2025-12-31",
+          "category": "bread"
+        }
+      ],
+      "cases": [
+        {
+          "name": "no filter",
+          "query": {},
+          "ids": [1, 2, 3, 4, 5, 6]
+        },
+        {
+          "name": "eq",
+          "query": {
+            "where": {
+              "price": {
+                "eq": 8
+              }
+            }
+          },
+          "ids": [2, 6]
+        },
+        {
+          "name": "ne leaves out a row that holds null",
+          "query": {
+            "where": {
+              "price": {
+                "ne": 8
+              }
+            }
+          },
+          "ids": [1, 3, 5]
+        },
+        {
+          "name": "gt",
+          "query": {
+            "where": {
+              "price": {
+                "gt": 8
+              }
+            }
+          },
+          "ids": [1, 3]
+        },
+        {
+          "name": "gte",
+          "query": {
+            "where": {
+              "price": {
+                "gte": 8
+              }
+            }
+          },
+          "ids": [1, 2, 3, 6]
+        },
+        {
+          "name": "lt",
+          "query": {
+            "where": {
+              "price": {
+                "lt": 8
+              }
+            }
+          },
+          "ids": [5]
+        },
+        {
+          "name": "lte",
+          "query": {
+            "where": {
+              "price": {
+                "lte": 8
+              }
+            }
+          },
+          "ids": [2, 5, 6]
+        },
+        {
+          "name": "in",
+          "query": {
+            "where": {
+              "price": {
+                "in": [5, 12]
+              }
+            }
+          },
+          "ids": [1, 5]
+        },
+        {
+          "name": "in with a value twice",
+          "query": {
+            "where": {
+              "price": {
+                "in": [5, 5]
+              }
+            }
+          },
+          "ids": [5]
+        },
+        {
+          "name": "notIn leaves out a row that holds null",
+          "query": {
+            "where": {
+              "price": {
+                "notIn": [5, 12]
+              }
+            }
+          },
+          "ids": [2, 3, 6]
+        },
+        {
+          "name": "isNull",
+          "query": {
+            "where": {
+              "price": {
+                "isNull": true
+              }
+            }
+          },
+          "ids": [4]
+        },
+        {
+          "name": "isNotNull",
+          "query": {
+            "where": {
+              "price": {
+                "isNotNull": true
+              }
+            }
+          },
+          "ids": [1, 2, 3, 5, 6]
+        },
+        {
+          "name": "two operators in one condition both hold",
+          "query": {
+            "where": {
+              "price": {
+                "gte": 8,
+                "lte": 12
+              }
+            }
+          },
+          "ids": [1, 2, 6]
+        },
+        {
+          "name": "eq on a text",
+          "query": {
+            "where": {
+              "name": {
+                "eq": "brie"
+              }
+            }
+          },
+          "ids": [1]
+        },
+        {
+          "name": "ne on a text",
+          "query": {
+            "where": {
+              "name": {
+                "ne": "brie"
+              }
+            }
+          },
+          "ids": [2, 3, 4, 6]
+        },
+        {
+          "name": "in on a text",
+          "query": {
+            "where": {
+              "name": {
+                "in": ["brie", "rye"]
+              }
+            }
+          },
+          "ids": [1, 4]
+        },
+        {
+          "name": "contains",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "ou"
+              }
+            }
+          },
+          "ids": [2]
+        },
+        {
+          "name": "startsWith",
+          "query": {
+            "where": {
+              "name": {
+                "startsWith": "br"
+              }
+            }
+          },
+          "ids": [1]
+        },
+        {
+          "name": "endsWith",
+          "query": {
+            "where": {
+              "name": {
+                "endsWith": "ot"
+              }
+            }
+          },
+          "ids": [3]
+        },
+        {
+          "name": "an empty fragment finds every value that is there",
+          "query": {
+            "where": {
+              "name": {
+                "contains": ""
+              }
+            }
+          },
+          "ids": [1, 2, 3, 4, 6]
+        },
+        {
+          "name": "a percent sign in a fragment stands for itself",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "%"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "an underscore in a fragment stands for itself",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "_"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "a backslash in a fragment stands for itself",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "\\"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "a fragment of all three",
+          "query": {
+            "where": {
+              "name": {
+                "contains": "0%_r"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "startsWith with a percent sign",
+          "query": {
+            "where": {
+              "name": {
+                "startsWith": "100%"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "endsWith with a backslash",
+          "query": {
+            "where": {
+              "name": {
+                "endsWith": "\\loaf"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "like with a run",
+          "query": {
+            "where": {
+              "name": {
+                "like": "g%"
+              }
+            }
+          },
+          "ids": [2]
+        },
+        {
+          "name": "like with one character",
+          "query": {
+            "where": {
+              "name": {
+                "like": "_ye"
+              }
+            }
+          },
+          "ids": [4]
+        },
+        {
+          "name": "like with a run on either side",
+          "query": {
+            "where": {
+              "name": {
+                "like": "%y%"
+              }
+            }
+          },
+          "ids": [4, 6]
+        },
+        {
+          "name": "like without wildcards is the whole value",
+          "query": {
+            "where": {
+              "name": {
+                "like": "brie"
+              }
+            }
+          },
+          "ids": [1]
+        },
+        {
+          "name": "like matches in full, not a part",
+          "query": {
+            "where": {
+              "name": {
+                "like": "bri"
+              }
+            }
+          },
+          "ids": []
+        },
+        {
+          "name": "like with every wildcard escaped",
+          "query": {
+            "where": {
+              "name": {
+                "like": "100\\%\\_rye\\\\loaf"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "like with an escaped percent sign and a run",
+          "query": {
+            "where": {
+              "name": {
+                "like": "100\\%%"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "like with a run alone finds every value that is there",
+          "query": {
+            "where": {
+              "name": {
+                "like": "%"
+              }
+            }
+          },
+          "ids": [1, 2, 3, 4, 6]
+        },
+        {
+          "name": "like with nothing finds nothing here",
+          "query": {
+            "where": {
+              "name": {
+                "like": ""
+              }
+            }
+          },
+          "ids": []
+        },
+        {
+          "name": "like with one character for each of four",
+          "query": {
+            "where": {
+              "name": {
+                "like": "____"
+              }
+            }
+          },
+          "ids": [1]
+        },
+        {
+          "name": "ilike ignores case",
+          "query": {
+            "where": {
+              "name": {
+                "ilike": "GOU%"
+              }
+            }
+          },
+          "ids": [2]
+        },
+        {
+          "name": "ilike with a run on either side",
+          "query": {
+            "where": {
+              "name": {
+                "ilike": "%RYE%"
+              }
+            }
+          },
+          "ids": [4, 6]
+        },
+        {
+          "name": "a truth value",
+          "query": {
+            "where": {
+              "active": {
+                "eq": true
+              }
+            }
+          },
+          "ids": [1, 2, 4]
+        },
+        {
+          "name": "ne on a truth value leaves out null",
+          "query": {
+            "where": {
+              "active": {
+                "ne": true
+              }
+            }
+          },
+          "ids": [3, 5]
+        },
+        {
+          "name": "a date from a day on",
+          "query": {
+            "where": {
+              "addedOn": {
+                "gte": "2026-02-01"
+              }
+            }
+          },
+          "ids": [2, 3, 4]
+        },
+        {
+          "name": "a date before a day",
+          "query": {
+            "where": {
+              "addedOn": {
+                "lt": "2026-01-01"
+              }
+            }
+          },
+          "ids": [6]
+        },
+        {
+          "name": "a date on a day",
+          "query": {
+            "where": {
+              "addedOn": {
+                "eq": "2026-02-01"
+              }
+            }
+          },
+          "ids": [2, 3]
+        },
+        {
+          "name": "a closed set",
+          "query": {
+            "where": {
+              "category": {
+                "in": ["cheese", "wine"]
+              }
+            }
+          },
+          "ids": [1, 2, 3]
+        },
+        {
+          "name": "two fields in one node both hold",
+          "query": {
+            "where": {
+              "active": {
+                "eq": true
+              },
+              "price": {
+                "lt": 10
+              }
+            }
+          },
+          "ids": [2]
+        },
+        {
+          "name": "and",
+          "query": {
+            "where": {
+              "and": [
+                {
+                  "price": {
+                    "gte": 8
+                  }
+                },
+                {
+                  "category": {
+                    "eq": "cheese"
+                  }
+                }
+              ]
+            }
+          },
+          "ids": [1, 2]
+        },
+        {
+          "name": "or",
+          "query": {
+            "where": {
+              "or": [
+                {
+                  "price": {
+                    "lt": 6
+                  }
+                },
+                {
+                  "name": {
+                    "eq": "brie"
+                  }
+                }
+              ]
+            }
+          },
+          "ids": [1, 5]
+        },
+        {
+          "name": "or is true where one side is and the other is unknown",
+          "query": {
+            "where": {
+              "or": [
+                {
+                  "price": {
+                    "eq": 5
+                  }
+                },
+                {
+                  "active": {
+                    "eq": true
+                  }
+                }
+              ]
+            }
+          },
+          "ids": [1, 2, 4, 5]
+        },
+        {
+          "name": "not leaves out a row whose value is null",
+          "query": {
+            "where": {
+              "not": {
+                "price": {
+                  "eq": 8
+                }
+              }
+            }
+          },
+          "ids": [1, 3, 5]
+        },
+        {
+          "name": "not around isNull",
+          "query": {
+            "where": {
+              "not": {
+                "price": {
+                  "isNull": true
+                }
+              }
+            }
+          },
+          "ids": [1, 2, 3, 5, 6]
+        },
+        {
+          "name": "not of an and that is false is true, and of one that is unknown is not",
+          "query": {
+            "where": {
+              "not": {
+                "and": [
+                  {
+                    "price": {
+                      "gt": 100
+                    }
+                  },
+                  {
+                    "active": {
+                      "eq": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "ids": [1, 2, 3, 5, 6]
+        },
+        {
+          "name": "not of an or that is unknown is not true",
+          "query": {
+            "where": {
+              "not": {
+                "or": [
+                  {
+                    "price": {
+                      "eq": 8
+                    }
+                  },
+                  {
+                    "name": {
+                      "eq": "rye"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "ids": [1, 3]
+        },
+        {
+          "name": "a row that holds null is included when it is asked for",
+          "query": {
+            "where": {
+              "or": [
+                {
+                  "price": {
+                    "eq": 5
+                  }
+                },
+                {
+                  "price": {
+                    "isNull": true
+                  }
+                }
+              ]
+            }
+          },
+          "ids": [4, 5]
+        },
+        {
+          "name": "groups and fields in one node all hold",
+          "query": {
+            "where": {
+              "category": {
+                "in": ["cheese", "bread"]
+              },
+              "or": [
+                {
+                  "price": {
+                    "gte": 12
+                  }
+                },
+                {
+                  "name": {
+                    "startsWith": "r"
+                  }
+                }
+              ],
+              "not": {
+                "active": {
+                  "eq": false
+                }
+              }
+            }
+          },
+          "ids": [1, 4]
+        }
+      ]
+    },
+    {
+      "name": "order and paging",
+      "definition": {
+        "version": 1,
+        "fields": {
+          "id": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              }
+            ],
+            "sortable": true
+          },
+          "name": {
+            "kind": "string",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              }
+            ],
+            "sortable": true
+          },
+          "price": {
+            "kind": "number",
+            "operators": [
+              {
+                "name": "gte",
+                "shape": "value"
+              }
+            ],
+            "sortable": true
+          },
+          "addedOn": {
+            "kind": "date",
+            "operators": [
+              {
+                "name": "eq",
+                "shape": "value"
+              }
+            ],
+            "sortable": true
+          }
+        },
+        "limits": {
+          "maxDepth": 4,
+          "maxConditions": 50,
+          "maxListLength": 100,
+          "maxStringLength": 1000,
+          "maxLimit": 100,
+          "defaultLimit": 3,
+          "maxOffset": 100000,
+          "maxTextLength": 8192
+        }
+      },
+      "rows": [
+        {
+          "id": 1,
+          "name": "apple",
+          "price": 3,
+          "addedOn": "2026-01-01"
+        },
+        {
+          "id": 2,
+          "name": "banana",
+          "price": 1,
+          "addedOn": "2026-01-03"
+        },
+        {
+          "id": 3,
+          "name": "cherry",
+          "price": 2,
+          "addedOn": "2026-01-02"
+        },
+        {
+          "id": 4,
+          "name": "date",
+          "price": 2,
+          "addedOn": "2026-01-02"
+        },
+        {
+          "id": 5,
+          "name": "elder",
+          "price": 1,
+          "addedOn": "2026-01-05"
+        }
+      ],
+      "cases": [
+        {
+          "name": "ascending, then by a second term",
+          "query": {
+            "orderBy": [
+              {
+                "field": "price",
+                "direction": "asc"
+              },
+              {
+                "field": "id",
+                "direction": "asc"
+              }
+            ],
+            "limit": 5
+          },
+          "ids": [2, 5, 3, 4, 1]
+        },
+        {
+          "name": "descending, then by a second term",
+          "query": {
+            "orderBy": [
+              {
+                "field": "price",
+                "direction": "desc"
+              },
+              {
+                "field": "id",
+                "direction": "asc"
+              }
+            ],
+            "limit": 5
+          },
+          "ids": [1, 3, 4, 2, 5]
+        },
+        {
+          "name": "a direction left out is ascending",
+          "query": {
+            "orderBy": [
+              {
+                "field": "price"
+              },
+              {
+                "field": "id",
+                "direction": "desc"
+              }
+            ],
+            "limit": 5
+          },
+          "ids": [5, 2, 4, 3, 1]
+        },
+        {
+          "name": "by a text",
+          "query": {
+            "orderBy": [
+              {
+                "field": "name",
+                "direction": "desc"
+              }
+            ],
+            "limit": 5
+          },
+          "ids": [5, 4, 3, 2, 1]
+        },
+        {
+          "name": "by a date",
+          "query": {
+            "orderBy": [
+              {
+                "field": "addedOn",
+                "direction": "desc"
+              },
+              {
+                "field": "id"
+              }
+            ],
+            "limit": 5
+          },
+          "ids": [5, 2, 3, 4, 1]
+        },
+        {
+          "name": "the first rows",
+          "query": {
+            "orderBy": [
+              {
+                "field": "id"
+              }
+            ],
+            "limit": 2
+          },
+          "ids": [1, 2]
+        },
+        {
+          "name": "rows after an offset",
+          "query": {
+            "orderBy": [
+              {
+                "field": "id"
+              }
+            ],
+            "limit": 2,
+            "offset": 2
+          },
+          "ids": [3, 4]
+        },
+        {
+          "name": "the last page holds what is left",
+          "query": {
+            "orderBy": [
+              {
+                "field": "id"
+              }
+            ],
+            "limit": 2,
+            "offset": 4
+          },
+          "ids": [5]
+        },
+        {
+          "name": "an offset past the end holds nothing",
+          "query": {
+            "orderBy": [
+              {
+                "field": "id"
+              }
+            ],
+            "limit": 2,
+            "offset": 5
+          },
+          "ids": []
+        },
+        {
+          "name": "without a limit, the default one of the definition",
+          "query": {
+            "orderBy": [
+              {
+                "field": "id"
+              }
+            ]
+          },
+          "ids": [1, 2, 3]
+        },
+        {
+          "name": "without a limit, after an offset",
+          "query": {
+            "orderBy": [
+              {
+                "field": "id"
+              }
+            ],
+            "offset": 1
+          },
+          "ids": [2, 3, 4]
+        },
+        {
+          "name": "filtered, then ordered, then paged",
+          "query": {
+            "where": {
+              "price": {
+                "gte": 2
+              }
+            },
+            "orderBy": [
+              {
+                "field": "price",
+                "direction": "desc"
+              },
+              {
+                "field": "id"
+              }
+            ],
+            "limit": 2,
+            "offset": 1
+          },
+          "ids": [3, 4]
+        }
+      ]
+    }
+  ]
+}

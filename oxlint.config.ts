@@ -9,6 +9,8 @@ const family = {
   "ui-tables": ["ui-layouts", "ui-query", "query"],
   "ui-layouts": ["ui-forms", "ui-tables", "ui-query", "query"],
   "ui-query": ["ui-forms", "ui-tables", "ui-layouts"],
+  // The engine is no part of the family and is to leave for a project of its own.
+  query: ["ui", "ui-forms", "ui-tables", "ui-layouts", "ui-query"],
 };
 
 interface ImportPattern {

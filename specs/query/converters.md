@@ -1,6 +1,6 @@
 # Converters
 
-Status: Approved · Tier 1.0 · v0: `drizzleQuery` exists; the contract and
+Status: Approved; the array converter is built (2026-12-08), the drizzle converter is not · Tier 1.0 · v0: `drizzleQuery` exists; the contract and
 the array converter are new
 
 A converter turns a validated query into execution. It is the only code
@@ -224,7 +224,7 @@ function arrayQuery<Row>(
   metadata: QueryMetadata,
   accessors?: ArrayAccessors<Fields, Row>,
   options?: ArrayQueryOptions<Fields>,
-): ArrayQuery<Fields, Row>;
+): AnyArrayQuery<Row>; // the same, taking `AnyValidatedQuery`
 
 /** How to read a field from a row. A field without one is read as `row[fieldName]`. */
 type ArrayAccessors<F extends Fields, Row> = {
@@ -244,7 +244,10 @@ interface ArrayQuery<F extends Fields, Row> {
   /** A comparator for the query's order. */
   compare(query: ValidatedQuery<F>): (a: Row, b: Row) => number;
   /** Filter, sort and page in one step. `total` counts the matches before paging. */
-  apply(rows: readonly Row[], query: ValidatedQuery<F>): { rows: Row[]; total: number };
+  apply<Given extends Row>(
+    rows: readonly Given[],
+    query: ValidatedQuery<F>,
+  ): { rows: Given[]; total: number };
 }
 ```
 
@@ -375,36 +378,57 @@ The types a converter needs (`QueryDefinition`, `ValidatedQuery`,
   out computed fields.
 - **The array converter throws on a value of the wrong kind.** Treating it
   as null would hide the mistake as "the filter finds nothing".
+- **`apply` gives back rows of the type it was given** (2026-12-08). It
+  is generic over the rows, so a converter typed for what its accessors
+  read returns a project's own row type and not that. `Row` is `unknown`
+  where no accessor names it, which fits a converter that reads every
+  field by name.
+- **A converter made from metadata takes a query of any definition**
+  (2026-12-08): `AnyArrayQuery`, whose methods take `AnyValidatedQuery`.
+  The usual caller validated with the typed definition and filters with a
+  converter made from what a server sent, and
+  [the two types do not meet otherwise](ui-integration.md#decisions).
+- **The array converter is built before the drizzle one, and here**
+  (2026-12-08). See the [package's Decisions](README.md#decisions). The
+  items below that name both converters are ticked for the array converter
+  where they say so.
 - **No authorization in converters.** A filter the user controls is not a
   security boundary.
 
 ## Acceptance checklist
 
+The drizzle converter is not built: an item that is its alone is open, and
+one that names both says what holds for the array converter.
+
 - [ ] Creating the drizzle converter throws for a missing binding.
       Creating either converter throws for a binding (an accessor, for the
       array converter) for an unknown field and for a granted operator it
       cannot execute. The array converter reads a field without an
-      accessor from the row's property of that name.
-- [ ] Passing an unvalidated `QueryInput` to any converter method is a
-      compile error.
+      accessor from the row's property of that name. _Array: done._
+- [x] Passing an unvalidated `QueryInput` to any converter method is a
+      compile error. _Pinned for the array converter, made from a
+      definition and from metadata._
 - [ ] A query object that reaches a converter with a field or operator
       name it has no entry for makes the method throw, for both
       converters. The test uses `__proto__`, `constructor` and `toString`
       as field names and as operator names, passed through a cast, and
-      asserts that nothing is read through a prototype chain.
-- [ ] `arrayQuery` created from `describeQuery(definition)` returns the
+      asserts that nothing is read through a prototype chain. _Array:
+      done._
+- [x] `arrayQuery` created from `describeQuery(definition)` returns the
       same rows as one created from the definition, for every semantics
       fixture.
 - [ ] Both converters return the expected rows, in the expected order,
       for every semantics fixture; the drizzle converter against a real
-      database of each supported dialect.
+      database of each supported dialect. _Array: done._
 - [ ] Null: a row with a null value is excluded by `eq`, `ne`, `in`,
       `notIn`, the comparison and text operators, and by `not` around any
-      of them; included only by `isNull`.
+      of them; included only by `isNull`. _Array: done, by the fixtures._
 - [ ] Fragment operands containing `%`, `_` and `\` match those characters
       literally, on every supported dialect and in the array converter.
+      _Array: done, by the fixtures._
 - [ ] Pattern operands honor `%`, `_` and `\` identically in both
-      converters.
+      converters. _Array: done, by the fixtures the drizzle converter is
+      to pass as well._
 - [ ] Drizzle: every operand is a bound parameter; the SQL text of a
       query does not change with its operands, and contains no field
       name.
@@ -415,13 +439,15 @@ The types a converter needs (`QueryDefinition`, `ValidatedQuery`,
       `and` keeps the application condition in force for every query,
       including one whose filter is a top-level `or`.
 - [ ] `limit` and `offset` return the defaults for a query without them.
+      _Array: `apply` pages by them, in the fixtures. The two methods are
+      the drizzle converter's._
 - [ ] `caseInsensitive` affects the three fragment operators only, for the
-      listed fields only.
-- [ ] Array: stable sort; input array unchanged; `total` is the count
+      listed fields only. _Array: done._
+- [x] Array: stable sort; input array unchanged; `total` is the count
       before paging.
-- [ ] Array: a pathological pattern (many `%` against a long value)
+- [x] Array: a pathological pattern (many `%` against a long value)
       finishes in time proportional to pattern length times value length.
-- [ ] Array: a value of the wrong kind throws, naming the field.
+- [x] Array: a value of the wrong kind throws, naming the field.
 - [ ] The core entry's bundle contains no drizzle code.
 
 ## Open questions

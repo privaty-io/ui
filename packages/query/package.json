@@ -1,0 +1,63 @@
+{
+  "name": "@privaty/query",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "description": "Filtering, sorting and paging as plain data: definitions, the wire format, validation and converters.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/privaty-io/ui.git",
+    "directory": "packages/query"
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "NOTICE",
+    "!dist/**/*.test.*",
+    "!dist/**/*.fixture.*"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "default": "./src/index.js"
+    },
+    "./array": {
+      "default": "./src/array/index.js"
+    },
+    "./fixtures/*.json": "./fixtures/*.json"
+  },
+  "publishConfig": {
+    "types": "./dist/index.d.ts",
+    "exports": {
+      "./package.json": "./package.json",
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./array": {
+        "types": "./dist/array/index.d.ts",
+        "default": "./dist/array/index.js"
+      },
+      "./fixtures/*.json": "./fixtures/*.json"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json && publint",
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "publint": "catalog:",
+    "typescript": "catalog:",
+    "valibot": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "valibot": "^1.0.0"
+  }
+}

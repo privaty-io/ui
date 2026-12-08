@@ -1,6 +1,6 @@
 # Wire format, version 1
 
-Status: Approved · Tier 1.0 · v0: described in the README; now a
+Status: Built (2026-12-08): the TypeScript validator and the fixtures · Tier 1.0 · v0: described in the README; now a
 specification of its own
 
 A query as JSON: what to keep, in what order, and which page. This document
@@ -521,38 +521,39 @@ language can run the same ones.
 
 ## Acceptance checklist
 
-- [ ] The validator accepts every valid fixture and rejects every invalid
+- [x] The validator accepts every valid fixture and rejects every invalid
       one with the expected code and path.
-- [ ] Unknown members, unknown fields and ungranted operators are rejected
+- [x] Unknown members, unknown fields and ungranted operators are rejected
       at every level, including names inherited by objects in the host
       language (`constructor`, `toString`, `__proto__`).
-- [ ] Every cap is enforced at its boundary: the value at the limit
+- [x] Every cap is enforced at its boundary: the value at the limit
       passes and the next one fails, for all seven caps. `defaultLimit` is
       not a cap and is never a reason to reject a query.
-- [ ] `maxDepth` is enforced without unbounded recursion: a document nested
+- [x] `maxDepth` is enforced without unbounded recursion: a document nested
       ten thousand levels deep is rejected without exhausting the stack.
-- [ ] String length and text length are counted in code points (a string
+- [x] String length and text length are counted in code points (a string
       of astral characters at the limit passes).
-- [ ] An order term without `field` gives `missing-member`.
-- [ ] A valid query comes back unchanged; nothing is defaulted or
+- [x] An order term without `field` gives `missing-member`.
+- [x] A valid query comes back unchanged; nothing is defaulted or
       converted.
-- [ ] The validator answers "valid" or a list of issues for every input,
+- [x] The validator answers "valid" or a list of issues for every input,
       including input that is not JSON data; it never fails otherwise.
-- [ ] No issue message contains an operand.
-- [ ] Dates: `2026-02-30`, `2026-13-01`, `26-03-07` and `2026-3-7` are
+- [x] No issue message contains an operand.
+- [x] Dates: `2026-02-30`, `2026-13-01`, `26-03-07` and `2026-3-7` are
       rejected; `2026-03-07` is accepted.
-- [ ] Numbers: non-finite values are rejected; `50.0` is accepted as an
+- [x] Numbers: non-finite values are rejected; `50.0` is accepted as an
       integer `limit`.
-- [ ] A pattern ending in an unescaped backslash is rejected.
-- [ ] The text form is canonical: members sorted, no whitespace, equal
+- [x] A pattern ending in an unescaped backslash is rejected.
+- [x] The text form is canonical: members sorted, no whitespace, equal
       queries give equal text.
-- [ ] Reading text checks the length first, then parses, then validates.
-- [ ] Every row of the operator table is covered: each operator is
+- [x] Reading text checks the length first, then parses, then validates.
+- [x] Every row of the operator table is covered: each operator is
       accepted for each kind in its third column and rejected for every
       other kind, at definition time.
 - [ ] The document can be followed without the TypeScript documents: a
       reviewer who reads only this file can say, for every fixture, why it
-      is valid or which code it gives.
+      is valid or which code it gives. _A review, not a test: it is done
+      by whoever writes the second implementation._
 
 ## Open questions
 

@@ -36,6 +36,9 @@ change things.
 - `@privaty/ui-layouts` imports core only.
 - `@privaty/ui-query` imports core and the query engine. It may import tables
   in tests, to check that what it hands a table still fits one.
+- `@privaty/query`, the engine, imports no package of the family: it is no
+  UI, and is to leave for a project of its own with `specs/query`. It has
+  no Svelte in it and is built by `tsc` alone.
 - Packages and apps import each other by name, never by path.
 
 `oxlint.config.ts` enforces all of this. A new package gets its own row there
@@ -1055,6 +1058,21 @@ and is added to the rows of the packages below it.
   set through the prop.
 - Two edits a test types are apart by what the machine has to do. A test
   of a debounce sets its values in one go (`form.setValue` twice).
+- What a type says of an error (`Type 'boolean' is not assignable…`) is
+  the widened type: a literal `true` reads as `boolean` there. A probe of
+  what was inferred compares types (`expectTypeOf`, or an equality of two
+  conditional types), and reads no message.
+- A function whose call is written where a type is expected (`field`
+  inside `defineQuery({…})`) has the type parameters no argument sets
+  inferred from that expected type. A type test declares such a value
+  both ways, apart and in place.
+- A specific generic type is rarely assignable to the same type of its
+  constraint (`ValidatedQuery<F>` to `ValidatedQuery<Fields>`): what
+  takes any of them takes the `any` erasure, which has a name of its own
+  (`AnyValidatedQuery`) and one lint exemption where it is declared.
+- The conformance fixtures of the engine are JSON that another language
+  runs. Their expectations are written by hand from the wire format, never
+  taken from what the TypeScript side answers.
 - A script that takes a rule out to see its test fail reads both streams
   of Vitest. The failures are on the second.
 - A fixture that has to be reactive and is no `.svelte.ts` uses
