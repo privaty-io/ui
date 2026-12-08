@@ -605,12 +605,40 @@ Tags, buttons, selects and inputs are styled by their own recipes.
     at its sides. See the [popover](../../core/components/popover.md#decisions).
   - **Checked beyond the tests:** the playground's `/filter-bar` in the
     three browsers, with the server's markup alone, at a desk and at the
-    width of a phone under a finger. A step for Safari in the iOS
-    Simulator and two journeys for the screen readers are written
-    (`src/ios/filter-bar.ts` and `src/spoken/filter-journeys.ts` of
-    `apps/checks`); their page scripts ran in Playwright's WebKit and
-    Chromium with a finger, and the journeys without a reader. Neither has
-    run on a phone or under a reader yet.
+    width of a phone under a finger.
+  - **Checked on GitHub (2026-12-08), on tries of the committed tree:**
+    Safari in the iOS Simulator (`src/ios/filter-bar.ts` of `apps/checks`),
+    and NVDA with Chromium, NVDA with Firefox and VoiceOver with WebKit
+    (`src/spoken/filter-journeys.ts`).
+    - On the phone a finger on Filter opens the editor as a sheet, 368 of
+      the screen's 402 points wide, with the focus on the field's select
+      and no keyboard. A finger on the value brings the keyboard, and the
+      value stands above it. A finger on Apply leaves the chip, three of
+      the six rows, no keyboard and the focus on Filter; a finger on the
+      chip's remove button takes the condition away, and the focus is on
+      Filter again.
+    - NVDA says "Filter, button, collapsed, opens dialog" of the button,
+      "Add filter, dialog" and "Customer, edit" as the editor opens,
+      "Active filters, list, with 1 item, Remove Customer contains aff,
+      button" of a chip's remove button, and "Edit filter, dialog" with
+      "Field, combo box, Customer" for a chip that a key opened. After
+      `Backspace` on a chip the focus is on Filter, and what is said
+      before it is the page of the table's pagination. Nothing of the bar
+      is "clickable".
+    - VoiceOver says "Filter dialog pop up button" of the button,
+      "Customer edit text" in "Add filter web dialog", "Remove Customer
+      contains aff button list Active filters 1 item" and "Edit filter web
+      dialog" with the field's combo box.
+    - As the focus lands on Filter after a condition was applied or taken
+      away, the table under the bar says its page in the same moment.
+      VoiceOver's log held the button and the page after an apply three
+      times of five and the page alone twice, and after `Backspace` on a
+      chip the page alone, three times of three. Its cursor was on Filter
+      every time. Whether it says the button before the page there or
+      cuts it short for the page is not in its log, which is asked for
+      the last phrase a moment after the key: the journeys are held to
+      the cursor at those two keys (`beside` in `src/spoken/journey.ts`).
+      See QU11.
 
 ## Acceptance checklist
 
@@ -665,8 +693,9 @@ Tags, buttons, selects and inputs are styled by their own recipes.
 
 ## Open questions
 
-| #    | Question                                                                                           | Leaning                                                                                                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| QU8  | Should the bar collapse into one "Filters" button that opens a sheet when its container is narrow? | Not in 1.0. Wrapping works; collapse needs a second layout of every part. Tier 1.x.                                                                             |
-| QU9  | Should a select preset with few options be a `SegmentedControl` instead of a `Select`?             | No automatic switch. A `Select` is the same height for any number of options; add a `display` member to the preset if a project wants segments.                 |
-| QU10 | Should the editor handle `or` and `not` groups, as a nested group builder?                         | Later, together with the engine's structured view of such filters ([QY14](../../query/ui-integration.md#open-questions)). Until then they show as custom chips. |
+| #    | Question                                                                                                                                                  | Leaning                                                                                                                                                                                         |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QU8  | Should the bar collapse into one "Filters" button that opens a sheet when its container is narrow?                                                        | Not in 1.0. Wrapping works; collapse needs a second layout of every part. Tier 1.x.                                                                                                             |
+| QU9  | Should a select preset with few options be a `SegmentedControl` instead of a `Select`?                                                                    | No automatic switch. A `Select` is the same height for any number of options; add a `display` member to the preset if a project wants segments.                                                 |
+| QU10 | Should the editor handle `or` and `not` groups, as a nested group builder?                                                                                | Later, together with the engine's structured view of such filters ([QY14](../../query/ui-integration.md#open-questions)). Until then they show as custom chips.                                 |
+| QU11 | Under VoiceOver, is the Filter button said as the focus lands on it after a chip was taken away, or cut short for the page the table says in that moment? | Listen on a Mac before anything is changed. NVDA says both. If VoiceOver drops the button, the table's announcement is what gives way: it would be said a moment later, in core's `Pagination`. |

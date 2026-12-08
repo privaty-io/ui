@@ -6,6 +6,11 @@ on:
   push:
     branches: [main, v1-rewrite, ci-proof]
   workflow_dispatch:
+    inputs:
+      journeys:
+        description: The journeys to go through, by name with a space between. All of them when left empty.
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -38,6 +43,7 @@ jobs:
             browser: firefox
     env:
       SPOKEN_BROWSER: ${{ matrix.browser }}
+      JOURNEYS: ${{ inputs.journeys }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

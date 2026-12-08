@@ -2,6 +2,9 @@
 import type { Journey } from "./journey.ts";
 
 const add = 'main [data-test="bar"] [data-ui="filter-bar.add"]';
+// The table under the bar says its page as its rows change, in the moment the focus lands
+// on Filter.
+const page = /Page \d+ of \d+/u;
 
 export const filterJourneys: readonly Journey[] = [
   {
@@ -18,7 +21,13 @@ export const filterJourneys: readonly Journey[] = [
     heard: [
       { at: -1, on: /^button\b.*Filter/u, says: /Filter/u, never: /clickable/iu },
       { at: 0, on: /^input\b.*Customer/u, says: /Customer/u, never: /clickable/iu },
-      { at: 2, on: /^button\b.*Filter/u, says: /Filter/u, never: /blank|clickable/iu },
+      {
+        at: 2,
+        on: /^button\b.*Filter/u,
+        says: /Filter/u,
+        never: /blank|clickable/iu,
+        beside: page,
+      },
       { at: 3, on: /^button\b.*Remove/u, says: /Remove/u, never: /clickable/iu },
       { at: 3, on: /^button\b.*Remove/u, says: /Customer contains aff/u },
       { at: 4, on: /Customer contains aff/u, says: /Customer contains aff/u, never: /clickable/iu },
@@ -33,7 +42,13 @@ export const filterJourneys: readonly Journey[] = [
     // that had it is gone.
     heard: [
       { at: 4, on: /Customer contains aff/u, says: /Customer contains aff/u },
-      { at: 5, on: /^button\b.*Filter/u, says: /Filter/u, never: /blank|clickable/iu },
+      {
+        at: 5,
+        on: /^button\b.*Filter/u,
+        says: /Filter/u,
+        never: /blank|clickable/iu,
+        beside: page,
+      },
     ],
   },
 ];
