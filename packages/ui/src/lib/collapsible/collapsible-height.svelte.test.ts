@@ -20,19 +20,29 @@ const frame = (): Promise<void> =>
 
 describe("Collapsible and its height", () => {
   it("runs from nothing to what the content needs as it opens, and lets go of it then", async () => {
-    const page = await collapsiblePage({}, "200ms");
+    // Long, and held by the test: under the whole suite a press and a frame take a browser
+    // longer than a way in of the usual length, and the look in the middle found it over.
+    const page = await collapsiblePage({}, "5s");
     await userEvent.click(page.trigger());
     const content = page.content();
     expect("sizing" in (content?.dataset ?? {})).toBe(true);
     expect(held(content)).toMatch(/^\d+(\.\d+)?px$/u);
-    expect(
-      content?.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty),
-    ).toEqual(["height"]);
+    const running = content?.getAnimations() ?? [];
+    expect(running.map((animation) => (animation as CSSTransition).transitionProperty)).toEqual([
+      "height",
+    ]);
     expect(getComputedStyle(content as Element).overflowY).toBe("clip");
-    await frame();
+    running.forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 2500;
+    });
     const early = height(content);
+    running.forEach((animation) => {
+      animation.finish();
+    });
     await expect.poll(() => held(content)).toBe("");
     expect("sizing" in (content?.dataset ?? {})).toBe(false);
+    expect(early).toBeGreaterThan(0);
     expect(early).toBeLessThan(height(content));
     expect(getComputedStyle(content as Element).overflowY).toBe("visible");
   });

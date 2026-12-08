@@ -30,7 +30,13 @@ The state never fetches. It says what to ask for; the page asks.
 ### Creating
 
 ```ts
-function createQueryState<F extends Fields>(options: QueryStateOptions<F>): QueryState<F>;
+function createQueryState<F extends Fields>(
+  options: QueryStateOptions<F> & { definition: QueryDefinition<F> },
+): QueryState<F>;
+/** From metadata that came as data: the state of any definition. */
+function createQueryState(
+  options: AnyQueryStateOptions & { definition: QueryMetadata },
+): AnyQueryState;
 
 interface QueryStateOptions<F extends Fields = Fields> {
   /** What can be filtered and sorted: a definition, or metadata received as data. */
@@ -58,6 +64,14 @@ interface QueryStateOptions<F extends Fields = Fields> {
 
 - Called in a component's script, never at module level: the state is per
   page and per request.
+- **Two signatures.** A definition gives a state typed by its fields.
+  Metadata that came as data gives `AnyQueryState`, the state of any
+  definition, which is also the type a component takes that works with
+  whatever state it is handed (the filter bar's `queryState`): a
+  `QueryState<F>` is not assignable to `QueryState<Fields>`, since its
+  parts can be assigned. The second signature refuses a definition, so a
+  mistake in the options of a typed state is an error and is not let
+  through as "any". `resolveQueryValue` has the same two.
 - **Config is captured here.** The labels the state hands out (the search
   field's label and placeholder) are read from the
   [config](../core/foundations/config.md) in effect where
@@ -92,11 +106,15 @@ interface QueryState<F extends Fields = Fields> {
   page: number;
   /** Rows per page. Assigning keeps the first row shown on the page. */
   pageSize: number;
+  /** The option. */
+  readonly paginated: boolean;
 
   /** The filter as the bar shows it: chips, in order. */
   readonly entries: readonly QueryStateEntry[];
   /** The quick search text. Assignable; written at once. */
   searchText: string;
+  /** The fields the quick search looks in, without any that cannot be searched. None: no search. */
+  readonly searchFields: readonly string[];
   readonly presets: readonly QueryPreset<F>[];
   /** The state of each preset, read from the filter. */
   readonly presetState: Readonly<Record<string, boolean | string>>;
@@ -300,6 +318,14 @@ between this file and the page.
   the two agree.
 - Assigning a part is the same operation as a control changing it, and
   calls `onchange` with `reason: "set"`.
+- **A part that is given what it holds changes nothing.** No change is
+  reported, and the page stays where it is: a search that is sent again
+  with `Enter`, or `clear()` on a view that is not filtered, does not
+  return to the first page.
+- `set()` takes a value as a text from the address is taken
+  ([The address bar](#the-address-bar)): a paged view gives it the
+  starting page size where it names no `limit`, and a view that is not
+  paged drops its `offset`.
 - **A page that no longer exists.** The state holds no total, so it
   cannot know by itself that `page` lies beyond the last page. It learns
   it in one of two ways, and writes the last page with
@@ -350,7 +376,13 @@ shown exactly as if the user had built it in the bar.
 **Writing.** Each action rebuilds the list and writes it with the engine's
 `withWhere`: no entry removes `where`, one entry is written as that node,
 several as `{ and: [ …entries ] }`. Entries keep their order; a new
-condition is added after the existing ones.
+condition is added after the existing ones. A single entry that is itself
+a bare `and` list (a group the state cannot show, left alone in the
+filter) is written as a list of one, or it would be read as the list.
+
+- A node that holds several conditions (`{ name: …, price: … }`, as an
+  `initialValue` is often written) is an entry for each of them, and is
+  written as a node for each from the first change on.
 
 - The state builds that list itself and does not hand the entries to the
   engine's `allOf`, which splices an entry that is itself an `and` list
@@ -411,8 +443,9 @@ button.
   search and preset fragments together. The **starting filter** is the
   `where` of the [starting value](#starting-value).
 - **`filtered`** is true while the filter part differs from the starting
-  filter. Two filters are equal when the engine's
-  `serializeQuery({ where })` gives the same text for both.
+  filter. Two filters are equal when they hold the same entries, in
+  whatever order, and two entries are equal when the engine's
+  `serializeQuery({ where: entry })` gives the same text for both.
 - **`clear()`** sets the filter part to the starting filter, in one
   change, and returns to page 1. Conditions the user added are removed,
   the search text is emptied, presets return to their initial states.
@@ -481,7 +514,15 @@ interface QueryTableProps {
   agree.
 - This package does not import the table. `QueryTableProps` is stated
   here, and a type test checks it against `Table`'s props
-  ([README](README.md#scope)).
+  ([README](README.md#scope)). The sort term is exported by itself, as
+  `QuerySortTerm`.
+- `sort` is the same list for as long as the order is the same, and the
+  callbacks are the same functions for as long as the state lives: a
+  table that is handed a new list on every render takes it for a new
+  order.
+- The table reports the page it returned to after a new order. The state
+  is there already, so that report changes nothing and `onchange` is not
+  called for it.
 - A table can have a `TableController` as well. A prop passed explicitly
   wins over the controller for that prop, so order and page come from this
   state and the controller holds the rest: expansion, the open editor,
@@ -534,6 +575,12 @@ interface QuerySearchProps {
 
 - `label` and `placeholder` come from the config captured when the state
   was created ([Creating](#creating)).
+- It is one object, the same from one call to the next, whose `value`,
+  `label` and `placeholder` are read as they are asked for: a spread asks
+  for the props again for each one it reads.
+- `value` is what the user typed, with the spaces they typed, for as long
+  as that is what the filter searches for. The search itself is the text
+  without the spaces around it.
 
 - While the user types (`onvaluechange`), the search is written after
   `searchDebounce` milliseconds without a keystroke. `Enter` and the clear
@@ -684,10 +731,13 @@ The state has neither. Both are facts about a fetch it did not make:
 
 ## To verify when building
 
-- That equality by serialized text identifies preset fragments reliably,
-  including fragments written with members in another order.
-- That working out entries, search text and preset states from `where` on
-  every change is cheap for filters at the definition's `maxConditions`.
+- Verified 2026-12-08: equality by serialized text identifies preset
+  fragments, also when their members are written in another order (a
+  test holds it).
+- Verified 2026-12-08: working out entries, search text and preset states
+  for a filter of 45 conditions takes about 0.3 ms, measured once in
+  Node. It is done once for each filter and kept until the filter is
+  another.
 - That `QueryTableProps` is assignable to the table's props under strict
   settings, with the sort term types as stated, and that the spread works
   in pass-and-listen mode for all three state props.
@@ -753,55 +803,83 @@ The state has neither. Both are facts about a fetch it did not make:
   URL would change what a shared link shows.
 - **No fetch, no cache, no total.** They belong to the data layer, which
   differs per project.
+- **Typed by two signatures** (found when building, 2026-12-08). The
+  first draft had one, with the definition a union of a definition and
+  metadata. From metadata it inferred `QueryState<Fields>`, whose `where`
+  admits no group, and nothing typed by one definition could be handed to
+  a prop that takes any state.
+- **`filtered` goes by the entries, not by their order** (found when
+  building). A preset that is switched off and on again stands at the end
+  of the list, and the text of the whole filter is then another, while
+  the view is the one that opened.
+- **A part given what it holds is no change** (found when building). The
+  engine's helpers return to the first page whenever they are called,
+  and `Enter` in a search field that already searches for its text would
+  have turned the page back.
+- **`paginated` and `searchFields` can be read off the state** (found when
+  building). The filter bar shows its search by the second, and a
+  binding asks the first.
+- **A state is made in a component** (found when building, 2026-12-08).
+  `createQueryState` reads the config of the place it is called in, for
+  the labels its search field is handed, and lets go of a search that
+  waits when the component is destroyed. Outside a component Svelte
+  refuses both. The package's own Node tests construct the class behind
+  it.
+- **The correction of a list without a table is asked for as its props
+  are read, and made in a microtask** (found when building). The render
+  that brought the total is over by then, and a server, which runs none
+  of it to the end, writes nothing.
 - **`resolveQueryValue` is exported** because a server-rendered list
   fetches before any component exists, and must ask for exactly what the
   component will show.
 
 ## Acceptance checklist
 
-- [ ] `value` is valid for the definition after every operation; an
+- [x] `value` is valid for the definition after every operation; an
       invalid `set`, condition or assignment changes nothing and reports
       its issues.
-- [ ] The starting value carries `initialValue`, every preset's initial
+- [x] The starting value carries `initialValue`, every preset's initial
       fragment and, when paginated, a `limit`; `reset()` returns to it.
-- [ ] `resolveQueryValue` returns what a state made from the same options
+- [x] `resolveQueryValue` returns what a state made from the same options
       and text holds, for no text, valid text and invalid text.
-- [ ] Changing the filter or the order returns to page 1; changing the
+- [x] Changing the filter or the order returns to page 1; changing the
       page size recalculates the page so the first row shown stays on it;
       changing the page does not touch the rest.
-- [ ] A `where` set from outside is read into conditions, search text,
+- [x] A `where` set from outside is read into conditions, search text,
       preset states and custom entries as specified, and writing it back
       unchanged gives an equivalent filter.
-- [ ] An `or` or `not` group survives a read and a write unchanged; a
+- [x] An `or` or `not` group survives a read and a write unchanged; a
       preset fragment that is a bare `and` list is refused with a warning.
-- [ ] Two conditions on one field are two entries and both survive.
-- [ ] `filtered` is false while the filter equals the starting filter,
+- [x] Two conditions on one field are two entries and both survive.
+- [x] `filtered` is false while the filter equals the starting filter,
       also when `initialValue` carries conditions, and true otherwise;
       `clear()` returns the filter to the starting filter, keeps order and
       page size, and leaves the state not `filtered`.
-- [ ] The search is written as an `or` list even for one search field; a
+- [x] The search is written as an `or` list even for one search field; a
       `contains` condition on a search field stays a chip through a write
       and a read.
-- [ ] A select preset whose options all have a fragment warns in
+- [x] A select preset whose options all have a fragment warns in
       development.
 - [ ] `table()` drives a table's sorted header, page, page size, total,
       loading state and empty title with no other wiring; presses on the
       table change the state; a page correction from the table is taken
       with `reason: "correction"` and written to the address with
-      `replace`.
-- [ ] `pagination()` given a total that puts the page beyond the last one
+      `replace`. (Held by tests in three browsers but for the address,
+      which comes with phase 3; the loading state is looked at in the
+      playground, on `/query`.)
+- [x] `pagination()` given a total that puts the page beyond the last one
       leads to a correction after that render, not during it and not on
       the server.
-- [ ] A sort press for a field that cannot be sorted is ignored and
+- [x] A sort press for a field that cannot be sorted is ignored and
       warns; `canSort` agrees with the definition.
-- [ ] `pagination()` and `search()` drive core's `Pagination` and
+- [x] `pagination()` and `search()` drive core's `Pagination` and
       `SearchInput`; the search debounces typing and writes at once on
       `Enter` and clear; `Enter` in it does not submit a surrounding form.
-- [ ] `apply` returns the same rows and total as the engine's array
+- [x] `apply` returns the same rows and total as the engine's array
       converter for a value with a limit, every matching row for a value
       without one, and the rows untouched with a warning when the
       converter throws.
-- [ ] `apply` matches the search fields without regard to case by
+- [x] `apply` matches the search fields without regard to case by
       default, and passes `caseInsensitive` and `locale` through when
       given.
 - [ ] With a `url` binding: a valid text is adopted, an invalid one gives
@@ -817,10 +895,10 @@ The state has neither. Both are facts about a fetch it did not make:
 - [ ] `queryParam` reads and writes the named parameter, keeps the
       others, and its navigation re-runs the load function without moving
       focus or scroll.
-- [ ] `QueryTableProps` is assignable to `Table`'s props, checked by a
+- [x] `QueryTableProps` is assignable to `Table`'s props, checked by a
       type test; the package imports nothing from `@privaty/ui-tables` at
       run time.
-- [ ] Everything works with plain `QueryMetadata` in place of a
+- [x] Everything works with plain `QueryMetadata` in place of a
       definition.
 
 ## Open questions

@@ -1,6 +1,6 @@
 # User-interface integration
 
-Status: Approved · Tier 1.0 · v0: `AnyQueryDef` and the erased input types
+Status: Built (2026-12-08) · Tier 1.0 · v0: `AnyQueryDef` and the erased input types
 exist; everything else here was private code in v0's `@privaty/ui-tables`
 or did not exist
 
@@ -42,7 +42,7 @@ interface FieldMetadata {
   readonly allowedValues?: readonly (string | number | boolean)[];
 }
 
-function describeQuery(definition: QueryDefinition): QueryMetadata;
+function describeQuery(definition: QueryMetadata): QueryMetadata;
 ```
 
 - **Every definition is already metadata.** A `QueryDefinition` can be
@@ -139,7 +139,7 @@ Before a filter editor commits what the user typed:
 
 ```ts
 function validateCondition(
-  source: QueryDefinition | QueryMetadata,
+  source: QueryMetadata, // a definition is one
   condition: Condition,
 ): readonly QueryIssue[]; // empty when valid
 ```
@@ -231,7 +231,7 @@ function withPage<Q extends AnyQueryInput>(
 
 function pageOf(
   query: AnyQueryInput | undefined,
-  source: QueryDefinition | QueryMetadata,
+  source: QueryMetadata, // a definition is one
 ): { page: number; pageSize: number };
 ```
 
@@ -390,44 +390,58 @@ It needs nothing from valibot and nothing from the drizzle entry.
   has only the data from `describeQuery` can validate, read a URL, page
   and run a query over rows in memory. v1's first draft let it validate
   but not deserialize or sort, which made metadata half a feature.
+- **What takes a definition or metadata is typed with `QueryMetadata`**
+  (2026-12-08): `describeQuery`, `validateCondition` and `pageOf`. Every
+  definition is assignable to it, and a `QueryDefinition<F>` of one list
+  is not assignable to the `QueryDefinition` of any list, since its
+  schema's type is of its own fields. `validateQuery` and
+  `deserializeQuery` have two signatures, because their result is typed
+  by the fields where a definition is given.
+- **`AnyValidatedQuery` beside the two erased types** (2026-12-08). A
+  query validated with a typed definition is not assignable to
+  `ValidatedQuery<Fields>`: an order term of one list names its own
+  fields. What takes a validated query of any definition, a converter
+  made from metadata and the query state of a list, takes
+  `AnyValidatedQuery`, which still refuses a query that was never
+  validated.
 - **No percent-encoding in the package.** The platform does it correctly;
   a second layer is where double-encoding bugs come from.
 
 ## Acceptance checklist
 
-- [ ] Every definition is assignable to `QueryMetadata`; `describeQuery`
+- [x] Every definition is assignable to `QueryMetadata`; `describeQuery`
       returns data that survives a JSON round trip unchanged and equals
       the definition's own facts.
-- [ ] The three assignability requirements for the generic-consumer types
+- [x] The three assignability requirements for the generic-consumer types
       are pinned by type tests.
-- [ ] `fromConditions`: none, one and several conditions give the listed
+- [x] `fromConditions`: none, one and several conditions give the listed
       shapes; two conditions on one field both survive.
-- [ ] `toConditions`: flat and nested `and` filters give their conditions
+- [x] `toConditions`: flat and nested `and` filters give their conditions
       in document order; a multi-operator condition gives one entry per
       operator; any `or` or `not` gives `null`; no filter gives `[]`.
-- [ ] `toConditions(fromConditions(list))` equals `list` for every list.
-- [ ] `validateCondition` agrees with `validateQuery` on the same
+- [x] `toConditions(fromConditions(list))` equals `list` for every list.
+- [x] `validateCondition` agrees with `validateQuery` on the same
       condition, for every issue code that can apply to one condition.
-- [ ] `allOf` and `anyOf` drop `undefined`, return a single entry as is,
+- [x] `allOf` and `anyOf` drop `undefined`, return a single entry as is,
       and splice entries that are only an `and` or `or` list.
-- [ ] `withWhere` and `withOrderBy` keep other members, remove `offset`,
+- [x] `withWhere` and `withOrderBy` keep other members, remove `offset`,
       keep `limit`, and never mutate their input.
-- [ ] `withPage` and `pageOf` are inverses for every page and page size
+- [x] `withPage` and `pageOf` are inverses for every page and page size
       within the limits.
-- [ ] No helper returns `undefined` for a query; an emptied query is `{}`
+- [x] No helper returns `undefined` for a query; an emptied query is `{}`
       with no members.
-- [ ] `serializeQuery` gives equal text for queries that differ only in
+- [x] `serializeQuery` gives equal text for queries that differ only in
       member order, and the empty string for the empty query.
-- [ ] `deserializeQuery`: empty and missing text is valid and empty;
+- [x] `deserializeQuery`: empty and missing text is valid and empty;
       over-long text is rejected before parsing; non-JSON text gives
       `malformed-text`; valid text gives the validated query.
-- [ ] `deserializeQuery(definition, serializeQuery(q))` returns `q` for
+- [x] `deserializeQuery(definition, serializeQuery(q))` returns `q` for
       every valid `q`.
-- [ ] `validateQuery`, `validateCondition`, `deserializeQuery`, `pageOf`
+- [x] `validateQuery`, `validateCondition`, `deserializeQuery`, `pageOf`
       and `arrayQuery` each work when given `describeQuery(definition)`
       after a JSON round trip, with the same outcome as with the
       definition wherever no field `schema` is involved.
-- [ ] Nothing in this document requires importing valibot.
+- [x] Nothing in this document requires importing valibot.
 
 ## Open questions
 

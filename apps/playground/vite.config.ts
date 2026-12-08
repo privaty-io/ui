@@ -23,6 +23,10 @@ const csp = {
 
 export default defineConfig({
   define: { PLAYGROUND_CSP: JSON.stringify(policy) },
+  // The engine has no Svelte in it, so nothing tells Vite to compile it for the server, and
+  // inside the workspace its entry is TypeScript that Node cannot load alone. The published
+  // package is JavaScript and needs no such line.
+  ssr: { noExternal: ["@privaty/query"] },
   plugins: [
     tailwindcss(),
     sveltekit({

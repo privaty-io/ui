@@ -1,6 +1,6 @@
 # Definitions
 
-Status: Approved · Tier 1.0 · v0: `field`, `defineQuery`, the operators and
+Status: Built (2026-12-08) · Tier 1.0 · v0: `field`, `defineQuery`, the operators and
 capability sets; reworked
 
 A definition says what can be asked of one list: which fields exist, what
@@ -162,9 +162,9 @@ The default set of each kind, used when a field does not list operators:
 ## Fields
 
 ```ts
-function field<Kind extends FieldKind, Value extends KindValue<Kind>, Operators>(
-  options: FieldOptions<Kind, Value, Operators>,
-): FieldDefinition<Kind, Value, Operators>;
+function field<Kind extends FieldKind, Value extends KindValue<Kind>, Operators, Sortable>(
+  options: FieldOptions<Kind, Value, Operators, Sortable>,
+): FieldDefinition<Kind, Value, Operators, Sortable>;
 ```
 
 | Option          | Type                           | Default        | Notes                                                                                                                 |
@@ -176,24 +176,30 @@ function field<Kind extends FieldKind, Value extends KindValue<Kind>, Operators>
 | `sortable`      | `boolean`                      | `true`         | Whether `orderBy` may name this field.                                                                                |
 
 ```ts
-interface FieldOptions<Kind extends FieldKind, Value extends KindValue<Kind>, Operators> {
+interface FieldOptions<
+  Kind extends FieldKind,
+  Value extends KindValue<Kind>,
+  Operators,
+  Sortable extends boolean,
+> {
   kind: Kind;
   operators?: Operators; // a readonly tuple of operators valid for Kind
   allowedValues?: readonly Value[];
   schema?: v.GenericSchema<KindValue<Kind>, Value>;
-  sortable?: boolean;
+  sortable?: Sortable;
 }
 
 interface FieldDefinition<
   Kind extends FieldKind = FieldKind,
   Value extends KindValue<Kind> = KindValue<Kind>,
   Operators = readonly Operator[],
+  Sortable extends boolean = boolean,
 > {
   readonly kind: Kind;
   readonly operators: Operators;
   readonly allowedValues: readonly Value[] | undefined;
   readonly schema: v.GenericSchema<KindValue<Kind>, Value> | undefined;
-  readonly sortable: boolean;
+  readonly sortable: Sortable;
 }
 ```
 
@@ -450,47 +456,74 @@ type QueryIssueCode =
 - **Field names are identifiers.** Field names never reach SQL text
   (converters bind them), so this is not an injection defence. It keeps
   names unambiguous for a future compact syntax and in other languages.
+- **Whether a field sorts is in its type** (2026-12-08). `field` and
+  `FieldDefinition` have a fourth type parameter, `Sortable`, which is
+  `true` unless the options say `sortable: false`. Without it nothing in
+  the types tells a sortable field from another, and `OrderTerm<F>` could
+  not leave one out.
+- **`field` infers nothing from where it is written** (2026-12-08). A
+  field written inside `defineQuery({…})` is given the type of any field
+  as its expected result, and TypeScript infers the type parameters an
+  option does not set (the operators, whether it sorts) from that: a
+  string field then granted every operator in its type. The result of
+  `field` is wrapped in `NoInfer`. The wrapper shows in an editor's hover;
+  see [QY17](#open-questions).
+- **`field` cannot name the field it is at fault for**, since it is not
+  told the name: its message names the kind, the operator or the entry.
+  `defineQuery` checks every field again, a hand-made one too, and its
+  message has the name.
+- **A member whose value is `undefined` is a member that is not there**
+  (2026-12-08), everywhere a query is read: in validation, in the
+  helpers, in the text form and in the converters. JSON has no
+  `undefined`, and a value built in TypeScript has it wherever an
+  optional member was set from a variable. `{ where: undefined }` is the
+  empty query, and `{ name: { contains: undefined } }` is a condition
+  without operators, which is `empty`.
+- **`validateQuery` returns the object it was given**, marked by its type
+  alone. Nothing is copied, so nothing can be defaulted or converted on
+  the way, and a field's `schema` that would convert is run as a check.
 - Carried over from v0: operators carry a name and a shape only; kinds gate
   operators in the type system through a type parameter that has no runtime
   presence; `and`, `or` and `not` are reserved.
 
 ## Acceptance checklist
 
-- [ ] All fifteen operators exist with the name, shape and kinds of the
+- [x] All fifteen operators exist with the name, shape and kinds of the
       [wire format's operator table](wire-format.md#operators);
       `operatorNames` lists them in that order; `wireFormatVersion` is `1`.
-- [ ] Each capability set and each kind's default set holds exactly the
+- [x] Each capability set and each kind's default set holds exactly the
       listed operators, in the listed order.
-- [ ] `field` without `operators` grants the kind's default set.
-- [ ] Granting an operator outside its kinds is a compile error (pinned by
+- [x] `field` without `operators` grants the kind's default set.
+- [x] Granting an operator outside its kinds is a compile error (pinned by
       a type test) and throws at runtime.
-- [ ] A `schema` of the wrong input type is a compile error.
-- [ ] `QueryInput<F>` rejects unknown fields, ungranted operators and
+- [x] A `schema` of the wrong input type is a compile error.
+- [x] `QueryInput<F>` rejects unknown fields, ungranted operators and
       wrongly typed operands at compile time; operand types follow
       `allowedValues` and `schema`.
-- [ ] A `text` operand is typed `string` on a field with `allowedValues`.
-- [ ] `defineQuery` throws for reserved names, non-identifier names,
+- [x] A `text` operand is typed `string` on a field with `allowedValues`.
+- [x] `defineQuery` throws for reserved names, non-identifier names,
       invalid limits and `defaultLimit` above `maxLimit`.
-- [ ] `field` throws for duplicate operators and for empty, duplicate or
+- [x] `field` throws for duplicate operators and for empty, duplicate or
       invalid `allowedValues`.
-- [ ] A definition and everything in it is immutable.
-- [ ] `definition.schema` works with `v.parse` and through the Standard
+- [x] A definition and everything in it is immutable.
+- [x] `definition.schema` works with `v.parse` and through the Standard
       Schema interface, and agrees with `validateQuery` on every
       conformance fixture.
-- [ ] `validateQuery` never throws, for any JSON value and for non-JSON
+- [x] `validateQuery` never throws, for any JSON value and for non-JSON
       values such as `undefined`, functions and cyclic objects.
-- [ ] `validateQuery` given metadata gives the same outcome as given the
+- [x] `validateQuery` given metadata gives the same outcome as given the
       definition, for every fixture that does not depend on a field's
       `schema`.
-- [ ] `QueryIssueCode` has exactly the codes of the wire format's issue
+- [x] `QueryIssueCode` has exactly the codes of the wire format's issue
       table (pinned by a test that reads the fixtures).
-- [ ] Every type the [catalogue](README.md#catalogue) lists is exported
+- [x] Every type the [catalogue](README.md#catalogue) lists is exported
       and has the shape given in these documents.
 
 ## Open questions
 
-| #   | Question                                                                | Leaning                                                                                                                                                                                                                                                                                                                     |
-| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| QY4 | More kinds: a date-time, a time?                                        | Not in 1.0. A timestamp column filtered by day is a `date` field granted `comparison` only. Add `dateTime` as a wire-format minor version when a screen needs time-of-day filtering; the value would be an ISO date-time string without a zone (`YYYY-MM-DDTHH:mm`), the form the UI libraries' date-time controls produce. |
-| QY5 | A `between` operator?                                                   | No. `{ "gte": a, "lte": b }` in one condition already says it; a user interface can present that pair as a range.                                                                                                                                                                                                           |
-| QY6 | Case-insensitive variants of `eq` and the `text` operators on the wire? | No. Whether text is compared with or without case is decided where the field is bound ([converters](converters.md#text-matching)).                                                                                                                                                                                          |
+| #    | Question                                                                                                                                    | Leaning                                                                                                                                                                                                                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QY4  | More kinds: a date-time, a time?                                                                                                            | Not in 1.0. A timestamp column filtered by day is a `date` field granted `comparison` only. Add `dateTime` as a wire-format minor version when a screen needs time-of-day filtering; the value would be an ISO date-time string without a zone (`YYYY-MM-DDTHH:mm`), the form the UI libraries' date-time controls produce. |
+| QY5  | A `between` operator?                                                                                                                       | No. `{ "gte": a, "lte": b }` in one condition already says it; a user interface can present that pair as a range.                                                                                                                                                                                                           |
+| QY6  | Case-insensitive variants of `eq` and the `text` operators on the wire?                                                                     | No. Whether text is compared with or without case is decided where the field is bound ([converters](converters.md#text-matching)).                                                                                                                                                                                          |
+| QY17 | Should `field` take its options as one type parameter, so that its result needs no `NoInfer` and an editor shows a plain `FieldDefinition`? | Later, in the engine's own project. `field<const Options>` with the kind as the discriminant of a union does it, at the price of a type that is harder to read in the declaration. The result is the same type either way.                                                                                                  |

@@ -9,6 +9,8 @@ const family = {
   "ui-tables": ["ui-layouts", "ui-query", "query"],
   "ui-layouts": ["ui-forms", "ui-tables", "ui-query", "query"],
   "ui-query": ["ui-forms", "ui-tables", "ui-layouts"],
+  // The engine is no part of the family and is to leave for a project of its own.
+  query: ["ui", "ui-forms", "ui-tables", "ui-layouts", "ui-query"],
 };
 
 interface ImportPattern {
@@ -71,8 +73,9 @@ export default defineConfig({
       }),
     },
     {
-      // The query UI checks, in tests only, that what it hands a table still fits a table.
-      files: ["packages/ui-query/**/*.test.ts"],
+      // The query UI checks, in tests and their fixtures only, that what it hands a table still
+      // fits a table.
+      files: ["packages/ui-query/**/*.test.ts", "packages/ui-query/**/*.fixture.*"],
       rules: restricted(banned("ui-forms"), banned("ui-layouts")),
     },
   ],

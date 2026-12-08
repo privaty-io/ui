@@ -1,0 +1,6 @@
+/* What a project's stylesheet contains, for tests that need real styles in the browser. */
+@import "tailwindcss";
+@import "@privaty/ui/theme.css";
+/* A test drives a real table, to see that what a state hands one fits. */
+@import "@privaty/ui-tables/theme.css";
+@import "../theme.css";

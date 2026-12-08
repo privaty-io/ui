@@ -16,9 +16,10 @@ can be built against it.
 
 **Where it is going** (decided 2026-12-01):
 
-- It becomes a project of its own, outside the UI repository, when
-  building starts. Its spec stays here until then, so the whole family can
-  be designed together.
+- It becomes a project of its own, outside the UI repository. Its
+  TypeScript side is built here first, as `packages/query`
+  ([Decisions](#decisions)), and leaves with its spec in one move. The spec
+  stays here until then, so the whole family can be designed together.
 - The usual backend of the projects that use it is a Go API, not a
   TypeScript server. After the TypeScript implementation, the expected
   next step is a Go implementation of the same wire format: a validator,
@@ -127,43 +128,43 @@ Status: `—` not started, then `Draft`, `In review`, `Approved`, `Built`.
 
 ### Definition — `@privaty/query`
 
-| Name                                                                                                                                | Kind      | What it is                                         | In v0                     | Tier | Spec                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------- | ------------------------- | ---- | ----------------------------------------- |
-| `field`                                                                                                                             | function  | Declares one filterable field                      | Exists; options reworked  | 1.0  | [Approved](definition.md#fields)          |
-| `defineQuery`                                                                                                                       | function  | Builds a definition from fields and limits         | Exists; options renamed   | 1.0  | [Approved](definition.md#definitions)     |
-| `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `isIn`, `notIn`, `contains`, `startsWith`, `endsWith`, `like`, `ilike`, `isNull`, `isNotNull` | constants | The fifteen operators                              | Exist                     | 1.0  | [Approved](definition.md#operators)       |
-| `equality`, `comparison`, `membership`, `text`, `pattern`, `nullable`, `scalar`                                                     | constants | Capability sets to spread into a field's operators | Exist; `ordering` renamed | 1.0  | [Approved](definition.md#capability-sets) |
-| `stringOperators`, `numberOperators`, `dateOperators`, `booleanOperators`                                                           | constants | The default operators of each kind                 | `str` only                | 1.0  | [Approved](definition.md#capability-sets) |
-| `operatorNames`                                                                                                                     | constant  | Every operator name, for exhaustive label maps     | New                       | 1.0  | [Approved](definition.md#operators)       |
-| `wireFormatVersion`                                                                                                                 | constant  | `1`                                                | New                       | 1.0  | [Approved](definition.md#types)           |
-| `FieldKind`, `Operator`, `OperatorName`, `OperatorShape`                                                                            | types     |                                                    | Exist; `OperatorName` new | 1.0  | [Approved](definition.md#types)           |
-| `KindValue`                                                                                                                         | type      | The TypeScript type of a kind's values             | New                       | 1.0  | [Approved](definition.md#kinds)           |
-| `FieldDefinition`, `FieldOptions`                                                                                                   | types     | What `field` returns and takes                     | `FieldDef`                | 1.0  | [Approved](definition.md#fields)          |
-| `Fields`, `QueryDefinition`                                                                                                         | types     |                                                    | `QueryDef`                | 1.0  | [Approved](definition.md#definitions)     |
-| `QueryLimits`                                                                                                                       | type      | The eight limits, all optional                     | `QueryOptions`            | 1.0  | [Approved](definition.md#limits)          |
+| Name                                                                                                                                | Kind      | What it is                                         | In v0                     | Tier | Spec                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------- | ------------------------- | ---- | -------------------------------------- |
+| `field`                                                                                                                             | function  | Declares one filterable field                      | Exists; options reworked  | 1.0  | [Built](definition.md#fields)          |
+| `defineQuery`                                                                                                                       | function  | Builds a definition from fields and limits         | Exists; options renamed   | 1.0  | [Built](definition.md#definitions)     |
+| `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `isIn`, `notIn`, `contains`, `startsWith`, `endsWith`, `like`, `ilike`, `isNull`, `isNotNull` | constants | The fifteen operators                              | Exist                     | 1.0  | [Built](definition.md#operators)       |
+| `equality`, `comparison`, `membership`, `text`, `pattern`, `nullable`, `scalar`                                                     | constants | Capability sets to spread into a field's operators | Exist; `ordering` renamed | 1.0  | [Built](definition.md#capability-sets) |
+| `stringOperators`, `numberOperators`, `dateOperators`, `booleanOperators`                                                           | constants | The default operators of each kind                 | `str` only                | 1.0  | [Built](definition.md#capability-sets) |
+| `operatorNames`                                                                                                                     | constant  | Every operator name, for exhaustive label maps     | New                       | 1.0  | [Built](definition.md#operators)       |
+| `wireFormatVersion`                                                                                                                 | constant  | `1`                                                | New                       | 1.0  | [Built](definition.md#types)           |
+| `FieldKind`, `Operator`, `OperatorName`, `OperatorShape`                                                                            | types     |                                                    | Exist; `OperatorName` new | 1.0  | [Built](definition.md#types)           |
+| `KindValue`                                                                                                                         | type      | The TypeScript type of a kind's values             | New                       | 1.0  | [Built](definition.md#kinds)           |
+| `FieldDefinition`, `FieldOptions`                                                                                                   | types     | What `field` returns and takes                     | `FieldDef`                | 1.0  | [Built](definition.md#fields)          |
+| `Fields`, `QueryDefinition`                                                                                                         | types     |                                                    | `QueryDef`                | 1.0  | [Built](definition.md#definitions)     |
+| `QueryLimits`                                                                                                                       | type      | The eight limits, all optional                     | `QueryOptions`            | 1.0  | [Built](definition.md#limits)          |
 
 ### Query values and validation — `@privaty/query`
 
-| Name                                                                       | Kind     | What it is                                                                         | In v0                         | Tier | Spec                                                      |
-| -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- | ----------------------------- | ---- | --------------------------------------------------------- |
-| `QueryInput`, `WhereInput`, `ConditionInput`, `OrderTerm`, `SortDirection` | types    | A query value typed from a definition                                              | Exist; `OrderByInput` renamed | 1.0  | [Approved](definition.md#query-values)                    |
-| `AnyQueryInput`, `AnyWhereInput`                                           | types    | The same with field typing erased, for generic consumers                           | Exist                         | 1.0  | [Approved](ui-integration.md#types-for-generic-consumers) |
-| `ValidatedQuery`                                                           | type     | A query value that has passed validation. A compile-time mark only                 | New                           | 1.0  | [Approved](definition.md#validating-a-query)              |
-| `validateQuery`                                                            | function | Validates a whole query against a definition or metadata, returning coded issues   | New                           | 1.0  | [Approved](definition.md#validating-a-query)              |
-| `validateCondition`                                                        | function | Validates one field, operator and value                                            | New                           | 1.0  | [Approved](ui-integration.md#validating-a-draft)          |
-| `QueryValidation`, `QueryIssue`, `QueryIssueCode`                          | types    | The result of validation; the codes are the [wire format's](wire-format.md#issues) | New                           | 1.0  | [Approved](definition.md#validating-a-query)              |
+| Name                                                                       | Kind     | What it is                                                                         | In v0                         | Tier | Spec                                                   |
+| -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- | ----------------------------- | ---- | ------------------------------------------------------ |
+| `QueryInput`, `WhereInput`, `ConditionInput`, `OrderTerm`, `SortDirection` | types    | A query value typed from a definition                                              | Exist; `OrderByInput` renamed | 1.0  | [Built](definition.md#query-values)                    |
+| `AnyQueryInput`, `AnyWhereInput`, `AnyValidatedQuery`                      | types    | The same with field typing erased, for generic consumers                           | Exist                         | 1.0  | [Built](ui-integration.md#types-for-generic-consumers) |
+| `ValidatedQuery`                                                           | type     | A query value that has passed validation. A compile-time mark only                 | New                           | 1.0  | [Built](definition.md#validating-a-query)              |
+| `validateQuery`                                                            | function | Validates a whole query against a definition or metadata, returning coded issues   | New                           | 1.0  | [Built](definition.md#validating-a-query)              |
+| `validateCondition`                                                        | function | Validates one field, operator and value                                            | New                           | 1.0  | [Built](ui-integration.md#validating-a-draft)          |
+| `QueryValidation`, `QueryIssue`, `QueryIssueCode`                          | types    | The result of validation; the codes are the [wire format's](wire-format.md#issues) | New                           | 1.0  | [Built](definition.md#validating-a-query)              |
 
 ### For user interfaces — `@privaty/query`
 
-| Name                                             | Kind      | What it is                                                                                              | In v0                        | Tier | Spec                                                    |
-| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- | ---- | ------------------------------------------------------- |
-| `QueryMetadata`, `FieldMetadata`                 | types     | The plain-data view of a definition that a user interface reads                                         | `AnyQueryDef`                | 1.0  | [Approved](ui-integration.md#metadata)                  |
-| `describeQuery`                                  | function  | A definition's metadata as JSON-safe data                                                               | New                          | 1.0  | [Approved](ui-integration.md#metadata)                  |
-| `Condition`                                      | type      | One field, operator and value                                                                           | New (private in v0's tables) | 1.0  | [Approved](ui-integration.md#conditions)                |
-| `toConditions`, `fromConditions`                 | functions | Between a filter tree and a flat list of conditions                                                     | New                          | 1.0  | [Approved](ui-integration.md#conditions)                |
-| `allOf`, `anyOf`                                 | functions | Combine filter fragments                                                                                | New                          | 1.0  | [Approved](ui-integration.md#combining-fragments)       |
-| `withWhere`, `withOrderBy`, `withPage`, `pageOf` | functions | Change one part of a query and keep the rest                                                            | New                          | 1.0  | [Approved](ui-integration.md#several-writers-one-value) |
-| `serializeQuery`, `deserializeQuery`             | functions | A query as canonical text, for URLs and cache keys. Reading validates, against a definition or metadata | New                          | 1.0  | [Approved](ui-integration.md#urls)                      |
+| Name                                             | Kind      | What it is                                                                                              | In v0                        | Tier | Spec                                                 |
+| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- | ---- | ---------------------------------------------------- |
+| `QueryMetadata`, `FieldMetadata`                 | types     | The plain-data view of a definition that a user interface reads                                         | `AnyQueryDef`                | 1.0  | [Built](ui-integration.md#metadata)                  |
+| `describeQuery`                                  | function  | A definition's metadata as JSON-safe data                                                               | New                          | 1.0  | [Built](ui-integration.md#metadata)                  |
+| `Condition`                                      | type      | One field, operator and value                                                                           | New (private in v0's tables) | 1.0  | [Built](ui-integration.md#conditions)                |
+| `toConditions`, `fromConditions`                 | functions | Between a filter tree and a flat list of conditions                                                     | New                          | 1.0  | [Built](ui-integration.md#conditions)                |
+| `allOf`, `anyOf`                                 | functions | Combine filter fragments                                                                                | New                          | 1.0  | [Built](ui-integration.md#combining-fragments)       |
+| `withWhere`, `withOrderBy`, `withPage`, `pageOf` | functions | Change one part of a query and keep the rest                                                            | New                          | 1.0  | [Built](ui-integration.md#several-writers-one-value) |
+| `serializeQuery`, `deserializeQuery`             | functions | A query as canonical text, for URLs and cache keys. Reading validates, against a definition or metadata | New                          | 1.0  | [Built](ui-integration.md#urls)                      |
 
 ### Converters
 
@@ -171,15 +172,15 @@ Status: `—` not started, then `Draft`, `In review`, `Approved`, `Built`.
 | -------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------- | --------------------------- | ---- | ----------------------------------------------- |
 | `drizzleQuery`                                                             | `@privaty/query/drizzle` | Binds a definition to drizzle columns                            | Exists; extended            | 1.0  | [Approved](converters.md#the-drizzle-converter) |
 | `DrizzleBindings`, `DrizzleBinding`, `DrizzleQuery`, `DrizzleQueryOptions` | `@privaty/query/drizzle` | Types                                                            | `ColumnMap`, `DrizzleQuery` | 1.0  | [Approved](converters.md#the-drizzle-converter) |
-| `arrayQuery`                                                               | `@privaty/query/array`   | Filters, sorts and pages an array, from a definition or metadata | New                         | 1.0  | [Approved](converters.md#the-array-converter)   |
-| `ArrayAccessors`, `ArrayQuery`, `ArrayQueryOptions`                        | `@privaty/query/array`   | Types                                                            | New                         | 1.0  | [Approved](converters.md#the-array-converter)   |
+| `arrayQuery`                                                               | `@privaty/query/array`   | Filters, sorts and pages an array, from a definition or metadata | New                         | 1.0  | [Built](converters.md#the-array-converter)      |
+| `ArrayAccessors`, `ArrayQuery`, `AnyArrayQuery`, `ArrayQueryOptions`       | `@privaty/query/array`   | Types                                                            | New                         | 1.0  | [Built](converters.md#the-array-converter)      |
 
 ### Artifacts
 
-| Name                 | What it is                                                                           | In v0          | Tier | Spec                                            |
-| -------------------- | ------------------------------------------------------------------------------------ | -------------- | ---- | ----------------------------------------------- |
-| Wire-format document | [wire-format.md](wire-format.md), published with the package                         | README section | 1.0  | Approved                                        |
-| Conformance fixtures | JSON files of definitions, queries and expected outcomes, published with the package | New            | 1.0  | [Approved](wire-format.md#conformance-fixtures) |
+| Name                 | What it is                                                                           | In v0          | Tier | Spec                                         |
+| -------------------- | ------------------------------------------------------------------------------------ | -------------- | ---- | -------------------------------------------- |
+| Wire-format document | [wire-format.md](wire-format.md), published with the package                         | README section | 1.0  | Approved                                     |
+| Conformance fixtures | JSON files of definitions, queries and expected outcomes, published with the package | New            | 1.0  | [Built](wire-format.md#conformance-fixtures) |
 
 ## Build order
 
@@ -192,6 +193,9 @@ Each step needs only the ones before it.
 | 3    | Metadata, conditions, fragment and paging helpers, serialization | `@privaty/ui-query` can build its query state and filter bar          |
 | 4    | The array converter                                              | An executable reference for the semantics; filtering client-side rows |
 | 5    | The drizzle converter                                            | Server execution                                                      |
+
+Steps 1 to 4 are built (2026-12-08), in `packages/query` of this
+repository. Step 5 is left for the engine's own project.
 
 ## Changes from v0
 
@@ -267,19 +271,46 @@ fixed now. The operators' wire names do not change.
   browser needs something to run the filter.
 - **Responses are out of scope.** The package describes the question, not
   the answer.
+- **The TypeScript side is built in the UI repository first** (2026-12-08).
+  The plan was for the engine to leave when building starts. No project
+  for it exists yet, and `@privaty/ui-query` cannot be built without the
+  engine's definitions, validation, helpers and array converter. So steps
+  1 to 4 are built here, as `packages/query`: a package that imports
+  nothing of the family (`oxlint.config.ts` refuses it, and
+  `boundaries.test.ts` reads its imports), has no Svelte and no DOM in it,
+  and is compiled by `tsc` alone, so that the folder and these five
+  documents move out as they are.
+- **The drizzle converter is not built here.** It needs a database of
+  each dialect to be tested against, which this repository has no use for
+  otherwise, and no package of the family needs it. It is the first thing
+  to build in the engine's own project.
+- **The fixtures are generated once and kept as JSON.** They are in
+  `packages/query/fixtures`: `validation.json` (193 cases, each invalid
+  one with exactly one defect, its code and its path) and
+  `semantics.json` (66 cases, each with the ids of the rows it returns).
+  A case names what it shows, so a failure in another language reads as
+  a sentence. The TypeScript tests run every case against the definition
+  and against its metadata.
 
 ## Acceptance checklist
 
-- [ ] The core entry and the array entry import no database engine and no
+- [x] The core entry and the array entry import no database engine and no
       package of the UI family; lint fails if they do.
-- [ ] Only the drizzle entry imports `drizzle-orm`.
+- [ ] Only the drizzle entry imports `drizzle-orm`. _The drizzle converter
+      is not built yet._
 - [ ] A browser bundle that imports a definition file contains no engine
-      code.
+      code. _Holds for what is built, which has no engine in it; it is to
+      be checked on a bundle once the drizzle entry exists._
 - [ ] Every export in the catalogue exists, is typed, and is documented.
+      _Every export but the drizzle converter's: `boundaries.test.ts`
+      holds the names of both entries, `entry.test.ts` the types._
 - [ ] The wire-format document and the conformance fixtures are in the
-      published package.
+      published package. _The fixtures are (`fixtures/*.json`, an export of
+      the package). The document is in `specs/query` until the engine
+      leaves._
 - [ ] Every item of the acceptance checklists in the four documents
-      passes.
+      passes. _All but the drizzle converter's, and the one review item of
+      the wire format._
 
 ## Open questions
 

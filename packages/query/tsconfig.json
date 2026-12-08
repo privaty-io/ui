@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // The engine runs in a browser, on a server and in a worker: it uses the language alone.
+    "lib": ["ESNext"],
+    // For the tests, which read the fixtures from disk. Library code must not use Node's APIs.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

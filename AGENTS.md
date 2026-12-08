@@ -36,6 +36,9 @@ change things.
 - `@privaty/ui-layouts` imports core only.
 - `@privaty/ui-query` imports core and the query engine. It may import tables
   in tests, to check that what it hands a table still fits one.
+- `@privaty/query`, the engine, imports no package of the family: it is no
+  UI, and is to leave for a project of its own with `specs/query`. It has
+  no Svelte in it and is built by `tsc` alone.
 - Packages and apps import each other by name, never by path.
 
 `oxlint.config.ts` enforces all of this. A new package gets its own row there
@@ -432,6 +435,15 @@ and is added to the rows of the packages below it.
   prop that says `FormController<Values>`.
 - `formAttributes` writes state, the form's connection. It is called in a
   component's script; called in markup, Svelte refuses the write.
+- What a state hands out to be spread (`table()` of a query state) is
+  asked for again for each prop the spread reads. What has to be the same
+  from one read to the next (a callback, the list of sort terms) is made
+  once and kept: a table takes a new list for a new order.
+- A workspace package with no Svelte in it (`@privaty/query`) is compiled
+  for the server only where the app says so: `ssr.noExternal` in the
+  playground's Vite config. Vite leaves it to Node otherwise, and Node
+  cannot load TypeScript source whose imports end in `.js`. Vitest
+  compiles it either way, so only the app shows it.
 - What the wiring hands a control is made once for a path and a kind, with
   getters for members. A spread reads every prop on every render.
 - A snapshot of state is no copy on a server. Values that have to be
@@ -1055,6 +1067,37 @@ and is added to the rows of the packages below it.
   set through the prop.
 - Two edits a test types are apart by what the machine has to do. A test
   of a debounce sets its values in one go (`form.setValue` twice).
+- What a type says of an error (`Type 'boolean' is not assignable…`) is
+  the widened type: a literal `true` reads as `boolean` there. A probe of
+  what was inferred compares types (`expectTypeOf`, or an equality of two
+  conditional types), and reads no message.
+- A function whose call is written where a type is expected (`field`
+  inside `defineQuery({…})`) has the type parameters no argument sets
+  inferred from that expected type. A type test declares such a value
+  both ways, apart and in place.
+- A specific generic type is rarely assignable to the same type of its
+  constraint (`ValidatedQuery<F>` to `ValidatedQuery<Fields>`): what
+  takes any of them takes the `any` erasure, which has a name of its own
+  (`AnyValidatedQuery`) and one lint exemption where it is declared.
+- A function with a typed signature and one for any type (`createQueryState`
+  of `@privaty/ui-query`, from a definition or from metadata) makes the
+  second refuse what the first is for (`schema?: never`). A mistake in the
+  typed call falls through to the loose one otherwise, and compiles.
+- A state that is made by a function which reads context and registers
+  an effect (`createQueryState`) is made in a component alone. A Node
+  test constructs the class behind it (`made` in
+  `state/products.fixture.ts` of `@privaty/ui-query`), and the function
+  is tested in a fixture, in the browsers and on a server.
+- `toExtend<Partial<Props>>()` breaks down on the props of a component,
+  which hold every attribute of its element. What a package hands a
+  component is compared with `Pick<Props, keyof Handed>`: that also
+  refuses a key the component does not have.
+- `@ts-expect-error` covers the line after it. The formatter wraps a long
+  call, and the error then stands two lines down: the call that is to
+  fail is kept short enough for one line.
+- The conformance fixtures of the engine are JSON that another language
+  runs. Their expectations are written by hand from the wire format, never
+  taken from what the TypeScript side answers.
 - A script that takes a rule out to see its test fail reads both streams
   of Vitest. The failures are on the second.
 - A fixture that has to be reactive and is no `.svelte.ts` uses

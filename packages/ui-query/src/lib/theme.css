@@ -1,0 +1,14 @@
+/*
+ * The stylesheet of @privaty/ui-query. Import it once, after the theme of core:
+ *
+ *   @import "tailwindcss";
+ *   @import "@privaty/ui/theme.css";
+ *   @import "@privaty/ui-query/theme.css";
+ *
+ * It declares no token: the filter bar reads its own (--ui-filter-bar-*) with a default as the
+ * fallback, and they have a value only where a project sets one. It lets Tailwind find the
+ * classes the package's recipes use.
+ */
+
+/* The package's own files, relative to this one, in src/lib and in dist alike. */
+@source "./";
