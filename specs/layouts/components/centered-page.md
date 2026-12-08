@@ -1,6 +1,6 @@
 # CenteredPage
 
-Status: Approved · Tier 1.0 · Phase L1 · v0: `CenteredPage`, reworked
+Status: Built (2026-12-08) · Tier 1.0 · Phase L1 · v0: `CenteredPage`, reworked
 
 ## Purpose
 
@@ -35,15 +35,15 @@ None.
 
 Rest props go to the card.
 
-| Prop          | Type                              | Default  | Notes                                           |
-| ------------- | --------------------------------- | -------- | ----------------------------------------------- |
-| `title`       | `string \| Snippet`               | —        | The card's heading, and the page's `<h1>`.      |
-| `description` | `string \| Snippet`               | —        | Supporting text under the title. Needs `title`. |
-| `size`        | `Size`                            | `"md"`   | The card's width. Not taken from density.       |
-| `children`    | `Snippet`                         | required | The card's content.                             |
-| `class`       | `ClassValue`                      | —        | Root.                                           |
-| `classes`     | parts: `column`, `card`, `footer` | —        |                                                 |
-| `ref`         | `HTMLElement \| null`             | `null`   | Bindable. The card.                             |
+| Prop          | Type                                                 | Default  | Notes                                           |
+| ------------- | ---------------------------------------------------- | -------- | ----------------------------------------------- |
+| `title`       | `string \| Snippet`                                  | —        | The card's heading, and the page's `<h1>`.      |
+| `description` | `string \| Snippet`                                  | —        | Supporting text under the title. Needs `title`. |
+| `size`        | `Size`                                               | `"md"`   | The card's width. Not taken from density.       |
+| `children`    | `Snippet`                                            | required | The card's content.                             |
+| `class`       | `ClassValue`                                         | —        | Root.                                           |
+| `classes`     | parts: `column`, `card`, `header`, `title`, `footer` | —        |                                                 |
+| `ref`         | `HTMLElement \| null`                                | `null`   | Bindable. The card.                             |
 
 ### Snippets
 
@@ -64,8 +64,8 @@ None.
 
 - **Centered** on both axes in the space it fills
   ([foundations](../foundations.md#sizing-in-the-frame)).
-- **Width.** The `size`'s token width, and never wider than the space
-  minus the gutter on each side.
+- **Width.** The `size`'s token width, and never wider than the space.
+  The gutter around it is the frame's canvas's.
 - **Taller than the space.** The scaffold scrolls and the card starts at
   the top. Centering never pushes the top of a tall card out of reach.
 - **Title.** Rendered as the card's header, at heading level 1.
@@ -107,8 +107,9 @@ None. A form inside the card behaves as anywhere else.
 present: the size does not come from density).
 
 **Recipe** (`recipes.centeredPage`): `base`; `sizes.sm` / `md` / `lg`;
-`parts.column`, `parts.card`, `parts.footer`. The card's surface is core's
-`tile` recipe.
+`parts.column`, `parts.card`, `parts.header`, `parts.title`,
+`parts.footer`. The card's surface is core's `tile` recipe, and its header
+core's `TileHeader`, which the two parts land on.
 
 **Component tokens**: `--ui-centered-page-width-sm`, `-md`, `-lg`;
 `--ui-centered-page-padding` (the card's inset).
@@ -155,20 +156,40 @@ present: the size does not come from density).
   token.
 - **No logo or brand slot.** A logo is content: put it first in
   `children`, or above the card with a wrapper.
+- **No gutter of its own.** The spec had the card stay a gutter from
+  each edge of the space. Inside a `Frame` the canvas has that gutter
+  already, and nothing else in this package adds outer padding
+  ([frame](frame.md#behavior)). Corrected when building.
+- **The card's header is larger than a pane's.** It is the page's
+  heading: a step up in size, and wrapped where a tile's title is cut.
+  The parts `header` and `title` were added for it. The inset is four
+  times a tile's padding by default.
+- **The page names its card itself**, by the title's id, so the name is
+  in a server's markup. A `TileHeader` names its tile only once it is in
+  the page.
+- **The root is the tab stop of a card that overflows and holds none**,
+  as a group named by the card's title, or by the card where it has an
+  `aria-label` and no title.
+- **A description without a title warns in development.**
 
 ## Acceptance checklist
 
-- [ ] The card is centered on both axes in a frame and in a bounded
+- [x] The card is centered on both axes in a frame and in a bounded
       container.
-- [ ] Each size has its token width; the card never exceeds the space
+- [x] Each size has its token width; the card never exceeds the space
       minus gutters.
-- [ ] A card taller than the space scrolls from its top.
-- [ ] `title` renders an `<h1>` and names the card; `aria-label` reaches
+      Never wider than the space: the gutter is the frame's (see Decisions).
+- [x] A card taller than the space scrolls from its top.
+- [x] `title` renders an `<h1>` and names the card; `aria-label` reaches
       the card when there is no title.
-- [ ] The card carries the main role and the frame's `mainId`.
-- [ ] The footer renders under the card and meets contrast on the canvas.
-- [ ] On a compact viewport the card is full width minus gutters.
-- [ ] A focused field stays visible above the on-screen keyboard.
+- [x] The card carries the main role and the frame's `mainId`.
+- [x] The footer renders under the card and meets contrast on the canvas.
+      Core's `contrast.test.ts` holds muted text on the canvas, in both themes.
+- [x] On a compact viewport the card is full width minus gutters.
+- [x] A focused field stays visible above the on-screen keyboard.
+      Safari in the iOS Simulator: a finger on the first field of a card
+      brings the keyboard, and the phone calls the field visible above it.
+      A field low in a card taller than the screen was not tried.
 
 ## Open questions
 

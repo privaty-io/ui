@@ -1,6 +1,6 @@
 # Header
 
-Status: Approved · Tier 1.0 · Phase L1 · v0: `Header`, reworked
+Status: Built (2026-12-08) · Tier 1.0 · Phase L1 · v0: `Header`, reworked
 
 ## Purpose
 
@@ -118,7 +118,9 @@ None.
 
 ## Styling hooks
 
-**Attributes on the root**: `data-ui="header"`, `data-wrapped` while the
+**Attributes on the root**: `data-ui="header"`, `data-form` once the
+header has measured itself (`full`, `brief` without the description,
+`wrapped` with the content on a row of its own), `data-wrapped` while the
 content is on the second row.
 
 **Recipe** (`recipes.header`): `base` (the row); `parts.leading`,
@@ -183,21 +185,42 @@ content is on the second row.
   not fit.
 - **No `label` prop.** The landmark is named with `aria-label` when it
   needs a name ([foundations](../foundations.md#landmarks)).
+- **The narrow forms are measured.** How much room brand, content and
+  actions need follows what a project puts there, and a container query
+  compares with a fixed length. The header tries its forms on, widest
+  first, and keeps the first whose row is one line (`data-form`), as
+  core's `Pagination` does. Until it has measured, a server's markup
+  included, a container query at the compact width gives the wrapped
+  form, so a phone's first paint is right.
+- **Content on a row of its own is written after the actions**, so the
+  keyboard goes through the header in the order it is seen in. The
+  element is moved, not made again: what is typed in a search field there
+  is kept.
+- **The header is a query container**, and has no width of its own. In a
+  box that is as wide as its content it collapses.
+- **A role given as `undefined` keeps the banner.** The role is written
+  after the rest props and read from them.
+- **A brand that is a link and has no name warns in development.**
 
 ## Acceptance checklist
 
-- [ ] Renders brand, content and actions in a row; content fills the
+- [x] Renders brand, content and actions in a row; content fills the
       middle.
-- [ ] `homeHref` makes the brand one link with an accessible name.
-- [ ] `brand` replaces title and description.
-- [ ] `themeToggle` adds the core toggle after `actions`.
-- [ ] In a narrow container the description is dropped, then the content
+- [x] `homeHref` makes the brand one link with an accessible name.
+- [x] `brand` replaces title and description.
+- [x] `themeToggle` adds the core toggle after `actions`.
+- [x] In a narrow container the description is dropped, then the content
       wraps to a second row; tab order still matches what is seen.
 - [ ] A `NavList` inside is horizontal without being told.
-- [ ] The root is the banner landmark; `role` and `aria-label` passed as
+      The header says so through the navigation context, which is tested.
+      `NavList` is phase L2.
+- [x] The root is the banner landmark; `role` and `aria-label` passed as
       props replace it.
-- [ ] Same height as a tile holding one control, at both densities.
-- [ ] Renders identically on server and client.
+- [x] Same height as a tile holding one control, at both densities.
+- [x] Renders identically on server and client.
+      The server writes no `data-form`. Looked at in the playground in three
+      browsers: no hydration warning, and at a phone's width nothing moves
+      from the first paint on.
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # Frame
 
-Status: Approved · Tier 1.0 · Phase L1 · v0: `Frame`, extended
+Status: Built (2026-12-08) · Tier 1.0 · Phase L1 · v0: `Frame`, extended
 
 ## Purpose
 
@@ -36,15 +36,15 @@ None.
 
 Rest props go to the canvas element.
 
-| Prop          | Type                  | Default  | Notes                                                                                             |
-| ------------- | --------------------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `currentPath` | `string`              | —        | The path of the page being shown. See [navigation context](../foundations.md#navigation-context). |
-| `mainId`      | `string`              | `"main"` | The id scaffolds put on their main area, and the skip link's target.                              |
-| `skipLink`    | `boolean`             | `true`   | Renders the skip link.                                                                            |
-| `children`    | `Snippet`             | required | Bars and the scaffold.                                                                            |
-| `class`       | `ClassValue`          | —        | Root.                                                                                             |
-| `classes`     | parts: `skipLink`     | —        |                                                                                                   |
-| `ref`         | `HTMLElement \| null` | `null`   | Bindable.                                                                                         |
+| Prop          | Type                     | Default  | Notes                                                                                             |
+| ------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------- |
+| `currentPath` | `string`                 | —        | The path of the page being shown. See [navigation context](../foundations.md#navigation-context). |
+| `mainId`      | `string`                 | `"main"` | The id scaffolds put on their main area, and the skip link's target.                              |
+| `skipLink`    | `boolean`                | `true`   | Renders the skip link.                                                                            |
+| `children`    | `Snippet`                | required | Bars and the scaffold.                                                                            |
+| `class`       | `ClassValue`             | —        | Root.                                                                                             |
+| `classes`     | parts: `skipLink`        | —        |                                                                                                   |
+| `ref`         | `HTMLDivElement \| null` | `null`   | Bindable. The canvas's element.                                                                   |
 
 ### Snippets
 
@@ -60,10 +60,11 @@ None.
 
 ## Behavior
 
-- **Height.** At least the height of the viewport, so a short page still
-  fills the screen and a footer sits at the bottom. It grows beyond that
-  only when a `Page` with `scroll="page"` is taller. Inside a bounded
-  container, override with `class`.
+- **Height.** The height of the viewport, so a short page still fills the
+  screen, a footer sits at the bottom, and a scaffold has a height to
+  scroll inside. Around a `Page` with `scroll="page"` it is at least that
+  height and grows with the page. Inside a bounded container, override
+  with `class`.
 - **Children.** Laid out in a column with the canvas gutter between them.
   A child that is a scaffold takes the remaining height; everything else
   keeps its own.
@@ -150,21 +151,45 @@ None.
   frame is a column, not a shell with regions.
 - **Does not mount `ThemeProvider` or `Toaster`.** Those are core's and a
   project may want them without this package.
+- **The height of the viewport, and not only at the least.** A scaffold
+  that scrolls inside needs a frame with a height: in one that may grow,
+  the scaffold grows with its content and the page scrolls instead. The
+  frame grows only around a page that asks for it, which the stylesheet
+  sees by itself (`:has()` on the page's `data-scroll="page"`), on a
+  server too. Corrected when building; the spec said "at least" for both.
+- **`ref` is the canvas's element**, an `HTMLDivElement`.
+- **The warning for a missing main area is asked again for every path**,
+  a moment after the frame has rendered: the scaffold is the route's, and
+  comes after the frame.
+- **The small viewport height, as LY8 leaned.** Safari in the iOS
+  Simulator, with its bars on the screen: the frame is as tall as what
+  Safari shows (714 of 714 points), the footer is in view, and the phone
+  calls it visible. Around a page that scrolls as a whole the bars slide
+  away as the page is scrolled, and nothing jumps: the frame is taller
+  than the screen there anyway.
+- **Heard with the readers.** VoiceOver and NVDA say the banner and the
+  main area with its name as the focus enters them. After the skip link
+  NVDA reads on through what the main area holds, as it does of any
+  container that is given the focus; the name and the landmark come
+  first. In Firefox `Shift+Tab` from the first control of a page that
+  scrolls stops at the page itself, the browser's own tab stop on a
+  scroller, and NVDA reads the page from its heading there.
 
 ## Acceptance checklist
 
-- [ ] Fills the viewport at least; a footer sits at the bottom of a short
+- [x] Fills the viewport at least; a footer sits at the bottom of a short
       page.
-- [ ] Bars keep their height; the scaffold takes the rest and scrolls
+- [x] Bars keep their height; the scaffold takes the rest and scrolls
       inside.
-- [ ] With a page-scrolling `Page`, the frame grows and the page scrolls.
-- [ ] Nested wrappers between frame and scaffold do not double gutters.
-- [ ] The skip link is the first tab stop, becomes visible on focus, and
+- [x] With a page-scrolling `Page`, the frame grows and the page scrolls.
+- [x] Nested wrappers between frame and scaffold do not double gutters.
+- [x] The skip link is the first tab stop, becomes visible on focus, and
       moves focus to the main area.
-- [ ] `mainId` changes both the target id and the link.
-- [ ] `currentPath` changes update the current item without remounting.
-- [ ] Missing main area warns in development.
-- [ ] Rest props and `ref` reach the canvas element.
+- [x] `mainId` changes both the target id and the link.
+- [x] `currentPath` changes update the current item without remounting.
+      Held with what reads the navigation context. `NavItem` is phase L2.
+- [x] Missing main area warns in development.
+- [x] Rest props and `ref` reach the canvas element.
 
 ## Open questions
 

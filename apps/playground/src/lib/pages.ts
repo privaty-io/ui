@@ -99,6 +99,18 @@ export const pages: readonly { group: string; items: readonly (readonly [string,
     items: [["/table", "Table"]],
   },
   {
+    // Pages of their own, outside the playground's frame: a layout is the whole screen.
+    group: "Layouts",
+    items: [
+      ["/layouts", "Frame, Header, Footer"],
+      ["/layouts/document", "Page that scrolls"],
+      ["/layouts/dashboard", "Page without a tile"],
+      ["/layouts/order", "PageHeader"],
+      ["/layouts/bars", "Bars in a narrow box"],
+      ["/layouts/sign-in", "CenteredPage"],
+    ],
+  },
+  {
     // Not components: pages for what can only be looked at on a device.
     group: "Checks",
     items: [

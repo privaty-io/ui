@@ -2,7 +2,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { screenReaderTest as test } from "@guidepup/playwright";
 import { expect, type Page } from "@playwright/test";
 import { inTurn } from "../in-turn.ts";
-import { type Journey, misheard, type Reader, type Said, transcript, walk } from "./journey.ts";
+import {
+  type Journey,
+  misheard,
+  passable,
+  type Reader,
+  type Said,
+  transcript,
+  walk,
+} from "./journey.ts";
 import { journeys } from "./journeys.ts";
 
 interface Go {
@@ -54,7 +62,7 @@ test("the journeys", async ({ page, screenReader }) => {
   const texts: string[] = [];
   const failed: string[] = [];
   const retried: string[] = [];
-  await inTurn(journeys, async (journey) => {
+  await inTurn(passable(journeys, process.platform), async (journey) => {
     const last = await twice(page, screenReader, journey);
     all[journey.name] = last.said;
     texts.push(last.text);

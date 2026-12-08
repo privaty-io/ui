@@ -10,6 +10,7 @@ import { inAModal, modals } from "./modals.ts";
 import { focusOn, MOVED, reveal, WATCH } from "./page.ts";
 import { film } from "./film.ts";
 import { Safari } from "./safari.ts";
+import { onTheLayouts } from "./layouts.ts";
 import { onTheTable } from "./table.ts";
 import {
   closeTip,
@@ -106,6 +107,7 @@ try {
   await inThePage(safari);
   await inTurn(modals, (modal) => inAModal(safari, modal, url));
   await onTheTable(safari, playground);
+  await onTheLayouts(safari, playground);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   tally.check("the run came to its end", false, message.slice(0, 600));

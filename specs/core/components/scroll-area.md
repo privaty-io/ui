@@ -147,6 +147,12 @@ The measuring of the edges and the fade are shared with the body of a
 modal ([layers](../engines/layers.md)), which is no `ScrollArea`: a change
 to `--ui-scroll-area-shadow-size` changes both.
 
+The attachment behind both, `scrollEdges`, is exported from the main
+entry with its `ScrollStop` type, for a surface of a sibling package that
+scrolls and is no `ScrollArea`: the main area of a page in
+`@privaty/ui-layouts`. It marks the edges with more beyond them and, given
+a stop, makes the surface a tab stop while it overflows and holds none.
+
 ## Configuration
 
 - `defaults.ScrollArea` — default props.
@@ -200,6 +206,11 @@ to `--ui-scroll-area-shadow-size` changes both.
   plain text. One stop more in one browser costs less than that.
 - **`role="group"`, not `region`.** Scroll areas are too common to be
   landmarks.
+- **A stop that is given no name leaves the surface its role.** The
+  attachment made every stop a group, and took the role away again with
+  the stop. The main area of a page is a stop while it overflows and a
+  landmark all along: only a role and a name the attachment gave are
+  taken back. Found when the layouts were built.
 - **Size is a class.** A `maxHeight` prop would repeat one utility
   ([conventions §2](../../conventions.md#2-naming)).
 - **No "reached the end" callback.** Loading more on scroll is the

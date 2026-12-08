@@ -1,6 +1,6 @@
 # Footer
 
-Status: Approved · Tier 1.0 · Phase L1 · v0: `Footer`, reworked
+Status: Built (2026-12-08) · Tier 1.0 · Phase L1 · v0: `Footer`, reworked
 
 ## Purpose
 
@@ -104,7 +104,7 @@ recipe.
 
 ## Configuration
 
-- `defaults.Footer` — default props.
+- No default props: there is nothing to default.
 - Labels and icons: none.
 
 ## Usage sketches
@@ -132,17 +132,21 @@ recipe.
 - **No `label` prop**, as on `Header`.
 - **Not a live region.** A bar that announces every change of a counter
   is noise; announcing is opt-in per element.
+- **A role given as `undefined` keeps the content info**, as on `Header`.
+- **No default props.** The spec listed `defaults.Footer` with nothing in
+  it. Corrected when building.
 
 ## Acceptance checklist
 
-- [ ] Content at the start, trailing docked to the end; trailing drops
+- [x] Content at the start, trailing docked to the end; trailing drops
       below when narrow.
-- [ ] Muted text meets contrast in light and dark.
-- [ ] The root is the content info landmark; `role` and `aria-label`
+- [x] Muted text meets contrast in light and dark.
+      Core's `contrast.test.ts` holds muted text on a tile, in both themes.
+- [x] The root is the content info landmark; `role` and `aria-label`
       replace it.
-- [ ] Sits at the bottom of a short page inside a `Frame`.
-- [ ] Links inside show the focus ring.
-- [ ] Renders identically on server and client.
+- [x] Sits at the bottom of a short page inside a `Frame`.
+- [x] Links inside show the focus ring.
+- [x] Renders identically on server and client.
 
 ## Open questions
 

@@ -1,6 +1,7 @@
 // The journeys a screen reader is taken on. A new one is a row here: the page, the control
 // to start at, and the keys.
 import type { Journey } from "./journey.ts";
+import { layoutJourneys } from "./layout-journeys.ts";
 import { tableJourneys } from "./table-journeys.ts";
 
 const part = (name: string): string => `main [data-ui="${name}"]`;
@@ -163,6 +164,7 @@ export const journeys: readonly Journey[] = [
     heard: [{ at: -1, says: /Copenhagen/u, never: /Copenhagen.*Copenhagen|clickable/iu }],
   },
   ...tableJourneys,
+  ...layoutJourneys,
   {
     name: "dialog",
     path: "/dialog",

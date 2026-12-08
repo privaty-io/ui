@@ -1,0 +1,33 @@
+// The journeys through the frame of the layouts, at the playground's `/layouts`.
+import type { Journey } from "./journey.ts";
+
+export const layoutJourneys: readonly Journey[] = [
+  {
+    name: "layouts-main",
+    path: "/layouts",
+    start: '[data-ui="page"] [data-ui="button"]',
+    keys: ["Shift+Tab", "Tab"],
+    // Out of the main area into the banner, and back. The landmarks are roles on tiles: a
+    // reader that says "clickable" of what is in one has been told of a listener there.
+    heard: [
+      { at: -1, on: /^button\b.*Add item/u, says: /Add item/u, never: /clickable/iu },
+      { at: 0, on: /^button\b/u, never: /clickable/iu },
+      { at: 1, on: /^button\b.*Add item/u, says: /Add item/u, never: /clickable/iu },
+    ],
+  },
+  {
+    name: "layouts-skip-link",
+    path: "/layouts",
+    start: '[data-ui="header.brand"]',
+    links: true,
+    keys: ["Shift+Tab", "Enter", "Tab"],
+    // The first stop of the page leads past the header: the main area takes the focus, is
+    // said with the heading that names it, and the next key goes on from there.
+    heard: [
+      { at: -1, on: /^a\b.*Fromage HQ/u, says: /Fromage HQ/u },
+      { at: 0, on: /^a\b.*Skip/u, says: /Skip to main content/iu },
+      { at: 1, on: /\bmain Inventory/u, says: /Inventory/u, never: /clickable/iu },
+      { at: 2, on: /^button\b.*Add item/u, says: /Add item/u },
+    ],
+  },
+];

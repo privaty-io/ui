@@ -12,6 +12,10 @@ export { default as Divider } from "../divider/divider.svelte";
 export type { DividerClasses, DividerProps } from "../divider/types.js";
 export { default as ScrollArea } from "../scroll-area/scroll-area.svelte";
 export type { ScrollAreaOrientation, ScrollAreaProps } from "../scroll-area/types.js";
+// For a surface that scrolls and is no `ScrollArea`: it is a landmark or a pane already, and a
+// box around its content would stand between the two. The attachment marks its edges and,
+// asked to, makes it a tab stop while the keyboard could not scroll it otherwise.
+export { scrollEdges, type ScrollStop } from "../scroll-area/edges.js";
 export { default as TileHeader } from "../tile-header/tile-header.svelte";
 export type { TileHeaderClasses, TileHeaderProps } from "../tile-header/types.js";
 export { default as Tile } from "../tile/tile.svelte";

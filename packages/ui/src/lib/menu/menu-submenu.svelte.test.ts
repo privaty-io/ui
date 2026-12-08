@@ -1,3 +1,4 @@
+import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -6,6 +7,7 @@ import "../testing/tailwind.css";
 import { menuPage, type Changed, type Ran, type Staged } from "./menu.fixture.js";
 
 afterEach(async () => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   cleanup();
   await pointerAway();
@@ -16,6 +18,12 @@ async function nested(props: Parameters<typeof menuPage>[0] = {}): Promise<Stage
   const page = await menuPage({ kind: "nested", ...props });
   await page.open();
   return page;
+}
+
+/** A move of the mouse over a row, as the list hears of it. */
+function over(row: Element, x: number): void {
+  const move = { bubbles: true, pointerType: "mouse", clientX: x, clientY: 5 };
+  row.dispatchEvent(new PointerEvent("pointermove", move));
 }
 
 describe("Menu submenus, with the keyboard", () => {
@@ -102,11 +110,27 @@ describe("Menu submenus, closing all of them", () => {
 });
 
 describe("Menu submenus, with the pointer", () => {
+  // By a clock the test holds: a hover takes a browser under the whole suite longer than the
+  // pointer has to rest, and the submenu is there before the test can look.
+  it("waits until the pointer has rested on the row, and not before", async () => {
+    const page = await nested();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    // The first place the pointer is seen at is no move.
+    over(page.row("New"), 5);
+    over(page.row("Share"), 6);
+    vi.advanceTimersByTime(140);
+    flushSync();
+    expect(page.lists()).toHaveLength(1);
+    vi.advanceTimersByTime(20);
+    flushSync();
+    vi.useRealTimers();
+    await expect.poll(page.lists).toHaveLength(2);
+  });
+
   it("opens one for a pointer that rests on its row, and closes it when the pointer settles on another", async () => {
     const page = await nested();
     await userEvent.hover(page.row("New"));
     await userEvent.hover(page.row("Share"));
-    expect(page.lists()).toHaveLength(1);
     await expect.poll(page.lists).toHaveLength(2);
     // Focus stays on the row until the pointer is in the submenu.
     expect(page.focus()).toBe("Share");
