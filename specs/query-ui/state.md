@@ -657,8 +657,17 @@ or forward, or followed a link to the same page):
 - The comparison is with the current value, not with a memory of what the
   state wrote: with `history: "push"`, going back lands on a text the
   state wrote itself earlier, and that text has to be adopted too.
+- The address is read again when its text changes, and never by a clock.
+  A write is on its way for a moment, and the address says what it said
+  until then: that is no news, and the state does not go back for it.
+- A write of the state's own that arrives while a newer one is still on
+  its way is not gone back to either. A router that queues its
+  navigations lands them one after the other, and the view would flicker
+  through its own past. Once a write has arrived it is a place like any
+  other, and a step back to it is taken.
 - A change that comes from the address bar calls `onchange` with
-  `reason: "url"`.
+  `reason: "url"`. A text that says the value the state holds, written
+  another way, is no change.
 
 **Writing**, after every change of the value that did not come from the
 address bar:
@@ -708,7 +717,14 @@ function queryParam(
   `"push"` makes every change a step the back button undoes. A write
   flagged `replace` (a page correction) replaces the entry under either
   setting.
-- Called in a component's script, like `createQueryState`.
+- Two views of one page that write in the same moment do not take each
+  other's parameter out: while a navigation is on its way, a write builds
+  on the address the page is going to, not on the one it has.
+- A navigation that a newer one overtakes, or that the user left for
+  another page, is no error of the view.
+- It holds nothing and reads the page's URL when the state asks, so it
+  needs no component of its own. The state it is handed to is made in
+  one.
 
 ### Loading and the total
 
@@ -832,6 +848,25 @@ The state has neither. Both are facts about a fetch it did not make:
 - **`resolveQueryValue` is exported** because a server-rendered list
   fetches before any component exists, and must ask for exactly what the
   component will show.
+- **The address is news when its text changes** (found when building,
+  2026-12-08). The first reading of this spec compared the address with
+  the value on every look, which takes back a write that has not arrived
+  yet: SvelteKit navigates for a moment before the page's URL says so.
+  The state remembers the text it last read, and what it wrote that the
+  address has yet to say.
+- **`queryParam` builds on where the page is going** (found when
+  building). The playground's `/query` has two views in one address. A
+  write built on the page's URL while the other view's navigation was on
+  its way went to an address without that view's parameter.
+- **What `queryParam` does is a function that is handed the router**
+  (`paramBinding`), and the entry is the two lines that hand it
+  SvelteKit's `page` and `goto`. No test here can load `$app/state`. The
+  function is tested in Node, and the entry by the check of the
+  playground. SvelteKit 3 has one option for the scroll position and the
+  focus, `reset`, which the entry turns off.
+- **`queryParam` needs no component** (corrected when building). It
+  reads `page.url` when the state asks, which on a server is while the
+  page renders.
 
 ## Acceptance checklist
 
@@ -860,13 +895,12 @@ The state has neither. Both are facts about a fetch it did not make:
       and a read.
 - [x] A select preset whose options all have a fragment warns in
       development.
-- [ ] `table()` drives a table's sorted header, page, page size, total,
+- [x] `table()` drives a table's sorted header, page, page size, total,
       loading state and empty title with no other wiring; presses on the
       table change the state; a page correction from the table is taken
       with `reason: "correction"` and written to the address with
-      `replace`. (Held by tests in three browsers but for the address,
-      which comes with phase 3; the loading state is looked at in the
-      playground, on `/query`.)
+      `replace`. (Held by tests in three browsers; the loading state is
+      held by the check of the playground's `/query`.)
 - [x] `pagination()` given a total that puts the page beyond the last one
       leads to a correction after that render, not during it and not on
       the server.
@@ -882,19 +916,25 @@ The state has neither. Both are facts about a fetch it did not make:
 - [x] `apply` matches the search fields without regard to case by
       default, and passes `caseInsensitive` and `locale` through when
       given.
-- [ ] With a `url` binding: a valid text is adopted, an invalid one gives
+- [x] With a `url` binding: a valid text is adopted, an invalid one gives
       the starting value and `urlIssues`, a change writes the text, the
       starting value writes the empty string, and nothing is written at
       creation or during rendering.
-- [ ] Whenever `read()` differs from what the state would write for its
-      current value (back, forward, also to a text the state wrote
-      earlier), it is adopted with `reason: "url"`.
-- [ ] `onchange` reports every change with its reason.
-- [ ] Created on the server from the request's URL, the state renders the
-      same markup the client then renders.
-- [ ] `queryParam` reads and writes the named parameter, keeps the
+- [x] Whenever the text `read()` returns changes to something else than
+      the state would write for its current value (back, forward, also to
+      a text the state wrote earlier), it is adopted with
+      `reason: "url"`; a write of its own that is on its way, or arrives
+      behind a newer one, is not.
+- [x] `onchange` reports every change with its reason.
+- [x] Created on the server from the request's URL, the state renders the
+      same markup the client then renders. (A server test for the markup;
+      the check of the playground's `/query` reloads a view in the three
+      browsers and hears no warning of markup that differs.)
+- [x] `queryParam` reads and writes the named parameter, keeps the
       others, and its navigation re-runs the load function without moving
-      focus or scroll.
+      focus or scroll. (Reading and writing in Node, on a router the test
+      makes; the rest by `pnpm --filter checks query`, on the framework's
+      own, with a step back and a step forward.)
 - [x] `QueryTableProps` is assignable to `Table`'s props, checked by a
       type test; the package imports nothing from `@privaty/ui-tables` at
       run time.

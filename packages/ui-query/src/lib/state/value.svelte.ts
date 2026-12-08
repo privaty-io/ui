@@ -13,6 +13,7 @@ import {
   type QueryIssue,
 } from "@privaty/query";
 import { warn } from "../internal/warn.js";
+import { Address } from "./address.svelte.js";
 import { nodeOf, whereOf } from "./list.js";
 import { fragmentOf, type PresetState } from "./presets.js";
 import { read, withFragment, withSearch, type Reading } from "./reading.js";
@@ -40,15 +41,21 @@ export class QueryValue implements QueryValueState {
   // A getter and no `$derived`: a server works a derived out once, and a state is written to
   // there as well. Kept for as long as the filter is the same object.
   #read: { where: AnyWhereInput | undefined; reading: Reading } | undefined = undefined;
+  readonly #address: Address;
 
   constructor(options: AnyQueryStateOptions) {
     this.#options = options;
     this.setup = setupOf(options);
-    this.#value = $state.raw(this.setup.starting);
+    this.#address = new Address(this.setup, options.url);
+    this.#value = $state.raw(this.#address.first());
   }
 
   get value(): AnyValidatedQuery {
     return this.#value;
+  }
+
+  get urlIssues(): readonly QueryIssue[] {
+    return this.#address.issues;
   }
 
   get text(): string {
@@ -216,7 +223,16 @@ export class QueryValue implements QueryValueState {
     if (serializeQuery(result.query) === this.text) return done;
     this.#value = result.query;
     this.#options.onchange?.(result.query, { reason });
+    this.#address.write(serializeQuery(result.query), reason);
     return done;
+  }
+
+  /** The address says `text`: what it says is taken, where it is news and not what is held. */
+  follow(text: string | null | undefined): void {
+    const next = this.#address.heard(text, this.text);
+    if (next === undefined || serializeQuery(next) === this.text) return;
+    this.#value = next;
+    this.#options.onchange?.(next, { reason: "url" });
   }
 
   #nodes(): AnyWhereInput[] {

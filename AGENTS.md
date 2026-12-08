@@ -35,7 +35,8 @@ change things.
   `@privaty/ui-forms/sveltekit`, and knows nothing about query.
 - `@privaty/ui-layouts` imports core only.
 - `@privaty/ui-query` imports core and the query engine. It may import tables
-  in tests, to check that what it hands a table still fits one.
+  in tests, to check that what it hands a table still fits one. Its entry
+  `sveltekit.ts` is the one file that imports SvelteKit's.
 - `@privaty/query`, the engine, imports no package of the family: it is no
   UI, and is to leave for a project of its own with `specs/query`. It has
   no Svelte in it and is built by `tsc` alone.
@@ -444,6 +445,26 @@ and is added to the rows of the packages below it.
   playground's Vite config. Vite leaves it to Node otherwise, and Node
   cannot load TypeScript source whose imports end in `.js`. Vitest
   compiles it either way, so only the app shows it.
+- What a package does with SvelteKit's run time (`$app/state`,
+  `$app/navigation`) is a function that is handed it (`paramBinding` in
+  `sveltekit/param.ts` of `@privaty/ui-query`), and the entry is the lines
+  that hand it over. Vitest here cannot load a `$app` module: the function
+  is tested in Node, and the entry by a check of the playground.
+- SvelteKit's `page.url` has search parameters that cannot be written. A
+  function that takes it says what it reads of it (`Place`), and makes a
+  `URL` of its `href`.
+- `goto` rejects when a newer navigation overtakes it, and what navigates
+  for a state catches that. `reset: false` keeps the scroll position and
+  the focus; SvelteKit 3 has no other option for either.
+- `page.url` says the old address until a navigation has ended. Two things
+  that write the address in one moment build on where the page is going
+  (`underway` in `sveltekit/param.ts`), or the second takes the first's
+  parameter out again.
+- What follows something outside itself (a state, the address) takes a
+  change of it as news once: it remembers what it last read, and what it
+  sent that has yet to arrive (`Address` in `state/address.svelte.ts` of
+  `@privaty/ui-query`). Compared with its own value on every look, it
+  takes back what it has just written.
 - What the wiring hands a control is made once for a path and a kind, with
   getters for members. A spread reads every prop on every render.
 - A snapshot of state is no copy on a server. Values that have to be
@@ -1100,6 +1121,10 @@ and is added to the rows of the packages below it.
   taken from what the TypeScript side answers.
 - A script that takes a rule out to see its test fail reads both streams
   of Vitest. The failures are on the second.
+- By code unit every lower-case letter comes after the upper-case ones:
+  `brioche` is the last name of an ascending order and the first of a
+  descending one. An expected order is worked out from that, not from the
+  alphabet.
 - A fixture that has to be reactive and is no `.svelte.ts` uses
   `createSubscriber` from `svelte/reactivity`.
 - A table that a browser test and a server test both read keeps the
@@ -1424,6 +1449,17 @@ and is added to the rows of the packages below it.
   `page.route`, on a form with rules in the browser: an attempt there
   posts once. Without them the validation is a post as well, and comes
   first.
+- `pnpm --filter checks query` takes the playground's `/query` through
+  what only a browser has: a reload, a link, a step back and a step
+  forward on a view that is kept in the address. It runs against a dev
+  server, as the forms check does, and waits for the page to say that it
+  is live (`data-live`).
+- A load function reads a search parameter by name
+  (`url.searchParams.get`), and SvelteKit runs it again for that parameter
+  alone. A check counts the requests for `__data.json` to hold that.
+- A load function that takes its time for show does so behind
+  `isDataRequest`. The first paint of the page, and every check that
+  opens it, would wait otherwise.
 - `Tally.end()` says every failure again before the sum. A run of three
   browsers is read from its last lines.
 

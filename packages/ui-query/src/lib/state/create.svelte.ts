@@ -6,6 +6,7 @@ import type {
   ValidatedQuery,
 } from "@privaty/query";
 import { getUiConfig } from "@privaty/ui";
+import { untrack } from "svelte";
 import { queryLabels } from "../config.js";
 import { QueryStateCore } from "./query-state.svelte.js";
 import { resolve, setupOf } from "./starting.js";
@@ -37,6 +38,17 @@ export function createQueryState(options: AnyQueryStateOptions): AnyQueryState {
   $effect(() => () => {
     state.dispose();
   });
+  const { url } = options;
+  if (url !== undefined) {
+    // What the address says is followed from before the first render on: a step back or
+    // forward, or a link to the same page, changes the text and nothing else tells the state.
+    $effect.pre(() => {
+      const text = url.read();
+      untrack(() => {
+        state.follow(text);
+      });
+    });
+  }
   return state;
 }
 

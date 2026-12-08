@@ -59,6 +59,10 @@ jobs:
             sleep 1
           done
           PLAYGROUND=http://127.0.0.1:5174 node apps/checks/src/forms.ts 2>&1 | tee forms.log
+      # The same dev server: a reload, a link and the back button on a view kept in the address.
+      - name: A query state in the framework's own address bar
+        if: always()
+        run: PLAYGROUND=http://127.0.0.1:5174 node apps/checks/src/query.ts 2>&1 | tee query.log
       - name: Say how it went
         if: always()
-        run: node apps/checks/src/report.ts steps.log csp.log forms.log
+        run: node apps/checks/src/report.ts steps.log csp.log forms.log query.log
