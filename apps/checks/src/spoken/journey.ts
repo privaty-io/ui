@@ -50,6 +50,11 @@ export interface Heard {
   on?: RegExp;
   says?: RegExp;
   never?: RegExp;
+  /**
+   * What is said in the moment of the arrival by something else: an announcement. A log
+   * that holds that alone caught nothing of the arrival, and the reader's cursor is asked.
+   */
+  beside?: RegExp;
 }
 
 export interface Said {
@@ -118,6 +123,22 @@ export function caughtNothing(since: readonly string[]): boolean {
   return own.replaceAll(keys, "").replaceAll(/[\s.|]/gu, "") === "";
 }
 
+// An announcement that comes as the focus lands (the page of a table whose rows a filter
+// changed) is the last thing VoiceOver said by the time it is asked, and the arrival it
+// said before that, or cut short for it, is in no log. Which of the two it was the log
+// cannot tell: a journey names the announcement, and is held to the cursor there as well.
+/** Whether a log holds what a journey says comes beside an arrival, and nothing else. */
+export function caughtBeside(since: readonly string[], beside: readonly RegExp[]): boolean {
+  const all = withoutHints(since.join(" "));
+  const left = (said: RegExp): string => all.replace(said, "").replaceAll(/[\s.|]/gu, "");
+  return beside.some((said) => said.test(all) && left(said) === "");
+}
+
+const besideAt = (journey: Journey, index: number): RegExp[] =>
+  (journey.heard ?? []).flatMap((heard) =>
+    heard.at + 2 === index && heard.beside ? [heard.beside] : [],
+  );
+
 async function step(reader: Reader, key: string): Promise<void> {
   if (key.startsWith("type:")) await reader.type(key.slice(5));
   else if (key.startsWith("wait:")) await pause(Number(key.slice(5)));
@@ -154,12 +175,13 @@ export async function walk(page: Page, reader: Reader, journey: Journey): Promis
   await start.focus();
   await pause(600);
   const said: Said[] = [];
-  await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key) => {
+  await inTurn(["Shift+Tab", "Tab", ...journey.keys], async (key, index) => {
     await reader.clearSpokenPhraseLog();
     await step(reader, key);
     const since = await heardAfter(reader);
     const focused = await page.evaluate<string>(FOCUSED);
-    const item = caughtNothing(since) ? await reader.itemText().catch(() => "") : "";
+    const missed = caughtNothing(since) || caughtBeside(since, besideAt(journey, index));
+    const item = missed ? await reader.itemText().catch(() => "") : "";
     said.push({ after: key, focused, phrase: since.at(-1) ?? "", since, item });
   });
   return said;

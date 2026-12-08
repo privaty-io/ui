@@ -44,6 +44,13 @@ async function twice(page: Page, reader: Reader, journey: Journey): Promise<Go &
   return { ...again, text: `${again.text}\n  the first go:\n${once.text}`, once };
 }
 
+// A journey that is being written is gone through alone: `JOURNEYS` names the ones to take,
+// with a space between, and the workflow hands it over from a run that was started by hand.
+const named = (process.env.JOURNEYS ?? "").split(/[\s,]+/u).filter((name) => name !== "");
+const chosen = passable(journeys, process.platform).filter(
+  ({ name }) => named.length === 0 || named.includes(name),
+);
+
 // Everything that is said after a key, until the reader has fallen silent. Left to itself
 // the tooling keeps the first phrase alone: of an arrival that NVDA says in parts, the
 // landmark first and the control after it, that is "main landmark" and no more, and of
@@ -62,7 +69,8 @@ test("the journeys", async ({ page, screenReader }) => {
   const texts: string[] = [];
   const failed: string[] = [];
   const retried: string[] = [];
-  await inTurn(passable(journeys, process.platform), async (journey) => {
+  expect(chosen.length, `no journey is named ${named.join(", ")}`).toBeGreaterThan(0);
+  await inTurn(chosen, async (journey) => {
     const last = await twice(page, screenReader, journey);
     all[journey.name] = last.said;
     texts.push(last.text);

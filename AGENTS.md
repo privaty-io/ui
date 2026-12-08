@@ -1554,6 +1554,11 @@ and is added to the rows of the packages below it.
   counts them at list price all the same, with a discount of the same
   amount. The macOS jobs are the long ones: about half an hour for the
   simulator and three quarters for VoiceOver.
+- A macOS job that no runner takes is cancelled after a quarter of an
+  hour ("The job was not acquired by Runner of type hosted"), with none
+  of its steps run. It says nothing of the tree. `gh run rerun <id>
+  --failed` starts the jobs that did not end well again, and those
+  alone.
 
 ## Commits
 

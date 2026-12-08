@@ -605,12 +605,26 @@ Tags, buttons, selects and inputs are styled by their own recipes.
     at its sides. See the [popover](../../core/components/popover.md#decisions).
   - **Checked beyond the tests:** the playground's `/filter-bar` in the
     three browsers, with the server's markup alone, at a desk and at the
-    width of a phone under a finger. A step for Safari in the iOS
-    Simulator and two journeys for the screen readers are written
-    (`src/ios/filter-bar.ts` and `src/spoken/filter-journeys.ts` of
-    `apps/checks`); their page scripts ran in Playwright's WebKit and
-    Chromium with a finger, and the journeys without a reader. Neither has
-    run on a phone or under a reader yet.
+    width of a phone under a finger.
+  - **Checked on GitHub (2026-12-08), on a try of the committed tree:**
+    Safari in the iOS Simulator (`src/ios/filter-bar.ts` of `apps/checks`)
+    and NVDA with Chromium and with Firefox
+    (`src/spoken/filter-journeys.ts`).
+    - On the phone a finger on Filter opens the editor as a sheet, 368 of
+      the screen's 402 points wide, with the focus on the field's select
+      and no keyboard. A finger on the value brings the keyboard, and the
+      value stands above it. A finger on Apply leaves the chip, three of
+      the six rows, no keyboard and the focus on Filter; a finger on the
+      chip's remove button takes the condition away, and the focus is on
+      Filter again.
+    - NVDA says "Filter, button, collapsed, opens dialog" of the button,
+      "Add filter, dialog" and "Customer, edit" as the editor opens,
+      "Active filters, list, with 1 item, Remove Customer contains aff,
+      button" of a chip's remove button, and "Edit filter, dialog" with
+      "Field, combo box, Customer" for a chip that a key opened. After
+      `Backspace` on a chip the focus is on Filter, and what is said
+      before it is the page of the table's pagination. Nothing of the bar
+      is "clickable".
 
 ## Acceptance checklist
 
