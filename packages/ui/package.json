@@ -1,6 +1,7 @@
 {
   "name": "@privaty/ui",
   "version": "1.0.0-alpha.0",
+  "description": "The core of Privaty UI: the theme, the tokens and every general-purpose component, for Svelte 5 and Tailwind CSS v4.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

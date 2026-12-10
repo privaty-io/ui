@@ -37,7 +37,7 @@ jobs:
       - run: pnpm test 2>&1 | tee -a steps.log
       - run: pnpm build 2>&1 | tee -a steps.log
       # A run with warnings exits with 0 by itself, and the gate is no warnings.
-      - run: pnpm exec oxlint --deny-warnings *.config.ts
+      - run: pnpm exec oxlint --deny-warnings *.config.ts scripts
       - run: pnpm exec turbo run lint -- --deny-warnings
       - name: The playground under a content security policy
         if: always()
@@ -63,6 +63,10 @@ jobs:
       - name: A query state in the framework's own address bar
         if: always()
         run: PLAYGROUND=http://127.0.0.1:5174 node apps/checks/src/query.ts 2>&1 | tee query.log
+      # What a publish would send, installed into an application outside the workspace.
+      - name: The packed packages in an application of their own
+        if: always()
+        run: node apps/checks/src/packed.ts 2>&1 | tee packed.log
       - name: Say how it went
         if: always()
-        run: node apps/checks/src/report.ts steps.log csp.log forms.log query.log
+        run: node apps/checks/src/report.ts steps.log csp.log forms.log query.log packed.log

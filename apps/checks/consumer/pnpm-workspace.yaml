@@ -1,0 +1,9 @@
+# This application is no part of the repository's workspace: `packed.ts` copies it out of the
+# repository and installs the packed packages into it, as a project gets them from npm.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - "@privaty/*"
+
+allowBuilds:
+  "@tailwindcss/oxide": true
+  esbuild: true

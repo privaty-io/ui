@@ -15,7 +15,9 @@ change things.
   package's catalogue.
 - pnpm only. Versions used by more than one manifest live in the catalog in
   `pnpm-workspace.yaml`. A release has to be seven days old before it can be
-  installed; do not lower `minimumReleaseAge` to get a newer one.
+  installed; do not lower `minimumReleaseAge` to get a newer one. The
+  family's own packages (`@privaty/*`) are exempt from it
+  (`minimumReleaseAgeExclude`).
 - TypeScript stays on 6 until SvelteKit, svelte-check and `@sveltejs/package`
   accept 7.
 - `pnpm dev` runs the playground. Every piece of the library gets a page
@@ -26,6 +28,15 @@ change things.
   package.
 - The browser tests need Playwright's browsers. After Playwright changes
   version, run `pnpm exec playwright install chromium firefox webkit`.
+- Every package has a README, and so has the repository. It says what a
+  project needs to use the package, and the spec stays the reference. An
+  example there is type-checked before it is written down: as a file under
+  the playground's `src/lib`, with `pnpm --filter playground check`, and
+  taken out again. A change to a public name or a prop changes the README
+  in the same change.
+- A script of the repository's own is in `scripts/`: TypeScript that Node
+  runs as it stands, type-checked by `pnpm check` and linted by
+  `pnpm lint` from the root.
 
 ## Layering
 
@@ -1500,6 +1511,13 @@ and is added to the rows of the packages below it.
   opens it, would wait otherwise.
 - `Tally.end()` says every failure again before the sum. A run of three
   browsers is read from its last lines.
+- `pnpm --filter checks packed` packs the packages as a publish does,
+  installs the tarballs into `apps/checks/consumer`, copied out of the
+  repository, and type-checks, builds and opens that application. Inside
+  the workspace a package is its source: nothing else shows a file the
+  tarball lacks or styles that are not found from `node_modules`. A new
+  package or a new entry point is imported there. The application is no
+  part of the workspace and is kept out of the lint.
 
 - A line of the playground that writes state out (`…-state`) wraps
   anywhere (`break-all`). One long word makes the page wider than a
@@ -1578,3 +1596,20 @@ and is added to the rows of the packages below it.
 - Do not commit or push unless asked. The maintainer commits and releases.
   Say "ready to push" when an increment has passed every gate, and not
   before.
+
+## Releases
+
+- All packages are released together, at one version. `pnpm release
+  <version>` on `main` runs the gates, writes the version into every
+  manifest, commits and tags `v<version>`. Pushing the tag is what
+  publishes: `publish.yml` runs the gates again and publishes to npm by
+  trusted publishing, with no token.
+- A version with a suffix (`1.0.0-alpha.1`) goes under npm's `next` tag,
+  and any other becomes `latest`.
+- A package that has never been on npm cannot come through the workflow:
+  trusted publishing is set up for a package that exists. Its first
+  version is published by hand from the tagged commit, before the tag is
+  pushed, and its trusted publisher is set at npmjs.com then.
+- A script that writes a manifest replaces the line it means. A manifest
+  that is parsed and written again is no longer formatted as `pnpm
+  fmt:check` wants it.

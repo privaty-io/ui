@@ -1,7 +1,6 @@
 {
   "name": "@privaty/ui-query",
   "version": "1.0.0-alpha.0",
-  "private": true,
   "description": "The query state of a list, its bindings and the filter bar, on the query engine and core.",
   "license": "Apache-2.0",
   "repository": {

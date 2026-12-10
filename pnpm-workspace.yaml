@@ -4,6 +4,9 @@ packages:
 
 # A version must have been on the registry for seven days before it can be installed (minutes).
 minimumReleaseAge: 10080
+# The family's own packages are installed as soon as they are published.
+minimumReleaseAgeExclude:
+  - "@privaty/*"
 
 allowBuilds:
   "@tailwindcss/oxide": true

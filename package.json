@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "check": "turbo run check",
+    "check": "tsc -p scripts && turbo run check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "oxlint *.config.ts && turbo run lint",
+    "lint": "oxlint *.config.ts scripts && turbo run lint",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "release": "node scripts/release.ts"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "catalog:",

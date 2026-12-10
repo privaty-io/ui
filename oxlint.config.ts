@@ -86,5 +86,7 @@ export default defineConfig({
   env: {
     builtin: true,
   },
-  ignorePatterns: ["**/dist/**", "**/.svelte-kit/**", "**/build/**"],
+  // `apps/checks/consumer` is an application that is installed outside the workspace, where
+  // `packed.ts` type-checks and builds it. Its `$app` types are not found from here.
+  ignorePatterns: ["**/dist/**", "**/.svelte-kit/**", "**/build/**", "apps/checks/consumer/**"],
 });

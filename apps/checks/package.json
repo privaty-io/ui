@@ -8,6 +8,7 @@
     "csp": "node src/csp.ts",
     "forms": "node src/forms.ts",
     "query": "node src/query.ts",
+    "packed": "node src/packed.ts",
     "spoken": "playwright test --config src/spoken/playwright.config.ts",
     "silent": "node src/spoken/silent.ts"
   },

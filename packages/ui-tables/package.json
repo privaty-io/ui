@@ -1,7 +1,6 @@
 {
   "name": "@privaty/ui-tables",
   "version": "1.0.0-alpha.0",
-  "private": true,
   "description": "Data tables: columns, sorting, paging and row editing.",
   "license": "Apache-2.0",
   "repository": {
