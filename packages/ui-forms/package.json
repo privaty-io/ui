@@ -1,6 +1,6 @@
 {
   "name": "@privaty/ui-forms",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Form state, validation and the wiring of core controls to a form.",
   "license": "Apache-2.0",
   "repository": {

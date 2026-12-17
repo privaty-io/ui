@@ -1,6 +1,6 @@
 {
   "name": "@privaty/query",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Filtering, sorting and paging as plain data: definitions, the wire format, validation and converters.",
   "license": "Apache-2.0",
   "repository": {
